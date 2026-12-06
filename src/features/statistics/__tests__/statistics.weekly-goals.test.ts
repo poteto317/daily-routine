@@ -549,7 +549,11 @@ describe("calculateWeeklyGoalProgress（グループに入っていないルー�
       today: new Date("2026-08-19T12:00:00+09:00"),
       routines: [stretch],
       history: history(
-        historyEntry("2026-08-17", ["r1", "ghost"], {
+        historyEntry("2026-08-17", ["r1"], {
+          sourceRoutines: [stretch],
+        }),
+        // r1 と別の日に置く（ghost を誤って r1 に数えたとき、同じ日の完了としてまとまらないように）
+        historyEntry("2026-08-18", ["ghost"], {
           sourceRoutines: [stretch],
         }),
       ),
