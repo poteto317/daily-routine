@@ -17,6 +17,7 @@ import { SYNC_TIMEOUT_MS } from "./constants";
 import { withSyncTimeout } from "./withSyncTimeout";
 import { saveSyncedContentHash } from "./syncedContentHash";
 import type { SyncData, SyncStatus } from "./types";
+import { reloadAfterDownload } from "@/hooks/headerSyncReload";
 import texts from "../locales/ja.json";
 
 /**
@@ -78,7 +79,7 @@ export const downloadFromFirestore = async (options?: {
     setSyncStatus(status);
 
     if (shouldReload) {
-      window.location.reload();
+      reloadAfterDownload();
     }
   } catch (error) {
     const errorMessage = getSyncErrorMessage(
