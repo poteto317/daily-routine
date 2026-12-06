@@ -15,6 +15,7 @@ import {
   claimExpiredReservation,
   imageReservationRef,
   imageUsageRefs,
+  releaseReservation,
   reserveImages,
   submitReservedReport,
 } from "../imageReservations";
@@ -23,6 +24,8 @@ import { MANAGED_REPORT_IMAGES_PREFIX } from "../../imageFormats";
 
 const now = 1000;
 const pendingEnd = now + 60 * 60 * 1000;
+// pendingEnd に回収の取得で deleting にした予約を、次に回収できる時刻（本番の RETRY_MS は 15 分）
+const retryAt = pendingEnd + 15 * 60 * 1000;
 const png = Buffer.from("iVBORw0KGgo=", "base64");
 const pngAttachment = {
   contentType: "image/png",
@@ -38,13 +41,16 @@ const meta = {
 };
 const input = { description: "  sample  ", meta, images: [pngAttachment] };
 
-const reserveOne = (db: ReturnType<typeof createFakeFirestore>["db"]) =>
+const reserveOne = (
+  db: ReturnType<typeof createFakeFirestore>["db"],
+  at = now,
+) =>
   reserveImages(
     db,
     "user",
     "report",
     [{ bytes: png, contentType: "image/png" }],
-    now,
+    at,
   );
 
 describe("image report input", () => {
@@ -153,18 +159,8 @@ describe("image reservations", () => {
         () => pendingEnd,
       ),
     ).rejects.toThrow();
-    await reclaimExpiredImages(
-      db,
-      "report",
-      remove,
-      () => pendingEnd + 15 * 60 * 1000,
-    );
-    await reclaimExpiredImages(
-      db,
-      "report",
-      remove,
-      () => pendingEnd + 15 * 60 * 1000,
-    );
+    await reclaimExpiredImages(db, "report", remove, () => retryAt);
+    await reclaimExpiredImages(db, "report", remove, () => retryAt);
 
     const { user, global } = imageUsageRefs(db, "user");
     expect(remove).toHaveBeenCalledTimes(2);
@@ -207,4 +203,229 @@ describe("image reservations", () => {
 
     expect(remove).toHaveBeenCalledWith(image.path, 123);
   });
+});
+
+describe("image reservation boundaries", () => {
+  const paths = (() => {
+    const { db } = createFakeFirestore({});
+    const { user, global } = imageUsageRefs(db, "user");
+    return {
+      reservation: imageReservationRef(db, "report").path,
+      user: user.path,
+      global: global.path,
+    };
+  })();
+  const imagePath = `${MANAGED_REPORT_IMAGES_PREFIX}/user/report/0.png`;
+  // 呼ぶたびに新しいオブジェクトを返す。初期値と期待値を別のオブジェクトにして、
+  // 本番がその場で書き換えても気づけるようにする
+  const reservation = (overrides: Record<string, unknown> = {}) => ({
+    uid: "user",
+    images: [{ path: imagePath, contentType: "image/png", size: png.length }],
+    status: "pending",
+    expiresAt: pendingEnd,
+    cleanupAt: pendingEnd,
+    ...overrides,
+  });
+  const oneImage = () => ({ count: 1, bytes: png.length });
+  const charged = (extra: Record<string, Record<string, unknown>> = {}) =>
+    createFakeFirestore({
+      [paths.user]: oneImage(),
+      [paths.global]: oneImage(),
+      ...extra,
+    });
+  const fields = () => validateImageReport(input).fields;
+
+  it("rejects submitting a pending reservation exactly at its expiry", async () => {
+    const { db, get } = charged({ [paths.reservation]: reservation() });
+
+    await expect(
+      submitReservedReport(db, "report", fields(), () => pendingEnd),
+    ).rejects.toMatchObject({ code: "failed-precondition" });
+
+    expect(get("bugReports/report")).toBeUndefined();
+    expect(get(paths.reservation)).toEqual(reservation());
+    expect(get(paths.user)).toEqual(oneImage());
+    expect(get(paths.global)).toEqual(oneImage());
+  });
+
+  it("rejects submitting over an existing report and keeps it", async () => {
+    const existing = () => ({ uid: "someone", description: "kept" });
+    const { db, get } = charged({
+      [paths.reservation]: reservation(),
+      "bugReports/report": existing(),
+    });
+
+    await expect(
+      submitReservedReport(db, "report", fields(), () => pendingEnd - 1),
+    ).rejects.toMatchObject({ code: "failed-precondition" });
+
+    expect(get("bugReports/report")).toEqual(existing());
+    expect(get(paths.reservation)).toEqual(reservation());
+    expect(get(paths.user)).toEqual(oneImage());
+    expect(get(paths.global)).toEqual(oneImage());
+  });
+
+  it("rejects submitting without a reservation", async () => {
+    const { db, get } = createFakeFirestore({});
+
+    await expect(
+      submitReservedReport(db, "report", fields(), () => pendingEnd - 1),
+    ).rejects.toMatchObject({ code: "failed-precondition" });
+
+    expect(get("bugReports/report")).toBeUndefined();
+    expect(get(paths.reservation)).toBeUndefined();
+    expect(get(paths.user)).toBeUndefined();
+    expect(get(paths.global)).toBeUndefined();
+  });
+
+  it.each(["x", pendingEnd + 0.5])(
+    "rejects submitting a reservation whose expiry is invalid (%s)",
+    async (expiresAt) => {
+      const { db, get } = charged({
+        [paths.reservation]: reservation({ expiresAt }),
+      });
+
+      await expect(
+        submitReservedReport(db, "report", fields(), () => pendingEnd - 1),
+      ).rejects.toMatchObject({ code: "failed-precondition" });
+
+      expect(get("bugReports/report")).toBeUndefined();
+      expect(get(paths.reservation)).toEqual(reservation({ expiresAt }));
+      expect(get(paths.user)).toEqual(oneImage());
+      expect(get(paths.global)).toEqual(oneImage());
+    },
+  );
+
+  it("rejects a second reservation for the same report without charging twice", async () => {
+    const { db, get } = createFakeFirestore({});
+    await reserveOne(db);
+
+    // 1 回目と違う時刻で呼び、上書きされたら expiresAt が変わるようにする
+    await expect(reserveOne(db, now + 1)).rejects.toThrow(
+      "Image reservation already exists",
+    );
+
+    expect(get(paths.user)).toEqual(oneImage());
+    expect(get(paths.global)).toEqual(oneImage());
+    expect(get(paths.reservation)).toEqual(reservation());
+  });
+
+  it.each([
+    { count: "1", bytes: 0 },
+    { count: 0, bytes: "1" },
+  ])(
+    "rejects reserving when the usage record is invalid (%o)",
+    async (usage) => {
+      const before = structuredClone(usage);
+      const { db, get } = createFakeFirestore({ [paths.user]: usage });
+
+      await expect(reserveOne(db)).rejects.toThrow(
+        "Invalid image usage record",
+      );
+
+      expect(get(paths.user)).toEqual(before);
+      expect(get(paths.global)).toBeUndefined();
+      expect(get(paths.reservation)).toBeUndefined();
+    },
+  );
+
+  it.each([
+    // 別の UID は本来の UID と同じ長さにする（長さが違うと、ファイル名の形の確認が
+    // 偶然に例外を出し、前方一致の確認を消す誤りを見逃す）
+    ["another user", `${MANAGED_REPORT_IMAGES_PREFIX}/evil/report/0.png`],
+    ["a nested file", `${MANAGED_REPORT_IMAGES_PREFIX}/user/report/sub/0.png`],
+  ])("refuses to delete a reserved image path for %s", async (_label, path) => {
+    const images = () => [{ path, contentType: "image/png", size: png.length }];
+    const { db, get } = charged({
+      [paths.reservation]: reservation({ images: images() }),
+    });
+    const remove = jest.fn();
+
+    await expect(
+      reclaimExpiredImages(db, "report", remove, () => pendingEnd),
+    ).rejects.toThrow("Invalid reserved image path");
+
+    expect(remove).not.toHaveBeenCalled();
+    expect(get(paths.user)).toEqual(oneImage());
+    expect(get(paths.global)).toEqual(oneImage());
+    expect(get(paths.reservation)).toEqual(
+      reservation({ images: images(), status: "deleting", cleanupAt: retryAt }),
+    );
+  });
+
+  it.each([
+    ["the user count", { count: 0, bytes: png.length }, oneImage()],
+    ["the global bytes", oneImage(), { count: 1, bytes: png.length - 1 }],
+  ])(
+    "keeps the counters and a deleting reservation when %s is below the reserved usage",
+    async (_label, user, global) => {
+      const before = {
+        user: structuredClone(user),
+        global: structuredClone(global),
+      };
+      const { db, get } = createFakeFirestore({
+        [paths.user]: user,
+        [paths.global]: global,
+        [paths.reservation]: reservation(),
+      });
+      const remove = jest.fn();
+
+      await expect(
+        reclaimExpiredImages(db, "report", remove, () => pendingEnd),
+      ).rejects.toThrow("Image quota counters are below the reserved usage");
+
+      // 期限切れで消す予定の画像なので、利用量の確認より前に消してよい
+      expect(remove).toHaveBeenCalledTimes(1);
+      expect(remove).toHaveBeenCalledWith(imagePath);
+      expect(get(paths.user)).toEqual(before.user);
+      expect(get(paths.global)).toEqual(before.global);
+      expect(get(paths.reservation)).toEqual(
+        reservation({ status: "deleting", cleanupAt: retryAt }),
+      );
+    },
+  );
+
+  it.each([
+    ["expiresAt", "x"],
+    // 文字列の cleanupAt は回収の問い合わせ（cleanupAt <= now）に入らないので、
+    // 問い合わせには入り、整数の確認だけが拒む値にする
+    ["cleanupAt", pendingEnd - 0.5],
+  ])(
+    "refuses to reclaim a reservation whose %s is invalid",
+    async (field, value) => {
+      const { db, get } = charged({
+        [paths.reservation]: reservation({ [field]: value }),
+      });
+      const remove = jest.fn();
+
+      await expect(
+        reclaimExpiredImages(db, "report", remove, () => pendingEnd),
+      ).rejects.toThrow("Invalid image reservation expiration");
+
+      expect(remove).not.toHaveBeenCalled();
+      expect(get(paths.reservation)).toEqual(reservation({ [field]: value }));
+      expect(get(paths.user)).toEqual(oneImage());
+      expect(get(paths.global)).toEqual(oneImage());
+    },
+  );
+
+  it.each([
+    ["is missing", () => ({}), undefined],
+    [
+      "is still pending",
+      () => ({ [paths.reservation]: reservation() }),
+      reservation(),
+    ],
+  ])(
+    "does nothing when releasing a reservation that %s",
+    async (_label, extra, expected) => {
+      const { db, get } = charged(extra());
+
+      await releaseReservation(db, "report");
+
+      expect(get(paths.reservation)).toEqual(expected);
+      expect(get(paths.user)).toEqual(oneImage());
+      expect(get(paths.global)).toEqual(oneImage());
+    },
+  );
 });
