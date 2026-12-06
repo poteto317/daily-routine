@@ -1,9 +1,17 @@
 import { act, renderHook } from "@testing-library/react";
 import { useBugReportForm } from "../hooks/useBugReportForm";
 import texts from "../locales/ja.json";
+import {
+  restoreImagesEnabledEnv,
+  setImagesEnabledEnv,
+} from "./imagesEnabledEnv.testUtils";
 
 const createFile = (name: string, type = "image/png"): File =>
   new File([new Uint8Array(8)], name, { type });
+
+afterEach(() => {
+  restoreImagesEnabledEnv();
+});
 
 describe("useBugReportForm", () => {
   beforeEach(() => {
@@ -13,7 +21,9 @@ describe("useBugReportForm", () => {
 
   it("バリデーションエラー時は送信せずエラーを表示し、選択済みの画像も保持する", async () => {
     const submit = jest.fn().mockResolvedValue("id");
-    const { result } = renderHook(() => useBugReportForm({ submit }));
+    const { result } = renderHook(() =>
+      useBugReportForm({ submit, imagesEnabled: true }),
+    );
     const file = createFile("1.png");
 
     act(() => {
@@ -59,7 +69,9 @@ describe("useBugReportForm", () => {
 
   it("画像を添付して送信すると第2引数に画像配列が渡り、成功後に画像がクリアされる", async () => {
     const submit = jest.fn().mockResolvedValue("report-img");
-    const { result } = renderHook(() => useBugReportForm({ submit }));
+    const { result } = renderHook(() =>
+      useBugReportForm({ submit, imagesEnabled: true }),
+    );
     const f1 = createFile("1.png");
     const f2 = createFile("2.jpg", "image/jpeg");
 
@@ -91,7 +103,9 @@ describe("useBugReportForm", () => {
     "送信失敗時は対応する案内を表示し、入力と画像選択を保持する",
     async (error, message) => {
       const submit = jest.fn().mockRejectedValue(error);
-      const { result } = renderHook(() => useBugReportForm({ submit }));
+      const { result } = renderHook(() =>
+        useBugReportForm({ submit, imagesEnabled: true }),
+      );
       const file = createFile("1.png");
 
       act(() => {
@@ -253,4 +267,47 @@ describe("useBugReportForm", () => {
     expect(result.current.status).toBe("success");
     expect(result.current.errorMessage).toBe("");
   });
+
+  it("imagesEnabled が偽でも、選択済みの画像を黙って捨てずに submit へ渡し、submit の失敗をエラーとして表示する", async () => {
+    const file = createFile("1.png");
+    const submit = jest
+      .fn()
+      .mockRejectedValue(new Error("bug report images are disabled"));
+    const { result } = renderHook(() =>
+      useBugReportForm({ submit, imagesEnabled: false }),
+    );
+    act(() => {
+      result.current.imageAttachments.addImages([file]);
+      result.current.setDescription("内容");
+    });
+    await act(async () => {
+      await result.current.handleSubmit();
+    });
+    expect(submit).toHaveBeenCalledWith(
+      { description: "内容", stepsToReproduce: "" },
+      [file],
+    );
+    expect(result.current.status).toBe("error");
+    expect(result.current.errorMessage).toBe(texts.status.submitError);
+    expect(result.current.imageAttachments.images).toEqual([file]);
+  });
+
+  it.each([true, false])("imagesEnabled=%s をそのまま返す", (value) => {
+    const { result } = renderHook(() =>
+      useBugReportForm({ imagesEnabled: value }),
+    );
+    expect(result.current.imagesEnabled).toBe(value);
+  });
+
+  it.each([
+    ["true", true],
+    [undefined, false],
+  ] as const)(
+    "imagesEnabled を省くとフラグに従う（フラグ=%s なら %s）",
+    (envValue, expected) => {
+      setImagesEnabledEnv(envValue);
+      const { result } = renderHook(() => useBugReportForm());
+      expect(result.current.imagesEnabled).toBe(expected);
+    },
+  );
 });

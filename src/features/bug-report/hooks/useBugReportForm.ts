@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { submitBugReport } from "../api";
+import { isBugReportImagesEnabled } from "../constants";
 import { validateBugReportInput } from "../helpers";
 import { useBugReportImages } from "./useBugReportImages";
 import { useBugReportInputState } from "./useBugReportInputState";
@@ -17,15 +18,20 @@ type UseBugReportFormOptions = {
     },
     images: readonly File[],
   ) => Promise<string>;
+  /** 画像添付を使えるか（テスト差し替え用。既定は isBugReportImagesEnabled()）。 */
+  imagesEnabled?: boolean;
 };
 
 /**
  * 不具合報告フォームのコーディネータフック。
  * 入力状態は useBugReportInputState に、画像添付は useBugReportImages に、
  * 送信ステータスは useBugReportSubmitStatus に委譲する。
+ * imagesEnabled はフォームに画像選択を出すかどうかを伝えるだけで、送る画像は変えない。
+ * 無効なのに画像があった場合は、黙って捨てずに submit（submitBugReport）の例外としてエラーを表示する。
  */
 export const useBugReportForm = ({
   submit = submitBugReport,
+  imagesEnabled = isBugReportImagesEnabled(),
 }: UseBugReportFormOptions = {}) => {
   const input = useBugReportInputState();
   const imageAttachments = useBugReportImages();
@@ -79,6 +85,7 @@ export const useBugReportForm = ({
     stepsToReproduce: input.stepsToReproduce,
     setStepsToReproduce: input.setStepsToReproduce,
     imageAttachments,
+    imagesEnabled,
     status: submitStatus.status,
     errorMessage: submitStatus.errorMessage,
     handleSubmit,

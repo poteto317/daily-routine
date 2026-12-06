@@ -25,6 +25,7 @@ export const BugReportPage = () => {
             stepsToReproduce={form.stepsToReproduce}
             setStepsToReproduce={form.setStepsToReproduce}
             imageAttachments={form.imageAttachments}
+            imagesEnabled={form.imagesEnabled}
             status={form.status}
             errorMessage={form.errorMessage}
             handleSubmit={form.handleSubmit}
