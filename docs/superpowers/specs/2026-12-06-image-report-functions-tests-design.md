@@ -46,9 +46,9 @@
 8. **時刻は固定する。** `Date.now` を `jest.spyOn` で固定し、`afterEach` で `mockRestore` する。
 9. **テストの間で状態を漏らさない。** 失敗の設定は `mockRejectedValueOnce` などの Once にする。偽のバケット・偽の Firestore・`reclaimExpiredImages`・`removeLateImage` の成功時の既定の実装は、`beforeEach` で毎回作り直すか設定し直す（`resetAllMocks` はモックのファクトリで作った `onCall` などの実装まで消すので使わない）。
 10. **引数を使ったかが結果に出る値にする。**
-   - 正常の 2 枚は `image/png` と `image/jpeg` の別の形式・別のバイト列にし、各 `save` のパス・バイト列・`contentType` の組が予約の順どおりかを完全一致で確かめる。
-   - `cleanupLateBugReportImage` のイベントの `bucket` は、ファクトリの引数のバケット名とは別の名前にする。モックから受け取った削除の関数は、イベントの `name`・`generation` とは別の `path`・`generation` で呼んで確かめる。
-   - `submitBugReportWithImages` と `cleanupExpiredBugReportImages` では、`bucket` が引数なしで（既定のバケットで）1 回だけ呼ばれることを確かめる（`storageBucket.mock.calls` が `[[]]`）。
+    - 正常の 2 枚は `image/png` と `image/jpeg` の別の形式・別のバイト列にし、各 `save` のパス・バイト列・`contentType` の組が予約の順どおりかを完全一致で確かめる。
+    - `cleanupLateBugReportImage` のイベントの `bucket` は、ファクトリの引数のバケット名とは別の名前にする。モックから受け取った削除の関数は、イベントの `name`・`generation` とは別の `path`・`generation` で呼んで確かめる。
+    - `submitBugReportWithImages` と `cleanupExpiredBugReportImages` では、`bucket` が引数なしで（既定のバケットで）1 回だけ呼ばれることを確かめる（`storageBucket.mock.calls` が `[[]]`）。
 
 ## 残る制約
 
@@ -71,5 +71,5 @@
 ## テスト
 
 - 追加したテストが通ることと、`TZ=Asia/Tokyo npx jest firebase-functions/src/bugReport/imageIntake --coverage --collectCoverageFrom='firebase-functions/src/bugReport/imageIntake/imageReportFunctions.ts' --collectCoverageFrom='firebase-functions/src/bugReport/imageIntake/imageReservations.ts'` で、`imageReportFunctions.ts` の行が 100% になり、`findDueReservations` の行が実行されることを確かめる。
-- 変異の確認: 次の変更をそれぞれ一時的に入れ、追加したテストが落ちることを確かめてから元に戻す。UID の検査を外す、回収の `try/catch` を外す、`logger.error` を消す、回収と遅れて届いた画像の削除のそれぞれで `ignoreNotFound` を外す（2 つ）、`bucket(data.bucket)` を `bucket()` にする、`{ generation }` を外す、`limit(100)` を変える、`ifGenerationMatch: 0` を外す。
+- 変異の確認: 次の変更をそれぞれ一時的に入れ、追加したテストが落ちることを確かめてから元に戻す。UID の検査を外す、回収の `try/catch` を外す、`logger.error` を消す、回収と遅れて届いた画像の削除のそれぞれで `ignoreNotFound` を外す（2 つ）、`bucket(data.bucket)` を `bucket()` にする、`{ generation }` を外す、`limit(100)` を変える、`ifGenerationMatch: 0` を外す、回収の削除の関数の中で `getStorage().bucket("other")` を取り直す（入口の冒頭で取ったバケットを使わない）。
 - 全体の検証: `npm run verify:fast`。
