@@ -110,7 +110,7 @@ firebase-functions/
 
 ### 3. 画像付き報告 (`submitBugReportWithImages`, `cleanupExpiredBugReportImages`, `cleanupLateBugReportImage`)
 
-今はエクスポートしていません（Storage バケットが未整備のため）。Web の画像添付も `NEXT_PUBLIC_BUG_REPORT_IMAGES_ENABLED` で無効にしています。再開するときは `docs/02-development/bug-report-secrets-config.md` の「切り替え」に従ってください。受付・保存枠・回収時刻の詳細は `docs/02-development/bug-report-secrets-config.md` を参照してください。
+今はエクスポートしていません（Storage バケットが未整備のため）。Web の画像添付も `NEXT_PUBLIC_BUG_REPORT_IMAGES_ENABLED` で無効にしています。再開の手順（「切り替え」節）と、受付・保存枠・回収時刻の詳細は `docs/02-development/bug-report-secrets-config.md` を参照してください。
 
 - **`submitBugReportWithImages`**: ログイン済みの Callable。本人の UID と画像の実サイズを確認し、保存枠を予約してから `bugReportManagedImages/{uid}/{reportId}/` に保存し、Firestore に報告を登録する。
 - **`cleanupExpiredBugReportImages`**: 15 分ごとに、回収期限を過ぎた予約を最大 100 件処理する。未提出は予約から 1 時間、提出済みは提出から 30 日が経過すると回収対象になる。
