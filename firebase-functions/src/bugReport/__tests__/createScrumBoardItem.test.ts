@@ -170,6 +170,29 @@ describe("createScrumBoardItem", () => {
     ["columns が null", () => Response.json({ columns: null })],
     ["本文が JSON でない", () => new Response("not json", { status: 200 })],
     ["列が null だけ", () => Response.json({ columns: [null] })],
+    [
+      "Todo 列の id が 0",
+      () => Response.json({ columns: [{ name: "Todo", id: 0 }] }),
+    ],
+    [
+      "Todo 列の id が -1",
+      () => Response.json({ columns: [{ name: "Todo", id: -1 }] }),
+    ],
+    [
+      "Todo 列の id が 1.5",
+      () => Response.json({ columns: [{ name: "Todo", id: 1.5 }] }),
+    ],
+    [
+      "Todo 列の id が文字列",
+      () => Response.json({ columns: [{ name: "Todo", id: "1" }] }),
+    ],
+    [
+      "Todo 列の id が安全な範囲の外",
+      () =>
+        Response.json({
+          columns: [{ name: "Todo", id: Number.MAX_SAFE_INTEGER + 1 }],
+        }),
+    ],
   ])("列の応答が壊れていれば（%s）起票しない", async (_, boardResponse) => {
     const fetchMock = jest.fn().mockResolvedValueOnce(boardResponse());
     global.fetch = fetchMock;
