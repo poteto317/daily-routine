@@ -44,7 +44,7 @@
 
 1. `pending` の予約を、ちょうど `pendingEnd`（`expiresAt` と同じ時刻）に確定する → `failed-precondition`。`bugReports/report` は作られず、予約は前と同じ（`pending`、期限もそのまま）、利用量（user と global）も前と同じ。
 2. `bugReports/report` が既にある状態で、期限の前（`pendingEnd - 1`）に確定する → `failed-precondition`。既存の報告は前と同じ、予約と利用量（user と global）も前と同じ。
-   2-2. 予約の `status` が `submitted`・`deleting`（期限・報告・期限の値の条件はすべて通る）の状態で、`pendingEnd - 1` に確定する → `failed-precondition`。`bugReports/report` は作られず、予約と利用量（user と global）は前と同じ。本番の流れでは届かない状態（報告の ID は呼ぶたびに作り、確定は 1 回だけ。`deleting` は期限切れの後にしか作られない）だが、`status` の条件だけが拒む状態として固定する。PR レビューで足した。
+   - **2-2.** 予約の `status` が `submitted`・`deleting`（期限・報告・期限の値の条件はすべて通る）の状態で、`pendingEnd - 1` に確定する → `failed-precondition`。`bugReports/report` は作られず、予約と利用量（user と global）は前と同じ。本番の流れでは届かない状態（報告の ID は呼ぶたびに作り、確定は 1 回だけ。`deleting` は期限切れの後にしか作られない）だが、`status` の条件だけが拒む状態として固定する。PR レビューで足した。
 3. 予約が無い状態で確定する → `failed-precondition`。`bugReports/report`・予約・利用量（user と global）は作られない。
 4. 予約の `expiresAt` が不正（`"x"`、`pendingEnd + 0.5`）な状態で、`pendingEnd - 1` に確定する → `failed-precondition`。どちらも確定の時刻より大きいので、期限の比較だけでは拒まれない（`pendingEnd + 0.5` は `Number.isSafeInteger` の確認だけが拒む）。`bugReports/report` は作られず、予約と利用量（user と global）は前と同じ。
 
