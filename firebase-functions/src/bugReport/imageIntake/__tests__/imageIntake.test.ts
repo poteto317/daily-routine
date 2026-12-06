@@ -265,6 +265,24 @@ describe("image reservation boundaries", () => {
     expect(get(paths.global)).toEqual(oneImage());
   });
 
+  it.each(["submitted", "deleting"])(
+    "rejects submitting a %s reservation before its expiry",
+    async (status) => {
+      const { db, get } = charged({
+        [paths.reservation]: reservation({ status }),
+      });
+
+      await expect(
+        submitReservedReport(db, "report", fields(), () => pendingEnd - 1),
+      ).rejects.toMatchObject({ code: "failed-precondition" });
+
+      expect(get("bugReports/report")).toBeUndefined();
+      expect(get(paths.reservation)).toEqual(reservation({ status }));
+      expect(get(paths.user)).toEqual(oneImage());
+      expect(get(paths.global)).toEqual(oneImage());
+    },
+  );
+
   it("rejects submitting without a reservation", async () => {
     const { db, get } = createFakeFirestore({});
 
