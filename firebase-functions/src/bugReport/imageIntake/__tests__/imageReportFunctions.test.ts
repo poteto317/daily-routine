@@ -132,6 +132,15 @@ describe("submitBugReportWithImages", () => {
     };
     return { ...firestore, fn, paths, usagePaths };
   };
+  /** 予約・報告に書かれる画像の参照（予約の順） */
+  const expectedImages = [
+    { path: pathOf(UID, "0.png"), contentType: "image/png", size: png.length },
+    {
+      path: pathOf(UID, "1.jpg"),
+      contentType: "image/jpeg",
+      size: jpeg.length,
+    },
+  ];
 
   it("東京リージョンで、時間・同時実行・メモリの上限を付けて作る", () => {
     expect(setup().fn.options).toEqual({
@@ -171,7 +180,7 @@ describe("submitBugReportWithImages", () => {
     },
   );
 
-  it("2 枚目の保存が失敗したら、報告を作らず、予約は pending のまま、利用枠は計上されたまま残る", async () => {
+  it("2 枚目の保存が失敗したら、報告を作らず、予約は pending・回収の期限（1 時間後）のまま、利用枠は計上されたまま残る", async () => {
     const { fn, get, paths, usagePaths } = setup();
     const error = new Error("storage unavailable");
     fakeBucket.save
@@ -185,7 +194,14 @@ describe("submitBugReportWithImages", () => {
       pathOf(UID, "1.jpg"),
     ]);
     expect(get(paths.report)).toBeUndefined();
-    expect(get(paths.reservation)).toMatchObject({ status: "pending" });
+    const pendingUntil = NOW + 60 * 60 * 1000;
+    expect(get(paths.reservation)).toEqual({
+      uid: UID,
+      images: expectedImages,
+      status: "pending",
+      expiresAt: pendingUntil,
+      cleanupAt: pendingUntil,
+    });
     const used = { count: 2, bytes: png.length + jpeg.length };
     for (const path of usagePaths(UID)) expect(get(path)).toEqual(used);
   });
