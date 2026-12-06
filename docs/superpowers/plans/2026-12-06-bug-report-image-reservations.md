@@ -12,7 +12,7 @@
 
 ## ファイル
 
-- 変更: `firebase-functions/src/bugReport/imageIntake/__tests__/imageIntake.test.ts`（`releaseReservation` の import と、`describe("image reservation boundaries")` の 16 件。設計書のケース 1〜10）
+- 変更: `firebase-functions/src/bugReport/imageIntake/__tests__/imageIntake.test.ts`（`releaseReservation` の import と、`describe("image reservation boundaries")` の 16 件（実装時点。PR レビューでケース 2-2 の 2 件を足して 18 件）。設計書のケース 1〜10 と 2-2）
 
 本番のコードと偽の Firestore（`agentApi/__tests__/fakeFirestore.ts`）は変えない。設計書で範囲外にした「期限が不正な予約が回収の問い合わせの先頭に残る」件も扱わない。
 
@@ -41,7 +41,7 @@ import {
 
 - [x] **Step 2: ファイルの末尾に describe を足す**
 
-（実装の後の変更で、下のコードは `retryAt` と時刻の引数付きの `reserveOne` を使う。この 2 つはファイルの先頭で次のように定義する。経緯は「実装の後に変わった点」を参照。）
+（実装の後の変更で、下のコードは `retryAt` と時刻の引数付きの `reserveOne` を使う。この 2 つはファイルの先頭で次のように定義する。経緯は「実装の後に変わった点」を参照。PR レビューで足したケース 2-2 の `it.each` も、下のコードに載せた。）
 
 ```ts
 // pendingEnd に回収の取得で deleting にした予約を、次に回収できる時刻（本番の RETRY_MS は 15 分）
@@ -120,6 +120,24 @@ describe("image reservation boundaries", () => {
     expect(get(paths.user)).toEqual(oneImage());
     expect(get(paths.global)).toEqual(oneImage());
   });
+
+  it.each(["submitted", "deleting"])(
+    "rejects submitting a %s reservation before its expiry",
+    async (status) => {
+      const { db, get } = charged({
+        [paths.reservation]: reservation({ status }),
+      });
+
+      await expect(
+        submitReservedReport(db, "report", fields(), () => pendingEnd - 1),
+      ).rejects.toMatchObject({ code: "failed-precondition" });
+
+      expect(get("bugReports/report")).toBeUndefined();
+      expect(get(paths.reservation)).toEqual(reservation({ status }));
+      expect(get(paths.user)).toEqual(oneImage());
+      expect(get(paths.global)).toEqual(oneImage());
+    },
+  );
 
   it("rejects submitting without a reservation", async () => {
     const { db, get } = createFakeFirestore({});
@@ -290,7 +308,7 @@ describe("image reservation boundaries", () => {
 - [x] **Step 3: テストが通ることと、完了条件の行・分岐を通ることを確かめる**
 
 Run: `TZ=Asia/Tokyo npx jest firebase-functions/src/bugReport/imageIntake --coverage --coverageReporters=json --coverageReporters=text --coverageDirectory=/private/tmp/claude-501/s/323146816349/scratchpad/impl43/cov --collectCoverageFrom='firebase-functions/src/bugReport/imageIntake/image{Reservations,Cleanup}.ts'`
-Expected: すべて PASS（`imageIntake.test.ts` は既存の 15 件と足した 16 件の 31 件）。2 つのファイルとも % Lines が 100。`Uncovered Line #s` に出るのは、分岐が残る `imageReservations.ts` の 51 行目だけ。`coverage-final.json` の `b` で 0 の分岐は、`imageReservations.ts` 51 行目の `data?.count`・`data?.bytes` の `?.` の 2 つだけ。
+Expected: すべて PASS（`imageIntake.test.ts` は既存の 15 件と足した 16 件の 31 件。実装時点。ケース 2-2 を足した後は 33 件）。2 つのファイルとも % Lines が 100。`Uncovered Line #s` に出るのは、分岐が残る `imageReservations.ts` の 51 行目だけ。`coverage-final.json` の `b` で 0 の分岐は、`imageReservations.ts` 51 行目の `data?.count`・`data?.bytes` の `?.` の 2 つだけ。
 
 （本番のコードは変えないので、テストは最初から通る。テストが意味を持つことは Task 2 の変異で確かめる。）
 
@@ -305,7 +323,7 @@ Expected: エラーなし。
 
 - [x] **Step 1: 変異の確認**
 
-`imageReservations.ts` と `imageCleanup.ts` を `impl43/orig/` に控え、控えた直後にテストのファイル全体が PASS することを確かめる。設計書の「テスト」の変異 16 種を 1 つずつ入れる。それぞれ、`cmp` で控えと違うことを確かめてから、ファイル全体の実行と、狙ったケースの `-t` の単独実行で、狙ったケース（と行）が落ち、失敗のメッセージが狙いどおりであることを確かめる。終わるたびに控えから書き戻し、`cmp` で一致とファイル全体の PASS を確かめる。git checkout・stash は使わない。
+`imageReservations.ts` と `imageCleanup.ts` を `impl43/orig/` に控え、控えた直後にテストのファイル全体が PASS することを確かめる。設計書の「テスト」の変異 16 種（実装時点。17 種目はケース 2-2 とともに PR レビューで足した。「実装の後に変わった点」を参照）を 1 つずつ入れる。それぞれ、`cmp` で控えと違うことを確かめてから、ファイル全体の実行と、狙ったケースの `-t` の単独実行で、狙ったケース（と行）が落ち、失敗のメッセージが狙いどおりであることを確かめる。終わるたびに控えから書き戻し、`cmp` で一致とファイル全体の PASS を確かめる。git checkout・stash は使わない。
 
 - [x] **Step 2: 全体の検証**
 
