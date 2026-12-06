@@ -455,6 +455,48 @@ describe("所有者不一致の後の再登録", () => {
     });
   });
 
+  // 本番の getFCMToken・deleteFCMToken は、失敗を false や空ではなく例外で返す
+  it.each([
+    [
+      "削除",
+      () => {
+        mockDeleteFCMToken.mockRejectedValueOnce(new Error("delete failed"));
+        mockGetFCMToken
+          .mockResolvedValueOnce("old-device")
+          .mockResolvedValueOnce("old-device")
+          .mockResolvedValueOnce("new-device");
+        mockFetch
+          .mockImplementationOnce(async () => ownerMismatch())
+          .mockImplementationOnce(async () => succeeded());
+      },
+      2,
+    ],
+    [
+      "削除の後の取り直し",
+      () => {
+        mockGetFCMToken
+          .mockResolvedValueOnce("old-device")
+          .mockResolvedValueOnce("old-device")
+          .mockRejectedValueOnce(new Error("no token"));
+      },
+      3,
+    ],
+  ])(
+    "%sが例外になったら再送せず、次の同期は止まらない",
+    async (_label, arrange, tokenCalls) => {
+      arrange();
+
+      await expect(sync()).resolves.toBe(false);
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+      expect(mockGetFCMToken).toHaveBeenCalledTimes(tokenCalls);
+      expect(mockDeleteFCMToken).toHaveBeenCalledTimes(1);
+
+      mockGetFCMToken.mockResolvedValueOnce("next-device");
+      mockFetch.mockImplementationOnce(async () => succeeded());
+      await expect(sync()).resolves.toBe(true);
+    },
+  );
+
   it("送り直しも食い違いなら成功にせず、3 回目は送らない", async () => {
     mockGetFCMToken
       .mockResolvedValueOnce("old-device")
