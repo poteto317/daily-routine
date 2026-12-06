@@ -24,13 +24,13 @@
 3. **Storage は偽物にする。** `firebase-admin/storage` の `getStorage` をモックにし、`bucket(name?)` が偽のバケットを返すようにする。偽のバケットの `file(path, options?)` は、`save`・`delete` を `jest.fn` で持つ。呼ばれた順・パス・オプションを記録して確かめる。
 4. **`submitBugReportWithImages` は、予約と確定の本物の処理に、偽の Firestore（`agentApi/__tests__/fakeFirestore.ts`）をつないで確かめる。** こうすると「予約が pending のまま残る」「報告ができる」を、Firestore に残った状態で確かめられる。`randomUUID` は `node:crypto` の部分モックで固定値（`report-1`）を返すようにし、`createHash` などはそのまま使う。
 5. **回収の 2 つの入口は、中身（`imageCleanup` の `reclaimExpiredImages`・`removeLateImage`）をモックにする。** 中身は `imageIntake.test.ts` で確かめ済みなので、入口が渡す引数（`db`、予約の ID、削除の関数、時刻の関数）と、失敗を記録して次へ進むことだけを確かめる。
-6. **`findDueReservations` は、`cleanupExpiredBugReportImages` の入口を通して、問い合わせを記録する小さな偽の Firestore で確かめる。** 単体の describe は置かない（このファイルは入口のテストで、`findDueReservations` の本体は `imageReservations.ts` にあるため。入口は本物の `findDueReservations` を動かすので、同じ確認が 2 か所に分かれない）。 共通の `fakeFirestore.ts` には `where`・`limit` が無い。共通の部品に機能を足すより、このテストだけの記録用の偽物（`collection → where → orderBy → limit → get` の呼び出しを配列に残す）のほうが範囲が小さい。記録用の偽物の `get()` は、回収のテストでは 失敗のケースでは `{ docs: [{ id: "r1" }, { id: "r2" }] }`、ほかのケースでは `r1` だけを返すようにする。入口が `findDueReservations(db, 固定の now)` の問い合わせを出すことも、この記録で確かめる。
+6. **`findDueReservations` は、`cleanupExpiredBugReportImages` の入口を通して、問い合わせを記録する小さな偽の Firestore で確かめる。** 単体の describe は置かない（このファイルは入口のテストで、`findDueReservations` の本体は `imageReservations.ts` にあるため。入口は本物の `findDueReservations` を動かすので、同じ確認が 2 か所に分かれない）。共通の `fakeFirestore.ts` には `where`・`limit` が無い。共通の部品に機能を足すより、このテストだけの記録用の偽物（`collection → where → orderBy → limit → get` の呼び出しを配列に残す）のほうが範囲が小さい。記録用の偽物は、`get()` が返す予約の ID をテストごとに受け取る。失敗のケースは `r1`・`r2`、`reclaimExpiredImages` へ渡す引数と削除の関数の確認は `r1` だけ、設定と問い合わせの形の確認は 0 件にする。入口が `findDueReservations(db, 固定の now)` の問い合わせを出すことも、この記録で確かめる。
 7. **確かめるケース**（カードの「足りないテストケース」に、入口の設定と `cleanupLateBugReportImage` を足したもの）:
    - `submitBugReportWithImages`
      - `auth` が無い → `unauthenticated`。予約・利用枠（user と global）・`bugReports/report-1` がどれも作られず、`save` は 0 回。
      - `auth.uid` が `"a/b"`・`"x..y"` → `failed-precondition`。確かめる書き先は `unauthenticated` と同じ（どれも未作成、`save` は 0 回）。
-     - 2 枚のうち 2 枚目の `save` が失敗 → 例外がそのまま投げられる。`save` は 2 回呼ばれ、1 回目は 1 枚目のパス。`bugReports/report-1` は作られず、予約は `pending` のまま残り、利用枠には 2 枚分（count と bytes）が計上されたまま残る（回収は予約の期限切れで行う）。
-     - 正常（2 枚）→ 予約のパスの順に、`contentType`・`resumable: false`・`timeout: 30_000`・`preconditionOpts: { ifGenerationMatch: 0 }` で保存する。`{ reportId: "report-1" }` を返し、報告ができて予約が `submitted` になる。
+     - 2 枚のうち 2 枚目の `save` が失敗 → 例外がそのまま投げられる。`save` のパスは予約の順に 2 回分（完全一致）。`bugReports/report-1` は作られず、予約は `pending`・回収の期限（`expiresAt`・`cleanupAt`）は 1 時間後のまま、`uid` と画像の参照（予約の順のパス・形式・サイズ）を保って残る（完全一致）。利用枠（user と global）には 2 枚分（count と bytes）が計上されたまま残る（回収は予約の期限切れで行う）。
+     - 正常（2 枚）→ 既定のバケット（`bucket()` を引数なしで 1 回だけ取る）へ、予約のパスの順に、`contentType`・`resumable: false`・`timeout: 30_000`・`preconditionOpts: { ifGenerationMatch: 0 }` で保存する（パス・バイト列・設定の組を完全一致）。`{ reportId: "report-1" }` を返す。報告は、入力の `description`・`meta`、空の `title`・`stepsToReproduce`、`uid`、画像の参照（予約の順）、`status: "pending"`、サーバーの時刻の `createdAt`・`updatedAt` を持つ（完全一致。fields の取り違えを検出するため）。予約は `submitted` になり、保持の期限（`expiresAt`・`cleanupAt`）は 30 日後になる。
      - 設定: `region: "asia-northeast1"`・`timeoutSeconds: 180`・`concurrency: 2`・`memory: "512MiB"`。
    - `cleanupExpiredBugReportImages`
      - 今の時刻で、`bugReportImageReservations` に対し、`where("cleanupAt", "<=", now)`・`orderBy("cleanupAt")`・`limit(100)`・`get()` の順で問い合わせる（`findDueReservations` をこの入口を通して確かめる）。
@@ -48,7 +48,7 @@
 10. **引数を使ったかが結果に出る値にする。**
    - 正常の 2 枚は `image/png` と `image/jpeg` の別の形式・別のバイト列にし、各 `save` のパス・バイト列・`contentType` の組が予約の順どおりかを完全一致で確かめる。
    - `cleanupLateBugReportImage` のイベントの `bucket` は、ファクトリの引数のバケット名とは別の名前にする。モックから受け取った削除の関数は、イベントの `name`・`generation` とは別の `path`・`generation` で呼んで確かめる。
-   - `submitBugReportWithImages` と `cleanupExpiredBugReportImages` では、`bucket` が引数なしで（既定のバケットで）呼ばれることを確かめる。
+   - `submitBugReportWithImages` と `cleanupExpiredBugReportImages` では、`bucket` が引数なしで（既定のバケットで）1 回だけ呼ばれることを確かめる（`storageBucket.mock.calls` が `[[]]`）。
 
 ## 残る制約
 
