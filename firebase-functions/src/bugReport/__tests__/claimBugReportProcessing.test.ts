@@ -219,6 +219,8 @@ describe("claimBugReportProcessing", () => {
         [reportPath]: { ...report, uid },
         [projectBudget]: { count: 2 },
         [userBudget(report.uid)]: { count: 1 },
+        // "" の行で、UID から作る user の枠（sha256("")）に加算されないことを見る。
+        // 無い・数値の行は UID から枠のパスが決まらないので、元の持ち主の枠で見る
         [userBudget("")]: { count: 1 },
       });
 
