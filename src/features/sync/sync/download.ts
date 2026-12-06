@@ -9,6 +9,7 @@ import {
   setLocalDataUpdatedAt,
   migrateToUserStorage,
 } from "@/lib/storage/core";
+import { reloadAfterDownload } from "@/hooks/headerSyncReload";
 import { getSyncErrorMessage } from "./errorMessage";
 import { saveSyncDataToLocal, collectLocalSyncData } from "./localData";
 import { setSyncStatus } from "./statusStore";
@@ -17,7 +18,6 @@ import { SYNC_TIMEOUT_MS } from "./constants";
 import { withSyncTimeout } from "./withSyncTimeout";
 import { saveSyncedContentHash } from "./syncedContentHash";
 import type { SyncData, SyncStatus } from "./types";
-import { reloadAfterDownload } from "@/hooks/headerSyncReload";
 import texts from "../locales/ja.json";
 
 /**
