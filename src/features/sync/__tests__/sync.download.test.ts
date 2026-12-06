@@ -10,10 +10,10 @@ import {
 } from "./sync.test.utils";
 import { downloadFromFirestore } from "../sync";
 import { getSyncStatus, setSyncStatus } from "../sync/statusStore";
-import { reloadAfterDownload } from "@/hooks/headerSyncReload";
 import { SYNC_TIMEOUT_MS } from "../sync/constants";
 import { getSyncedContentHash } from "../sync/syncedContentHash";
 import * as syncedContentHashModule from "../sync/syncedContentHash";
+import { reloadAfterDownload } from "@/hooks/headerSyncReload";
 import * as storageCore from "@/lib/storage/core";
 import * as journalStorage from "@/features/journal/storage";
 import * as presetStorage from "@/features/preset/storage";
