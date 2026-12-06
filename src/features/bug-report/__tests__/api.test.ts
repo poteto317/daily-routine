@@ -3,6 +3,10 @@ import * as functions from "firebase/functions";
 import * as firebaseLib from "@/lib/firebase";
 import { submitBugReport } from "../api";
 import { BUG_REPORTS_COLLECTION } from "../constants";
+import {
+  restoreImagesEnabledEnv,
+  setImagesEnabledEnv,
+} from "./imagesEnabledEnv.testUtils";
 
 jest.mock("firebase/firestore", () => ({
   collection: jest.fn(),
@@ -23,6 +27,10 @@ jest.mock("@/lib/firebase", () => ({
   getAuthInstance: jest.fn(),
   getOrCreateUser: jest.fn(),
 }));
+
+afterEach(() => {
+  restoreImagesEnabledEnv();
+});
 
 describe("submitBugReport", () => {
   const docRef = { id: "report-123" };
@@ -112,42 +120,72 @@ describe("submitBugReport", () => {
     );
   });
 
-  it("画像をサーバーに送り、サーバーで確定した報告 ID を返す", async () => {
-    const file = new File([new Uint8Array([137, 80, 78, 71])], "shot.png", {
-      type: "image/png",
+  describe("画像添付が有効なとき", () => {
+    beforeEach(() => {
+      setImagesEnabledEnv("true");
     });
 
-    await expect(
-      submitBugReport({ description: "  画像つき報告  " }, [file]),
-    ).resolves.toBe("server-report");
+    it("画像をサーバーに送り、サーバーで確定した報告 ID を返す", async () => {
+      const file = new File([new Uint8Array([137, 80, 78, 71])], "shot.png", {
+        type: "image/png",
+      });
 
-    expect(functions.getFunctions).toHaveBeenCalledWith(
-      "firebase-app",
-      "asia-northeast1",
-    );
-    expect(functions.httpsCallable).toHaveBeenCalledWith(
-      "functions-instance",
-      "submitBugReportWithImages",
-      { timeout: 180_000 },
-    );
-    expect(mockCallable).toHaveBeenCalledWith({
-      description: "画像つき報告",
-      title: "",
-      stepsToReproduce: "",
-      meta: expect.any(Object),
-      images: [{ contentType: "image/png", base64: "iVBORw==" }],
+      await expect(
+        submitBugReport({ description: "  画像つき報告  " }, [file]),
+      ).resolves.toBe("server-report");
+
+      expect(functions.getFunctions).toHaveBeenCalledWith(
+        "firebase-app",
+        "asia-northeast1",
+      );
+      expect(functions.httpsCallable).toHaveBeenCalledWith(
+        "functions-instance",
+        "submitBugReportWithImages",
+        { timeout: 180_000 },
+      );
+      expect(mockCallable).toHaveBeenCalledWith({
+        description: "画像つき報告",
+        title: "",
+        stepsToReproduce: "",
+        meta: expect.any(Object),
+        images: [{ contentType: "image/png", base64: "iVBORw==" }],
+      });
+      expect(firestore.setDoc).not.toHaveBeenCalled();
     });
-    expect(firestore.setDoc).not.toHaveBeenCalled();
+
+    it("枠が不足した場合はエラーを伝播し、本文だけでは送信しない", async () => {
+      const file = new File(["image"], "shot.png", { type: "image/png" });
+      const error = { code: "functions/resource-exhausted" };
+      mockCallable.mockRejectedValueOnce(error);
+
+      await expect(
+        submitBugReport({ description: "本文" }, [file]),
+      ).rejects.toBe(error);
+      expect(firestore.setDoc).not.toHaveBeenCalled();
+    });
   });
 
-  it("枠が不足した場合はエラーを伝播し、本文だけでは送信しない", async () => {
-    const file = new File(["image"], "shot.png", { type: "image/png" });
-    const error = { code: "functions/resource-exhausted" };
-    mockCallable.mockRejectedValueOnce(error);
+  describe("画像添付が無効なとき", () => {
+    beforeEach(() => {
+      setImagesEnabledEnv(undefined);
+    });
 
-    await expect(submitBugReport({ description: "本文" }, [file])).rejects.toBe(
-      error,
-    );
-    expect(firestore.setDoc).not.toHaveBeenCalled();
+    it("画像があれば、ユーザーの取得・callable・Firestore への書き込みをせずに例外を投げる", async () => {
+      const image = new File([new Uint8Array(8)], "a.png", {
+        type: "image/png",
+      });
+      await expect(
+        submitBugReport({ description: "内容", stepsToReproduce: "" }, [image]),
+      ).rejects.toThrow("bug report images are disabled");
+      expect(firebaseLib.getOrCreateUser).not.toHaveBeenCalled();
+      expect(functions.httpsCallable).not.toHaveBeenCalled();
+      expect(firestore.setDoc).not.toHaveBeenCalled();
+    });
+
+    it("画像が空の配列なら、callable を使わずに Firestore に保存する", async () => {
+      await submitBugReport({ description: "内容", stepsToReproduce: "" }, []);
+      expect(firestore.setDoc).toHaveBeenCalledTimes(1);
+      expect(functions.httpsCallable).not.toHaveBeenCalled();
+    });
   });
 });
