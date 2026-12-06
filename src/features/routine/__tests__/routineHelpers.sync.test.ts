@@ -491,9 +491,11 @@ describe("所有者不一致の後の再登録", () => {
       expect(mockGetFCMToken).toHaveBeenCalledTimes(tokenCalls);
       expect(mockDeleteFCMToken).toHaveBeenCalledTimes(1);
 
-      mockGetFCMToken.mockResolvedValueOnce("next-device");
-      mockFetch.mockImplementationOnce(async () => succeeded());
+      // 1 回目が途中で止まって使われずに残った値を捨て、次の同期だけの前提にする
+      mockGetFCMToken.mockReset().mockResolvedValue("next-device");
+      mockFetch.mockReset().mockImplementation(async () => succeeded());
       await expect(sync()).resolves.toBe(true);
+      expect(sentToken(0)).toBe("next-device");
     },
   );
 
