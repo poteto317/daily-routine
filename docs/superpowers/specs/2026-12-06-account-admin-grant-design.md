@@ -19,6 +19,7 @@
 
 - **`it.each` で付与と剥奪をまとめる。** 確かめる中身（`set` か `delete` か、値）が違い、表にすると読みにくい。付与の 2 件を `describe` にまとめて足すだけにする。
 - **既存の剥奪のテストを強める。** このカードの範囲（付与の行の未実行）の外なので扱わない。剥奪のテストは `delete` の呼び出しと `commit` の回数しか見ないので、剥奪の枝で `set` も呼ぶ、`update` に `isAdmin: false` を混ぜる、batch を分ける、といった誤りは落ちない。付与と守りの強さをそろえるのは別のカードの候補にする。
+- **作成・削除・剥奪・表示名だけの更新でも、`commit` の失敗が呼び出し元へ伝わることを確かめる。** どれも main からある同じ穴だが、このカードは付与の経路だけを扱う。別のカードの候補にする。
 - **ルールのエミュレータのテスト（`tools/firestore/account-admin.rules.test.mjs`）に、更新の batch（`accounts` の update と付与の set を一緒に commit する）が通ることを足す。** 今のルールのテストは、付与の単独の書き込み・作成の batch・削除の batch は通しているが、更新の batch は通していない。カードの完了条件は `accountServiceMutations.ts:51` の実行で、ルールのテストまでは求めていない。また、ルールのテストは `npm run verify` に入っておらず、`docs/01-getting-started/SETUP_CHECKLIST.md` で手で流すものになっている。範囲が広がるので、別のカードの候補にする。
 
 ## 確かめるケース
@@ -35,6 +36,7 @@
    - `batch.set` が `accountAdminGrants/u1` に `{}` で 1 回だけ呼ばれる。
    - `batch.delete` は呼ばれない。
    - `writeBatch` と `commit` はそれぞれ 1 回で、`update` と `set` は `commit` より前（同じ batch で 1 回だけ commit する）。
+3. `commit` が失敗する（`mockBatch.commit.mockRejectedValueOnce(failure)`）とき、`updateAccountRecord("u1", { isAdmin: true })` が同じ失敗のオブジェクトで reject する（`rejects.toBe`）。呼び出し側（管理画面の更新の操作）は reject されたときだけ失敗を表示するので、commit を待たない誤りがあると、付与がルールで拒まれても成功したように見える（L-001）。PR レビューで足した。
 
 ## テスト
 
@@ -48,6 +50,7 @@
   - 付与を別の `writeBatch(...)` で書き込み、`commit` する → ケース 1・2（`writeBatch`・`commit` の回数）
   - 付与の `batch.set` を `await batch.commit()` の後へ動かす → ケース 1・2（呼ぶ順）
   - `batch.update(getAccountDocRef(uid), { isAdmin: true })` を別の行で足す → ケース 1・2（`update` の回数）
+  - `await batch.commit()` を `void batch.commit()` にする → ケース 3（未処理の reject `Error: permission-denied` でファイル全体が落ちる）
   - `batch.update` を `await batch.commit()` の後へ動かす → ケース 1・2（`update` が `commit` より前であることの確認だけが捕まえる）
 - 完了条件の確認: `TZ=Asia/Tokyo npx jest src/features/account-admin/__tests__/accountService.mutations.test.ts --coverage --collectCoverageFrom=src/features/account-admin/accountServiceMutations.ts` で、51 行目が Uncovered Line に出ないことを確かめる。
 - 全体の検証: `npm run verify`。
