@@ -1,4 +1,7 @@
 import { renderHook } from "@testing-library/react";
+import type { RoutineMutation } from "../routineMutationCoordinator";
+import type { RoutineBatchCreateInput } from "../routineStateModel";
+import { makeRoutine } from "./routineGroup.test-utils";
 
 jest.mock("../useRoutineCrudMutations", () => ({
   useRoutineCrudMutations: jest.fn(),
@@ -60,5 +63,77 @@ describe("useRoutineCrudMutationActions", () => {
     expect(saveAndSync).toHaveBeenCalledWith(updated);
     // routinesRef.current が即座に更新されること
     expect(routinesRef.current).toBe(updated);
+  });
+});
+
+describe("useRoutineCrudMutations", () => {
+  const { useRoutineCrudMutations: useActualRoutineCrudMutations } =
+    jest.requireActual<typeof import("../useRoutineCrudMutations")>(
+      "../useRoutineCrudMutations",
+    );
+
+  const addedRoutine: RoutineBatchCreateInput = {
+    title: "ストレッチ",
+    startTime: "09:30",
+    duration: 15,
+    category: "health",
+    daysOfWeek: [2, 4],
+    isCompleted: false,
+  };
+
+  const renderMutations = () => {
+    const runAndSync = jest.fn<void, [RoutineMutation]>();
+    const { result } = renderHook(() =>
+      useActualRoutineCrudMutations(runAndSync),
+    );
+    return { actions: result.current, runAndSync };
+  };
+
+  it("一括追加を同期処理へ渡し、既存と曜日ごとの新規ルーティンを返す", () => {
+    const existing = makeRoutine({ id: "existing" });
+    const { actions, runAndSync } = renderMutations();
+
+    actions.addRoutines([addedRoutine]);
+
+    expect(runAndSync).toHaveBeenCalledTimes(1);
+    const updated = runAndSync.mock.calls[0][0]([existing]);
+    expect(updated).toMatchObject([
+      existing,
+      { title: "ストレッチ", daysOfWeek: [2] },
+      { title: "ストレッチ", daysOfWeek: [4] },
+    ]);
+    expect(updated[0]).toBe(existing);
+  });
+
+  it("グループ削除を同期処理へ渡し、指定グループの全要素を除く", () => {
+    const first = makeRoutine({ id: "r1", groupId: "target" });
+    const second = makeRoutine({
+      id: "r2",
+      groupId: "target",
+      daysOfWeek: [2],
+    });
+    const kept = makeRoutine({ id: "r3", groupId: "other" });
+    const { actions, runAndSync } = renderMutations();
+
+    actions.deleteRoutineGroup("target");
+
+    expect(runAndSync).toHaveBeenCalledTimes(1);
+    expect(runAndSync.mock.calls[0][0]([first, kept, second])).toStrictEqual([
+      kept,
+    ]);
+  });
+
+  it("曜日差し替えを同期処理へ渡し、指定曜日のルーティンを入れ替える", () => {
+    const removed = makeRoutine({ id: "r1", daysOfWeek: [2] });
+    const kept = makeRoutine({ id: "r2", daysOfWeek: [4] });
+    const replacement = { ...addedRoutine, title: "ヨガ", daysOfWeek: [5] };
+    const { actions, runAndSync } = renderMutations();
+
+    actions.replaceRoutinesForDays([2], [replacement]);
+
+    expect(runAndSync).toHaveBeenCalledTimes(1);
+    const updated = runAndSync.mock.calls[0][0]([removed, kept]);
+    expect(updated).toMatchObject([kept, { title: "ヨガ", daysOfWeek: [5] }]);
+    expect(updated[0]).toBe(kept);
   });
 });
