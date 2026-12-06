@@ -21,6 +21,16 @@ const mockHasNotificationPermission =
     typeof hasNotificationPermission
   >;
 
+const ownerMismatch = () => ({
+  ok: false,
+  status: 403,
+  json: async () => ({ code: "subscription-owner-mismatch" }),
+});
+const succeeded = () => ({
+  ok: true,
+  json: async () => ({ success: true }),
+});
+
 describe("routine helpers sync", () => {
   const originalFetch = global.fetch;
 
@@ -283,4 +293,235 @@ describe("syncRoutinesToFirebase の失敗経路と応答の検証", () => {
       ).resolves.toBe(false);
     },
   );
+});
+
+describe("所有者不一致の後の再登録", () => {
+  const originalFetch = global.fetch;
+  const mockDeleteFCMToken = jest.mocked(deleteFCMToken);
+  let mockFetch: jest.Mock;
+
+  const switchSession = (uid: string) => {
+    mockAuth.currentUser = makeAuthUser(uid);
+    setCurrentUserId(uid);
+  };
+  const sync = () => syncRoutinesToFirebase([baseRoutine], "https://test.com");
+  const sentToken = (index: number) =>
+    JSON.parse(mockFetch.mock.calls[index][1].body).token;
+  // isCurrentOwner は Firebase のセッション（同じオブジェクトか）とアプリの UID の両方を見るので、片方だけ変わる場合も確かめる
+  const sessionChanges: [string, () => void][] = [
+    ["別の利用者", () => switchSession("new-owner")],
+    ["同じ UID の別のセッション", () => switchSession("routine-owner")],
+    ["アプリの UID だけ", () => setCurrentUserId("new-owner")],
+  ];
+
+  beforeEach(() => {
+    setupRoutineHelpersDefaults();
+    mockHasNotificationPermission.mockReturnValue(true);
+    // clearAllMocks は Once で積んだ値を残すので、前のテストの使い残しを捨てる
+    mockGetFCMToken.mockReset();
+    mockGetFCMToken.mockResolvedValue("old-device");
+    mockDeleteFCMToken.mockReset();
+    mockDeleteFCMToken.mockResolvedValue(true);
+    mockFetch = jest.fn().mockImplementation(async () => ownerMismatch());
+    global.fetch = mockFetch;
+  });
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+  });
+
+  it.each(sessionChanges)(
+    "食い違いの応答を待つ間に利用者が変わったら取り直さない（%s）",
+    async (_label, changeSession) => {
+      mockFetch.mockImplementationOnce(async () => {
+        changeSession();
+        return ownerMismatch();
+      });
+
+      await expect(sync()).resolves.toBe(false);
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+      expect(mockGetFCMToken).toHaveBeenCalledTimes(1);
+      expect(mockDeleteFCMToken).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(sessionChanges)(
+    "トークンの取り直しを待つ間に利用者が変わったら削除も再送もしない（%s）",
+    async (_label, changeSession) => {
+      mockGetFCMToken
+        .mockResolvedValueOnce("old-device")
+        .mockImplementationOnce(async () => {
+          changeSession();
+          return "old-device";
+        });
+
+      await expect(sync()).resolves.toBe(false);
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+      expect(mockGetFCMToken).toHaveBeenCalledTimes(2);
+      expect(mockDeleteFCMToken).not.toHaveBeenCalled();
+    },
+  );
+
+  it("端末登録の削除に失敗したら再送しない", async () => {
+    mockGetFCMToken
+      .mockResolvedValueOnce("old-device")
+      .mockResolvedValueOnce("old-device")
+      .mockResolvedValueOnce("new-device");
+    mockFetch
+      .mockImplementationOnce(async () => ownerMismatch())
+      .mockImplementationOnce(async () => succeeded());
+    mockDeleteFCMToken.mockResolvedValueOnce(false);
+
+    await expect(sync()).resolves.toBe(false);
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    expect(mockGetFCMToken).toHaveBeenCalledTimes(2);
+    expect(mockDeleteFCMToken).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(sessionChanges)(
+    "端末登録の削除を待つ間に利用者が変わったら取り直さない（%s）",
+    async (_label, changeSession) => {
+      mockDeleteFCMToken.mockImplementationOnce(async () => {
+        changeSession();
+        return true;
+      });
+
+      await expect(sync()).resolves.toBe(false);
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+      expect(mockGetFCMToken).toHaveBeenCalledTimes(2);
+      expect(mockDeleteFCMToken).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it.each([
+    // getFCMToken の型は string だが、実装が null を返す場合の !replacement の守りを通す
+    ["空", null as unknown as string],
+    ["元と同じ", "old-device"],
+  ])(
+    "削除の後に取り直したトークンが%sなら再送しない",
+    async (_label, token) => {
+      mockGetFCMToken
+        .mockResolvedValueOnce("old-device")
+        .mockResolvedValueOnce("old-device")
+        .mockResolvedValueOnce(token);
+
+      await expect(sync()).resolves.toBe(false);
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+      expect(mockGetFCMToken).toHaveBeenCalledTimes(3);
+      expect(mockDeleteFCMToken).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it.each(sessionChanges)(
+    "削除の後の取り直しを待つ間に利用者が変わったら再送しない（%s）",
+    async (_label, changeSession) => {
+      mockGetFCMToken
+        .mockResolvedValueOnce("old-device")
+        .mockResolvedValueOnce("old-device")
+        .mockImplementationOnce(async () => {
+          changeSession();
+          return "new-device";
+        });
+      mockFetch
+        .mockImplementationOnce(async () => ownerMismatch())
+        .mockImplementationOnce(async () => succeeded());
+
+      await expect(sync()).resolves.toBe(false);
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+      expect(mockGetFCMToken).toHaveBeenCalledTimes(3);
+      expect(mockDeleteFCMToken).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it("取り直したトークンが元と違えば削除せずに送り直す", async () => {
+    mockGetFCMToken
+      .mockResolvedValueOnce("old-device")
+      .mockResolvedValueOnce("new-device");
+    mockFetch
+      .mockImplementationOnce(async () => ownerMismatch())
+      .mockImplementationOnce(async () => succeeded());
+
+    await expect(sync()).resolves.toBe(true);
+    expect(mockDeleteFCMToken).not.toHaveBeenCalled();
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+    // 送り直しは、トークンだけを替えて、同じ宛先・認証・ルーティンで送る
+    const [firstUrl, firstInit] = mockFetch.mock.calls[0];
+    const [retryUrl, retryInit] = mockFetch.mock.calls[1];
+    expect(retryUrl).toBe(firstUrl);
+    expect(retryInit.headers).toEqual(firstInit.headers);
+    expect(JSON.parse(retryInit.body)).toEqual({
+      ...JSON.parse(firstInit.body),
+      token: "new-device",
+    });
+  });
+
+  it("送り直しも食い違いなら成功にせず、3 回目は送らない", async () => {
+    mockGetFCMToken
+      .mockResolvedValueOnce("old-device")
+      .mockResolvedValueOnce("old-device")
+      .mockResolvedValueOnce("new-device");
+
+    await expect(sync()).resolves.toBe(false);
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+    expect(sentToken(1)).toBe("new-device");
+    expect(mockDeleteFCMToken).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("同期の宛先の例外と送信の順序", () => {
+  const originalFetch = global.fetch;
+  let mockFetch: jest.Mock;
+
+  beforeEach(() => {
+    setupRoutineHelpersDefaults();
+    mockHasNotificationPermission.mockReturnValue(true);
+    // clearAllMocks は Once で積んだ値を残すので、前のテストの使い残しを捨てる
+    mockGetFCMToken.mockReset();
+    mockGetFCMToken.mockResolvedValue("device");
+    mockFetch = jest.fn().mockImplementation(async () => succeeded());
+    global.fetch = mockFetch;
+  });
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+  });
+
+  it("宛先の URL が読めなければ例外を投げずに false を返す", async () => {
+    await expect(
+      syncRoutinesToFirebase([baseRoutine], "not a url"),
+    ).resolves.toBe(false);
+    expect(mockGetFCMToken).not.toHaveBeenCalled();
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  it("続けて呼んだ同期は前の送信が終わってから呼んだ順に送る", async () => {
+    let completeFirst: () => void = () => undefined;
+    mockFetch.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          completeFirst = () => resolve(succeeded());
+        }),
+    );
+    const secondRoutine = { ...baseRoutine, id: "2" };
+
+    const first = syncRoutinesToFirebase([baseRoutine], "https://test.com");
+    const second = syncRoutinesToFirebase([secondRoutine], "https://test.com");
+    try {
+      // 2 回目の送信は getFCMToken・getIdToken の待ちの後なので、待ちを流してから数える
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+      expect(mockGetFCMToken).toHaveBeenCalledTimes(1);
+    } finally {
+      // 途中で落ちても 1 回目を終え、モジュールの syncQueue が後ろのテストを止めないようにする
+      completeFirst();
+    }
+
+    await expect(first).resolves.toBe(true);
+    await expect(second).resolves.toBe(true);
+    expect(
+      mockFetch.mock.calls.map(
+        ([, init]) => JSON.parse(init.body).routines[0].id,
+      ),
+    ).toEqual([baseRoutine.id, secondRoutine.id]);
+  });
 });
