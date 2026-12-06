@@ -155,3 +155,103 @@ describe("todoCategoryOperations", () => {
     ).toThrow(expect.objectContaining({ status: 404 }));
   });
 });
+
+describe("todoCategoryOperations（複数要素の配列）", () => {
+  // id・name・createdAt・color のどの昇順・降順とも配列の順が一致しないようにしている（並べ替えて返す誤りを結果に出すため）
+  const a = {
+    id: "todo-category-3",
+    name: "買い物",
+    color: "bg-red-50" as const,
+    createdAt: "2026-01-02T00:00:00.000Z",
+  };
+  const b = {
+    id: "todo-category-1",
+    name: "仕事",
+    color: "bg-yellow-50" as const,
+    createdAt: "2026-01-03T00:00:00.000Z",
+  };
+  const c = {
+    id: "todo-category-2",
+    name: "趣味",
+    color: "bg-orange-50" as const,
+    createdAt: "2026-01-01T00:00:00.000Z",
+  };
+  /** テストごとに新しい配列を作る（入力の書き換えを、ほかのテストへ漏らさない） */
+  const threeItems = () => [{ ...a }, { ...b }, { ...c }];
+
+  it("update は対象だけを変え、ほかの要素の値と順序はそのまま", () => {
+    const outcome = todoCategoryOperations.update(
+      context({
+        data: { todoCategories: threeItems() },
+        id: b.id,
+        body: { name: "家事" },
+      }),
+    );
+
+    const updated = { ...b, name: "家事" };
+    expect(outcome).toEqual({
+      status: 200,
+      body: { category: updated },
+      changes: { todoCategories: [a, updated, c] },
+    });
+  });
+
+  it("update で color: null にすると、対象の色だけが消え、ほかの要素の色は残る", () => {
+    const outcome = todoCategoryOperations.update(
+      context({
+        data: { todoCategories: threeItems() },
+        id: b.id,
+        body: { color: null },
+      }),
+    );
+
+    // 未使用の変数を作らないよう、color 以外のキーを明示して組み立てる（lint の no-unused-vars）
+    const withoutColor = { id: b.id, name: b.name, createdAt: b.createdAt };
+    // color: undefined が残る誤りも区別するため、toStrictEqual で比べる
+    expect(outcome.changes).toStrictEqual({
+      todoCategories: [a, withoutColor, c],
+    });
+  });
+
+  it("remove は対象だけを消し、残りの順序はそのまま", () => {
+    const outcome = todoCategoryOperations.remove(
+      context({ data: { todoCategories: threeItems() }, id: b.id }),
+    );
+
+    expect(outcome).toEqual({
+      status: 200,
+      body: { deleted: b.id },
+      changes: { todoCategories: [a, c] },
+    });
+  });
+
+  it.each([
+    // 値の上書き（name）とキーの削除（color: null）の両方の経路で、元の要素を書き換えないことを確かめる
+    [
+      "update",
+      (items: ReturnType<typeof threeItems>) =>
+        todoCategoryOperations.update(
+          context({
+            data: { todoCategories: items },
+            id: b.id,
+            body: { name: "家事", color: null },
+          }),
+        ),
+    ],
+    [
+      "remove",
+      (items: ReturnType<typeof threeItems>) =>
+        todoCategoryOperations.remove(
+          context({ data: { todoCategories: items }, id: b.id }),
+        ),
+    ],
+  ])("%s は渡した配列とその要素を書き換えない", (_name, run) => {
+    const items = threeItems();
+    // 渡す配列と同じ参照と比べると自己比較になるので、呼ぶ前の複製と比べる
+    const before = structuredClone(items);
+
+    run(items);
+
+    expect(items).toEqual(before);
+  });
+});
