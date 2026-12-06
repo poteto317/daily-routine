@@ -39,19 +39,23 @@ export const hasNoTestableCode = (source: string): boolean => {
   );
 };
 
-/** dir の下の `.ts` を、`__tests__` を除いて、rootDir からの `/` 区切りの相対パスで返す */
-export const listSourceFiles = (rootDir: string, dir: string): string[] =>
+/**
+ * dir の下のファイルを、拡張子を問わず、`__tests__` を除いて、rootDir からの `/` 区切りの相対パスで返す。
+ * `__tests__` は rootDir からの相対パスで見る（rootDir より上のディレクトリの名前に左右されない）
+ */
+export const listFilesOutsideTests = (rootDir: string, dir: string): string[] =>
   readdirSync(join(rootDir, dir), { withFileTypes: true, recursive: true })
-    .filter(
-      (entry) =>
-        entry.isFile() &&
-        entry.name.endsWith(".ts") &&
-        !entry.name.endsWith(".d.ts") &&
-        !join(entry.parentPath, entry.name).split(sep).includes("__tests__"),
-    )
+    .filter((entry) => entry.isFile())
     .map((entry) =>
       relative(rootDir, join(entry.parentPath, entry.name))
         .split(sep)
         .join("/"),
     )
+    .filter((file) => !file.split("/").includes("__tests__"))
     .sort();
+
+/** dir の下の `.ts`（`.d.ts` を除く）を、`__tests__` を除いて、rootDir からの `/` 区切りの相対パスで返す */
+export const listSourceFiles = (rootDir: string, dir: string): string[] =>
+  listFilesOutsideTests(rootDir, dir).filter(
+    (file) => file.endsWith(".ts") && !file.endsWith(".d.ts"),
+  );

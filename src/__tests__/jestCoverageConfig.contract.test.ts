@@ -1,14 +1,15 @@
 /**
  * @jest-environment node
  */
-import { readdirSync, readFileSync } from "node:fs";
-import { join, sep } from "node:path";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { globsToMatcher } from "jest-util";
 import config, {
   FUNCTIONS_FILES_WITHOUT_TESTABLE_CODE,
 } from "../../jest.config";
 import {
   hasNoTestableCode,
+  listFilesOutsideTests,
   listSourceFiles,
 } from "./jestCoverageConfig.helpers";
 
@@ -45,13 +46,9 @@ describe("jest.config.ts のカバレッジの集計対象（firebase-functions/
   // .mts・.cts・.js・.tsx は集計の glob と列挙の両方から抜け、.d.ts は列挙から抜けるのに集計に入る。
   // どちらも契約のケースで確かめられなくなるので、置いたら collectCoverageFrom と列挙を合わせて見直す
   it("前提: __tests__ の外に .ts 以外のソース（.mts・.cts・.js・.tsx）と .d.ts が無い", () => {
-    const others = readdirSync(join(ROOT_DIR, FUNCTIONS_SRC), {
-      recursive: true,
-      encoding: "utf-8",
-    })
-      .map((file) => file.split(sep).join("/"))
-      .filter((file) => !file.split("/").includes("__tests__"))
-      .filter((file) => /\.(mts|cts|d\.ts|js|tsx)$/.test(file));
+    const others = listFilesOutsideTests(ROOT_DIR, FUNCTIONS_SRC).filter(
+      (file) => /\.(mts|cts|d\.ts|js|tsx)$/.test(file),
+    );
     expect(others).toEqual([]);
   });
 
