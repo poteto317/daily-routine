@@ -43,6 +43,10 @@ npm run test:ci
 npm run test:watch
 ```
 
+**カバレッジの集計対象**
+
+`npm run test:ci` のカバレッジは、`src`（`src/app` などを除く）と `firebase-functions/src`（`__tests__` を除く）を集計します。`firebase-functions/src` のうち、型の宣言とほかのモジュールの再エクスポートだけのファイルは、テストで確かめる処理を持たないのに、読み込まれないと 0% と数えられるため、`jest.config.ts` の `FUNCTIONS_FILES_WITHOUT_TESTABLE_CODE` で外しています。型の宣言・再エクスポートだけのファイルを足したとき、一覧のファイルに処理を足したとき、一覧のファイルを消した・名前を変えたときは、`src/__tests__/jestCoverageConfig.contract.test.ts` が落ちるので、一覧を直してください。`firebase-functions/src` に `.ts` 以外のソース（`.mts` など）や `.d.ts` を置いたときも落ちます。そのときは一覧ではなく、`collectCoverageFrom` と契約テストの列挙を合わせて見直してください。この規則は今は `firebase-functions/src` だけにあり、`src` 側の型だけのファイルは集計に残っています。
+
 **git worktree（`.worktrees/` 配下）で実行する場合の注意**
 
 `jest.config.ts` の `testPathIgnorePatterns` は、メインの作業ツリーから worktree 内のテストを重複して拾わないように `/.worktrees/` を除外しています。このため worktree の中で `npm test` を実行すると、テストが 1 件も見つかりません。worktree の中では次のように除外パターンを上書きして実行してください。
