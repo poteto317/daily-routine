@@ -156,6 +156,8 @@ describe("todoCategoryOperations", () => {
   });
 });
 
+// createSimpleCollection（operations/simpleCollection.ts）の update の map・remove の filter を守る代表のテスト
+// （4 つのコレクションで同じ実装なので、ここ 1 か所に置く）
 describe("todoCategoryOperations（複数要素の配列）", () => {
   // id・name・createdAt・color のどの昇順・降順とも配列の順が一致しないようにしている（並べ替えて返す誤りを結果に出すため）
   const a = {
