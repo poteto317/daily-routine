@@ -12,7 +12,7 @@
 
 ## ファイル
 
-- 変更: `src/features/account-admin/__tests__/accountService.mutations.test.ts`（`describe("更新での管理者権限の付与")` を足す。設計書のケース 1・2）
+- 変更: `src/features/account-admin/__tests__/accountService.mutations.test.ts`（`describe("更新での管理者権限の付与")` を足す。設計書のケース 1・2。PR レビューでケース 3 を足した）
 
 剥奪のテストと、ルールのエミュレータのテスト（`tools/firestore/account-admin.rules.test.mjs`）は触らない。設計書で別のカードの候補にしたので、結果の節に残す。
 
@@ -111,7 +111,7 @@ Expected: エラーなし。
 
 - [x] **Step 1: 変異の確認**
 
-`src/features/account-admin/accountServiceMutations.ts` を `impl42/orig/` に控え、控えた直後にファイル全体が PASS することを確かめる。設計書の「テスト」の変異 10 種を 1 つずつ入れる。それぞれ、変異が入ったことを `cmp` で控えと違うことで確かめ、ファイル全体の実行と、ケース 1・2 の `-t` の単独実行で、狙ったケースが落ち、失敗のメッセージが狙いどおり（書き込み先・値・回数・順）であることを確かめる。終わるたびに控えから書き戻し、`cmp` で一致とファイル全体の PASS を確かめる。git checkout・stash は使わない。
+`src/features/account-admin/accountServiceMutations.ts` を `impl42/orig/` に控え、控えた直後にファイル全体が PASS することを確かめる。設計書の「テスト」の変異 9 種（実装時点。10 種目の `void batch.commit()` はケース 3 とともに PR レビューで足した。「実装の後に変わった点」を参照）を 1 つずつ入れる。それぞれ、変異が入ったことを `cmp` で控えと違うことで確かめ、ファイル全体の実行と、ケース 1・2 の `-t` の単独実行で、狙ったケースが落ち、失敗のメッセージが狙いどおり（書き込み先・値・回数・順）であることを確かめる。終わるたびに控えから書き戻し、`cmp` で一致とファイル全体の PASS を確かめる。git checkout・stash は使わない。
 
 - [x] **Step 2: 全体の検証**
 
@@ -123,6 +123,8 @@ Expected: lint・型検査・Jest・本番ビルドがすべて通る。
 この節の下に「実装の結果」を足し、変異ごとの落ちたケースと失敗のメッセージ、カバレッジ、verify の件数を書く。設計書のケースや変異を変えた場合は、設計書も同じ差分で直す。
 
 ## 実装の結果
+
+（実装時点の記録。PR レビューの後はケース 3 を足して 11 件。）
 
 ### テスト（Task 1）
 
@@ -146,7 +148,7 @@ Expected: lint・型検査・Jest・本番ビルドがすべて通る。
 | 8   | `batch.update(getAccountDocRef(uid), { isAdmin: true })` を別の行で足す | 1・2         | `expect(mockBatch.update).toHaveBeenCalledTimes(1)`: Expected 1 / Received 2                                       |
 | 9   | `batch.update` を `await batch.commit()` の後へ動かす                   | 1・2         | `expect(mockBatch.update.mock.invocationCallOrder[0]).toBeLessThan(commitOrder)`: 例 Expected: < 6 / Received: 9   |
 
-設計書の変異と落ちるケースの記述どおりで、ケース・変異の変更はない。
+実装時点では設計書の記述どおりで、ケース・変異の変更はなかった（PR レビューで足したケース 3 と変異 10 は「実装の後に変わった点」を参照）。
 
 ### 全体の検証（Task 2 Step 2）
 
