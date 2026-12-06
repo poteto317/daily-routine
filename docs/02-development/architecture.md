@@ -23,7 +23,7 @@ graph TD
   subgraph Firebase ["Firebase クラウドバックエンド"]
     Auth["Firebase Authentication<br/>（匿名 / メール / モック）"]
     Firestore[("Cloud Firestore<br/>users/{uid} / syncSnapshots<br/>notificationSubscriptions<br/>apiKeys / bugReports<br/>accountAdminGrants")]
-    Functions["Cloud Functions (Node 24)<br/>agentApi / syncRoutines<br/>onBugReportCreated<br/>checkNotifications / cleanup<br/>画像受付・回収（Storage 有効時）"]
+    Functions["Cloud Functions (Node 24)<br/>agentApi / syncRoutines<br/>onBugReportCreated<br/>checkNotifications / cleanup<br/>画像受付・回収（今は未エクスポート）"]
   end
 
   subgraph External ["外部システム"]

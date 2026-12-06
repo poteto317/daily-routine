@@ -112,6 +112,8 @@ NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=
 NEXT_PUBLIC_FIREBASE_APP_ID=
 NEXT_PUBLIC_FIREBASE_VAPID_KEY=
 NEXT_PUBLIC_FUNCTIONS_URL=
+# 不具合報告の画像添付（画像系の Cloud Functions を再開したときだけ true）
+NEXT_PUBLIC_BUG_REPORT_IMAGES_ENABLED=
 ```
 
 最低限、次を有効化してください。
@@ -122,6 +124,7 @@ NEXT_PUBLIC_FUNCTIONS_URL=
 - Cloud Functions（通知同期・不具合報告・エージェント API を使う場合）
 
 手順のチェックリストは [docs/01-getting-started/SETUP_CHECKLIST.md](./docs/01-getting-started/SETUP_CHECKLIST.md)、同期の詳細は [docs/01-getting-started/SYNC_SETUP.md](./docs/01-getting-started/SYNC_SETUP.md) を参照してください。
+
 ## Firebase Service Worker の扱い
 
 - `public/firebase-messaging-sw.template.js` をリポジトリで管理します。

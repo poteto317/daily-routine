@@ -613,7 +613,7 @@ Firestoreを使用した複数端末間のデータ同期・バックアップ�
     - 報告・問い合わせの内容（必須、1〜2000文字）
     - タイトル（任意、最大100文字。UI省略時はAIが生成）
     - 再現手順（任意、最大2000文字）
-    - スクリーンショット画像（任意、PNG・JPEG・WebP・GIF、1枚5MiB以下、最大3枚、サムネイルプレビュー・個別削除対応）
+    - スクリーンショット画像（任意、画像添付を有効にした環境のみ（`NEXT_PUBLIC_BUG_REPORT_IMAGES_ENABLED=true`）、PNG・JPEG・WebP・GIF、1枚5MiB以下、最大3枚、サムネイルプレビュー・個別削除対応）
 - **環境情報の自動収集**
   - 端末情報・再現に必要なコンテキストを自動付与（個人情報は収集しない）
   - アプリバージョン (`appVersion`)
@@ -623,7 +623,7 @@ Firestoreを使用した複数端末間のデータ同期・バックアップ�
   - タイムゾーン (`timezone`)
   - クライアント時刻 (`createdAtClient`)
 - **スクラムかんばんへの自動起票**
-  - 画像付き報告は認証済みのサーバー関数が処理枠を確保し、Storage に保存してから Firestore に登録する
+  - 画像添付を有効にした環境では、画像付き報告は認証済みのサーバー関数が処理枠を確保し、Storage に保存してから Firestore に登録する
   - Firestore と Storage のルールはクライアントからの画像付き報告作成と直接アップロードを拒否し、サーバー関数が画像を検証する
   - Cloud Functions の Firestore トリガー（`onBugReportCreated`）が検知し、添付画像のサイズ・マジックナンバー検証および発行から 15 分で失効する読み取り専用の署名付き URL の発行を行った上で、スクラムかんばん API で Todo にアイテムを作成（本文の `## スクリーンショット` 節に画像のリンクを追加）
   - Issue のタイトルと本文は Claude（Anthropic API）で整形し、添付画像がある場合は画像も Claude に渡して状況把握に活用する（`ANTHROPIC_API_KEY` に `none` を登録すると整形しない）。画像つき整形が失敗した場合は画像なしで1回だけ再整形し、それも失敗した場合は従来の内容（報告文そのまま）で起票する
@@ -635,7 +635,7 @@ Firestoreを使用した複数端末間のデータ同期・バックアップ�
 
 - ファイル: `src/features/bug-report/`, `firebase-functions/src/bugReport/`（画像付き受付は `imageIntake/`）
 - 保存先: Firestore `bugReports/{reportId}`, Firebase Storage `bugReportManagedImages/{uid}/{reportId}/{index}.{ext}`
-- 画像付き報告の関数（既定の Storage バケットがあるときだけエクスポート）: `submitBugReportWithImages`（Callable）、`cleanupExpiredBugReportImages`（15 分ごと）、`cleanupLateBugReportImage`（Storage の確定イベント）
+- 画像付き報告の関数（今はエクスポートしていない。Web の画像添付は `NEXT_PUBLIC_BUG_REPORT_IMAGES_ENABLED=true` のときだけ表示。再開は [切り替え](../02-development/bug-report-secrets-config.md#切り替え)）: `submitBugReportWithImages`（Callable）、`cleanupExpiredBugReportImages`（15 分ごと）、`cleanupLateBugReportImage`（Storage の確定イベント）
 - 連携: スクラムかんばん API（Secret: `SCRUM_BOARD_CREDENTIALS`）、Anthropic Claude API で Issue を整形（Secret: `ANTHROPIC_API_KEY`。失敗時は従来の内容で起票）
 
 ---

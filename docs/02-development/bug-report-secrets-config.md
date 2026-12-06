@@ -44,6 +44,8 @@ BUG_REPORT_PROJECT_DAILY_LIMIT=50
 
 ## 添付画像の受付と回収
 
+今は画像系の関数をエクスポートしておらず、Web の画像添付は `NEXT_PUBLIC_BUG_REPORT_IMAGES_ENABLED` で無効にしています。再開するときは下の「切り替え」に従います。
+
 1 報告につき 3 枚、1 枚 5 MiB まで添付できます。画像付き報告は `submitBugReportWithImages` が本人の UID と画像の実サイズを確認し、Firestore の予約を確保してから保存します。本文のみの報告は Web クライアントが Firestore に作成します。
 
 予約中と保管中を合わせて、利用者ごとに 20 枚・50 MiB、プロジェクト全体で 1,000 枚・2 GiB まで受け付けます。提出されなかった画像は予約から 1 時間、提出済み画像は提出から 30 日が経過すると、回収対象になります。`cleanupExpiredBugReportImages` は 15 分ごとに最大 100 件の予約を処理するため、削除の完了時刻は回収状況によって変わります。全ファイルの削除または不存在を確認した予約から枠を返却します。エラー時は関数ログを確認してください。`cleanupLateBugReportImage` は、回収開始後などに Storage で確定した画像を世代を指定して削除します。
@@ -52,10 +54,13 @@ BUG_REPORT_PROJECT_DAILY_LIMIT=50
 
 ### 切り替え
 
+今は画像系の関数をエクスポートしておらず、画像添付はフラグで無効です。この節が再開の手順です。
+
 1. 対象環境の Firebase の既定 Storage バケットを有効にし、作成イベントの関数と同じ `asia-northeast1` を使用します。関数の実行サービスアカウントに、対象バケットで画像の作成・取得・メタデータの更新・削除に必要な権限を付与します。Eventarc が Storage イベントを配信できることを確認します。起票関数のサービスアカウントには、自身に対する `iam.serviceAccounts.signBlob` も必要です。対象バケットとオブジェクトが匿名で読み取れないことを、Firebase ルールとは別に Cloud Storage の IAM と ACL で確認します。 [Cloud Storage の V4 署名手順](https://docs.cloud.google.com/storage/docs/access-control/signing-urls-with-helpers)
-2. 起票先とこの文書の設定を確認し、旧・新の画像パスを読める `onBugReportCreated` と新規の受付・回収関数をデプロイします。
-3. 新しい Web クライアントを公開し、検証環境で画像付き報告を送信します。画像付きの報告が作成され、起票先で画像を参照できることを確認します。
-4. [セットアップチェックリスト](../01-getting-started/SETUP_CHECKLIST.md#アカウント管理者の棚卸しと初期設定)に従って対象環境を照合し、Firestore と Storage のルールを公開します。旧 Web クライアントの画像付き送信はここから失敗するため、更新版の利用を案内します。検証環境で、画像付き報告と本文のみの報告を確認します。
+2. `firebase-functions/src/index.ts` で画像系の 3 関数（`submitBugReportWithImages`・`cleanupExpiredBugReportImages`・`cleanupLateBugReportImage`）のエクスポートを戻します。
+3. 起票先とこの文書の設定を確認し、旧・新の画像パスを読める `onBugReportCreated` と新規の受付・回収関数をデプロイします。
+4. ビルド環境で `NEXT_PUBLIC_BUG_REPORT_IMAGES_ENABLED=true` にしてビルドし直し、新しい Web クライアントを公開し、検証環境で画像付き報告を送信します。画像付きの報告が作成され、起票先で画像を参照できることを確認します。`NEXT_PUBLIC_*` はビルド時に埋め込まれるため、公開済みのビルドの環境変数を変えるだけでは画像添付は有効になりません。
+5. [セットアップチェックリスト](../01-getting-started/SETUP_CHECKLIST.md#アカウント管理者の棚卸しと初期設定)に従って対象環境を照合し、Firestore と Storage のルールを公開します。旧 Web クライアントの画像付き送信はここから失敗するため、更新版の利用を案内します。検証環境で、画像付き報告と本文のみの報告を確認します。
 
 ### 既存の無期限リンクを失効させる
 

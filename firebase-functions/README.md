@@ -4,18 +4,18 @@
 
 ## 概要
 
-本ディレクトリの Cloud Functions は Node.js 24 環境で動作します。常にエクスポートするのは次の 5 関数です。既定の Storage バケット（`getApp().options.storageBucket`）があるときは、画像付き報告用の 3 関数もエクスポートします。バケットが無い環境ではその 3 つは `undefined` となり、既存関数だけをデプロイできます。
+本ディレクトリの Cloud Functions は Node.js 24 環境で動作します。常にエクスポートするのは次の 5 関数です。画像付き報告用の 3 関数（表の下の 3 行）は、Storage バケットを整備するまで `src/index.ts` からエクスポートしていません。Web の画像添付も `NEXT_PUBLIC_BUG_REPORT_IMAGES_ENABLED` で無効にしています（再開の手順は `docs/02-development/bug-report-secrets-config.md` の「切り替え」）。
 
-| 関数名                          | 種別           | トリガー / エンドポイント        | 主な役割                                          |
-| ------------------------------- | -------------- | -------------------------------- | ------------------------------------------------- |
-| `agentApi`                      | HTTPS          | （パス詳細は非公開）             | AI エージェント・外部ツール向け CRUD REST API     |
-| `onBugReportCreated`            | Firestore      | `bugReports/{reportId}` 作成時   | 報告・問い合わせをスクラムかんばんに自動起票      |
-| `syncRoutines`                  | HTTPS          | `/syncRoutines`                  | クライアントの通知用ルーティンデータ同期受付      |
-| `checkNotifications`            | スケジューラー | 毎分 (`every 1 minutes`)         | 通知時刻になったルーティンの FCM プッシュ通知配信 |
-| `cleanupNotifications`          | スケジューラー | 毎日 00:00 JST (`0 0 * * *`)     | 古い通知送信履歴のクリーンアップ                  |
-| `submitBugReportWithImages`     | Callable       | Storage バケットがあるとき       | 画像付き報告の検証・予約・保存・Firestore 登録    |
-| `cleanupExpiredBugReportImages` | スケジューラー | 15 分ごと（Storage 有効時）      | 期限切れの画像予約を最大 100 件回収               |
-| `cleanupLateBugReportImage`     | Storage        | オブジェクト確定時（同バケット） | 回収開始後に確定した画像を世代指定で削除          |
+| 関数名                          | 種別           | トリガー / エンドポイント                            | 主な役割                                          |
+| ------------------------------- | -------------- | ---------------------------------------------------- | ------------------------------------------------- |
+| `agentApi`                      | HTTPS          | （パス詳細は非公開）                                 | AI エージェント・外部ツール向け CRUD REST API     |
+| `onBugReportCreated`            | Firestore      | `bugReports/{reportId}` 作成時                       | 報告・問い合わせをスクラムかんばんに自動起票      |
+| `syncRoutines`                  | HTTPS          | `/syncRoutines`                                      | クライアントの通知用ルーティンデータ同期受付      |
+| `checkNotifications`            | スケジューラー | 毎分 (`every 1 minutes`)                             | 通知時刻になったルーティンの FCM プッシュ通知配信 |
+| `cleanupNotifications`          | スケジューラー | 毎日 00:00 JST (`0 0 * * *`)                         | 古い通知送信履歴のクリーンアップ                  |
+| `submitBugReportWithImages`     | Callable       | クライアントから呼び出し（今は未エクスポート）       | 画像付き報告の検証・予約・保存・Firestore 登録    |
+| `cleanupExpiredBugReportImages` | スケジューラー | 15 分ごと（今は未エクスポート）                      | 期限切れの画像予約を最大 100 件回収               |
+| `cleanupLateBugReportImage`     | Storage        | オブジェクト確定時（同バケット。今は未エクスポート） | 回収開始後に確定した画像を世代指定で削除          |
 
 ---
 
@@ -62,7 +62,7 @@ firebase-functions/
     │   ├── imageFormats.ts       # 許可画像形式とマジックナンバー判定
     │   ├── draftIssueWithClaude.ts # Claude による Issue の整形（画像入力対応）
     │   ├── createScrumBoardItem.ts  # スクラムかんばん API の呼び出し
-    │   └── imageIntake/          # 画像付き報告の受付・予約・回収（Storage 有効時の 3 関数）
+    │   └── imageIntake/          # 画像付き報告の受付・予約・回収（今は未エクスポートの 3 関数）
     │       ├── imageReportFunctions.ts # Callable / 定期回収 / 遅延削除の定義
     │       ├── imageReservations.ts    # 保存枠の予約と提出
     │       ├── imageCleanup.ts         # 期限切れ・遅延確定画像の回収
@@ -110,7 +110,7 @@ firebase-functions/
 
 ### 3. 画像付き報告 (`submitBugReportWithImages`, `cleanupExpiredBugReportImages`, `cleanupLateBugReportImage`)
 
-既定の Storage バケットがあるときだけエクスポートします。受付・保存枠・回収時刻の詳細は `docs/02-development/bug-report-secrets-config.md` を参照してください。
+今はエクスポートしていません（Storage バケットが未整備のため）。Web の画像添付も `NEXT_PUBLIC_BUG_REPORT_IMAGES_ENABLED` で無効にしています。再開するときは `docs/02-development/bug-report-secrets-config.md` の「切り替え」に従ってください。受付・保存枠・回収時刻の詳細は `docs/02-development/bug-report-secrets-config.md` を参照してください。
 
 - **`submitBugReportWithImages`**: ログイン済みの Callable。本人の UID と画像の実サイズを確認し、保存枠を予約してから `bugReportManagedImages/{uid}/{reportId}/` に保存し、Firestore に報告を登録する。
 - **`cleanupExpiredBugReportImages`**: 15 分ごとに、回収期限を過ぎた予約を最大 100 件処理する。未提出は予約から 1 時間、提出済みは提出から 30 日が経過すると回収対象になる。
