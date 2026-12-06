@@ -12,7 +12,7 @@
 
 ## ファイル
 
-- 変更: `firebase-functions/src/bugReport/__tests__/createScrumBoardItem.test.ts`（設計書のケース 1〜5。`it.each` 4 つと `it` 1 つで 14 件（実装時点。ローカルレビューで 1 件を足して 15 件））
+- 変更: `firebase-functions/src/bugReport/__tests__/createScrumBoardItem.test.ts`（設計書のケース 1〜5。`it.each` 4 つと `it` 1 つで 14 件（実装時点。ローカルレビューで 1 件、PR レビューで 5 件を足して 20 件））
 - 変更: `firebase-functions/src/bugReport/__tests__/claimBugReportProcessing.test.ts`（設計書のケース 6・7。`it.each` 2 つで 6 件（実装時点。ローカルレビューで 1 件を足して 7 件））
 
 本番のコード（`createScrumBoardItem.ts`・`claimBugReportProcessing.ts`）と偽の Firestore（`agentApi/__tests__/fakeFirestore.ts`）は変えない。
@@ -128,7 +128,7 @@ it.each([
 - [x] **Step 2: このファイルを実行する**
 
 Run: `TZ=Asia/Tokyo npx jest firebase-functions/src/bugReport/__tests__/createScrumBoardItem.test.ts`
-Expected: すべて PASS（既存の 5 件と足した 14 件の 19 件。実装時点。ローカルレビューの後は 20 件）。
+Expected: すべて PASS（既存の 5 件と足した 14 件の 19 件。実装時点。ローカルレビューの後は 20 件、PR レビューの後は 25 件）。
 
 ### Task 2: 処理枠の確保の前提の検証のテストを足す
 
@@ -202,11 +202,11 @@ Expected: エラーなし。`npm run typecheck` は `firebase-functions` を見�
 - [x] **Step 1: カバレッジ**
 
 Run: `TZ=Asia/Tokyo npx jest firebase-functions/src/bugReport/__tests__/createScrumBoardItem.test.ts firebase-functions/src/bugReport/__tests__/claimBugReportProcessing.test.ts --coverage --coverageReporters=json --coverageReporters=text --coverageDirectory=/private/tmp/claude-501/s/323146816349/scratchpad/impl44/cov --collectCoverageFrom='firebase-functions/src/bugReport/{createScrumBoardItem,claimBugReportProcessing}.ts'`
-Expected: 46 件 PASS（実装時点。ローカルレビューの後は 48 件）。2 つのファイルとも未実行の文は 0。`coverage-final.json` の `b` で 0 の分岐は、`claimBugReportProcessing.ts` 25 行目の `snapshot.data()?.count` の `?.` だけ。
+Expected: 46 件 PASS（実装時点。ローカルレビューの後は 48 件、PR レビューの後は 53 件）。2 つのファイルとも未実行の文は 0。`coverage-final.json` の `b` で 0 の分岐は、`claimBugReportProcessing.ts` 25 行目の `snapshot.data()?.count` の `?.` だけ。
 
 - [x] **Step 2: 変異**
 
-2 つの本番のファイルを `impl44/orig/` に控え、控えた直後に 2 つのテストのファイルが PASS することを確かめる。設計書の「テスト」の変異 15 種（実装時点。16・17 種目はローカルレビューで足した。「実装の後に変わった点」を参照）を 1 つずつ入れる。それぞれ、`cmp` で控えと違うことを確かめてから、2 つのテストのファイルの実行と、狙ったケースの `-t` の単独実行で、狙ったケース（と行）だけが落ち、失敗の理由が狙いどおり（文言の不一致・`fetch` の回数・`runTransaction` の呼び出し・例外にならない、など）であることを見る。変異ごとに `diff` で控えと比べ、変わったのが狙いの 1 行だけであることを確かめる。書き換えは行番号を指定して行う（例: 変異 6 は `sed -i '' '38s/<= 0/< 0/'`。`createScrumBoardItem.ts` には `<= 0` が 35・38・64・96 行目の 4 か所あり、行を指定しないとすべて書き換わる）。毎回控えから書き戻して `cmp` で一致を確かめる（L-175。`git checkout`・`git stash` は使わない）。15 種を終えて書き戻した後、2 つのテストのファイルが PASS することを確かめる。変異 9・14 は型検査では型エラーになる書き換えだが、jest は実行できるので確かめに差し支えない。
+2 つの本番のファイルを `impl44/orig/` に控え、控えた直後に 2 つのテストのファイルが PASS することを確かめる。設計書の「テスト」の変異 15 種（実装時点。16・17 種目はローカルレビューで、18〜20 種目は PR レビューで足した。「実装の後に変わった点」を参照）を 1 つずつ入れる。それぞれ、`cmp` で控えと違うことを確かめてから、2 つのテストのファイルの実行と、狙ったケースの `-t` の単独実行で、狙ったケース（と行）だけが落ち、失敗の理由が狙いどおり（文言の不一致・`fetch` の回数・`runTransaction` の呼び出し・例外にならない、など）であることを見る。変異ごとに `diff` で控えと比べ、変わったのが狙いの 1 行だけであることを確かめる。書き換えは行番号を指定して行う（例: 変異 6 は `sed -i '' '38s/<= 0/< 0/'`。`createScrumBoardItem.ts` には `<= 0` が 35・38・64・96 行目の 4 か所あり、行を指定しないとすべて書き換わる）。毎回控えから書き戻して `cmp` で一致を確かめる（L-175。`git checkout`・`git stash` は使わない）。15 種を終えて書き戻した後、2 つのテストのファイルが PASS することを確かめる。変異 9・14 は型検査では型エラーになる書き換えだが、jest は実行できるので確かめに差し支えない。
 
 - [x] **Step 3: 全体の検証**
 
