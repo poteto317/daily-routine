@@ -189,4 +189,47 @@ describe("claimBugReportProcessing", () => {
       expect(get(reportPath)).toEqual(report);
     },
   );
+
+  it.each([0, -1, 1.5, Number.MAX_SAFE_INTEGER + 1])(
+    "rejects project id %p before starting a transaction",
+    async (projectId) => {
+      const { db, get } = createFakeFirestore({ [reportPath]: report });
+      const runTransaction = jest.spyOn(db, "runTransaction");
+
+      await expect(
+        claimBugReportProcessing(db, { ...defaults, projectId }),
+      ).rejects.toThrow("Invalid SCRUM_BOARD_PROJECT_ID");
+
+      expect(runTransaction).not.toHaveBeenCalled();
+      expect(get(reportPath)).toEqual(report);
+      expect(
+        get(`bugReportProcessingBudgets/${projectId}_2026-11-22`),
+      ).toBeUndefined();
+    },
+  );
+
+  it.each([
+    ["missing", undefined],
+    ["empty", ""],
+    ["not a string", 123],
+  ])(
+    "rejects a report whose owner UID is %s without charging",
+    async (_, uid) => {
+      const { db, get } = createFakeFirestore({
+        [reportPath]: { ...report, uid },
+        [projectBudget]: { count: 2 },
+        [userBudget(report.uid)]: { count: 1 },
+        [userBudget("")]: { count: 1 },
+      });
+
+      await expect(claimBugReportProcessing(db, defaults)).rejects.toThrow(
+        "Missing bug report owner",
+      );
+
+      expect(get(reportPath)).toEqual({ ...report, uid });
+      expect(get(projectBudget)).toEqual({ count: 2 });
+      expect(get(userBudget(report.uid))).toEqual({ count: 1 });
+      expect(get(userBudget(""))).toEqual({ count: 1 });
+    },
+  );
 });
