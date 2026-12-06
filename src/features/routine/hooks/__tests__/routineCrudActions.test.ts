@@ -1,4 +1,5 @@
 import type { Routine } from "@/types/routine";
+import { CREATED_AT, FIXED_NOW, makeRoutine } from "./routineGroup.test-utils";
 
 jest.mock("../routineStateModel", () => ({
   buildUpdatedRoutine: jest.fn(
@@ -180,6 +181,49 @@ describe("routineCrudActions", () => {
     expect(updated.every((routine) => routine.weeklyGoal === undefined)).toBe(
       true,
     );
+  });
+
+  it("グループ未所属のルーティンに週間目標を設定しても他の未所属ルーティンは変わらない", () => {
+    const weeklyGoal = { targetPerWeek: 2, startedAt: FIXED_NOW };
+    const otherWeeklyGoal = { targetPerWeek: 1, startedAt: CREATED_AT };
+    const target = makeRoutine({ id: "r1" });
+    const other = makeRoutine({ id: "r2", weeklyGoal: otherWeeklyGoal });
+
+    const [updatedTarget, unchangedOther] = updateRoutineInState(
+      [target, other],
+      target.id,
+      { weeklyGoal },
+      FIXED_NOW,
+    );
+
+    expect(updatedTarget).toStrictEqual({
+      ...target,
+      weeklyGoal,
+      updatedAt: FIXED_NOW,
+    });
+    expect(unchangedOther).toBe(other);
+    expect(unchangedOther).toMatchObject({
+      weeklyGoal: { targetPerWeek: 1, startedAt: CREATED_AT },
+      updatedAt: CREATED_AT,
+    });
+  });
+
+  it("存在しない ID に週間目標を設定してもルーティン一覧は変わらない", () => {
+    const first = makeRoutine({ id: "r1" });
+    const second = makeRoutine({ id: "r2", title: "読書" });
+    const updated = updateRoutineInState(
+      [first, second],
+      "missing",
+      { weeklyGoal: { targetPerWeek: 2, startedAt: FIXED_NOW } },
+      FIXED_NOW,
+    );
+
+    expect(updated).toStrictEqual([
+      makeRoutine({ id: "r1" }),
+      makeRoutine({ id: "r2", title: "読書" }),
+    ]);
+    expect(updated[0]).toBe(first);
+    expect(updated[1]).toBe(second);
   });
 
   it("単体削除とグループ削除を行える", () => {
