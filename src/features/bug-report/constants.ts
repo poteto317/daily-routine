@@ -29,3 +29,13 @@ export type BugReportImageMimeType = keyof typeof BUG_REPORT_IMAGE_EXTENSIONS;
 export const BUG_REPORT_IMAGE_ACCEPT = Object.keys(
   BUG_REPORT_IMAGE_EXTENSIONS,
 ).join(",");
+
+/**
+ * 不具合報告の画像添付を使えるか。
+ * 画像系の Cloud Functions（submitBugReportWithImages など）は Storage を整備するまでエクスポートしていないため、
+ * 既定は無効。NEXT_PUBLIC_BUG_REPORT_IMAGES_ENABLED が "true" のときだけ有効にする。
+ * 再開の手順は docs/02-development/bug-report-secrets-config.md の「切り替え」。
+ * 呼ぶたびに読む（テストで切り替えられるように。ビルドでは値に置き換わる）。
+ */
+export const isBugReportImagesEnabled = (): boolean =>
+  process.env.NEXT_PUBLIC_BUG_REPORT_IMAGES_ENABLED === "true";
