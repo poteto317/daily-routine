@@ -1,3 +1,5 @@
+import { getSessionsByTemplateId } from "@/lib/storage";
+import type { WorkSession } from "@/types/routine";
 import {
   formatWorkSessionStatsSummary,
   formatWorkSessionTimeRange,
@@ -27,15 +29,29 @@ import {
   isSessionImprovement,
   isSessionNewRecord,
 } from "../page/sessionHistoryMeta";
+import { getWorkSessionHistory } from "../storageData";
 
-const mockGetSessionsByTemplateId = jest.fn();
-const mockGetTemplateStats = jest.fn();
-
-jest.mock("@/lib/storage", () => ({
-  getSessionsByTemplateId: (...args: unknown[]) =>
-    mockGetSessionsByTemplateId(...args),
-  getTemplateStats: (...args: unknown[]) => mockGetTemplateStats(...args),
+jest.mock("../storageData", () => ({
+  getWorkSessionHistory: jest.fn(),
 }));
+
+const olderSession: WorkSession = {
+  id: "older",
+  workTemplateId: "t1",
+  workName: "設計",
+  mood: "good",
+  startTime: "2026-02-12T09:00:00.000Z",
+  createdAt: "2026-02-12T09:00:00.000Z",
+  duration: 140,
+};
+
+const newerSession: WorkSession = {
+  ...olderSession,
+  id: "newer",
+  startTime: "2026-02-12T11:00:00.000Z",
+  createdAt: "2026-02-12T11:00:00.000Z",
+  duration: 130,
+};
 
 describe("work-tracker page helpers", () => {
   beforeEach(() => {
@@ -72,82 +88,74 @@ describe("work-tracker page helpers", () => {
     ]);
   });
 
-  it("セッション履歴メタを組み立てる", () => {
-    const session = {
-      id: "s2",
-      workTemplateId: "t1",
-      mood: "good",
-      duration: 90,
+  it("新しい順の履歴で同じテンプレートの直前の回と比較する", () => {
+    const otherTemplateSession: WorkSession = {
+      ...olderSession,
+      id: "other-template",
+      workTemplateId: "t2",
+      startTime: "2026-02-12T10:00:00.000Z",
+      createdAt: "2026-02-12T10:00:00.000Z",
+      duration: 120,
     };
-    mockGetTemplateStats.mockReturnValue({
-      count: 3,
-      bestDuration: 90,
-      averageDuration: 100,
+    jest.mocked(getWorkSessionHistory).mockReturnValue({
+      "2026-02-12": [olderSession, otherTemplateSession, newerSession],
     });
-    mockGetSessionsByTemplateId.mockReturnValue([
-      { id: "s1", duration: 120 },
-      { id: "s2", duration: 90 },
-    ]);
 
-    expect(getSessionHistoryMeta(session as never)).toEqual(
+    expect(getSessionsByTemplateId("t1")).toEqual([newerSession, olderSession]);
+    expect(getSessionHistoryMeta(newerSession)).toEqual(
       expect.objectContaining({
         moodOption: expect.objectContaining({ value: "good", emoji: "😊" }),
-        stats: expect.objectContaining({ count: 3, bestDuration: 90 }),
+        stats: expect.objectContaining({ count: 2, bestDuration: 130 }),
         isImprovement: true,
         isNewRecord: true,
       }),
     );
+    expect(getSessionHistoryMeta(olderSession).isImprovement).toBe(false);
   });
 
-  it("セッション履歴メタの補助関数を判定できる", () => {
-    const session = {
-      id: "s1",
-      mood: "tired",
-      duration: 150,
-    };
-
+  it("気分と新記録を判定する", () => {
     expect(findMoodOption("tired")).toEqual(
       expect.objectContaining({ emoji: "😮‍💨", label: "疲れた" }),
     );
     expect(
-      isSessionImprovement(
-        session as never,
-        [{ id: "s1", duration: 160 }] as never,
-      ),
+      isSessionNewRecord(newerSession, { count: 1, bestDuration: 130 }),
     ).toBe(false);
     expect(
-      isSessionImprovement(
-        { ...session, id: "s2" } as never,
-        [
-          { id: "s1", duration: 140 },
-          { id: "s2", duration: 150 },
-        ] as never,
-      ),
-    ).toBe(false);
-    expect(
-      isSessionImprovement(
-        { ...session, id: "s3", duration: 130 } as never,
-        [
-          { id: "s1", duration: 140 },
-          { id: "s3", duration: 130 },
-        ] as never,
+      isSessionNewRecord(
+        { ...newerSession, duration: undefined },
+        {
+          count: 2,
+          bestDuration: 0,
+        },
       ),
     ).toBe(true);
-    expect(
-      isSessionImprovement(
-        { ...session, id: "s3", duration: undefined } as never,
-        [{ id: "s1" }, { id: "s3", duration: undefined }] as never,
-      ),
-    ).toBe(true);
-    expect(
-      isSessionNewRecord(session as never, { count: 1, bestDuration: 150 }),
-    ).toBe(false);
-    expect(
-      isSessionNewRecord({ ...session, duration: undefined } as never, {
-        count: 2,
-        bestDuration: 0,
-      }),
-    ).toBe(true);
+  });
+
+  it.each([
+    [130, "あり", true],
+    [140, "なし", false],
+    [150, "なし", false],
+  ])("直前が140秒で今回は%d秒なら改善%s", (duration, _label, expected) => {
+    const session = { ...newerSession, duration };
+
+    expect(isSessionImprovement(session, [session, olderSession])).toBe(
+      expected,
+    );
+  });
+
+  it("今回が最も古い記録で、直前の記録がなければ改善なしと判定する", () => {
+    expect(isSessionImprovement(newerSession, [newerSession])).toBe(false);
+  });
+
+  it("今回の記録が履歴になければ、先頭の記録と比べずに改善なしと判定する", () => {
+    expect(isSessionImprovement(newerSession, [olderSession])).toBe(false);
+  });
+
+  it("所要時間が未設定の場合は既存の補完規則で比較する", () => {
+    const session = { ...newerSession, duration: undefined };
+    const previous = { ...olderSession, duration: undefined };
+
+    expect(isSessionImprovement(session, [session, previous])).toBe(true);
   });
 
   it("時間範囲を整形できる", () => {

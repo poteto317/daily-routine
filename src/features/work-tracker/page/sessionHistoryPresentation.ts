@@ -10,8 +10,8 @@ import {
 export const getSessionHistoryMeta = (session: WorkSession) => {
   const moodOption = findMoodOption(session.mood);
   const stats = getTemplateStats(session.workTemplateId);
-  const previousSessions = getSessionsByTemplateId(session.workTemplateId);
-  const isImprovement = isSessionImprovement(session, previousSessions);
+  const sessionsNewestFirst = getSessionsByTemplateId(session.workTemplateId);
+  const isImprovement = isSessionImprovement(session, sessionsNewestFirst);
   const isNewRecord = isSessionNewRecord(session, stats);
 
   return { moodOption, stats, isImprovement, isNewRecord };
