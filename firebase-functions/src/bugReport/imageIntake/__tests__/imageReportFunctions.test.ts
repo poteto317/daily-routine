@@ -213,7 +213,8 @@ describe("submitBugReportWithImages", () => {
       reportId: REPORT_ID,
     });
 
-    expect(storageBucket).toHaveBeenCalledWith();
+    // 既定のバケットは入口で 1 回だけ取り、保存はそれを使う（別のバケットを取らない）
+    expect(storageBucket.mock.calls).toEqual([[]]);
     const options = (contentType: string) => ({
       contentType,
       resumable: false,
