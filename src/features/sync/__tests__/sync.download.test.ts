@@ -1,3 +1,7 @@
+jest.mock("@/hooks/headerSyncReload", () => ({
+  reloadAfterDownload: jest.fn(),
+}));
+
 import {
   mockExistingSyncDocument,
   mockGetOrCreateUser,
@@ -5,7 +9,8 @@ import {
   setupSyncTestEnvironment,
 } from "./sync.test.utils";
 import { downloadFromFirestore } from "../sync";
-import { getSyncStatus } from "../sync/statusStore";
+import { getSyncStatus, setSyncStatus } from "../sync/statusStore";
+import { reloadAfterDownload } from "@/hooks/headerSyncReload";
 import { SYNC_TIMEOUT_MS } from "../sync/constants";
 import { getSyncedContentHash } from "../sync/syncedContentHash";
 import * as syncedContentHashModule from "../sync/syncedContentHash";
@@ -332,5 +337,95 @@ describe("sync download", () => {
     } finally {
       jest.useRealTimers();
     }
+  });
+
+  describe("ダウンロードの後の再読み込み", () => {
+    // 2 回呼ぶ誤りも捕まえるため、呼ばれたかはすべて回数（0 回を含む）で確かめる
+    const mockReload = reloadAfterDownload as jest.MockedFunction<
+      typeof reloadAfterDownload
+    >;
+    const mockRemoteDocument = () =>
+      mockExistingSyncDocument({
+        routines: [],
+        deviceId: "device-1",
+        lastModified: Date.now(),
+      });
+
+    it("引数なしで成功すると、再読み込みを 1 回呼ぶ", async () => {
+      mockRemoteDocument();
+
+      await downloadFromFirestore();
+
+      expect(mockReload).toHaveBeenCalledTimes(1);
+    });
+
+    it("reload を書かない {} で成功すると、再読み込みを 1 回呼ぶ", async () => {
+      mockRemoteDocument();
+
+      await downloadFromFirestore({});
+
+      expect(mockReload).toHaveBeenCalledTimes(1);
+    });
+
+    it("再読み込みを呼ぶ時点で、同期中が解け、前のエラーが消えている", async () => {
+      // テストの準備でステータスは既定値（同期中でない・エラーなし）に戻るので、
+      // 前もって同期中・前のエラーありにして、時点の確認が偶然に通らないようにする
+      setSyncStatus({ isSyncing: true, error: "前のエラー" });
+      mockRemoteDocument();
+      let statusAtReload: ReturnType<typeof getSyncStatus> | undefined;
+      // モックの中で expect すると、失敗が download の catch に捕まって別の失敗に化けるので、控えるだけにする。
+      // clearAllMocks は実装を戻さないので、後のテストに残らないよう Once にする
+      mockReload.mockImplementationOnce(() => {
+        statusAtReload = getSyncStatus();
+      });
+
+      await downloadFromFirestore();
+
+      expect(mockReload).toHaveBeenCalledTimes(1);
+      expect(statusAtReload).toMatchObject({ isSyncing: false, error: null });
+    });
+
+    it("{ reload: false } で成功すると、再読み込みを呼ばない", async () => {
+      mockRemoteDocument();
+
+      await downloadFromFirestore({ reload: false });
+
+      expect(mockReload).toHaveBeenCalledTimes(0);
+    });
+
+    it("{ reload: true } で成功すると、再読み込みを 1 回呼ぶ", async () => {
+      mockRemoteDocument();
+
+      await downloadFromFirestore({ reload: true });
+
+      expect(mockReload).toHaveBeenCalledTimes(1);
+    });
+
+    it("リモートにデータが無いと、再読み込みを呼ばずに失敗する", async () => {
+      mockMissingSyncDocument();
+
+      await expect(downloadFromFirestore()).rejects.toMatchObject({
+        code: "download-failed",
+      });
+
+      expect(mockReload).toHaveBeenCalledTimes(0);
+    });
+
+    it("タイムアウトすると、再読み込みを呼ばずに失敗する", async () => {
+      jest.useFakeTimers();
+      try {
+        mockGetOrCreateUser.mockReturnValue(new Promise(() => {}));
+
+        const promise = downloadFromFirestore();
+        jest.advanceTimersByTime(SYNC_TIMEOUT_MS + 100);
+
+        await expect(promise).rejects.toMatchObject({
+          code: "download-failed",
+        });
+        expect(mockReload).toHaveBeenCalledTimes(0);
+      } finally {
+        jest.useRealTimers();
+      }
+    });
   });
 });
