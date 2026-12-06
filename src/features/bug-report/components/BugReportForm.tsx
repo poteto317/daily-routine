@@ -13,6 +13,8 @@ type Props = {
     BugReportImageAttachments,
     "images" | "previews" | "errors" | "addImages" | "removeImage"
   >;
+  /** 画像添付を使えるか。偽なら画像選択を出さない。 */
+  imagesEnabled: boolean;
   status: BugReportSubmitStatus;
   errorMessage: string;
   handleSubmit: () => Promise<void>;
@@ -23,7 +25,8 @@ const inputClassName =
 
 /**
  * 不具合報告の入力フォーム（プレゼンテーション）。状態は親から受け取る。
- * 画像選択は BugReportImagePicker に、フィードバックメッセージは BugReportFeedback に委譲する。
+ * 画像選択は、画像添付が有効なときだけ BugReportImagePicker に委譲する。
+ * フィードバックメッセージは BugReportFeedback に委譲する。
  */
 export const BugReportForm = ({
   description,
@@ -31,6 +34,7 @@ export const BugReportForm = ({
   stepsToReproduce,
   setStepsToReproduce,
   imageAttachments,
+  imagesEnabled,
   status,
   errorMessage,
   handleSubmit,
@@ -84,17 +88,21 @@ export const BugReportForm = ({
         />
       </div>
 
-      <BugReportImagePicker
-        images={imageAttachments.images}
-        previews={imageAttachments.previews}
-        errors={imageAttachments.errors}
-        disabled={isSubmitting}
-        onAdd={imageAttachments.addImages}
-        onRemove={imageAttachments.removeImage}
-      />
+      {imagesEnabled && (
+        <BugReportImagePicker
+          images={imageAttachments.images}
+          previews={imageAttachments.previews}
+          errors={imageAttachments.errors}
+          disabled={isSubmitting}
+          onAdd={imageAttachments.addImages}
+          onRemove={imageAttachments.removeImage}
+        />
+      )}
 
       <p className="text-xs text-gray-500 dark:text-gray-600">
-        {texts.form.privacyNote}
+        {imagesEnabled
+          ? texts.form.privacyNote
+          : texts.form.privacyNoteWithoutImages}
       </p>
 
       <BugReportFeedback status={status} errorMessage={errorMessage} />

@@ -8,6 +8,10 @@ import {
 import { BugReportPage } from "../components/BugReportPage";
 import { submitBugReport } from "../api";
 import texts from "../locales/ja.json";
+import {
+  restoreImagesEnabledEnv,
+  setImagesEnabledEnv,
+} from "./imagesEnabledEnv.testUtils";
 
 jest.mock("../api", () => ({
   submitBugReport: jest.fn(),
@@ -17,6 +21,10 @@ const mockedSubmit = submitBugReport as jest.Mock;
 
 const createFile = (name: string, type = "image/png"): File =>
   new File([new Uint8Array(8)], name, { type });
+
+afterEach(() => {
+  restoreImagesEnabledEnv();
+});
 
 describe("BugReportPage", () => {
   let urlCounter = 0;
@@ -166,27 +174,17 @@ describe("BugReportPage", () => {
     });
   });
 
-  it("画像を選択して外し、残った画像とともに送信すると submitBugReport の第2引数に渡り、成功後にサムネイルが消える", async () => {
-    mockedSubmit.mockResolvedValue("report-with-images");
+  it("画像添付が無効（フラグ未設定）なら画像の入力欄を出さず、本文だけで送信すると第2引数が空の配列になる", async () => {
+    setImagesEnabledEnv(undefined);
+    mockedSubmit.mockResolvedValue("report-no-images");
     render(<BugReportPage />);
 
-    const f1 = createFile("first.png");
-    const f2 = createFile("second.jpg", "image/jpeg");
-
-    fireEvent.change(screen.getByLabelText(texts.form.imagesLabel), {
-      target: { files: [f1, f2] },
-    });
-
-    expect(screen.getByAltText("添付画像 1")).toBeInTheDocument();
-    expect(screen.getByAltText("添付画像 2")).toBeInTheDocument();
-
-    // 1枚目を外す
-    fireEvent.click(screen.getByRole("button", { name: "添付画像 1 を外す" }));
-    expect(screen.queryByAltText("添付画像 2")).not.toBeInTheDocument();
-    expect(screen.getByAltText("添付画像 1")).toBeInTheDocument();
+    expect(
+      screen.queryByLabelText(texts.form.imagesLabel),
+    ).not.toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText(texts.form.descriptionLabel), {
-      target: { value: "画面が崩れる" },
+      target: { value: "本文だけの報告" },
     });
     fireEvent.click(
       screen.getByRole("button", { name: texts.form.submitLabel }),
@@ -195,15 +193,60 @@ describe("BugReportPage", () => {
     await waitFor(() => {
       expect(mockedSubmit).toHaveBeenCalledWith(
         {
-          description: "画面が崩れる",
+          description: "本文だけの報告",
           stepsToReproduce: "",
         },
-        [f2],
+        [],
       );
     });
+  });
 
-    await waitFor(() => {
-      expect(screen.queryByAltText("添付画像 1")).not.toBeInTheDocument();
+  describe("画像添付が有効なとき", () => {
+    beforeEach(() => {
+      setImagesEnabledEnv("true");
+    });
+
+    it("画像を選択して外し、残った画像とともに送信すると submitBugReport の第2引数に渡り、成功後にサムネイルが消える", async () => {
+      mockedSubmit.mockResolvedValue("report-with-images");
+      render(<BugReportPage />);
+
+      const f1 = createFile("first.png");
+      const f2 = createFile("second.jpg", "image/jpeg");
+
+      fireEvent.change(screen.getByLabelText(texts.form.imagesLabel), {
+        target: { files: [f1, f2] },
+      });
+
+      expect(screen.getByAltText("添付画像 1")).toBeInTheDocument();
+      expect(screen.getByAltText("添付画像 2")).toBeInTheDocument();
+
+      // 1枚目を外す
+      fireEvent.click(
+        screen.getByRole("button", { name: "添付画像 1 を外す" }),
+      );
+      expect(screen.queryByAltText("添付画像 2")).not.toBeInTheDocument();
+      expect(screen.getByAltText("添付画像 1")).toBeInTheDocument();
+
+      fireEvent.change(screen.getByLabelText(texts.form.descriptionLabel), {
+        target: { value: "画面が崩れる" },
+      });
+      fireEvent.click(
+        screen.getByRole("button", { name: texts.form.submitLabel }),
+      );
+
+      await waitFor(() => {
+        expect(mockedSubmit).toHaveBeenCalledWith(
+          {
+            description: "画面が崩れる",
+            stepsToReproduce: "",
+          },
+          [f2],
+        );
+      });
+
+      await waitFor(() => {
+        expect(screen.queryByAltText("添付画像 1")).not.toBeInTheDocument();
+      });
     });
   });
 });

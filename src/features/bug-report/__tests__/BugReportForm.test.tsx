@@ -17,6 +17,7 @@ const defaultProps = {
   stepsToReproduce: "",
   setStepsToReproduce: jest.fn(),
   imageAttachments: defaultImageAttachments,
+  imagesEnabled: true,
   status: "idle" as const,
   errorMessage: "",
   handleSubmit: jest.fn().mockResolvedValue(undefined),
@@ -136,9 +137,20 @@ describe("BugReportForm", () => {
     ).toBeDisabled();
   });
 
-  it("privacyNote を表示する", () => {
+  it("画像添付が有効なとき privacyNote を表示する", () => {
     render(<BugReportForm {...defaultProps} />);
     expect(screen.getByText(texts.form.privacyNote)).toBeInTheDocument();
+  });
+
+  it("画像添付が無効なとき、画像の入力欄を出さず、画像に触れない注意書きを表示する", () => {
+    render(<BugReportForm {...defaultProps} imagesEnabled={false} />);
+    expect(
+      screen.queryByLabelText(texts.form.imagesLabel),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText(texts.form.privacyNoteWithoutImages),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(texts.form.privacyNote)).not.toBeInTheDocument();
   });
 
   it("各入力フィールドにプレースホルダーを表示する", () => {
