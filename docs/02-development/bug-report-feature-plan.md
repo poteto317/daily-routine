@@ -204,7 +204,7 @@ type BugReport = {
 > **進捗（2026-10-30 更新）**
 >
 > - 実装済み: `draftIssueWithClaude.ts` で Claude API（`claude-opus-5-5`）によりタイトルと本文を整形し、`handleBugReport` から処理ロック取得後に呼び出す。失敗時（利用上限超過・残高不足・タイムアウト・拒否応答・出力不正など）は Phase 2 の素テンプレートで Issue 化する。Secret は `ANTHROPIC_API_KEY`（`none` で無効化）。プロバイダは Anthropic に固定し、抽象 IF は設けていない。
-> - 実装済み（Issue #183）: スクリーンショット画像添付（PNG / JPEG / WebP / GIF、1 枚 5MB まで、最大 3 枚）。クライアントで Firebase Storage（`bugReports/{uid}/{reportId}/{fileName}`）に先行アップロードした上で `setDoc` により報告を作成し、途中失敗時はアップロード済み画像を削除する。Functions 側ではサイズ・マジックナンバー検証を行い、ダウンロードトークン付き URL を GitHub Issue 本文の `## スクリーンショット` 節に埋め込むとともに、画像を Claude にも渡して状況把握に用いる（画像つき整形が失敗した場合は画像なしで 1 回だけ再整形し、それも失敗した場合は素テンプレートにフォールバックする）。
+> - 実装済み（Issue #183）: スクリーンショット画像添付（PNG / JPEG / WebP / GIF、1 枚 5MB まで、最大 3 枚）。クライアントで Firebase Storage（`bugReports/{uid}/{reportId}/{fileName}`）に先行アップロードした上で `setDoc` により報告を作成し、途中失敗時はアップロード済み画像を削除する。Functions 側ではサイズ・マジックナンバー検証を行い、ダウンロードトークン付き URL を GitHub Issue 本文の `## スクリーンショット` 節に埋め込むとともに、画像を Claude にも渡して状況把握に用いる（画像つき整形が失敗した場合は画像なしで 1 回だけ再整形し、それも失敗した場合は素テンプレートにフォールバックする）。現在は画像系の関数を未エクスポートで、Web はフラグで無効（[切り替え](bug-report-secrets-config.md#切り替え)）。
 > - 未実装: ラベル候補の推定と `aiLabels` の Firestore への記録。
 
 ### Phase 4 — 運用・管理整備（任意・推奨）
