@@ -36,7 +36,7 @@ jest.mock("@/hooks/headerSyncReload", () => ({
 }));
 ```
 
-既存の `statusStore` の import の行を置き換え、`reloadAfterDownload` の import を足す（`getSyncStatus`・`mockGetOrCreateUser`・`mockMissingSyncDocument`・`SYNC_TIMEOUT_MS` は既に import している）。
+既存の `statusStore` の import の行を置き換え、`reloadAfterDownload` の import を `@/lib/storage/core` の import の直前に足す（このファイルは相対の import を先、`@/` の import を後に並べている。`getSyncStatus`・`mockGetOrCreateUser`・`mockMissingSyncDocument`・`SYNC_TIMEOUT_MS` は既に import している）。
 
 ```ts
 import { getSyncStatus, setSyncStatus } from "../sync/statusStore";
@@ -144,7 +144,7 @@ Expected: ケース 1・2・3・5 が「Expected number of calls: 1 / Received n
 
 - [x] **Step 3: 再読み込みの呼び方を変える**
 
-`src/features/sync/sync/download.ts` の import（`types` の import の後）に足す。
+`src/features/sync/sync/download.ts` の import（`@/lib/storage/core` の import の後。このファイルは `@/` の import を相対の import より前に並べている）に足す。
 
 ```ts
 import { reloadAfterDownload } from "@/hooks/headerSyncReload";
@@ -210,3 +210,4 @@ Expected: lint・型検査・Jest・本番ビルドがすべて通る。
 - Task 2 Step 2（カバレッジ）: `download.ts` は Stmts・Branch・Funcs・Lines がすべて 100%、Uncovered Line なし。
 - Task 2 Step 3（`npm run verify`）: `Test Suites: 1363 passed, 1363 total`、`Tests: 7345 passed, 7345 total`、本番ビルドは `✓ Compiled successfully`（終了コード 0）。
 - 設計書のケース・変異の記述との違い: なし（設計書は変更していない）。
+- PR レビュー第 2 周で、足した `reloadAfterDownload` の import を、それぞれのファイルの既存の並び（`download.ts` は `@/` が先、テストは相対が先）に合わせて移した。再読み込みの分岐の行番号（81〜83 行目）は変わらない。
