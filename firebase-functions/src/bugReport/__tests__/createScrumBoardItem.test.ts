@@ -112,4 +112,71 @@ describe("createScrumBoardItem", () => {
       /^スクラムかんばんの起票結果を確認できません$/,
     );
   });
+
+  it.each([
+    "http://board.example.test",
+    "https://reporter@board.example.test",
+    "https://:password@board.example.test",
+    "https://reporter:password@board.example.test",
+  ])("宛先 %s には資格情報を送らない", async (origin) => {
+    const fetchMock = jest.fn();
+    global.fetch = fetchMock;
+
+    await expect(createScrumBoardItem({ ...params, origin })).rejects.toThrow(
+      /^スクラムかんばんの HTTPS URL を設定してください$/,
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it.each([0, -1, 1.5, Number.MAX_SAFE_INTEGER + 1])(
+    "プロジェクト ID %p では送信しない",
+    async (projectId) => {
+      const fetchMock = jest.fn();
+      global.fetch = fetchMock;
+
+      await expect(
+        createScrumBoardItem({ ...params, projectId }),
+      ).rejects.toThrow(/^スクラムかんばんのプロジェクト ID が不正です$/);
+      expect(fetchMock).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(["", "reporter", ":password"])(
+    "認証情報 %j では送信しない",
+    async (credentials) => {
+      const fetchMock = jest.fn();
+      global.fetch = fetchMock;
+
+      await expect(
+        createScrumBoardItem({ ...params, credentials }),
+      ).rejects.toThrow(/^スクラムかんばんの認証情報が未設定または不正です$/);
+      expect(fetchMock).not.toHaveBeenCalled();
+    },
+  );
+
+  it("列を取得できなければ状態コードだけを伝え、起票しない", async () => {
+    const fetchMock = jest
+      .fn()
+      .mockResolvedValueOnce(new Response("private response", { status: 500 }));
+    global.fetch = fetchMock;
+
+    await expect(createScrumBoardItem(params)).rejects.toThrow(
+      /^スクラムかんばんの列を取得できません \(status=500\)$/,
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["columns が null", () => Response.json({ columns: null })],
+    ["本文が JSON でない", () => new Response("not json", { status: 200 })],
+    ["列が null だけ", () => Response.json({ columns: [null] })],
+  ])("列の応答が壊れていれば（%s）起票しない", async (_, boardResponse) => {
+    const fetchMock = jest.fn().mockResolvedValueOnce(boardResponse());
+    global.fetch = fetchMock;
+
+    await expect(createScrumBoardItem(params)).rejects.toThrow(
+      /^スクラムかんばんに有効な Todo 列がありません$/,
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
 });
