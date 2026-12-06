@@ -360,6 +360,8 @@ describe("calculateWeeklyGoalProgress", () => {
     );
 
     const result = calculateWeeklyGoalProgress({
+      // 選ぶ週（09-07 の週）は目標の開始週（08-31 の週）以後にする（前だと目標が表示されない）。
+      // ストリークは今日の週（08-17 の週）までで数えるので、開始週より前で終わる
       selectedDate: new Date("2026-09-07T12:00:00+09:00"),
       today: new Date("2026-08-19T12:00:00+09:00"),
       routines: [futureGoalRoutine],
