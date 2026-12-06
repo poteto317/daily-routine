@@ -44,6 +44,7 @@
 
 1. `pending` の予約を、ちょうど `pendingEnd`（`expiresAt` と同じ時刻）に確定する → `failed-precondition`。`bugReports/report` は作られず、予約は前と同じ（`pending`、期限もそのまま）、利用量（user と global）も前と同じ。
 2. `bugReports/report` が既にある状態で、期限の前（`pendingEnd - 1`）に確定する → `failed-precondition`。既存の報告は前と同じ、予約と利用量（user と global）も前と同じ。
+   2-2. 予約の `status` が `submitted`・`deleting`（期限・報告・期限の値の条件はすべて通る）の状態で、`pendingEnd - 1` に確定する → `failed-precondition`。`bugReports/report` は作られず、予約と利用量（user と global）は前と同じ。本番の流れでは届かない状態（報告の ID は呼ぶたびに作り、確定は 1 回だけ。`deleting` は期限切れの後にしか作られない）だが、`status` の条件だけが拒む状態として固定する。PR レビューで足した。
 3. 予約が無い状態で確定する → `failed-precondition`。`bugReports/report`・予約・利用量（user と global）は作られない。
 4. 予約の `expiresAt` が不正（`"x"`、`pendingEnd + 0.5`）な状態で、`pendingEnd - 1` に確定する → `failed-precondition`。どちらも確定の時刻より大きいので、期限の比較だけでは拒まれない（`pendingEnd + 0.5` は `Number.isSafeInteger` の確認だけが拒む）。`bugReports/report` は作られず、予約と利用量（user と global）は前と同じ。
 
@@ -62,11 +63,12 @@
 ## テスト
 
 - 追加先: `firebase-functions/src/bugReport/imageIntake/__tests__/imageIntake.test.ts`。`releaseReservation` を import に足す。
-- ケース 4・6・7・8・9・10 は、行の違いだけなので `it.each` にする。ケース 4 の `pendingEnd + 0.5` の行は、`isUsageValue` の `Number.isSafeInteger` の確認を消す誤りを捕まえる。
+- ケース 2-2・4・6・7・8・9・10 は、行の違いだけなので `it.each` にする。ケース 4 の `pendingEnd + 0.5` の行は、`isUsageValue` の `Number.isSafeInteger` の確認を消す誤りを捕まえる。
 - 完了条件の確認: `TZ=Asia/Tokyo npx jest firebase-functions/src/bugReport/imageIntake --coverage --collectCoverageFrom='firebase-functions/src/bugReport/imageIntake/image{Reservations,Cleanup}.ts'` で、2 つのファイルの未実行の行が無く、背景に挙げた分岐がすべて実行されることを確かめる（`--coverageReporters=json` の `b` で 0 の分岐を数える）。51 行目の `data?.count`・`data?.bytes` の `?.` が短絡する 2 つの分岐は、`exists` が true なら `data()` が必ず値を返すので、本番でも偽の Firestore でも通らない。実行後に 0 が残るのはこの 2 つだけであることを確かめる。
 - 変異の確認（手順はこの節の最後に書く）:
   - 確定の `value.expiresAt <= time` を `<` にする → ケース 1
   - 確定の `existingReport.exists` の条件を消す → ケース 2
+  - 確定の `value?.status !== "pending"` を `value === undefined` にする → ケース 2-2 の 2 行（PR レビューで足した）
   - 確定の `value?.status !== "pending"` を `value !== undefined && value.status !== "pending"` にする → ケース 3（予約が無いと `value.expiresAt` で TypeError になり、`code` が `failed-precondition` でなくなる）
   - 確定の `!isUsageValue(value.expiresAt)` の条件を消す → ケース 4 の `"x"` と `pendingEnd + 0.5` の 2 行（確認を消すと、どちらも期限の比較では拒まれない。`Number.isSafeInteger` だけを捕まえるのは次の変異）
   - `isUsageValue` から `Number.isSafeInteger(value) &&` を消す → ケース 4 の `pendingEnd + 0.5` の行
