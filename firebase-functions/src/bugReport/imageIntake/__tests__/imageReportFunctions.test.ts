@@ -39,7 +39,7 @@ jest.mock("../imageCleanup", () => ({
 
 import { getStorage } from "firebase-admin/storage";
 import * as logger from "firebase-functions/logger";
-import type { Firestore } from "../../../adminSdk";
+import { FieldValue, type Firestore } from "../../../adminSdk";
 import { createFakeFirestore } from "../../../agentApi/__tests__/fakeFirestore";
 import { BUG_REPORTS_COLLECTION } from "../../constants";
 import { MANAGED_REPORT_IMAGES_PREFIX } from "../../imageFormats";
@@ -224,8 +224,24 @@ describe("submitBugReportWithImages", () => {
       [pathOf(UID, "0.png"), png, options("image/png")],
       [pathOf(UID, "1.jpg"), jpeg, options("image/jpeg")],
     ]);
-    expect(get(paths.report)).toBeDefined();
-    expect(get(paths.reservation)).toMatchObject({ status: "submitted" });
+    const timestamp = FieldValue.serverTimestamp();
+    expect(get(paths.report)).toEqual({
+      description: data.description,
+      title: "",
+      stepsToReproduce: "",
+      meta,
+      uid: UID,
+      images: expectedImages,
+      status: "pending",
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    });
+    const retainedUntil = NOW + 30 * 24 * 60 * 60 * 1000;
+    expect(get(paths.reservation)).toMatchObject({
+      status: "submitted",
+      expiresAt: retainedUntil,
+      cleanupAt: retainedUntil,
+    });
   });
 });
 
