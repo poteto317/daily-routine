@@ -28,6 +28,17 @@ const routine = (id: string, weeklyGoal: WeeklyGoal = goal(2)): Routine => ({
 
 const routines = [routine("exercise-mon"), routine("exercise-wed")];
 
+/** グループに入っていないルーティン（保存済みデータと同じく groupId のキー自体を持たない） */
+const ungroupedRoutine = (
+  id: string,
+  title: string,
+  weeklyGoal: WeeklyGoal = goal(2),
+): Routine => {
+  const item: Routine = { ...routine(id, weeklyGoal), title };
+  delete item.groupId;
+  return item;
+};
+
 const historyEntry = (
   date: string,
   completedRoutineIds: string[],
@@ -47,7 +58,7 @@ const historyEntry = (
       title: item.title,
       category: item.category,
       startTime: item.startTime,
-      groupId: item.groupId,
+      ...(item.groupId ? { groupId: item.groupId } : {}),
       ...(includeGoal && item.weeklyGoal
         ? { weeklyGoal: { ...item.weeklyGoal } }
         : {}),
@@ -342,6 +353,33 @@ describe("calculateWeeklyGoalProgress", () => {
     });
   });
 
+  it("目標の開始週が今日の週より後なら、ストリークは 0 になる", () => {
+    const futureGoalRoutine = routine(
+      "exercise-mon",
+      goal(2, "2026-08-31T00:00:00+09:00"),
+    );
+
+    const result = calculateWeeklyGoalProgress({
+      selectedDate: new Date("2026-09-07T12:00:00+09:00"),
+      today: new Date("2026-08-19T12:00:00+09:00"),
+      routines: [futureGoalRoutine],
+      history: {},
+    });
+
+    expect(result).toEqual([
+      {
+        goalId: "exercise",
+        title: "運動",
+        targetPerWeek: 2,
+        completedCount: 0,
+        remainingCount: 2,
+        isAchieved: false,
+        currentStreak: 0,
+        longestStreak: 0,
+      },
+    ]);
+  });
+
   it("同名の目標はgoalIdで安定して並べる", () => {
     const sameTitleRoutines = [
       { ...routine("z-item"), groupId: "z-goal", title: "同名" },
@@ -387,5 +425,147 @@ describe("calculateWeeklyGoalProgress", () => {
       title: "変更後",
       targetPerWeek: 3,
     });
+  });
+});
+
+describe("calculateWeeklyGoalProgress（グループに入っていないルーティン）", () => {
+  it("グループに入っていないルーティンは自分の ID を目標にして、異なる 2 日の完了で達成する", () => {
+    const stretch = ungroupedRoutine("r1", "ストレッチ");
+    const exercise = routine("exercise-mon");
+    // 対象でない snapshot を先に置く（snapshot を ID で探さず先頭を使う誤りを結果に出すため）
+    const sourceRoutines = [exercise, stretch];
+
+    const result = calculateWeeklyGoalProgress({
+      selectedDate: new Date("2026-08-19T12:00:00+09:00"),
+      today: new Date("2026-08-19T12:00:00+09:00"),
+      routines: [stretch, exercise],
+      history: history(
+        historyEntry("2026-08-17", ["r1", "exercise-mon"], { sourceRoutines }),
+        historyEntry("2026-08-19", ["r1"], { sourceRoutines }),
+      ),
+    });
+
+    expect(result).toEqual([
+      {
+        goalId: "r1",
+        title: "ストレッチ",
+        targetPerWeek: 2,
+        completedCount: 2,
+        remainingCount: 0,
+        isAchieved: true,
+        currentStreak: 1,
+        longestStreak: 1,
+      },
+      {
+        goalId: "exercise",
+        title: "運動",
+        targetPerWeek: 2,
+        completedCount: 1,
+        remainingCount: 1,
+        isAchieved: false,
+        currentStreak: 0,
+        longestStreak: 0,
+      },
+    ]);
+  });
+
+  it("snapshot ではグループに入っていなかった完了も、今のルーティンのグループに数える", () => {
+    const beforeGrouping = ungroupedRoutine("r1", "ストレッチ");
+    const afterGrouping: Routine = { ...beforeGrouping, groupId: "g" };
+
+    const result = calculateWeeklyGoalProgress({
+      selectedDate: new Date("2026-08-19T12:00:00+09:00"),
+      today: new Date("2026-08-19T12:00:00+09:00"),
+      routines: [afterGrouping],
+      history: history(
+        historyEntry("2026-08-17", ["r1"], {
+          sourceRoutines: [beforeGrouping],
+        }),
+        historyEntry("2026-08-19", ["r1"], {
+          sourceRoutines: [afterGrouping],
+        }),
+      ),
+    });
+
+    expect(result).toEqual([
+      {
+        goalId: "g",
+        title: "ストレッチ",
+        targetPerWeek: 2,
+        completedCount: 2,
+        remainingCount: 0,
+        isAchieved: true,
+        currentStreak: 1,
+        longestStreak: 1,
+      },
+    ]);
+  });
+
+  it("グループに入っていない削除済みルーティンは、過去週を snapshot の ID と定義で集計する", () => {
+    const deletedStretch = ungroupedRoutine("r1", "ストレッチ");
+    const deletedYoga = ungroupedRoutine("r2", "ヨガ");
+    // 対象でない snapshot を先に置く（snapshot を ID で探さず先頭を使う誤りを結果に出すため）
+    const sourceRoutines = [deletedYoga, deletedStretch];
+
+    const result = calculateWeeklyGoalProgress({
+      selectedDate: new Date("2026-08-05T12:00:00+09:00"),
+      today: new Date("2026-08-24T12:00:00+09:00"),
+      routines: [],
+      history: history(
+        historyEntry("2026-08-03", ["r1"], { sourceRoutines }),
+        historyEntry("2026-08-05", ["r1"], { sourceRoutines }),
+      ),
+    });
+
+    expect(result).toEqual([
+      {
+        goalId: "r1",
+        title: "ストレッチ",
+        targetPerWeek: 2,
+        completedCount: 2,
+        remainingCount: 0,
+        isAchieved: true,
+        currentStreak: 1,
+        longestStreak: 1,
+      },
+      {
+        goalId: "r2",
+        title: "ヨガ",
+        targetPerWeek: 2,
+        completedCount: 0,
+        remainingCount: 2,
+        isAchieved: false,
+        currentStreak: 0,
+        longestStreak: 0,
+      },
+    ]);
+  });
+
+  it("snapshot にも今のルーティンにも無い完了 ID は数えない", () => {
+    const stretch = ungroupedRoutine("r1", "ストレッチ");
+
+    const result = calculateWeeklyGoalProgress({
+      selectedDate: new Date("2026-08-19T12:00:00+09:00"),
+      today: new Date("2026-08-19T12:00:00+09:00"),
+      routines: [stretch],
+      history: history(
+        historyEntry("2026-08-17", ["r1", "ghost"], {
+          sourceRoutines: [stretch],
+        }),
+      ),
+    });
+
+    expect(result).toEqual([
+      {
+        goalId: "r1",
+        title: "ストレッチ",
+        targetPerWeek: 2,
+        completedCount: 1,
+        remainingCount: 1,
+        isAchieved: false,
+        currentStreak: 0,
+        longestStreak: 0,
+      },
+    ]);
   });
 });
