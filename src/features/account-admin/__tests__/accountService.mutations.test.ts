@@ -155,7 +155,7 @@ describe("accountService mutations", () => {
       expectSingleBatchCommittedAfterWrites();
     });
 
-    it("付与の書き込みに失敗すると、同じ失敗で reject する", async () => {
+    it("付与の commit が失敗すると、同じ失敗で reject する", async () => {
       const failure = new Error("permission-denied");
       mockBatch.commit.mockRejectedValueOnce(failure);
 
