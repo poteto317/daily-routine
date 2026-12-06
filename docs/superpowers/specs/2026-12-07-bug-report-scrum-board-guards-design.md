@@ -22,6 +22,7 @@
    - 宛先: `http://`（プロトコルだけが拒む）、`https://reporter@…`（ユーザー名だけが拒む）、`https://:password@…`（パスワードだけが拒む）、`https://reporter:password@…`
    - プロジェクト ID: `0`（`<= 0` の境界）、`-1`、`1.5`（整数でない。`Number.isSafeInteger` だけが拒む）、`Number.MAX_SAFE_INTEGER + 1`（整数だが安全な範囲の外。`Number.isInteger` への変異を捕まえる）
    - 認証情報: `""` と `"reporter"`（区切りが無い。`indexOf` が -1）、`":password"`（区切りが先頭。`indexOf` が 0 で、`< 0` への変異だけを捕まえる）
+   - Todo 列の `id`（64 行目）: `0`（`<= 0` の境界）、`-1`、`1.5` と `"1"`（`Number.isSafeInteger` だけが拒む。型が違う場合も分ける）、`Number.MAX_SAFE_INTEGER + 1`（`Number.isInteger` への変異を捕まえる）。PR レビューで足した。
 4. **列の取得の失敗は、状態コードを含む文言の全体の一致、POST をしない（`fetch` が 1 回）、応答の本文を例外に含めないことで確かめる。** 応答の本文には秘密に見える文字列を入れ、文言の全体の一致で混ざっていないことを確かめる。
 5. **Todo 列が無いときの応答は、`columns` が `null`、本文が JSON でない、列に `null` だけがある、の 3 つを確かめる。** それぞれ `Array.isArray` の偽の側、`board?.columns` の `?.`（`board` が `null`）、`column?.name` の `?.` の分岐を通す。どれも `fetch` は 1 回だけ（POST しない）。
 6. **処理枠の確保のプロジェクト ID の検証は、トランザクションを開始しないことで確かめる。** 偽の Firestore の `runTransaction` を `jest.spyOn` で見て、呼ばれないことを確かめる。報告は前と同じ、利用枠のドキュメントは作られないことも確かめる。値は `0`・`-1`・`1.5`・`Number.MAX_SAFE_INTEGER + 1`。
@@ -42,7 +43,7 @@
 2. プロジェクト ID が `0`・`-1`・`1.5`・`Number.MAX_SAFE_INTEGER + 1` → 例外「スクラムかんばんのプロジェクト ID が不正です」、`fetch` は 0 回。`Number.MAX_SAFE_INTEGER + 1` はローカルレビューで足した。
 3. 認証情報が `""`・`"reporter"`・`":password"` → 例外「スクラムかんばんの認証情報が未設定または不正です」、`fetch` は 0 回。
 4. 列の取得が 500 で、本文が `"private response"` → 例外「スクラムかんばんの列を取得できません (status=500)」（全体の一致。本文を含まない）、`fetch` は 1 回（POST しない）。
-5. 列の取得の応答が `{ columns: null }`、JSON でない本文（`"not json"`、状態 200）、`{ columns: [null] }` → 例外「スクラムかんばんに有効な Todo 列がありません」（全体の一致）、`fetch` は 1 回。
+5. 列の取得の応答が `{ columns: null }`、JSON でない本文（`"not json"`、状態 200）、`{ columns: [null] }` → 例外「スクラムかんばんに有効な Todo 列がありません」（全体の一致）、`fetch` は 1 回。 PR レビューで、`id` が `0`・`-1`・`1.5`・`"1"`・`Number.MAX_SAFE_INTEGER + 1` の Todo 列だけがある応答の 5 行を足した（期待は同じ文言と `fetch` 1 回）。
 
 `claimBugReportProcessing.test.ts` に足す（英語のテスト名）。
 
@@ -71,6 +72,9 @@
   15. 持ち主の UID の `|| data.uid.length === 0` を消す → ケース 7 の `""` の行（例外にならず枠が加算される）
   16. かんばん起票の `Number.isSafeInteger(projectId)` を `Number.isInteger(projectId)` にする → ケース 2 の `Number.MAX_SAFE_INTEGER + 1` の行（ローカルレビューで足した）
   17. 処理枠の確保の `Number.isSafeInteger(projectId)` を `Number.isInteger(projectId)` にする → ケース 6 の `Number.MAX_SAFE_INTEGER + 1` の行（ローカルレビューで足した）
+  18. Todo 列の `!Number.isSafeInteger(todo.id) ||`（64 行目）を消す → ケース 5 の `id` が `1.5`・`"1"`・`Number.MAX_SAFE_INTEGER + 1` の行（PR レビューで足した）
+  19. Todo 列の `todo.id <= 0`（64 行目。`<= 0` は 4 か所あるので行番号を指定する）を `< 0` にする → ケース 5 の `id` が `0` の行（PR レビューで足した）
+  20. Todo 列の `Number.isSafeInteger(todo.id)` を `Number.isInteger(todo.id)` にする → ケース 5 の `id` が `Number.MAX_SAFE_INTEGER + 1` の行（PR レビューで足した）
 - `npm run typecheck:functions` と `npm run verify` を通す。
 
 ## 影響範囲

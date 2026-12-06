@@ -91,6 +91,29 @@ it.each([
   ["columns が null", () => Response.json({ columns: null })],
   ["本文が JSON でない", () => new Response("not json", { status: 200 })],
   ["列が null だけ", () => Response.json({ columns: [null] })],
+  [
+    "Todo 列の id が 0",
+    () => Response.json({ columns: [{ name: "Todo", id: 0 }] }),
+  ],
+  [
+    "Todo 列の id が -1",
+    () => Response.json({ columns: [{ name: "Todo", id: -1 }] }),
+  ],
+  [
+    "Todo 列の id が 1.5",
+    () => Response.json({ columns: [{ name: "Todo", id: 1.5 }] }),
+  ],
+  [
+    "Todo 列の id が文字列",
+    () => Response.json({ columns: [{ name: "Todo", id: "1" }] }),
+  ],
+  [
+    "Todo 列の id が安全な範囲の外",
+    () =>
+      Response.json({
+        columns: [{ name: "Todo", id: Number.MAX_SAFE_INTEGER + 1 }],
+      }),
+  ],
 ])("列の応答が壊れていれば（%s）起票しない", async (_, boardResponse) => {
   const fetchMock = jest.fn().mockResolvedValueOnce(boardResponse());
   global.fetch = fetchMock;
@@ -228,3 +251,4 @@ Expected: 終了コード 0（lint・型検査・Jest・本番ビルド）。出
 ## 実装の後に変わった点
 
 - ローカルレビューの第 1 周で、`Number.isSafeInteger` を `Number.isInteger` にする変異が、どのテストでも落ちないと分かった。`1.5` は整数でないことしか確かめていなかったため。両方のプロジェクト ID の `it.each` に `Number.MAX_SAFE_INTEGER + 1` を足した（件数は 2 件増えて、`createScrumBoardItem.test.ts` は 20 件、`claimBugReportProcessing.test.ts` は 28 件）。上の Task 1・Task 2 のコードもそれに合わせて直した。変異 16・17（設計書）を行番号を指定して 1 つずつ入れ、`diff` で 1 行だけが変わったことを確かめてから実行した。どちらも全体で 1 failed, 47 passed で、落ちたのは足した行だけだった（16 は検証を通って偽の `fetch` の戻り値 `undefined` を読んで TypeError になり文言が一致しない、17 は例外にならず枠を確保して `true` で解決する）。書き戻して `cmp` の一致と 48 件の PASS を確かめた。変異 13（検証をトランザクションの中へ移す）も入れ直し、ケース 6 の 4 行（0・-1・1.5・`9007199254740992`）が落ちる（4 failed, 44 passed）ことを確かめた。カバレッジは変わらない（2 つのファイルとも未実行の文は 0、0 の分岐は `claimBugReportProcessing.ts` 25 行目だけ）。`npm run verify` もやり直し、終了コード 0（Jest 7388 件 PASS、本番ビルド成功）だった。
+- PR レビューの第 1 周で、Todo 列の `id` の検証（`createScrumBoardItem.ts` 64 行目の `!Number.isSafeInteger(todo.id) || todo.id <= 0`）を外す変異が、どのテストでも落ちないと分かった（足した列の応答のケースは、どれも Todo 列が見つからない側で拒まれていた）。列の応答の `it.each` に、`id` が `0`・`-1`・`1.5`・`"1"`・`Number.MAX_SAFE_INTEGER + 1` の Todo 列だけがある 5 行を足した（`createScrumBoardItem.test.ts` は 25 件、2 つのファイルで 53 件）。上の Task 1 のコードもそれに合わせて直した。変異 18〜20（設計書）は、64 行目を行番号を指定して書き換えて確かめた。18（`!Number.isSafeInteger(todo.id) ||` を消す）は `1.5`・文字列・範囲外の 3 行、19（`todo.id <= 0` を `< 0` にする）は `0` の行、20（`Number.isInteger` にする）は範囲外の行だけが落ちた（どれも 2 回目の偽の `fetch` の戻り値 `undefined` を読んで TypeError になり、文言が一致しない）。書き戻して `cmp` の一致と 53 件の PASS を確かめ、`npm run verify` もやり直して終了コード 0（Jest 7393 件 PASS）だった。
