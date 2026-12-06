@@ -161,4 +161,4 @@ Expected: lint・型検査・Jest・本番ビルドがすべて通る。
 
 - 単一責任の確認の第 1 周で、update の回数の確認を、batch と commit を確かめる補助関数から各テストへ移した（プロフィールに isAdmin を書かない確認は決めたこと 3 に属するため）。変異 8（update を別の行で足す）は各テストの回数の確認で両ケースとも落ちることを確かめた（Received number of calls: 2）。
 - 単一責任の確認の第 2 周で、ケース 2 の it 名から、両方のケースが補助関数で確かめている「同じ batch で 1 回だけ commit する」を外し、ケース 1 と対称にした。
-- PR レビューの第 1 周で、`commit` の失敗が同じ失敗で reject されることを確かめるケース 3 を足した（`it("付与の書き込みに失敗すると、同じ失敗で reject する")`）。本番の 55 行目を `void batch.commit();` にすると、未処理の reject `Error: permission-denied` でファイル全体が落ちる（exit=1）ことを確かめ、書き戻して `cmp` で一致と 11 件 PASS を確かめた。
+- PR レビューの第 1 周で、`commit` の失敗が同じ失敗で reject されることを確かめるケース 3 を足した（`it("付与の commit が失敗すると、同じ失敗で reject する")`）。本番の 55 行目を `void batch.commit();` にすると、未処理の reject `Error: permission-denied` でファイル全体が落ちる（exit=1）ことを確かめ、書き戻して `cmp` で一致と 11 件 PASS を確かめた。
