@@ -11,17 +11,17 @@ export const findMoodOption = (mood: WorkSession["mood"]) => {
 
 export const isSessionImprovement = (
   session: WorkSession,
-  previousSessions: WorkSession[],
+  sessionsNewestFirst: WorkSession[],
 ): boolean => {
-  const sessionIndex = previousSessions.findIndex(
+  const sessionIndex = sessionsNewestFirst.findIndex(
     (item) => item.id === session.id,
   );
+  if (sessionIndex === -1) return false;
 
-  return (
-    sessionIndex > 0 &&
-    (session.duration || 0) <
-      (previousSessions[sessionIndex - 1]?.duration || Infinity)
-  );
+  const previousSession = sessionsNewestFirst[sessionIndex + 1];
+  if (!previousSession) return false;
+
+  return (session.duration || 0) < (previousSession.duration || Infinity);
 };
 
 export const isSessionNewRecord = (
