@@ -12,7 +12,7 @@
   3. snapshot の `id`
   4. どれも無ければ `null`（`indexCompletionDays` の 37 行目で読み飛ばす）
 - 既存のテスト（`src/features/statistics/__tests__/statistics.weekly-goals.test.ts`）の部品 `routine()` は、どれも `groupId: "exercise"` を持つ。そのため、次の分岐が一度も実行されていない。
-  - `weeklyGoalCompletions.ts:16-19`: snapshot に `groupId` が無いときの、今のルーティンと snapshot の `id` を見る分岐
+  - `weeklyGoalCompletions.ts:14-19`: snapshot に `groupId` が無いとき（14 行目の偽の側）の、今のルーティンと snapshot の `id` を見る分岐
   - `weeklyGoalCompletions.ts:37`: どこにも無い ID を読み飛ばす分岐
   - `weeklyGoalDefinitions.ts:12`: `groupId ?? id` の `id` の側
   - `weeklyGoals.ts:59`: 目標の開始週がストリークの終わりの週より後のときに、空の配列を使う分岐
