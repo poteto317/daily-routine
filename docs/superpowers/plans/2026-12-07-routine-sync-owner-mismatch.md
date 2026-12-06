@@ -12,7 +12,7 @@
 
 ## ファイル
 
-- 変更: `src/features/routine/__tests__/routineHelpers.sync.test.ts`（設計書のケース 1〜11。`it.each` 5 つ（各 2 件）と `it` 5 つで 15 件（実装時点。SRP の確認で `describe` を 2 つに分け、ローカルレビューで 4 件を足して 19 件。`it.each` 4 つが各 3 件、1 つが 2 件、`it` 5 つ））
+- 変更: `src/features/routine/__tests__/routineHelpers.sync.test.ts`（設計書のケース 1〜12。12 は PR レビューで足した。`it.each` 5 つ（各 2 件）と `it` 5 つで 15 件（実装時点。SRP の確認で `describe` を 2 つに分け、ローカルレビューで 4 件を足して 19 件、PR レビューでケース 12 の 2 件を足して 21 件。`it.each` 4 つが各 3 件、2 つが各 2 件、`it` 5 つ））
 
 本番のコード（`helpersSync.ts`・`notificationSyncTransport.ts`）と `routineHelpers.test.setup.ts` は変えない。
 
@@ -254,7 +254,7 @@ Expected: `helpersSync.ts` の Stmts・Branch・Lines が 100%（未実行の行
 
 - [x] **Step 4: 変異を入れて、狙ったケースだけが落ちることを確かめる**
 
-設計書の「テスト」の変異 11 種（実装時点。12〜14 種目はローカルレビューで足した）を 1 つずつ入れる。手順は毎回同じ。
+設計書の「テスト」の変異 11 種（実装時点。12〜14 種目はローカルレビューで、15・16 種目は PR レビューで足した）を 1 つずつ入れる。手順は毎回同じ。
 
 1. `mkdir -p /private/tmp/claude-501/s/323146816349/scratchpad/impl45 && cp src/features/routine/helpersSync.ts /private/tmp/claude-501/s/323146816349/scratchpad/impl45/helpersSync.ts.orig`（最初の 1 回だけ）
 2. 行番号を指定して書き換える。`perl -i -pe 's/\Q<元>\E/<変異>/ if $. == N' src/features/routine/helpersSync.ts` のように `if $. == N` で行を限る。元の文字列は `(`・`)`・`||` を含むので `\Q…\E` で囲む（囲まないと `||` が空の選択肢になり、何も変わらないまま終わる）（例: 変異 1 は `perl -i -ne 'print unless $. == 45' src/features/routine/helpersSync.ts`。同じ式は 45・48 行目などにもあるので、行番号を付けずに置き換えない）。
