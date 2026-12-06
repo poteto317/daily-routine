@@ -154,5 +154,14 @@ describe("accountService mutations", () => {
       expect(mockBatch.delete).not.toHaveBeenCalled();
       expectSingleBatchCommittedAfterWrites();
     });
+
+    it("付与の書き込みに失敗すると、同じ失敗で reject する", async () => {
+      const failure = new Error("permission-denied");
+      mockBatch.commit.mockRejectedValueOnce(failure);
+
+      await expect(updateAccountRecord("u1", { isAdmin: true })).rejects.toBe(
+        failure,
+      );
+    });
   });
 });
