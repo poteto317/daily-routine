@@ -1,4 +1,5 @@
 import { render, screen, fireEvent } from "@testing-library/react";
+import { getSettings } from "@/features/settings/storage";
 import { RoutineForm } from "../components/RoutineForm";
 
 // storage をモック
@@ -44,6 +45,35 @@ describe("RoutineForm", () => {
     fireEvent.change(titleInput, { target: { value: "朝の運動" } });
 
     expect(titleInput.value).toBe("朝の運動");
+  });
+
+  it("追加ボタンで入力したタイトルと選択曜日を送信する", () => {
+    jest.mocked(getSettings).mockReturnValueOnce({
+      ...getSettings(),
+      defaultDurationMinutes: 37,
+    });
+    render(
+      <RoutineForm
+        currentDayOfWeek={3}
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+      />,
+    );
+    fireEvent.change(screen.getByRole("textbox", { name: /タイトル/ }), {
+      target: { value: "朝の運動" },
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "追加" }));
+
+    expect(mockOnSubmit).toHaveBeenCalledTimes(1);
+    expect(mockOnSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: "朝の運動",
+        daysOfWeek: [3],
+        startTime: "09:00",
+        duration: 37,
+      }),
+    );
   });
 
   it("キャンセルボタンでonCancelが呼ばれる", () => {
