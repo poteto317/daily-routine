@@ -44,7 +44,7 @@
       - 期待: `goalId: "r1"`・`completedCount: 2` で集計される。タイトルと目標は snapshot のものになる。
       - 通る分岐: snapshot の `id` の側（`weeklyGoalCompletions.ts:19`）と、snapshot から作る定義の `id` の側。
    4. **どこにも無い ID**
-      - 条件: `completedRoutineIds` に、snapshot にも今のルーティンにも無い ID（例: `"ghost"`）がある。
+      - 条件: `r1` を 08-17 に完了する。別の日（08-18）の `completedRoutineIds` に、snapshot にも今のルーティンにも無い ID（例: `"ghost"`）だけを置く。その日の snapshot には `r1` を入れる。ghost を `r1` と別の日に置くのは、ghost を誤って `r1` に数えたときに、同じ日の完了としてまとまって件数が変わらない、ということを避けるため。
       - 期待: 例外を出さない。結果は、その ID が無い場合と同じになる（`r1` の完了 1 回だけを数える）。
    5. **開始週がストリークの終わりより後の目標**
       - 条件: グループのある既存の部品 `routine("exercise-mon", …)` を使う。今日より後の週を選ぶ。目標の `startedAt` は、今日の週より後で、かつ選んだ週以前にする。この分岐（ストリークの範囲）はグループの有無に依らないので、テストは既存の describe「calculateWeeklyGoalProgress」の「将来週を選んでもストリークは今日の週までで計算する」の直後に置く。
@@ -88,6 +88,7 @@
     - `resolveCompletedGoalId` で、今のルーティンより先に snapshot の `id` を返す → **ケース 2** だけ（ケース 1 は snapshot の `id` と `getGoalId` がどちらも `r1` で区別できない）
     - `resolveCompletedGoalId` の最後を `return null` にする → **ケース 3** だけ
     - `weeklyGoals.ts:59` の空の配列を `[true]` にする → **ケース 5** だけ（ストリークが 1 になる）
-    - `resolveCompletedGoalId` の `snapshots.find(...)` を `snapshots[0]` にする → **ケース 3**、ケース 1（どちらも、対象でない snapshot を先に置いているので、完了が別の目標に数えられる）
-  - ケース 2・3・5 は、それぞれ 1 つの変異を検出する唯一のケースで、ケース 1・3 の snapshot の並びは先頭を使う誤りを検出するために決めている。そのため、条件を変えるときは、その変異で落ちることを確かめ直す。
+    - `resolveCompletedGoalId` の `snapshots.find(...)` を `snapshots[0]` にする → **ケース 3**、ケース 1・4（ケース 1・3 は対象でない snapshot を先に置いているので、完了が別の目標に数えられる。ケース 4 は、ghost の日の先頭の snapshot が `r1` のため）
+    - `resolveCompletedGoalId` の最後を `return snapshot?.id ?? snapshots[0]?.id ?? null` にする → **ケース 4** だけ（ghost の完了が、その日の先頭の snapshot の `r1` に数えられ、`completedCount` が 2 になる）
+  - ケース 2・3・4・5 は、それぞれ 1 つの変異を検出する唯一のケースで、ケース 1・3 の snapshot の並びは先頭を使う誤りを、ケース 4 で ghost を `r1` と別の日に置くのは誤って `r1` に数える誤りを検出するために決めている。そのため、条件を変えるときは、その変異で落ちることを確かめ直す。
 - 全体の検証: `npm run verify:fast`。
