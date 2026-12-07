@@ -365,6 +365,93 @@ describe("todo list helpers", () => {
     expect(result[1]).toEqual(createOtherList());
   });
 
+  describe("reorderItemsInList が移動を拒む条件の境界", () => {
+    const createFlatList = (): TodoList =>
+      createList({
+        items: [
+          createItem({ id: "a", title: "A" }),
+          createItem({ id: "b", title: "B" }),
+          createItem({ id: "c", title: "C" }),
+        ],
+      });
+
+    const reorderIds = (list: TodoList, fromIndex: number, toIndex: number) =>
+      reorderItemsInList([list], "list-1", fromIndex, toIndex)[0].items.map(
+        (i) => i.id,
+      );
+
+    it("fromIndex が -1 なら元のリストを返し、0 なら移動する", () => {
+      const list = createFlatList();
+
+      expect(reorderItemsInList([list], "list-1", -1, 1)[0]).toBe(list);
+      expect(reorderIds(list, 0, 1)).toEqual(["b", "a", "c"]);
+    });
+
+    it("toIndex が -1 なら元のリストを返し、0 なら移動する", () => {
+      const list = createFlatList();
+
+      expect(reorderItemsInList([list], "list-1", 0, -1)[0]).toBe(list);
+      expect(reorderIds(list, 1, 0)).toEqual(["b", "a", "c"]);
+    });
+
+    it("fromIndex が length なら元のリストを返し、length - 1 なら移動する", () => {
+      const list = createFlatList();
+
+      expect(reorderItemsInList([list], "list-1", 3, 0)[0]).toBe(list);
+      expect(reorderIds(list, 2, 0)).toEqual(["c", "a", "b"]);
+    });
+
+    it("toIndex が length なら元のリストを返し、length - 1 なら移動する", () => {
+      const list = createFlatList();
+
+      expect(reorderItemsInList([list], "list-1", 0, 3)[0]).toBe(list);
+      expect(reorderIds(list, 0, 2)).toEqual(["b", "c", "a"]);
+    });
+
+    it("fromIndex と toIndex が同じなら元のリストを返す", () => {
+      const list = createFlatList();
+
+      expect(reorderItemsInList([list], "list-1", 1, 1)[0]).toBe(list);
+    });
+
+    describe("親 P（子 C1・C2）と後ろの S のリストで自分の子の範囲を判定するとき", () => {
+      const createParentList = (): TodoList =>
+        createList({
+          items: [
+            createItem({ id: "P", title: "P" }),
+            createItem({ id: "C1", title: "C1", indent: 1 }),
+            createItem({ id: "C2", title: "C2", indent: 1 }),
+            createItem({ id: "S", title: "S" }),
+          ],
+        });
+
+      it("親 P は自分の子 C1・C2 の位置へは移動せず元のリストを返す", () => {
+        const list = createParentList();
+
+        expect(reorderItemsInList([list], "list-1", 0, 1)[0]).toBe(list);
+        expect(reorderItemsInList([list], "list-1", 0, 2)[0]).toBe(list);
+      });
+
+      it("親 P はブロックの直後の位置へは子と一緒に移動する", () => {
+        expect(reorderIds(createParentList(), 0, 3)).toEqual([
+          "S",
+          "P",
+          "C1",
+          "C2",
+        ]);
+      });
+
+      it("後ろから前への移動（C2 → C1 の位置）は、自分の子の範囲の判定に当たらず移動する", () => {
+        expect(reorderIds(createParentList(), 2, 1)).toEqual([
+          "P",
+          "C2",
+          "C1",
+          "S",
+        ]);
+      });
+    });
+  });
+
   describe("移動先アンカーに子孫がいる場合の並び替え（データ破損の防止）", () => {
     it("前方移動: 移動先アンカーの子孫が移動ブロックとの間に取り残されず、移動先ブロック全体の直後に挿入される", () => {
       const items = [
