@@ -189,6 +189,20 @@ describe("work-tracker storage sessions/stats の境界と絞り込み", () => {
 
       expect(getTodayWorkSessions()).toEqual([]);
     });
+
+    it("今日の記録の既にある項目を更新すると、他の日はそのまま保存する", () => {
+      mockGetStorageItem.mockReturnValue({
+        "2026-02-11": [yesterdaySession()],
+        "2026-02-12": [todaySession()],
+      } as never);
+
+      updateWorkSession("s2", { workName: "レビュー" });
+
+      expect(mockSetStorageItem).toHaveBeenLastCalledWith("work-sessions", {
+        "2026-02-11": [yesterdaySession()],
+        "2026-02-12": [{ ...todaySession(), workName: "レビュー" }],
+      });
+    });
   });
 
   describe("作業名での絞り込みと集計", () => {
