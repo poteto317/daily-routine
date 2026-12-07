@@ -5,6 +5,7 @@ import {
   outdentItemInList,
   reorderItemsInList,
   toggleItemInList,
+  updateItemTitleInList,
   updateListAddItemPosition,
   updateListHideCompleted,
 } from "../helpers";
@@ -32,6 +33,16 @@ const createItem = (overrides: Partial<TodoListItem> = {}): TodoListItem => ({
   createdAt: "2026-03-07T00:00:00.000Z",
   ...overrides,
 });
+
+/** 対象外のリストのテストで、対象のリストと対象外のリストの両方に入れる項目。両方が同じ id を持つので、対象外の判定が外れると対象外のリストの項目も変わる。indent は上げ下げのどちらでも変わる 1 にする。 */
+const createScopeItems = (): TodoListItem[] => [
+  createItem({ id: "item-1", indent: 1 }),
+  createItem({ id: "item-2", indent: 1 }),
+];
+
+/** 対象外のリスト。呼び出しごとに作り直し、結果が作った直後の内容と等しいかの比較にも使う。 */
+const createOtherList = (): TodoList =>
+  createList({ id: "list-2", items: createScopeItems() });
 
 describe("todo list helpers", () => {
   beforeEach(() => {
@@ -114,6 +125,26 @@ describe("todo list helpers", () => {
     expect(result[0].items.map((i) => i.id)).toEqual(["a", "new", "b"]);
   });
 
+  it("addItemToList は対象のリストだけに追加し、対象外のリストは同じ参照のまま返す", () => {
+    const otherList = createOtherList();
+    const newItem = createItem({ id: "new", title: "New" });
+
+    const result = addItemToList(
+      [createList({ items: createScopeItems() }), otherList],
+      "list-1",
+      newItem,
+    );
+
+    expect(result[0].items.map((i) => i.id)).toEqual([
+      "item-1",
+      "item-2",
+      "new",
+    ]);
+    expect(result[0].updatedAt).toBe("2026-03-07T12:00:00.000Z");
+    expect(result[1]).toBe(otherList);
+    expect(result[1]).toEqual(createOtherList());
+  });
+
   it("updateListAddItemPosition でリストの addItemPosition を更新する", () => {
     const list = createList();
 
@@ -162,6 +193,22 @@ describe("todo list helpers", () => {
     expect(result[0].items[0].isCompleted).toBe(true);
   });
 
+  it("toggleItemInList は対象のリストの指定した項目だけを切り替え、対象外のリストは同じ参照のまま返す", () => {
+    const otherList = createOtherList();
+
+    const result = toggleItemInList(
+      [createList({ items: createScopeItems() }), otherList],
+      "list-1",
+      "item-1",
+    );
+
+    // 操作した項目だけが完了になり、同じリストのほかの項目は変わらない
+    expect(result[0].items.map((i) => i.isCompleted)).toEqual([true, false]);
+    expect(result[0].updatedAt).toBe("2026-03-07T12:00:00.000Z");
+    expect(result[1]).toBe(otherList);
+    expect(result[1]).toEqual(createOtherList());
+  });
+
   it("指定アイテムを削除する", () => {
     const result = deleteItemFromList(
       [createList({ items: [createItem(), createItem({ id: "item-2" })] })],
@@ -172,6 +219,37 @@ describe("todo list helpers", () => {
     expect(result[0].items).toEqual([
       expect.objectContaining({ id: "item-2" }),
     ]);
+  });
+
+  it("deleteItemFromList は対象のリストだけから削除し、対象外のリストは同じ参照のまま返す", () => {
+    const otherList = createOtherList();
+
+    const result = deleteItemFromList(
+      [createList({ items: createScopeItems() }), otherList],
+      "list-1",
+      "item-1",
+    );
+
+    expect(result[0].items.map((i) => i.id)).toEqual(["item-2"]);
+    expect(result[0].updatedAt).toBe("2026-03-07T12:00:00.000Z");
+    expect(result[1]).toBe(otherList);
+    expect(result[1]).toEqual(createOtherList());
+  });
+
+  it("updateItemTitleInList は対象のリストだけを変更し、対象外のリストは同じ参照のまま返す", () => {
+    const otherList = createOtherList();
+
+    const result = updateItemTitleInList(
+      [createList({ items: createScopeItems() }), otherList],
+      "list-1",
+      "item-1",
+      "Renamed",
+    );
+
+    expect(result[0].items.map((i) => i.title)).toEqual(["Renamed", "Task"]);
+    expect(result[0].updatedAt).toBe("2026-03-07T12:00:00.000Z");
+    expect(result[1]).toBe(otherList);
+    expect(result[1]).toEqual(createOtherList());
   });
 
   it("インデントを上げ下げする", () => {
