@@ -281,6 +281,36 @@ describe("todo list helpers", () => {
     ).toBe(0);
   });
 
+  it("indentItemInList は対象のリストだけを変更し、対象外のリストは同じ参照のまま返す", () => {
+    const otherList = createOtherList();
+
+    const result = indentItemInList(
+      [createList({ items: createScopeItems() }), otherList],
+      "list-1",
+      "item-1",
+    );
+
+    expect(result[0].items.map((i) => i.indent)).toEqual([2, 1]);
+    expect(result[0].updatedAt).toBe("2026-03-07T12:00:00.000Z");
+    expect(result[1]).toBe(otherList);
+    expect(result[1]).toEqual(createOtherList());
+  });
+
+  it("outdentItemInList は対象のリストだけを変更し、対象外のリストは同じ参照のまま返す", () => {
+    const otherList = createOtherList();
+
+    const result = outdentItemInList(
+      [createList({ items: createScopeItems() }), otherList],
+      "list-1",
+      "item-1",
+    );
+
+    expect(result[0].items.map((i) => i.indent)).toEqual([0, 1]);
+    expect(result[0].updatedAt).toBe("2026-03-07T12:00:00.000Z");
+    expect(result[1]).toBe(otherList);
+    expect(result[1]).toEqual(createOtherList());
+  });
+
   it("親アイテムの並び替え時は子要素も一緒に移動する", () => {
     const items = [
       createItem({ id: "item-1", title: "Parent" }),
@@ -317,6 +347,22 @@ describe("todo list helpers", () => {
       "item-2",
       "item-3",
     ]);
+  });
+
+  it("reorderItemsInList は対象のリストだけを並び替え、対象外のリストは同じ参照のまま返す", () => {
+    const otherList = createOtherList();
+
+    const result = reorderItemsInList(
+      [createList({ items: createScopeItems() }), otherList],
+      "list-1",
+      0,
+      1,
+    );
+
+    expect(result[0].items.map((i) => i.id)).toEqual(["item-2", "item-1"]);
+    expect(result[0].updatedAt).toBe("2026-03-07T12:00:00.000Z");
+    expect(result[1]).toBe(otherList);
+    expect(result[1]).toEqual(createOtherList());
   });
 
   describe("移動先アンカーに子孫がいる場合の並び替え（データ破損の防止）", () => {
