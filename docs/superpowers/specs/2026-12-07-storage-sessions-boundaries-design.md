@@ -41,6 +41,8 @@
 6. `getSessionsByWorkName("設計")` → 作業名が「設計」のものだけが、`createdAt` の新しい順で返る。「設計レビュー」「基本設計」は含まない。
 7. 本物の `storageSessions` を通した `getWorkNameStats("設計")` → `calculateSessionStats` に、作業名が一致する記録の所要時間が新しい順で渡る（所要時間の無い記録は `0`）。一致する記録の所要時間はそれぞれ違う値（1 件は無し）にし、順の逆転を見分けられるようにする。`calculateSessionStats` の戻り値はテストの中で既存と違う値に決め、それがそのまま返ることを確かめる。
 8. 履歴に今日の配列が無いとき `getTodayWorkSessions` → `[]`。
+9. 前日と今日の配列がある日に、今日の記録の既にある項目（`workName`）を `updateWorkSession` → 保存した履歴は、前日がそのまま、今日の記録は項目だけが新しい値（PR レビューで足した）。
+10. 前日のキーを先に置いた前日と今日の配列があるとき `getTodayWorkSessions` → 今日の記録だけ（PR レビューで足した）。
 
 ## テスト
 
@@ -58,6 +60,9 @@
   10. 43 行目の `new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()` を `0` にする（並べ替えを外す） → ケース 6・7
   11. 35 行目を `for (const day of Object.keys(history)) history[day] = history[day].filter((session) => session.id !== sessionId);` にする（削除を全部の日に掛ける） → ケース 5
   12. 24 行目の後に、全部の日から ID を探して見つかった日の記録を書き換えて保存する処理を足す（更新を全部の日に掛ける） → ケース 4 の「前日の記録の ID」（ローカルレビューで足した）
+  13. 28 行目の `saveWorkSessionHistory(history)` を `saveWorkSessionHistory({ [today]: history[today] })` にする（更新で他の日を捨てる） → ケース 9（PR レビューで足した）
+  14. 27 行目のスプレッドの順を `{ ...updates, ...history[today][index] }` に逆にする（既にある項目を上書きしない） → ケース 9（PR レビューで足した）
+  15. 7 行目を `history[getTodayString()] ? Object.values(history)[0] : []` にする（最初の日の配列を返す） → ケース 10（PR レビューで足した）
 - `npm run verify` を通す。
 
 ## 影響範囲
