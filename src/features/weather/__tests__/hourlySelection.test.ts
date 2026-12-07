@@ -17,6 +17,12 @@ describe("hourlySelection", () => {
     ).toBe(false);
   });
 
+  it("isTodayForecastDate は選んだ日が無ければ false", () => {
+    expect(
+      isTodayForecastDate(null, new Date("2026-02-10T10:00:00.000Z")),
+    ).toBe(false);
+  });
+
   it("today が含まれていればそれを初期選択する", () => {
     expect(
       getDefaultSelectedForecastDate(
@@ -33,6 +39,10 @@ describe("hourlySelection", () => {
         "2026-02-08",
       ),
     ).toBe("2026-02-09");
+  });
+
+  it("getDefaultSelectedForecastDate は日付が無ければ null", () => {
+    expect(getDefaultSelectedForecastDate([], "2026-02-10")).toBeNull();
   });
 
   it("resolveSelectedForecastDate は有効な選択日付を優先する", () => {
@@ -109,6 +119,54 @@ describe("hourlySelection", () => {
 
     expect(result).toHaveLength(20);
     expect(result[0]?.time).toBe("2026-02-10T10:00:00.000Z");
+  });
+
+  // now は UTC では 2026-02-10、JST では 2026-02-11 01:00。予報は JST 2026-02-11 00:00 から 48 件
+  it("JST の今日を選び now が UTC では前日のとき、now から 24 件を翌日分まで返す", () => {
+    const hour = 60 * 60 * 1000;
+    const start = Date.parse("2026-02-10T15:00:00.000Z");
+    const hourly = Array.from({ length: 48 }, (_, index) => ({
+      time: new Date(start + index * hour).toISOString(),
+      weather: "sunny" as const,
+      temperature: 10,
+      precipitation: 0,
+      humidity: 40,
+      windSpeed: 2,
+    }));
+
+    const times = getHourlyForecastsForDate(
+      hourly,
+      "2026-02-11",
+      new Date("2026-02-10T16:00:00.000Z"),
+    ).map(({ time }) => time);
+
+    // 先頭は now ちょうど、最後は JST 2026-02-12 00:00（翌日分）
+    expect(times).toEqual([
+      "2026-02-10T16:00:00.000Z",
+      "2026-02-10T17:00:00.000Z",
+      "2026-02-10T18:00:00.000Z",
+      "2026-02-10T19:00:00.000Z",
+      "2026-02-10T20:00:00.000Z",
+      "2026-02-10T21:00:00.000Z",
+      "2026-02-10T22:00:00.000Z",
+      "2026-02-10T23:00:00.000Z",
+      "2026-02-11T00:00:00.000Z",
+      "2026-02-11T01:00:00.000Z",
+      "2026-02-11T02:00:00.000Z",
+      "2026-02-11T03:00:00.000Z",
+      "2026-02-11T04:00:00.000Z",
+      "2026-02-11T05:00:00.000Z",
+      "2026-02-11T06:00:00.000Z",
+      "2026-02-11T07:00:00.000Z",
+      "2026-02-11T08:00:00.000Z",
+      "2026-02-11T09:00:00.000Z",
+      "2026-02-11T10:00:00.000Z",
+      "2026-02-11T11:00:00.000Z",
+      "2026-02-11T12:00:00.000Z",
+      "2026-02-11T13:00:00.000Z",
+      "2026-02-11T14:00:00.000Z",
+      "2026-02-11T15:00:00.000Z",
+    ]);
   });
 
   it("今日以外を選択した場合はその日付のデータだけを返す", () => {
