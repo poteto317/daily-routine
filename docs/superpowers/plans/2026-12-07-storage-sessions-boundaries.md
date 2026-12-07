@@ -12,7 +12,7 @@
 
 ## ファイル
 
-- 変更: `src/features/work-tracker/__tests__/storage.sessions-and-stats.test.ts`（設計書のケース 1〜8。`it.each` 1 つ（2 件）と `it` 7 つで 9 件。実装時点。ローカルレビューでケース 4 を `it.each` の 2 件にして 10 件。`it.each` 2 つ（各 2 件）と `it` 6 つ）
+- 変更: `src/features/work-tracker/__tests__/storage.sessions-and-stats.test.ts`（設計書のケース 1〜8。`it.each` 1 つ（2 件）と `it` 7 つで 9 件。実装時点。ローカルレビューでケース 4 を `it.each` の 2 件にして 10 件。`it.each` 2 つ（各 2 件）と `it` 6 つ。PR レビューの後は 12 件で、`it` は 8 つ）
 
 本番のコード（`storageSessions.ts`・`storageStats.ts`・`storageData.ts`）と `storage.test-utils.ts` は変えない。
 
@@ -179,7 +179,7 @@ describe("work-tracker storage sessions の境界", () => {
 - [x] **Step 3: 実行して全件の PASS を確かめる**
 
 Run: `npx jest src/features/work-tracker/__tests__/storage.sessions-and-stats.test.ts`
-Expected: 11 件 PASS（既存の 2 件と足した 9 件。実装時点。ローカルレビューの後は 12 件）。
+Expected: 11 件 PASS（既存の 2 件と足した 9 件。実装時点。ローカルレビューの後は 12 件、PR レビューの後は 14 件）。
 
 - [x] **Step 4: カバレッジを確かめる**
 
@@ -188,7 +188,7 @@ Expected: `storageSessions.ts` は文・分岐・関数・行が 100%。`storage
 
 - [x] **Step 5: 変異を入れて、狙ったケースが落ちることを確かめる**
 
-設計書の「テスト」の変異 11 種を 1 つずつ入れる（実装時点。12 種目はローカルレビューで足した）。
+設計書の「テスト」の変異 11 種を 1 つずつ入れる（実装時点。12 種目はローカルレビューで、13〜15 種目は PR レビューで足した）。
 
 1. `mkdir -p /private/tmp/claude-501/s/323146816349/scratchpad/impl46 && cp src/features/work-tracker/storageSessions.ts src/features/work-tracker/storageStats.ts /private/tmp/claude-501/s/323146816349/scratchpad/impl46/`（最初の 1 回だけ）。元のコードで Step 3 が通ることを確かめておく。
 2. 行番号を指定して書き換える。`perl -i -pe 's/\Q<元>\E/<変異>/ if $. == N' <ファイル>` のように `if $. == N` で行を限り、元の文字列は `\Q…\E` で囲む（`(`・`)`・`||` を正規表現として解釈させない）。行を消す変異は `perl -i -ne 'print unless $. == N' <ファイル>`。
@@ -205,7 +205,7 @@ Expected: `storageSessions.ts` は文・分岐・関数・行が 100%。`storage
    - 11: `前日の記録の ID を削除しても`
 5. 控えから書き戻し、`cmp` で一致を確かめる。
 
-全部終わったら Step 3 をもう一度実行し、11 件の PASS を確かめる（実装時点。ローカルレビューの後は 12 件）。結果は変異ごとに、変わったファイルと行番号、落ちたテスト、落ちた理由の表にして、このプランの末尾の「実装の結果」に書く。
+全部終わったら Step 3 をもう一度実行し、11 件の PASS を確かめる（実装時点。ローカルレビューの後は 12 件、PR レビューの後は 14 件）。結果は変異ごとに、変わったファイルと行番号、落ちたテスト、落ちた理由の表にして、このプランの末尾の「実装の結果」に書く。
 
 - [x] **Step 6: 書式と検証を通す**
 
@@ -260,3 +260,4 @@ Expected: `exit=0`。`git status --short` で、変わったのはテストフ�
 - SRP の確認の第 2 周で、外側の `describe` の名前が作業名の集計（`storageStats.ts`）と絞り込みを言い当てていないこと、`historyByWorkName` が作業名をキーにした履歴と読めることが分かった。外側を `describe("work-tracker storage sessions/stats の境界と絞り込み")` に、helper を `historyWithSimilarWorkNames` に改名した（上の Step 2 のコードは実装時点の名前のまま）。
 - ローカルレビューの第 1 周で、無い ID の更新のケースがどの日にも無い ID（`missing`）しか渡しておらず、更新を全部の日に掛ける誤りを見逃すと分かった。ケースを `it.each` にし、履歴に前日と今日の両方を持たせて、どの日にも無い ID と前日の記録の ID の 2 行で確かめるようにした（設計書の変異 12）。直す前は変異 12 で 11 件すべてが通り、直した後は「前日の記録の ID」の 1 件だけが落ちることを確かめた。テストは 12 件になった。
 - ローカルレビューの第 2 周の後、12 件のテストに対して変異 1〜11 を入れ直した。どれも狙ったテストで落ち、落ちた件数は変異 5・7・10 が 2 件、それ以外が 1 件だった。変異 5 は、ケース 4 の 2 行とも今日の配列に無い ID を渡すので、2 件とも落ちるようになった（上の表の「1 件」は実装時点の値。`-t` のパターン `今日の履歴に無い ID の更新` も 2 件に当たる）。書き戻した後、本番の 2 ファイルの `git diff` は空だった。
+- PR レビューの第 1 周で、更新が成功する経路（他の日を残す・既にある項目を上書きする）と、今日の配列があるときに今日の記録だけを返すことを確かめていないと分かった。設計書のケース 9・10 と変異 13〜15 を足した。直す前は変異 13〜15 のどれでも 12 件すべてが通り（PR の判定のサブエージェントが確かめた）、ケースを足した後は、それぞれ狙ったケースの 1 件だけが落ちた（`-t` で単独に実行しても落ちた）。書き戻した後、`git diff` は空だった。テストは 14 件になった。
