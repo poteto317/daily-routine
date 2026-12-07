@@ -67,7 +67,7 @@ Todo リストの項目操作は、リストの配列（`TodoList[]`）とリス
    - `addItemToList`: 「addItemPosition が 'first' でも insertAfterIndex が有効なら指定位置に挿入される」の直後。
    - `toggleItemInList`: 「指定アイテムの完了状態を切り替える」の直後。
    - `deleteItemFromList`: 「指定アイテムを削除する」の直後。
-   - `updateItemTitleInList`: 既存のテストが無いので、内容の操作（追加・切り替え・削除）の並びの最後として `deleteItemFromList` の新しいテストの直後。import に `updateItemTitleInList` を足す。
+   - `updateItemTitleInList`: 既存のテストが無いので、内容の操作（追加・切り替え・削除）の並びの最後として `deleteItemFromList` の新しいテストの直後。import に `updateItemTitleInList` を足す。`helpers.ts` は先頭で「新規コードは各モジュールを直接 import すること」としているが、`helpers.test.ts` は再エクスポートの入り口を通して 3 つのモジュールを確かめる既存のテストで、カードの指名によりここへ足すため、ファイル内のほかの関数と同じく `../helpers` から import する（PR レビューで足した）。`helpers.ts` をなくすときは、このファイルのテストを各モジュールのテストへ移す。
    - `indentItemInList`・`outdentItemInList`: 「インデントは 0-3 の範囲に収まる」の直後。
    - `reorderItemsInList`: 「子アイテムを並び替えるとその子孫も一緒に移動する」の直後（既存の入れ子の `describe("移動先アンカーに子孫がいる場合の並び替え（データ破損の防止）")` の前）に、対象外のリストのテスト（ほかの関数と同じく最上位の `it("reorderItemsInList は…")`）を置き、その後に新しい入れ子の `describe("reorderItemsInList が移動を拒む条件の境界")` を置いて、5 つの条件・親子の 3 件をまとめる（SRP の確認で、対象外のリストのテストを入れ子の外へ出した。入れ子の部品を使わず、名前が 2 つの責務を「と」でつないでいたため）。親子の 3 件は同じ項目を使うので、さらに `describe("親 P（子 C1・C2）と後ろの S のリストで自分の子の範囲を判定するとき")` に入れる（SRP の確認で、C2 を動かすテストも入るため「親 P（子 C1・C2）を移動するとき」から改名した。`createParentList` はこの describe の中に置く）。
 
