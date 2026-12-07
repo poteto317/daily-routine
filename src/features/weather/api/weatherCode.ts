@@ -6,7 +6,9 @@ export const mapWeatherCodeToType = (
 ): WeatherForecast["weather"] => {
   if (code === 0) return "sunny";
   if (code >= 1 && code <= 3) return code === 1 ? "partly-cloudy" : "cloudy";
-  if (code >= 71 && code <= 77) return "snowy";
+  if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) {
+    return "snowy";
+  }
   if (
     (code >= 51 && code <= 67) ||
     (code >= 80 && code <= 82) ||

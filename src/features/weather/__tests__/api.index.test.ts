@@ -12,3 +12,12 @@ describe("weather api barrel", () => {
     expect(weatherApi.mapWeatherCodeToType(0)).toBe("sunny");
   });
 });
+
+describe("weatherCode", () => {
+  it.each([
+    [85, "snowy"],
+    [86, "snowy"],
+  ] as const)("天気コード %i は %s に変換する", (code, expected) => {
+    expect(weatherApi.mapWeatherCodeToType(code)).toBe(expected);
+  });
+});
