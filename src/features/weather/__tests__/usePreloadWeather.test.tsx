@@ -3,6 +3,7 @@ import { render, waitFor } from "@testing-library/react";
 import { usePreloadWeather } from "../usePreloadWeather";
 import * as weatherApi from "../weather-api";
 import * as weatherCache from "../weather-cache";
+import { WEATHER_CONSOLE_MESSAGES } from "../texts";
 
 jest.mock("../weather-api", () => ({
   fetchWeatherData: jest.fn(),
@@ -10,7 +11,7 @@ jest.mock("../weather-api", () => ({
 
 jest.mock("../weather-cache", () => ({
   cacheWeatherData: jest.fn(),
-  getPreferredWeatherLocation: jest.fn(() => null),
+  getPreferredWeatherLocation: jest.fn(),
 }));
 
 const mockFetchWeatherData = weatherApi.fetchWeatherData as jest.MockedFunction<
@@ -20,6 +21,10 @@ const mockCacheWeatherData =
   weatherCache.cacheWeatherData as jest.MockedFunction<
     typeof weatherCache.cacheWeatherData
   >;
+const mockGetPreferredWeatherLocation =
+  weatherCache.getPreferredWeatherLocation as jest.MockedFunction<
+    typeof weatherCache.getPreferredWeatherLocation
+  >;
 
 const TestComponent = () => {
   usePreloadWeather();
@@ -27,10 +32,16 @@ const TestComponent = () => {
 };
 
 describe("usePreloadWeather", () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
-    jest.useFakeTimers();
+  let logSpy: jest.SpyInstance;
+  let warnSpy: jest.SpyInstance;
 
+  beforeEach(() => {
+    jest.resetAllMocks();
+    jest.useFakeTimers();
+    logSpy = jest.spyOn(console, "log").mockImplementation(() => {});
+    warnSpy = jest.spyOn(console, "warn").mockImplementation(() => {});
+
+    mockGetPreferredWeatherLocation.mockReturnValue(null);
     mockFetchWeatherData.mockResolvedValue({
       location: "東京",
       lastUpdated: "2026-02-12T00:00:00.000Z",
@@ -41,9 +52,11 @@ describe("usePreloadWeather", () => {
 
   afterEach(() => {
     jest.useRealTimers();
+    logSpy.mockRestore();
+    warnSpy.mockRestore();
   });
 
-  it("事前ロードは東京の座標で天気を取得してキャッシュする", async () => {
+  it("保存された地点が無ければ、東京の座標で天気を取得してキャッシュする", async () => {
     render(<TestComponent />);
     jest.advanceTimersByTime(1000);
 
@@ -59,5 +72,60 @@ describe("usePreloadWeather", () => {
         139.6503,
       );
     });
+  });
+
+  it("保存された地点があれば、その座標で 1 回だけ取得してキャッシュする", async () => {
+    mockGetPreferredWeatherLocation.mockReturnValue({
+      latitude: 34.69,
+      longitude: 135.5,
+    });
+    mockFetchWeatherData.mockResolvedValueOnce({
+      location: "大阪",
+      lastUpdated: "2026-02-12T00:00:00.000Z",
+      forecasts: [],
+      hourly: [],
+    });
+
+    render(<TestComponent />);
+    jest.advanceTimersByTime(1000);
+
+    await waitFor(() => {
+      expect(mockCacheWeatherData).toHaveBeenCalledWith(
+        expect.objectContaining({ location: "大阪" }),
+        34.69,
+        135.5,
+      );
+    });
+    expect(mockFetchWeatherData).toHaveBeenCalledTimes(1);
+    expect(mockFetchWeatherData).toHaveBeenCalledWith(34.69, 135.5, true);
+  });
+
+  it("取得に失敗したら、キャッシュも成功のログもせず警告だけを出す", async () => {
+    const error = new Error("network");
+    mockFetchWeatherData.mockRejectedValueOnce(error);
+
+    render(<TestComponent />);
+    jest.advanceTimersByTime(1000);
+
+    await waitFor(() => {
+      expect(warnSpy).toHaveBeenCalledWith(
+        WEATHER_CONSOLE_MESSAGES.preloadFailed,
+        error,
+      );
+    });
+    expect(mockCacheWeatherData).not.toHaveBeenCalled();
+    expect(logSpy).not.toHaveBeenCalled();
+  });
+
+  it("1 秒たつまでは取得せず、その前にアンマウントすると後で時間が進んでも取得しない", async () => {
+    const { unmount } = render(<TestComponent />);
+    jest.advanceTimersByTime(999);
+    expect(mockFetchWeatherData).not.toHaveBeenCalled();
+
+    unmount();
+    jest.advanceTimersByTime(1000);
+    await Promise.resolve();
+
+    expect(mockFetchWeatherData).not.toHaveBeenCalled();
   });
 });
