@@ -168,6 +168,20 @@ describe("work-tracker storage sessions/stats の境界と絞り込み", () => {
       expect(mockSetStorageItem).not.toHaveBeenCalled();
     });
 
+    it("今日の記録の既にある項目を更新すると、他の日はそのまま保存する", () => {
+      mockGetStorageItem.mockReturnValue({
+        "2026-02-11": [yesterdaySession()],
+        "2026-02-12": [todaySession()],
+      } as never);
+
+      updateWorkSession("s2", { workName: "レビュー" });
+
+      expect(mockSetStorageItem).toHaveBeenLastCalledWith("work-sessions", {
+        "2026-02-11": [yesterdaySession()],
+        "2026-02-12": [{ ...todaySession(), workName: "レビュー" }],
+      });
+    });
+
     it("前日の記録の ID を削除しても、前日の記録は残る（今の仕様）", () => {
       mockGetStorageItem.mockReturnValue({
         "2026-02-11": [yesterdaySession()],
@@ -198,20 +212,6 @@ describe("work-tracker storage sessions/stats の境界と絞り込み", () => {
       } as never);
 
       expect(getTodayWorkSessions()).toEqual([todaySession()]);
-    });
-
-    it("今日の記録の既にある項目を更新すると、他の日はそのまま保存する", () => {
-      mockGetStorageItem.mockReturnValue({
-        "2026-02-11": [yesterdaySession()],
-        "2026-02-12": [todaySession()],
-      } as never);
-
-      updateWorkSession("s2", { workName: "レビュー" });
-
-      expect(mockSetStorageItem).toHaveBeenLastCalledWith("work-sessions", {
-        "2026-02-11": [yesterdaySession()],
-        "2026-02-12": [{ ...todaySession(), workName: "レビュー" }],
-      });
     });
   });
 
