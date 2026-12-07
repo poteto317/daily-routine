@@ -190,6 +190,16 @@ describe("work-tracker storage sessions/stats の境界と絞り込み", () => {
       expect(getTodayWorkSessions()).toEqual([]);
     });
 
+    // 前日のキーを先に置き、最初の日の配列を返す誤りを見分ける
+    it("今日の履歴があれば、今日の記録だけを返す", () => {
+      mockGetStorageItem.mockReturnValue({
+        "2026-02-11": [yesterdaySession()],
+        "2026-02-12": [todaySession()],
+      } as never);
+
+      expect(getTodayWorkSessions()).toEqual([todaySession()]);
+    });
+
     it("今日の記録の既にある項目を更新すると、他の日はそのまま保存する", () => {
       mockGetStorageItem.mockReturnValue({
         "2026-02-11": [yesterdaySession()],
