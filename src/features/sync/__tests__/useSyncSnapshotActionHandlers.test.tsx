@@ -78,21 +78,50 @@ describe("useSyncSnapshotActionHandlers", () => {
     expect(applied).toBe(false);
   });
 
-  it("履歴削除成功時に一覧から除外する", async () => {
+  it("履歴削除成功時に一覧から除外し、失敗の alert は出さず、true を返す", async () => {
     const setActiveSnapshotId = jest.fn();
     const setSnapshots = jest.fn();
     const { result } = renderHook(() =>
       useSyncSnapshotActionHandlers({ setActiveSnapshotId, setSnapshots }),
     );
 
+    let deleted: boolean | undefined;
     await act(async () => {
-      await result.current.handleDelete("snapshot-1");
+      deleted = await result.current.handleDelete("snapshot-1");
     });
 
     expect(deleteSyncSnapshot).toHaveBeenCalledWith("snapshot-1");
     expect(setSnapshots).toHaveBeenCalledWith(expect.any(Function));
+    expect(window.alert).not.toHaveBeenCalledWith(
+      texts.snapshotManager.deleteFailed,
+    );
     expect(setActiveSnapshotId).toHaveBeenNthCalledWith(1, "snapshot-1");
     expect(setActiveSnapshotId).toHaveBeenLastCalledWith(null);
+    expect(deleted).toBe(true);
+  });
+
+  it("履歴削除失敗時に失敗の alert を出し、一覧を変えず、削除中の表示を戻して false を返す", async () => {
+    (deleteSyncSnapshot as jest.Mock).mockRejectedValueOnce(
+      new Error("delete failed"),
+    );
+    const setActiveSnapshotId = jest.fn();
+    const setSnapshots = jest.fn();
+    const { result } = renderHook(() =>
+      useSyncSnapshotActionHandlers({ setActiveSnapshotId, setSnapshots }),
+    );
+
+    let deleted: boolean | undefined;
+    await act(async () => {
+      deleted = await result.current.handleDelete("snapshot-1");
+    });
+
+    expect(deleteSyncSnapshot).toHaveBeenCalledWith("snapshot-1");
+    expect(window.alert).toHaveBeenCalledWith(
+      texts.snapshotManager.deleteFailed,
+    );
+    expect(setSnapshots).not.toHaveBeenCalled();
+    expect(setActiveSnapshotId.mock.calls).toEqual([["snapshot-1"], [null]]);
+    expect(deleted).toBe(false);
   });
 
   it("履歴削除をキャンセルした場合は削除しない", async () => {
