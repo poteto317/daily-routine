@@ -31,10 +31,10 @@ scratch の置き場所: `/private/tmp/claude-501/s/323146816349/scratchpad/impl
 
 - [x] **Step 1: 「upload 成功時に upload を実行して成功 alert を出す」に失敗の alert を出さない確認と `console.error` を呼ばない確認を足し、名前を直す**
 
-最後に `uploadError` の alert が出ないことと、`console.error` が呼ばれないことを確かめる。名前に「失敗の alert も error の記録も出さない」を足す（設計書の決めたこと 9・11・12。`console.error` の確認は PR レビュー第 1 周で足した）。テスト全体は次のとおり。
+最後に `uploadError` の alert が出ないことと、`console.error` が呼ばれないことを確かめる。名前に「失敗の alert を出さず、error も記録しない」を足す（設計書の決めたこと 9・11・12。`console.error` の確認は PR レビュー第 1 周で足した）。テスト全体は次のとおり。
 
 ```tsx
-it("upload 成功時に upload を実行して成功 alert を出し、失敗の alert も error の記録も出さない", async () => {
+it("upload 成功時に upload を実行して成功 alert を出し、失敗の alert を出さず、error も記録しない", async () => {
   const resultShape = {
     handleUploadToCloud: jest.fn(),
     handleDownloadFromCloud: jest.fn(),
