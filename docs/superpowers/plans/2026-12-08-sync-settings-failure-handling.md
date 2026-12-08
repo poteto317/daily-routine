@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** クラウドへのアップロードの失敗、同期履歴の適用の失敗・削除の失敗で、失敗の alert を出し、成功の alert・再読み込み・一覧の更新をせず、表示を戻して `false` を返すことを、フックのテストで固定する。成功で `true` を返すことと、成功で失敗の alert を出さないことも、既存の成功のテストで固定する。
+**Goal:** クラウドへのアップロードの失敗、同期履歴の適用の失敗・削除の失敗で、失敗の alert を出し、成功の alert・再読み込み・一覧の更新をせず、表示を戻して `false` を返すことを、フックのテストで固定する。成功で `true` を返すこと、成功で失敗の alert を出さないこと、upload の成功で `console.error` を呼ばないこと（PR レビュー第 1 周で追加）も、既存の成功のテストで固定する。
 
 **Architecture:** 本番のコードは変えない。テストは `src/features/settings/__tests__/useCloudSyncActions.test.tsx` と `src/features/sync/__tests__/useSyncSnapshotActionHandlers.test.tsx` の、同じ関数の既存のテストの直後に足す。reject は `mockRejectedValueOnce` でテストの中で使い切る。足すテストは今の振る舞いを固定するもので、足した時点で通るのが正しい。検知力は、各テストが狙いの変異で落ちることで確かめる（Task 3）。
 
@@ -12,18 +12,18 @@
 
 ## ファイル
 
-- 変更: `src/features/settings/__tests__/useCloudSyncActions.test.tsx`（既存の upload の成功のテストに失敗の alert を出さない確認を足して名前を直し、`it` 1 件を足す。3 件 → 4 件）
+- 変更: `src/features/settings/__tests__/useCloudSyncActions.test.tsx`（既存の upload の成功のテストに、失敗の alert を出さない確認と `console.error` を呼ばない確認（後者は PR レビュー第 1 周で追加）を足して名前を直し、`it` 1 件を足す。3 件 → 4 件）
 - 変更: `src/features/sync/__tests__/useSyncSnapshotActionHandlers.test.tsx`（既存の成功のテスト 2 件に、失敗の alert を出さない確認と戻り値の確認を足して名前を直し、`it` 2 件を足す。3 件 → 5 件）
 
 scratch の置き場所: `/private/tmp/claude-501/s/323146816349/scratchpad/impl49`
 
 気をつける知見: L-001・L-002・L-059・L-065（優先度 A）、L-168・L-169・L-175・L-616・L-203（設計書の「関係する知見」）。
 
-このプランのコードは、2026-12-08 に 2 つのテストファイルへ一時的に入れて、9 件すべてが通り、prettier・eslint・`tsc -p tsconfig.test.json` で問題が無いことを確かめた。確かめた後は元に戻し、控えと `cmp` で一致し、`git diff --stat` が空であることを確かめた。3 件の成功のテストに失敗の alert を出さない確認を足す変更（Task 1 Step 1、Task 2 Step 1・3。変異 18〜20）は、プランのレビュー第 2 周の後に足したもので、この確認の後に入った。変異 18〜20 は、既存のテスト（3 件・3 件）で生き残ることを実測した（プランのレビュー第 2 周では、この確認を足す前のプランのコードでも全件通ることを実測した）。足した後に通ることと落ちる expect は、実装で確かめる。
+このプランのコードは、2026-12-08 に 2 つのテストファイルへ一時的に入れて、9 件すべてが通り、prettier・eslint・`tsc -p tsconfig.test.json` で問題が無いことを確かめた。確かめた後は元に戻し、控えと `cmp` で一致し、`git diff --stat` が空であることを確かめた。3 件の成功のテストに失敗の alert を出さない確認を足す変更（Task 1 Step 1、Task 2 Step 1・3。変異 18〜20）は、プランのレビュー第 2 周の後に足したもので、この確認の後に入った。変異 18〜20 は、既存のテスト（3 件・3 件）で生き残ることを実測した（プランのレビュー第 2 周では、この確認を足す前のプランのコードでも全件通ることを実測した）。足した後に通ることと落ちる expect は、実装で確かめる。`console.error` を呼ばない確認（Task 1 Step 1。変異 21）は PR レビュー第 1 周で足したもので、これもこの確認の後に入った（「実装の後に変わった点」を参照）。
 
 ---
 
-### Task 1: アップロードの成功で失敗の alert を出さない確認と、失敗のテストを足す
+### Task 1: アップロードの成功で失敗の alert を出さず error も記録しない確認と、失敗のテストを足す
 
 **Files:**
 
@@ -384,3 +384,7 @@ Expected: `exit=0`。`git status --short` で、変わったのは 2 つのテ�
 - 控えは `/private/tmp/claude-501/s/323146816349/scratchpad/prfix49a/` に取り、変異は行番号を指定した perl で入れ、diff で狙いの行だけが変わったことを確かめた。毎回、控えから書き戻して `cmp` で一致した。確かめ直した結果は次のとおり。
   - 変異 21: `useCloudSyncActions.test.tsx` 全体で「upload 成功時に…」の 1 件だけが落ちた（`1 failed, 3 passed, 4 total`）。落ちた expect は `expect(console.error).not.toHaveBeenCalled()` で、受け取った値は `Expected number of calls: 0`・`Received number of calls: 1`・`1: "x"`。`-t "upload 成功時に"` では `1 failed, 3 skipped, 4 total`。
   - U の変異 1・2・3・4・18 を入れ直し、どれも前と同じテストの 1 件だけ（全体で `1 failed, 3 passed`、`-t` で `1 failed, 3 skipped, 4 total`）が、前と同じ expect・同じ受け取った値で落ちた（1 は `uploadError` の `toHaveBeenCalledWith` で `Received: "✅ クラウドへのアップロードが完了しました"`・`Number of calls: 1`、2 は `uploadSuccess` の `not.toHaveBeenCalledWith` で `Received 1`・`Number of calls: 2`、3 は `uploadError` の `toHaveBeenCalledWith` で `Number of calls: 0`、4 は `console.error` の `toHaveBeenCalledWith(error)` で `Number of calls: 0`、18 は成功のテストの `uploadError` の `not.toHaveBeenCalledWith` で `Received 2`・`Number of calls: 2`）。H のテストと本番のコードは変えていないので、H の変異は入れ直していない。
+- PR レビュー第 2 周で、次の 3 点を直した。テストの中身と本番のコードは変えていない。
+  - upload の成功のテストの名前を、失敗のテストの「error を記録して」と同じ形の「…失敗の alert を出さず、error も記録しない」に直した（上の項目の名前は第 1 周の時点のもの）。`-t "upload 成功時に"` は今も 1 件だけに当たる（`3 skipped, 1 passed, 4 total`）。
+  - このプランの Goal・ファイルの説明・冒頭の確かめた範囲・Task 1 の見出しに、`console.error` を呼ばない確認（変異 21）が PR レビュー第 1 周で足したものであることを書き足した。
+  - 設計書の「カードの書く振る舞いとコードの照合」の節に、テスト名が変更前の名前であることを注記した。
