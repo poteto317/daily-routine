@@ -28,6 +28,8 @@
 
 ### カードの書く振る舞いとコードの照合
 
+この節のテスト名は変更前の名前で書いている。決めたこと 9 で名前を直し、今の名前は決めたこと 8 に書いた。
+
 カードのケースは、どれも今のコードと合っている。ただし次の 3 点を補う。
 
 1. **「false を返す」は、今の画面では使われていない。** `handleApply`・`handleDelete` は `Promise<boolean>` を返す（`syncSnapshotActionsResult.ts`・`syncManagementPageStateResult.ts` の型）が、唯一の呼び出し元の `SyncManagementPage.tsx`（97・107 行目）は `void handleApply(snapshot.id)` のように戻り値を捨てている。型の約束として固定する価値はあるので確かめるが、今のところ画面の振る舞いには出ない。
