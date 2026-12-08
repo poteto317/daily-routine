@@ -26,15 +26,16 @@ describe("useSyncSnapshotActionHandlers", () => {
     (window.confirm as jest.Mock).mockRestore();
   });
 
-  it("履歴適用成功時に通知とリロードを実行する", async () => {
+  it("履歴適用成功時に通知とリロードを実行し、失敗の alert は出さず、true を返す", async () => {
     const setActiveSnapshotId = jest.fn();
     const setSnapshots = jest.fn();
     const { result } = renderHook(() =>
       useSyncSnapshotActionHandlers({ setActiveSnapshotId, setSnapshots }),
     );
 
+    let applied: boolean | undefined;
     await act(async () => {
-      await result.current.handleApply("snapshot-1");
+      applied = await result.current.handleApply("snapshot-1");
     });
 
     expect(setActiveSnapshotId).toHaveBeenNthCalledWith(1, "snapshot-1");
@@ -42,8 +43,39 @@ describe("useSyncSnapshotActionHandlers", () => {
     expect(window.alert).toHaveBeenCalledWith(
       texts.snapshotManager.applySuccess,
     );
+    expect(window.alert).not.toHaveBeenCalledWith(
+      texts.snapshotManager.applyFailed,
+    );
     expect(reloadAfterDownload).toHaveBeenCalled();
     expect(setActiveSnapshotId).toHaveBeenLastCalledWith(null);
+    expect(applied).toBe(true);
+  });
+
+  it("履歴適用失敗時に失敗の alert を出し、成功の alert もリロードもせず、適用中の表示を戻して false を返す", async () => {
+    (applySyncSnapshot as jest.Mock).mockRejectedValueOnce(
+      new Error("apply failed"),
+    );
+    const setActiveSnapshotId = jest.fn();
+    const setSnapshots = jest.fn();
+    const { result } = renderHook(() =>
+      useSyncSnapshotActionHandlers({ setActiveSnapshotId, setSnapshots }),
+    );
+
+    let applied: boolean | undefined;
+    await act(async () => {
+      applied = await result.current.handleApply("snapshot-1");
+    });
+
+    expect(applySyncSnapshot).toHaveBeenCalledWith("snapshot-1");
+    expect(window.alert).toHaveBeenCalledWith(
+      texts.snapshotManager.applyFailed,
+    );
+    expect(window.alert).not.toHaveBeenCalledWith(
+      texts.snapshotManager.applySuccess,
+    );
+    expect(reloadAfterDownload).not.toHaveBeenCalled();
+    expect(setActiveSnapshotId.mock.calls).toEqual([["snapshot-1"], [null]]);
+    expect(applied).toBe(false);
   });
 
   it("履歴削除成功時に一覧から除外する", async () => {
