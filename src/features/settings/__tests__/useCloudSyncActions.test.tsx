@@ -26,7 +26,7 @@ describe("useCloudSyncActions", () => {
     jest.restoreAllMocks();
   });
 
-  it("upload 成功時に upload を実行して成功 alert を出す", async () => {
+  it("upload 成功時に upload を実行して成功 alert を出し、失敗の alert は出さない", async () => {
     const resultShape = {
       handleUploadToCloud: jest.fn(),
       handleDownloadFromCloud: jest.fn(),
@@ -56,6 +56,33 @@ describe("useCloudSyncActions", () => {
     expect(window.alert).toHaveBeenCalledWith(
       CLOUD_SYNC_MESSAGES.uploadSuccess,
     );
+    expect(window.alert).not.toHaveBeenCalledWith(
+      CLOUD_SYNC_MESSAGES.uploadError,
+    );
+  });
+
+  it("upload 失敗時に error を記録して失敗の alert を出し、成功の alert は出さない", async () => {
+    const error = new Error("upload failed");
+    (uploadToFirestore as jest.Mock).mockRejectedValueOnce(error);
+    (createCloudSyncActionsResult as jest.Mock).mockReturnValue({
+      handleUploadToCloud: jest.fn(),
+      handleDownloadFromCloud: jest.fn(),
+    });
+    renderHook(() => useCloudSyncActions());
+
+    const builtHandleUploadToCloud = (createCloudSyncActionsResult as jest.Mock)
+      .mock.calls[0][0].handleUploadToCloud as () => Promise<void>;
+
+    await act(async () => {
+      await builtHandleUploadToCloud();
+    });
+
+    expect(uploadToFirestore).toHaveBeenCalledTimes(1);
+    expect(window.alert).toHaveBeenCalledWith(CLOUD_SYNC_MESSAGES.uploadError);
+    expect(window.alert).not.toHaveBeenCalledWith(
+      CLOUD_SYNC_MESSAGES.uploadSuccess,
+    );
+    expect(console.error).toHaveBeenCalledWith(error);
   });
 
   it("confirm が false なら upload/download を中断する", async () => {
