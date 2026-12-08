@@ -26,7 +26,7 @@ describe("useCloudSyncActions", () => {
     jest.restoreAllMocks();
   });
 
-  it("upload 成功時に upload を実行して成功 alert を出し、失敗の alert は出さない", async () => {
+  it("upload 成功時に upload を実行して成功 alert を出し、失敗の alert も error の記録も出さない", async () => {
     const resultShape = {
       handleUploadToCloud: jest.fn(),
       handleDownloadFromCloud: jest.fn(),
@@ -59,6 +59,7 @@ describe("useCloudSyncActions", () => {
     expect(window.alert).not.toHaveBeenCalledWith(
       CLOUD_SYNC_MESSAGES.uploadError,
     );
+    expect(console.error).not.toHaveBeenCalled();
   });
 
   it("upload 失敗時に error を記録して失敗の alert を出し、成功の alert は出さない", async () => {
