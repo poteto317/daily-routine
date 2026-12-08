@@ -29,12 +29,12 @@ scratch の置き場所: `/private/tmp/claude-501/s/323146816349/scratchpad/impl
 
 - Modify: `src/features/settings/__tests__/useCloudSyncActions.test.tsx`
 
-- [x] **Step 1: 「upload 成功時に upload を実行して成功 alert を出す」に失敗の alert を出さない確認を足し、名前を直す**
+- [x] **Step 1: 「upload 成功時に upload を実行して成功 alert を出す」に失敗の alert を出さない確認と `console.error` を呼ばない確認を足し、名前を直す**
 
-最後に `uploadError` の alert が出ないことを確かめる。名前に「失敗の alert は出さない」を足す（設計書の決めたこと 9・11）。テスト全体は次のとおり。
+最後に `uploadError` の alert が出ないことと、`console.error` が呼ばれないことを確かめる。名前に「失敗の alert も error の記録も出さない」を足す（設計書の決めたこと 9・11・12。`console.error` の確認は PR レビュー第 1 周で足した）。テスト全体は次のとおり。
 
 ```tsx
-it("upload 成功時に upload を実行して成功 alert を出し、失敗の alert は出さない", async () => {
+it("upload 成功時に upload を実行して成功 alert を出し、失敗の alert も error の記録も出さない", async () => {
   const resultShape = {
     handleUploadToCloud: jest.fn(),
     handleDownloadFromCloud: jest.fn(),
@@ -65,6 +65,7 @@ it("upload 成功時に upload を実行して成功 alert を出し、失敗の
   expect(window.alert).not.toHaveBeenCalledWith(
     CLOUD_SYNC_MESSAGES.uploadError,
   );
+  expect(console.error).not.toHaveBeenCalled();
 });
 ```
 
@@ -243,7 +244,7 @@ Expected: 2 スイート・9 件 PASS。2 ファイルとも文・関数・行�
 Run: `npx jest --coverage --collectCoverageFrom=src/features/settings/state/useCloudSyncActions.ts --collectCoverageFrom=src/features/sync/useSyncSnapshotActionHandlers.ts`
 Expected: 全件 PASS（変更前は 1363 スイート・7474 件。足した後は 7477 件の見込み）。未実行の行が無い。全体での分岐の率を「実装の結果」に書く。
 
-- [x] **Step 2: 変異 1〜20**
+- [x] **Step 2: 変異 1〜21**
 
 1. 控えを取る。
 
@@ -272,13 +273,13 @@ Expected: 全件 PASS（変更前は 1363 スイート・7474 件。足した後
    - 変異 11・19: `履歴適用成功時に`
    - 変異 12〜16: `履歴削除失敗時に`
    - 変異 17・20: `履歴削除成功時に`
-   - 変異 18: `upload 成功時に`（「upload 失敗時に…」には当たらない）
+   - 変異 18・21: `upload 成功時に`（「upload 失敗時に…」には当たらない）
 
    どのパターンも、変異を入れない状態で U は `Tests: 3 skipped, 1 passed, 4 total`、H は `Tests: 4 skipped, 1 passed, 5 total` になり、1 件だけに当たることを確かめた（2026-12-08。変異 18 の `upload 成功時に` は、変異 18〜20 を足す前の確認なので含まない）。実装でも、`upload 成功時に` を含めて、変異を入れる前に同じ件数になることを確かめる。
 
 6. `cp` で控えから書き戻し、`cmp` で一致することを確かめる。
 
-変異ごとの落ちる expect と受け取った値は次のとおり（変異 1〜17 は 2026-12-08 にプランの全コードを入れて実測した。変異 18〜20 は成功のテストに確認を足す前の実測が無く、実装で実測した値を書いた）。行番号はテストを足すとずれるので、狙いのテストの中の「どの expect か」で書く。`-t` 単独で実行しても、同じ expect が同じ値で落ちる。`not.toHaveBeenCalledWith` が落ちたとき、Jest は期待に一致した呼び出しだけを `Received <何回目>:` で表示し、全体の回数を `Number of calls:` で表示する（ほかの呼び出しは表示しない。呼び出しが 1 回だけでそれが一致したときは `Received` の行も出ず、`Number of calls: 1` だけになる）。
+変異ごとの落ちる expect と受け取った値は次のとおり（変異 1〜17 は 2026-12-08 にプランの全コードを入れて実測した。変異 18〜20 は成功のテストに確認を足す前の実測が無く、実装で実測した値を書いた。変異 21 は PR レビュー第 1 周で実測した値を書いた）。行番号はテストを足すとずれるので、狙いのテストの中の「どの expect か」で書く。`-t` 単独で実行しても、同じ expect が同じ値で落ちる。`not.toHaveBeenCalledWith` が落ちたとき、Jest は期待に一致した呼び出しだけを `Received <何回目>:` で表示し、全体の回数を `Number of calls:` で表示する（ほかの呼び出しは表示しない。呼び出しが 1 回だけでそれが一致したときは `Received` の行も出ず、`Number of calls: 1` だけになる）。
 
 | 変異 | 狙いのテスト  | 落ちる expect                                                  | 受け取った値                                                                                                                         |
 | ---- | ------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
@@ -302,9 +303,10 @@ Expected: 全件 PASS（変更前は 1363 スイート・7474 件。足した後
 | 18   | upload の成功 | `not.toHaveBeenCalledWith(CLOUD_SYNC_MESSAGES.uploadError)`    | 一致した 2 回目だけが出る: `Received 2: "❌ アップロードに失敗しました。通信環境を確認して再度お試しください"`、`Number of calls: 2` |
 | 19   | 適用の成功    | `not.toHaveBeenCalledWith(texts.snapshotManager.applyFailed)`  | 一致した 2 回目だけが出る: `Received 2: "同期履歴の適用に失敗しました"`、`Number of calls: 2`                                        |
 | 20   | 削除の成功    | `not.toHaveBeenCalledWith(texts.snapshotManager.deleteFailed)` | `Received` の行は出ない（呼び出しが一致した 1 回だけのため）。`Expected: not "同期履歴の削除に失敗しました"`、`Number of calls: 1`   |
+| 21   | upload の成功 | `expect(console.error).not.toHaveBeenCalled()`                 | `Expected number of calls: 0`、`Received number of calls: 1`、`1: "x"`                                                               |
 
 - 1 と 3、5 と 8、12 と 14 は同じ expect で落ちる。受け取った値で見分ける（1・5 は成功の文言、3・8・12 は 0 回、14 は別の失敗の文言）。
-- ほかの組は、落ちる expect が違う（11 と 19、17 と 20 は同じ成功のテストで落ちるが、11・17 は戻り値の `toBe(true)`、19・20 は失敗の alert の `not.toHaveBeenCalledWith`）。
+- ほかの組は、落ちる expect が違う（11 と 19、17 と 20 は同じ成功のテストで落ちるが、11・17 は戻り値の `toBe(true)`、19・20 は失敗の alert の `not.toHaveBeenCalledWith`。18 と 21 も同じ upload の成功のテストで落ちるが、18 は `uploadError` の alert の `not.toHaveBeenCalledWith`、21 は `console.error` の `not.toHaveBeenCalled()`）。
 
 全部終わったら、本番の 2 ファイルが控えと `cmp` で一致し、`git status --short` で本番のコードに差分が無いことを確かめる。2 つのテストファイルをもう一度実行し、4 件・5 件 PASS を確かめる。結果は変異ごとに、ファイルと行番号、落ちたテスト（全体の件数）、落ちた expect、受け取った値、`-t` 単独の結果の表にして、このプランの末尾の「実装の結果」に書く。
 
@@ -340,28 +342,29 @@ Expected: `exit=0`。`git status --short` で、変わったのは 2 つのテ�
 
 「全体」は対象のテストファイル全体の結果（U は 4 件、H は 5 件）。`-t` 単独では、落ちた expect と受け取った値は全体のときと同じだった。
 
-| 変異 | ファイル・行 | 落ちたテスト（全体の件数）              | 落ちた expect                                                  | 受け取った値                                                                                                                         | -t 単独                      |
-| ---- | ------------ | --------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------- |
-| 1    | U 12         | upload 失敗時に…（1 failed, 3 passed）  | `toHaveBeenCalledWith(CLOUD_SYNC_MESSAGES.uploadError)`        | `Received: "✅ クラウドへのアップロードが完了しました"`、`Number of calls: 1`                                                        | 1 failed, 3 skipped, 4 total |
-| 2    | U 12         | upload 失敗時に…（1 failed, 3 passed）  | `not.toHaveBeenCalledWith(CLOUD_SYNC_MESSAGES.uploadSuccess)`  | 一致した 1 回目だけが出る: `Received 1: "✅ クラウドへのアップロードが完了しました"`、`Number of calls: 2`                           | 1 failed, 3 skipped, 4 total |
-| 3    | U 16         | upload 失敗時に…（1 failed, 3 passed）  | `toHaveBeenCalledWith(CLOUD_SYNC_MESSAGES.uploadError)`        | `Number of calls: 0`                                                                                                                 | 1 failed, 3 skipped, 4 total |
-| 4    | U 15         | upload 失敗時に…（1 failed, 3 passed）  | `expect(console.error).toHaveBeenCalledWith(error)`            | `Number of calls: 0`                                                                                                                 | 1 failed, 3 skipped, 4 total |
-| 5    | H 27         | 履歴適用失敗時に…（1 failed, 4 passed） | `toHaveBeenCalledWith(texts.snapshotManager.applyFailed)`      | `Received: "同期履歴を適用します。画面を再読み込みします。"`、`Number of calls: 1`                                                   | 1 failed, 4 skipped, 5 total |
-| 6    | H 27         | 履歴適用失敗時に…（1 failed, 4 passed） | `not.toHaveBeenCalledWith(texts.snapshotManager.applySuccess)` | 一致した 1 回目だけが出る: `Received 1: "同期履歴を適用します。画面を再読み込みします。"`、`Number of calls: 2`                      | 1 failed, 4 skipped, 5 total |
-| 7    | H 27         | 履歴適用失敗時に…（1 failed, 4 passed） | `expect(reloadAfterDownload).not.toHaveBeenCalled()`           | `Received number of calls: 1`                                                                                                        | 1 failed, 4 skipped, 5 total |
-| 8    | H 32         | 履歴適用失敗時に…（1 failed, 4 passed） | `toHaveBeenCalledWith(texts.snapshotManager.applyFailed)`      | `Number of calls: 0`                                                                                                                 | 1 failed, 4 skipped, 5 total |
-| 9    | H 33         | 履歴適用失敗時に…（1 failed, 4 passed） | `expect(applied).toBe(false)`                                  | `true`                                                                                                                               | 1 failed, 4 skipped, 5 total |
-| 10   | H 35・30     | 履歴適用失敗時に…（1 failed, 4 passed） | `expect(setActiveSnapshotId.mock.calls).toEqual(…)`            | `[["snapshot-1"]]`（差分は `- Expected - 3`・`+ Received + 0`。`[null]` の 3 行が足りない）                                          | 1 failed, 4 skipped, 5 total |
-| 11   | H 30         | 履歴適用成功時に…（1 failed, 4 passed） | `expect(applied).toBe(true)`                                   | `false`                                                                                                                              | 1 failed, 4 skipped, 5 total |
-| 12   | H 50         | 履歴削除失敗時に…（1 failed, 4 passed） | `toHaveBeenCalledWith(texts.snapshotManager.deleteFailed)`     | `Number of calls: 0`                                                                                                                 | 1 failed, 4 skipped, 5 total |
-| 13   | H 50         | 履歴削除失敗時に…（1 failed, 4 passed） | `expect(setSnapshots).not.toHaveBeenCalled()`                  | `Received number of calls: 1`                                                                                                        | 1 failed, 4 skipped, 5 total |
-| 14   | H 56         | 履歴削除失敗時に…（1 failed, 4 passed） | `toHaveBeenCalledWith(texts.snapshotManager.deleteFailed)`     | `Received: "同期履歴の適用に失敗しました"`、`Number of calls: 1`                                                                     | 1 failed, 4 skipped, 5 total |
-| 15   | H 57         | 履歴削除失敗時に…（1 failed, 4 passed） | `expect(deleted).toBe(false)`                                  | `true`                                                                                                                               | 1 failed, 4 skipped, 5 total |
-| 16   | H 59・54     | 履歴削除失敗時に…（1 failed, 4 passed） | `expect(setActiveSnapshotId.mock.calls).toEqual(…)`            | `[["snapshot-1"]]`（差分は `- Expected - 3`・`+ Received + 0`）                                                                      | 1 failed, 4 skipped, 5 total |
-| 17   | H 54         | 履歴削除成功時に…（1 failed, 4 passed） | `expect(deleted).toBe(true)`                                   | `false`                                                                                                                              | 1 failed, 4 skipped, 5 total |
-| 18   | U 13         | upload 成功時に…（1 failed, 3 passed）  | `not.toHaveBeenCalledWith(CLOUD_SYNC_MESSAGES.uploadError)`    | 一致した 2 回目だけが出る: `Received 2: "❌ アップロードに失敗しました。通信環境を確認して再度お試しください"`、`Number of calls: 2` | 1 failed, 3 skipped, 4 total |
-| 19   | H 32・35     | 履歴適用成功時に…（1 failed, 4 passed） | `not.toHaveBeenCalledWith(texts.snapshotManager.applyFailed)`  | 一致した 2 回目だけが出る: `Received 2: "同期履歴の適用に失敗しました"`、`Number of calls: 2`                                        | 1 failed, 4 skipped, 5 total |
-| 20   | H 54         | 履歴削除成功時に…（1 failed, 4 passed） | `not.toHaveBeenCalledWith(texts.snapshotManager.deleteFailed)` | `Received` の行は出ない（一致した 1 回だけのため）。`Expected: not "同期履歴の削除に失敗しました"`、`Number of calls: 1`             | 1 failed, 4 skipped, 5 total |
+| 変異                     | ファイル・行 | 落ちたテスト（全体の件数）              | 落ちた expect                                                  | 受け取った値                                                                                                                         | -t 単独                      |
+| ------------------------ | ------------ | --------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------- |
+| 1                        | U 12         | upload 失敗時に…（1 failed, 3 passed）  | `toHaveBeenCalledWith(CLOUD_SYNC_MESSAGES.uploadError)`        | `Received: "✅ クラウドへのアップロードが完了しました"`、`Number of calls: 1`                                                        | 1 failed, 3 skipped, 4 total |
+| 2                        | U 12         | upload 失敗時に…（1 failed, 3 passed）  | `not.toHaveBeenCalledWith(CLOUD_SYNC_MESSAGES.uploadSuccess)`  | 一致した 1 回目だけが出る: `Received 1: "✅ クラウドへのアップロードが完了しました"`、`Number of calls: 2`                           | 1 failed, 3 skipped, 4 total |
+| 3                        | U 16         | upload 失敗時に…（1 failed, 3 passed）  | `toHaveBeenCalledWith(CLOUD_SYNC_MESSAGES.uploadError)`        | `Number of calls: 0`                                                                                                                 | 1 failed, 3 skipped, 4 total |
+| 4                        | U 15         | upload 失敗時に…（1 failed, 3 passed）  | `expect(console.error).toHaveBeenCalledWith(error)`            | `Number of calls: 0`                                                                                                                 | 1 failed, 3 skipped, 4 total |
+| 5                        | H 27         | 履歴適用失敗時に…（1 failed, 4 passed） | `toHaveBeenCalledWith(texts.snapshotManager.applyFailed)`      | `Received: "同期履歴を適用します。画面を再読み込みします。"`、`Number of calls: 1`                                                   | 1 failed, 4 skipped, 5 total |
+| 6                        | H 27         | 履歴適用失敗時に…（1 failed, 4 passed） | `not.toHaveBeenCalledWith(texts.snapshotManager.applySuccess)` | 一致した 1 回目だけが出る: `Received 1: "同期履歴を適用します。画面を再読み込みします。"`、`Number of calls: 2`                      | 1 failed, 4 skipped, 5 total |
+| 7                        | H 27         | 履歴適用失敗時に…（1 failed, 4 passed） | `expect(reloadAfterDownload).not.toHaveBeenCalled()`           | `Received number of calls: 1`                                                                                                        | 1 failed, 4 skipped, 5 total |
+| 8                        | H 32         | 履歴適用失敗時に…（1 failed, 4 passed） | `toHaveBeenCalledWith(texts.snapshotManager.applyFailed)`      | `Number of calls: 0`                                                                                                                 | 1 failed, 4 skipped, 5 total |
+| 9                        | H 33         | 履歴適用失敗時に…（1 failed, 4 passed） | `expect(applied).toBe(false)`                                  | `true`                                                                                                                               | 1 failed, 4 skipped, 5 total |
+| 10                       | H 35・30     | 履歴適用失敗時に…（1 failed, 4 passed） | `expect(setActiveSnapshotId.mock.calls).toEqual(…)`            | `[["snapshot-1"]]`（差分は `- Expected - 3`・`+ Received + 0`。`[null]` の 3 行が足りない）                                          | 1 failed, 4 skipped, 5 total |
+| 11                       | H 30         | 履歴適用成功時に…（1 failed, 4 passed） | `expect(applied).toBe(true)`                                   | `false`                                                                                                                              | 1 failed, 4 skipped, 5 total |
+| 12                       | H 50         | 履歴削除失敗時に…（1 failed, 4 passed） | `toHaveBeenCalledWith(texts.snapshotManager.deleteFailed)`     | `Number of calls: 0`                                                                                                                 | 1 failed, 4 skipped, 5 total |
+| 13                       | H 50         | 履歴削除失敗時に…（1 failed, 4 passed） | `expect(setSnapshots).not.toHaveBeenCalled()`                  | `Received number of calls: 1`                                                                                                        | 1 failed, 4 skipped, 5 total |
+| 14                       | H 56         | 履歴削除失敗時に…（1 failed, 4 passed） | `toHaveBeenCalledWith(texts.snapshotManager.deleteFailed)`     | `Received: "同期履歴の適用に失敗しました"`、`Number of calls: 1`                                                                     | 1 failed, 4 skipped, 5 total |
+| 15                       | H 57         | 履歴削除失敗時に…（1 failed, 4 passed） | `expect(deleted).toBe(false)`                                  | `true`                                                                                                                               | 1 failed, 4 skipped, 5 total |
+| 16                       | H 59・54     | 履歴削除失敗時に…（1 failed, 4 passed） | `expect(setActiveSnapshotId.mock.calls).toEqual(…)`            | `[["snapshot-1"]]`（差分は `- Expected - 3`・`+ Received + 0`）                                                                      | 1 failed, 4 skipped, 5 total |
+| 17                       | H 54         | 履歴削除成功時に…（1 failed, 4 passed） | `expect(deleted).toBe(true)`                                   | `false`                                                                                                                              | 1 failed, 4 skipped, 5 total |
+| 18                       | U 13         | upload 成功時に…（1 failed, 3 passed）  | `not.toHaveBeenCalledWith(CLOUD_SYNC_MESSAGES.uploadError)`    | 一致した 2 回目だけが出る: `Received 2: "❌ アップロードに失敗しました。通信環境を確認して再度お試しください"`、`Number of calls: 2` | 1 failed, 3 skipped, 4 total |
+| 19                       | H 32・35     | 履歴適用成功時に…（1 failed, 4 passed） | `not.toHaveBeenCalledWith(texts.snapshotManager.applyFailed)`  | 一致した 2 回目だけが出る: `Received 2: "同期履歴の適用に失敗しました"`、`Number of calls: 2`                                        | 1 failed, 4 skipped, 5 total |
+| 20                       | H 54         | 履歴削除成功時に…（1 failed, 4 passed） | `not.toHaveBeenCalledWith(texts.snapshotManager.deleteFailed)` | `Received` の行は出ない（一致した 1 回だけのため）。`Expected: not "同期履歴の削除に失敗しました"`、`Number of calls: 1`             | 1 failed, 4 skipped, 5 total |
+| 21（PR レビュー第 1 周） | U 12         | upload 成功時に…（1 failed, 3 passed）  | `expect(console.error).not.toHaveBeenCalled()`                 | `Expected number of calls: 0`、`Received number of calls: 1`、`1: "x"`                                                               | 1 failed, 3 skipped, 4 total |
 
 - 20 個すべてが、狙いのテストの 1 件だけで、表の expect で落ちた。1 と 3、5 と 8、12 と 14 は同じ expect で落ち、受け取った値で見分けられた。
 - 変異 18〜20 は、テストを足す前の既存のテスト（3 件・3 件）では全件通った（生き残った）。
@@ -376,4 +379,8 @@ Expected: `exit=0`。`git status --short` で、変わったのは 2 つのテ�
 
 - ローカルレビュー第 1 周で、設計書の「未確認の点」を実装の結果（変異 20 個の結果と、全体での分岐の率）に合わせて直した。
 - ローカルレビュー第 2 周で、設計書の変異の表の前置きに、20 個すべてを実装で入れ直して確かめたことと、「落ちるケース」の数字が「確かめるケース」の番号であることを書き足した。
-- テストと本番のコードは変えていないので、確かめ直しはしていない。
+- ローカルレビューの 2 周では、テストと本番のコードは変えていないので、確かめ直しはしていない。
+- PR レビュー第 1 周で、upload の成功のテストが `console.error` を呼ばないことを確かめていないと指摘された。U 12 行目を `await uploadToFirestore(); console.error("x");` にする変異（変異 21）が、それまでのテストの全件（`useCloudSyncActions.test.tsx` の 4 件）で通る（生き残る）ことを実測した。そのため、upload の成功のテストの最後に `expect(console.error).not.toHaveBeenCalled();` を足し、名前を「upload 成功時に upload を実行して成功 alert を出し、失敗の alert も error の記録も出さない」に直した（設計書の決めたこと 12）。先頭の「upload 成功時に」は変わらないので、`-t` のパターンはそのまま使える。変異 21 を入れた状態で足した確認が落ち、変異を入れない状態で 4 件すべて通ることを確かめた。テストの件数は変わらず（4 件・5 件、合わせて 9 件）、変異は 20 個から 21 個になった。「実装の結果」の本文は実装時点の記録として残し、表にだけ変異 21 の行を足した。
+- 控えは `/private/tmp/claude-501/s/323146816349/scratchpad/prfix49a/` に取り、変異は行番号を指定した perl で入れ、diff で狙いの行だけが変わったことを確かめた。毎回、控えから書き戻して `cmp` で一致した。確かめ直した結果は次のとおり。
+  - 変異 21: `useCloudSyncActions.test.tsx` 全体で「upload 成功時に…」の 1 件だけが落ちた（`1 failed, 3 passed, 4 total`）。落ちた expect は `expect(console.error).not.toHaveBeenCalled()` で、受け取った値は `Expected number of calls: 0`・`Received number of calls: 1`・`1: "x"`。`-t "upload 成功時に"` では `1 failed, 3 skipped, 4 total`。
+  - U の変異 1・2・3・4・18 を入れ直し、どれも前と同じテストの 1 件だけ（全体で `1 failed, 3 passed`、`-t` で `1 failed, 3 skipped, 4 total`）が、前と同じ expect・同じ受け取った値で落ちた（1 は `uploadError` の `toHaveBeenCalledWith` で `Received: "✅ クラウドへのアップロードが完了しました"`・`Number of calls: 1`、2 は `uploadSuccess` の `not.toHaveBeenCalledWith` で `Received 1`・`Number of calls: 2`、3 は `uploadError` の `toHaveBeenCalledWith` で `Number of calls: 0`、4 は `console.error` の `toHaveBeenCalledWith(error)` で `Number of calls: 0`、18 は成功のテストの `uploadError` の `not.toHaveBeenCalledWith` で `Received 2`・`Number of calls: 2`）。H のテストと本番のコードは変えていないので、H の変異は入れ直していない。
