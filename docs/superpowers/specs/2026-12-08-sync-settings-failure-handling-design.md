@@ -60,7 +60,7 @@
 7. **失敗を握りつぶす変異は `await Promise.resolve(f()).catch(() => undefined)` の形で入れる。** 既定のモック（`jest.fn()`）は `undefined` を返すので、`await f().catch(…)` の形では成功のテストで `undefined.catch` が TypeError になり、`catch` に入って成功のテストが落ちる。それでは変異の狙い（成功は成功のまま、失敗だけを成功として扱う）と違う理由で落ちる（L-616 の偶然）。`Promise.resolve` で包むと、成功のテストは通り、失敗のテストだけが落ちることを実測した。既定のモックが `undefined` を返し、本物（Promise を返す）と違う点（L-171）は、既存のテストの準備のことで今回の範囲の外として変えない。将来、本番のコードを `f().catch(…)` や `.then(…)` の形に直すと、成功のテストがこの偽物のせいで TypeError で落ちるので、そのときは `beforeEach` で `mockResolvedValue(undefined)` を入れる（設計書のレビュー第 2 周）。
 
 8. **追加先はカードの指名どおり。同じ関数の既存のテストの直後に置く。**
-   - `src/features/settings/__tests__/useCloudSyncActions.test.tsx`: 「upload 成功時に upload を実行して成功 alert を出し、失敗の alert も error の記録も出さない」（元の名前は「upload 成功時に upload を実行して成功 alert を出す」）の直後（「confirm が false なら upload/download を中断する」の前）。テストは 3 件から 4 件になる。
+   - `src/features/settings/__tests__/useCloudSyncActions.test.tsx`: 「upload 成功時に upload を実行して成功 alert を出し、失敗の alert を出さず、error も記録しない」（元の名前は「upload 成功時に upload を実行して成功 alert を出す」）の直後（「confirm が false なら upload/download を中断する」の前）。テストは 3 件から 4 件になる。
    - `src/features/sync/__tests__/useSyncSnapshotActionHandlers.test.tsx`: 適用の失敗は「履歴適用成功時に通知とリロードを実行し、失敗の alert は出さず、true を返す」の直後、削除の失敗は「履歴削除成功時に一覧から除外し、失敗の alert は出さず、true を返す」の直後（「履歴削除をキャンセルした場合は削除しない」の前）。テストは 3 件から 5 件になる。
    - どちらのファイルも、既存のテストと同じ組み立て（`createCloudSyncActionsResult` のモックの引数からハンドラを取り出す形、`renderHook` で `useSyncSnapshotActionHandlers` を呼ぶ形）を使い、新しい部品は作らない。
 
@@ -68,7 +68,7 @@
    - 「upload 失敗時に error を記録して失敗の alert を出し、成功の alert は出さない」
    - 「履歴適用失敗時に失敗の alert を出し、成功の alert もリロードもせず、適用中の表示を戻して false を返す」
    - 「履歴削除失敗時に失敗の alert を出し、一覧を変えず、削除中の表示を戻して false を返す」
-   - 既存の 3 件は「upload 成功時に upload を実行して成功 alert を出し、失敗の alert も error の記録も出さない」「履歴適用成功時に通知とリロードを実行し、失敗の alert は出さず、true を返す」「履歴削除成功時に一覧から除外し、失敗の alert は出さず、true を返す」に直す（決めたこと 2・11・12）。
+   - 既存の 3 件は「upload 成功時に upload を実行して成功 alert を出し、失敗の alert を出さず、error も記録しない」「履歴適用成功時に通知とリロードを実行し、失敗の alert は出さず、true を返す」「履歴削除成功時に一覧から除外し、失敗の alert は出さず、true を返す」に直す（決めたこと 2・11・12）。
 
 10. **範囲に含めないもの。**
     - download の成功の経路（`useCloudSyncActions.ts` の 26 行目の後、27 行目の分岐）: 失敗時の扱いではなく、成功時に alert を出さないことを確かめるテストも無いが、カードの範囲の外。
@@ -79,7 +79,7 @@
 
 11. **成功のテスト 3 件に、失敗の alert を出さない確認を足す（プランのレビュー第 2 周）。** カードの「影響」は「失敗したのに成功と表示する」で、その裏返しの「成功したのに失敗と表示する」誤りは、足す失敗のテストでは落とせない。実測で、U 13 行目に `alert(CLOUD_SYNC_MESSAGES.uploadError)` を足す（変異 18）、H の `applyFailed` の alert を `catch` から `finally` へ移す（変異 19）、H 54 行目の前に `alert(texts.snapshotManager.deleteFailed)` を足す（変異 20）は、どれも既存のテストと、この確認を足す前のテストの全件で通った。そのため、既存の 3 件の成功のテスト（「upload 成功時に…」「履歴適用成功時に…」「履歴削除成功時に…」）に、`expect(window.alert).not.toHaveBeenCalledWith(<失敗の文言>)` を 1 行ずつ足し、テスト名に「失敗の alert は出さない（出さず）」を足す（L-168）。upload の成功のテストは、これまで変えない予定だったが、この確認のために直す。同じ準備で失敗なら失敗の文言が出ることは、足す失敗のテストが確かめているので、「出さない」には意味がある。
 
-12. **upload の成功のテストに、`console.error` を呼ばない確認を足す（PR レビュー第 1 周）。** 変異 4（失敗で `console.error` を消す）の裏返しの「成功したのに失敗を記録する」誤りは、決めたこと 11 の確認では落とせない。実測で、U 12 行目の `await uploadToFirestore();` の後に `console.error("x");` を足す変異 21 は、この確認を足す前のテストの全件（4 件）で通った（生き残った）。そのため、upload の成功のテストの最後（`uploadError` の alert の `not.toHaveBeenCalledWith` の直後）に `expect(console.error).not.toHaveBeenCalled();` を足し、テスト名を「失敗の alert も error の記録も出さない」に直す（L-168）。同じ準備で失敗なら `console.error` に `error` が渡ることは、upload の失敗のテストが確かめているので、「呼ばない」には意味がある。適用・削除のハンドラは `console.error` を使わないので、その成功のテストには足さない。
+12. **upload の成功のテストに、`console.error` を呼ばない確認を足す（PR レビュー第 1 周）。** 変異 4（失敗で `console.error` を消す）の裏返しの「成功したのに失敗を記録する」誤りは、決めたこと 11 の確認では落とせない。実測で、U 12 行目の `await uploadToFirestore();` の後に `console.error("x");` を足す変異 21 は、この確認を足す前のテストの全件（4 件）で通った（生き残った）。そのため、upload の成功のテストの最後（`uploadError` の alert の `not.toHaveBeenCalledWith` の直後）に `expect(console.error).not.toHaveBeenCalled();` を足し、テスト名を「失敗の alert を出さず、error も記録しない」に直す（L-168）。同じ準備で失敗なら `console.error` に `error` が渡ることは、upload の失敗のテストが確かめているので、「呼ばない」には意味がある。適用・削除のハンドラは `console.error` を使わないので、その成功のテストには足さない。
 
 ## 確かめるケース
 
