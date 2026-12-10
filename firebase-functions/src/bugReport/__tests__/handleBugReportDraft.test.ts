@@ -57,6 +57,9 @@ const makeDeps = (
       createDraftRequester,
       logger: { info: jest.fn(), warn: jest.fn(), error: jest.fn() },
       claimProcessing: jest.fn().mockResolvedValue(overrides.claimed ?? true),
+      checkOwnerAllowed: jest
+        .fn()
+        .mockResolvedValue("allowed" as const),
     },
   };
 };

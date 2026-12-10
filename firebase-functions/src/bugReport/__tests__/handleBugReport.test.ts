@@ -54,6 +54,7 @@ const makeDeps = () => ({
     error: jest.fn(),
   },
   claimProcessing: jest.fn().mockResolvedValue(true),
+  checkOwnerAllowed: jest.fn().mockResolvedValue("allowed"),
 });
 
 beforeEach(() => {

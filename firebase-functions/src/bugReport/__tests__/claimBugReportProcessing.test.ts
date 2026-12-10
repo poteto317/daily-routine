@@ -52,6 +52,7 @@ describe("claimBugReportProcessing", () => {
         [userBudget(report.uid)]: { count: userCount },
       });
       const deps = {
+        checkOwnerAllowed: async () => "allowed" as const,
         claimProcessing: () => claimBugReportProcessing(db, defaults),
         resolveImages: jest.fn(),
         draftIssue: jest.fn(),
