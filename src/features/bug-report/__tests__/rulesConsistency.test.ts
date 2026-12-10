@@ -57,7 +57,9 @@ describe("rulesConsistency (Storage・Firestore・クライアント・サーバ
     )?.[0];
 
     expect(block).toBeDefined();
-    expect(block).toContain(
+    const createAllow = block!.match(/allow create: if [\s\S]*?;/)?.[0];
+    expect(createAllow).toBeDefined();
+    expect(createAllow).toContain(
       "request.auth.token.firebase.sign_in_provider != 'anonymous'",
     );
   });

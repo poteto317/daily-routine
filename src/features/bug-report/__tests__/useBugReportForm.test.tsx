@@ -1,4 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
+import { ANONYMOUS_REPORT_NOT_ALLOWED_CODE } from "../api";
 import { useBugReportForm } from "../hooks/useBugReportForm";
 import texts from "../locales/ja.json";
 import {
@@ -183,6 +184,26 @@ describe("useBugReportForm", () => {
     });
     expect(result.current.status).toBe("success");
     expect(submit).toHaveBeenCalledTimes(1);
+  });
+
+  it("匿名拒否コードなら専用文言を出し、入力を消さず成功にもしない", async () => {
+    const error = Object.assign(new Error("denied"), {
+      code: ANONYMOUS_REPORT_NOT_ALLOWED_CODE,
+    });
+    const submit = jest.fn().mockRejectedValue(error);
+    const { result } = renderHook(() => useBugReportForm({ submit }));
+
+    act(() => {
+      result.current.setDescription("残すべき本文");
+    });
+
+    await act(async () => {
+      await result.current.handleSubmit();
+    });
+
+    expect(result.current.status).toBe("error");
+    expect(result.current.errorMessage).toBe(texts.status.anonymousNotAllowed);
+    expect(result.current.description).toBe("残すべき本文");
   });
 
   it("説明が2001文字以上ならバリデーションエラーになる", async () => {
