@@ -1,7 +1,10 @@
 "use client";
 
 import { useRef } from "react";
-import { submitBugReport } from "../api";
+import {
+  ANONYMOUS_REPORT_NOT_ALLOWED_CODE,
+  submitBugReport,
+} from "../api";
 import { isBugReportImagesEnabled } from "../constants";
 import { validateBugReportInput } from "../helpers";
 import { useBugReportImages } from "./useBugReportImages";
@@ -72,7 +75,9 @@ export const useBugReportForm = ({
       submitStatus.setErrorMessage(
         code === "functions/resource-exhausted"
           ? texts.status.imageQuotaExceeded
-          : texts.status.submitError,
+          : code === ANONYMOUS_REPORT_NOT_ALLOWED_CODE
+            ? texts.status.anonymousNotAllowed
+            : texts.status.submitError,
       );
     } finally {
       isSubmittingRef.current = false;

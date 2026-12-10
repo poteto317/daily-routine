@@ -15,6 +15,16 @@ import {
 
 jest.mock("../api", () => ({
   submitBugReport: jest.fn(),
+  ANONYMOUS_REPORT_NOT_ALLOWED_CODE: "auth/anonymous-not-allowed",
+}));
+
+const mockUseAuth = jest.fn(() => ({
+  user: { uid: "user-1", isAnonymous: false },
+  loading: false,
+}));
+
+jest.mock("@/features/auth", () => ({
+  useAuth: () => mockUseAuth(),
 }));
 
 const mockedSubmit = submitBugReport as jest.Mock;
@@ -31,6 +41,10 @@ describe("BugReportPage", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockUseAuth.mockReturnValue({
+      user: { uid: "user-1", isAnonymous: false },
+      loading: false,
+    });
     urlCounter = 0;
     URL.createObjectURL = jest.fn(() => `blob:page-${++urlCounter}`);
     URL.revokeObjectURL = jest.fn();
@@ -46,6 +60,23 @@ describe("BugReportPage", () => {
     expect(
       screen.getByRole("button", { name: texts.form.submitLabel }),
     ).toBeInTheDocument();
+  });
+
+  it("匿名ユーザーではフォームを出さずログイン案内を出し、送信成功にも入力消去にもならない", () => {
+    mockUseAuth.mockReturnValue({
+      user: { uid: "anon-1", isAnonymous: true },
+      loading: false,
+    });
+    render(<BugReportPage />);
+
+    expect(
+      screen.getByText(texts.page.anonymousRequiredLogin),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: texts.form.submitLabel }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(texts.status.success)).not.toBeInTheDocument();
+    expect(mockedSubmit).not.toHaveBeenCalled();
   });
 
   it("内容未入力で送信するとバリデーションエラーを表示する", async () => {

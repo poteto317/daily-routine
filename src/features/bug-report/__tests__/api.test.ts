@@ -1,7 +1,10 @@
 import * as firestore from "firebase/firestore";
 import * as functions from "firebase/functions";
 import * as firebaseLib from "@/lib/firebase";
-import { submitBugReport } from "../api";
+import {
+  ANONYMOUS_REPORT_NOT_ALLOWED_CODE,
+  submitBugReport,
+} from "../api";
 import { BUG_REPORTS_COLLECTION } from "../constants";
 import {
   restoreImagesEnabledEnv,
@@ -25,7 +28,6 @@ const mockCallable = jest.fn();
 jest.mock("@/lib/firebase", () => ({
   getFirestoreInstance: jest.fn(),
   getAuthInstance: jest.fn(),
-  getOrCreateUser: jest.fn(),
 }));
 
 afterEach(() => {
@@ -37,14 +39,12 @@ describe("submitBugReport", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    (firebaseLib.getOrCreateUser as jest.Mock).mockResolvedValue({
-      uid: "user-1",
-    });
     (firebaseLib.getFirestoreInstance as jest.Mock).mockReturnValue(
       "firestore-instance",
     );
     (firebaseLib.getAuthInstance as jest.Mock).mockReturnValue({
       app: "firebase-app",
+      currentUser: { uid: "user-1", isAnonymous: false },
     });
     (functions.getFunctions as jest.Mock).mockReturnValue("functions-instance");
     (functions.httpsCallable as jest.Mock).mockReturnValue(mockCallable);
@@ -102,13 +102,42 @@ describe("submitBugReport", () => {
     expect(payload).not.toHaveProperty("errorMessage");
   });
 
-  it("getOrCreateUser が失敗した場合、エラーが伝播する", async () => {
-    (firebaseLib.getOrCreateUser as jest.Mock).mockRejectedValue(
-      new Error("auth failed"),
+  it("未ログインなら setDoc も callable も呼ばずに reject する", async () => {
+    (firebaseLib.getAuthInstance as jest.Mock).mockReturnValue({
+      app: "firebase-app",
+      currentUser: null,
+    });
+    await expect(submitBugReport({ description: "本文" })).rejects.toMatchObject(
+      { code: ANONYMOUS_REPORT_NOT_ALLOWED_CODE },
     );
-    await expect(submitBugReport({ description: "本文" })).rejects.toThrow(
-      "auth failed",
+    expect(firestore.setDoc).not.toHaveBeenCalled();
+    expect(functions.httpsCallable).not.toHaveBeenCalled();
+  });
+
+  it("匿名ユーザーなら setDoc も callable も呼ばずに reject する", async () => {
+    (firebaseLib.getAuthInstance as jest.Mock).mockReturnValue({
+      app: "firebase-app",
+      currentUser: { uid: "anon-1", isAnonymous: true },
+    });
+    await expect(submitBugReport({ description: "本文" })).rejects.toMatchObject(
+      { code: ANONYMOUS_REPORT_NOT_ALLOWED_CODE },
     );
+    expect(firestore.setDoc).not.toHaveBeenCalled();
+    expect(functions.httpsCallable).not.toHaveBeenCalled();
+  });
+
+  it("別の匿名 UID に作り直しても、どちらも setDoc せずに reject する", async () => {
+    for (const uid of ["anon-a", "anon-b"]) {
+      jest.clearAllMocks();
+      (firebaseLib.getAuthInstance as jest.Mock).mockReturnValue({
+        app: "firebase-app",
+        currentUser: { uid, isAnonymous: true },
+      });
+      await expect(
+        submitBugReport({ description: "本文" }),
+      ).rejects.toMatchObject({ code: ANONYMOUS_REPORT_NOT_ALLOWED_CODE });
+      expect(firestore.setDoc).not.toHaveBeenCalled();
+    }
   });
 
   it("setDoc が失敗した場合、エラーが伝播する", async () => {
@@ -170,14 +199,14 @@ describe("submitBugReport", () => {
       setImagesEnabledEnv(undefined);
     });
 
-    it("画像があれば、ユーザーの取得・callable・Firestore への書き込みをせずに例外を投げる", async () => {
+    it("画像があれば、認証確認・callable・Firestore への書き込みをせずに例外を投げる", async () => {
       const image = new File([new Uint8Array(8)], "a.png", {
         type: "image/png",
       });
       await expect(
         submitBugReport({ description: "内容", stepsToReproduce: "" }, [image]),
       ).rejects.toThrow("bug report images are disabled");
-      expect(firebaseLib.getOrCreateUser).not.toHaveBeenCalled();
+      expect(firebaseLib.getAuthInstance).not.toHaveBeenCalled();
       expect(functions.httpsCallable).not.toHaveBeenCalled();
       expect(firestore.setDoc).not.toHaveBeenCalled();
     });

@@ -3,7 +3,6 @@ import { getFunctions, httpsCallable } from "firebase/functions";
 import {
   getAuthInstance,
   getFirestoreInstance,
-  getOrCreateUser,
 } from "@/lib/firebase";
 import { BUG_REPORTS_COLLECTION, isBugReportImagesEnabled } from "./constants";
 import { collectBugReportMeta } from "./collectBugReportMeta";
@@ -16,8 +15,18 @@ type ImageReportRequest = BugReportInput & {
   images: Awaited<ReturnType<typeof encodeBugReportImages>>;
 };
 
+/** 匿名または未ログインで報告できないときのエラーコード（文言は UI 側で対応） */
+export const ANONYMOUS_REPORT_NOT_ALLOWED_CODE = "auth/anonymous-not-allowed";
+
+const rejectAnonymousOrSignedOut = (): never => {
+  const error = new Error(ANONYMOUS_REPORT_NOT_ALLOWED_CODE);
+  (error as Error & { code: string }).code = ANONYMOUS_REPORT_NOT_ALLOWED_CODE;
+  throw error;
+};
+
 /**
  * 不具合報告を送信し、作成されたドキュメント ID を返す。
+ * 未ログイン・匿名ユーザーは書き込まずに reject する。
  * 画像添付が無効（isBugReportImagesEnabled() が偽）なのに画像が渡されたら、何も送らずに例外を投げる。
  */
 export const submitBugReport = async (
@@ -27,8 +36,13 @@ export const submitBugReport = async (
   if (images?.length && !isBugReportImagesEnabled()) {
     throw new Error("bug report images are disabled");
   }
-  const { uid } = await getOrCreateUser();
-  const payload = buildBugReportPayload(input, uid, collectBugReportMeta());
+
+  const user = getAuthInstance().currentUser;
+  if (!user || user.isAnonymous) {
+    return rejectAnonymousOrSignedOut();
+  }
+
+  const payload = buildBugReportPayload(input, user.uid, collectBugReportMeta());
 
   if (images?.length) {
     const encoded = await encodeBugReportImages(images);
