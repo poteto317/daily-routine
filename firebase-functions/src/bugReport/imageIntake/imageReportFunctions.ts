@@ -11,6 +11,7 @@ import {
   reserveImages,
   submitReservedReport,
 } from "./imageReservations";
+import { isAnonymousSignInProvider } from "../isAnonymousBugReportOwner";
 import { validateImageReport } from "./validateImageReport";
 
 const region = "asia-northeast1";
@@ -20,6 +21,15 @@ export const submitBugReportWithImages = (db: Firestore) =>
     { region, timeoutSeconds: 180, concurrency: 2, memory: "512MiB" },
     async ({ auth, data }) => {
       if (!auth) throw new HttpsError("unauthenticated", "Sign-in required");
+      const signInProvider = (
+        auth.token as { firebase?: { sign_in_provider?: string } } | undefined
+      )?.firebase?.sign_in_provider;
+      if (isAnonymousSignInProvider(signInProvider)) {
+        throw new HttpsError(
+          "permission-denied",
+          "Anonymous reports are not allowed",
+        );
+      }
       const uid = auth.uid;
       if (uid.includes("/") || uid.includes("..")) {
         throw new HttpsError(
