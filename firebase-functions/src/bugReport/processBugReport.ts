@@ -9,6 +9,10 @@ import {
   type ResolvedImage,
   type ResolveReportImagesResult,
 } from "./resolveReportImages";
+import {
+  anonymousOwnerRejectionFields,
+  type BugReportOwnerAccess,
+} from "./isAnonymousBugReportOwner";
 import { shouldSkipProcessing } from "./shouldSkipProcessing";
 import type { ProcessableBugReport } from "./types";
 
@@ -26,6 +30,18 @@ export interface ProcessBugReportDeps {
   updateReport: (fields: Record<string, unknown>) => Promise<void>;
   /** updatedAt 等に使うサーバ時刻（任意・注入） */
   now?: () => unknown;
+  /**
+   * 報告の持ち主が処理してよいか（必須・注入）。
+   * `anonymous_not_allowed` のときは claim より前に error で終える。
+   */
+  checkOwnerAllowed: (uid: string) => Promise<BugReportOwnerAccess>;
+  /**
+   * 匿名拒否の書き込み（任意）。true なら書いた。false なら既に終端などでスキップ。
+   * 省略時は updateReport をそのまま使う（単体テスト用）。
+   */
+  rejectAnonymousOwner?: (
+    fields: Record<string, unknown>,
+  ) => Promise<boolean>;
   /**
    * 添付画像の検証・取得・URL 発行を行う（任意・注入）。
    * 例外を投げても起票は続行し、参照されていた枚数分の取得失敗注記を出す。
@@ -89,17 +105,19 @@ const resolveDraft = async (
  * 1. 冪等性チェック（shouldSkipProcessing）: 終端状態（status が "issued" / "error"）
  *    または issueNumber 既存ならスキップ。"pending" および "processing" は処理対象として
  *    通過し、ロック取得の最終判定は claimProcessing に委ねる。
- * 2. claimProcessing で処理枠とロックを取得（pending → processing、または
+ * 2. checkOwnerAllowed（任意）: 匿名相当・Auth 確認不可なら枠を消費せず
+ *    status=error / errorCode=anonymous_not_allowed で終える。
+ * 3. claimProcessing で処理枠とロックを取得（pending → processing、または
  *    stale な processing の再取得）。
  *    - true: ロック取得成功。処理続行。
  *    - false: 有効なロック、終端状態、または処理枠不足のためスキップ。
  *    - 例外: Cloud Functions にリトライを委ねる。
- * 3. 画像の解決（任意）: resolveImages があれば添付画像を検証・取得する。
- * 4. 整形（任意）: draftIssue があれば Issue のタイトルと本文を整形する。
+ * 4. 画像の解決（任意）: resolveImages があれば添付画像を検証・取得する。
+ * 5. 整形（任意）: draftIssue があれば Issue のタイトルと本文を整形する。
  *    null または例外なら従来の内容で起票する。ロック取得後に呼ぶため、スキップや
  *    ロック取得失敗の実行では呼ばれない。
- * 5. createIssue 失敗: status="error" + errorMessage を書き戻して "error" を返す。
- * 6. issued 書き戻し失敗: issueNumber/issueUrl を含む status="error" の書き戻しを試みた
+ * 6. createIssue 失敗: status="error" + errorMessage を書き戻して "error" を返す。
+ * 7. issued 書き戻し失敗: issueNumber/issueUrl を含む status="error" の書き戻しを試みた
  *    上で例外を再 throw。再実行時に shouldSkipProcessing が issueNumber 既存で
  *    スキップし二重作成を防ぐ。
  */
@@ -113,6 +131,15 @@ export const processBugReport = async (
 
   const withTimestamp = (fields: Record<string, unknown>) =>
     deps.now ? { ...fields, updatedAt: deps.now() } : fields;
+
+  const ownerAccess = await deps.checkOwnerAllowed(report.uid);
+  if (ownerAccess === "anonymous_not_allowed") {
+    const fields = withTimestamp(anonymousOwnerRejectionFields());
+    const rejected = deps.rejectAnonymousOwner
+      ? await deps.rejectAnonymousOwner(fields)
+      : (await deps.updateReport(fields), true);
+    return rejected ? "error" : "skipped";
+  }
 
   // 外部処理へ進む前に、処理枠とロックを確保する。
   const claimed = await deps.claimProcessing();

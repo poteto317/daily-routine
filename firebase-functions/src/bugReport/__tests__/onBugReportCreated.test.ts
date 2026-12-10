@@ -1,4 +1,14 @@
 /** @jest-environment node */
+const mockGetUser = jest.fn().mockResolvedValue({
+  email: "user@example.com",
+  providerData: [{ providerId: "password" }],
+});
+jest.mock("firebase-admin/auth", () => ({
+  getAuth: jest.fn(() => ({
+    getUser: (...args: unknown[]) => mockGetUser(...args),
+  })),
+}));
+
 jest.mock("../handleBugReport", () => ({
   handleBugReport: jest.fn().mockResolvedValue(undefined),
 }));
@@ -140,5 +150,30 @@ describe("onBugReportCreated のトリガー設定", () => {
         });
       },
     );
+
+    it("checkOwnerAllowed は匿名ユーザーを anonymous_not_allowed にし、予算ドキュメントを触らない", async () => {
+      process.env.ANTHROPIC_API_KEY = "test-key";
+      process.env.SCRUM_BOARD_CREDENTIALS = "test-credentials";
+      process.env.SCRUM_BOARD_PROJECT_ID = "27";
+      mockGetUser.mockResolvedValueOnce({
+        email: undefined,
+        providerData: [],
+      });
+      const { db, get } = createFakeFirestore({
+        "bugReports/r1": { status: "pending", uid: "anon-user" },
+      });
+      const fn = onBugReportCreated(db) as unknown as {
+        run(event: unknown): Promise<void>;
+      };
+
+      await fn.run({ data: {}, params: { reportId: "r1" } });
+
+      const [, , deps] = (handleBugReport as jest.Mock).mock.calls[0];
+      await expect(deps.checkOwnerAllowed("anon-user")).resolves.toBe(
+        "anonymous_not_allowed",
+      );
+      expect(get("bugReportProcessingBudgets/27_2026-11-22")).toBeUndefined();
+      expect(mockGetUser).toHaveBeenCalledWith("anon-user");
+    });
   });
 });

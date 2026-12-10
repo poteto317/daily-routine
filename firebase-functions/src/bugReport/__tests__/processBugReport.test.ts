@@ -11,6 +11,8 @@ const pendingReport: ProcessableBugReport = {
   status: "pending",
 };
 
+const allowOwner = async () => "allowed" as const;
+
 describe("processBugReport", () => {
   it("pending 報告を claimProcessing → createIssue → issued の順に処理する", async () => {
     const claimProcessing = jest.fn().mockResolvedValue(true);
@@ -21,6 +23,7 @@ describe("processBugReport", () => {
     const updateReport = jest.fn().mockResolvedValue(undefined);
 
     const result = await processBugReport(pendingReport, {
+      checkOwnerAllowed: allowOwner,
       claimProcessing,
       createIssue,
       updateReport,
@@ -46,7 +49,7 @@ describe("processBugReport", () => {
 
     const result = await processBugReport(
       { ...pendingReport, status: "issued" },
-      { claimProcessing, createIssue, updateReport },
+      { checkOwnerAllowed: allowOwner, claimProcessing, createIssue, updateReport },
     );
 
     expect(result).toBe("skipped");
@@ -62,7 +65,7 @@ describe("processBugReport", () => {
 
     const result = await processBugReport(
       { ...pendingReport, status: "error" },
-      { claimProcessing, createIssue, updateReport },
+      { checkOwnerAllowed: allowOwner, claimProcessing, createIssue, updateReport },
     );
 
     expect(result).toBe("skipped");
@@ -78,7 +81,7 @@ describe("processBugReport", () => {
 
     const result = await processBugReport(
       { ...pendingReport, issueNumber: 1 },
-      { claimProcessing, createIssue, updateReport },
+      { checkOwnerAllowed: allowOwner, claimProcessing, createIssue, updateReport },
     );
 
     expect(result).toBe("skipped");
@@ -87,12 +90,66 @@ describe("processBugReport", () => {
     expect(updateReport).not.toHaveBeenCalled();
   });
 
+
+  it.each([
+    ["匿名相当", "anonymous_not_allowed" as const],
+    ["ユーザー未存在相当", "anonymous_not_allowed" as const],
+    ["getUser 失敗相当", "anonymous_not_allowed" as const],
+  ])(
+    "checkOwnerAllowed が %s のとき claim せず errorCode を書いて error を返す",
+    async (_label, access) => {
+      const claimProcessing = jest.fn();
+      const createIssue = jest.fn();
+      const updateReport = jest.fn().mockResolvedValue(undefined);
+      const checkOwnerAllowed = jest.fn().mockResolvedValue(access);
+
+      const result = await processBugReport(pendingReport, {
+        checkOwnerAllowed,
+        claimProcessing,
+        createIssue,
+        updateReport,
+        now: () => "server-timestamp",
+      });
+
+      expect(result).toBe("error");
+      expect(claimProcessing).not.toHaveBeenCalled();
+      expect(createIssue).not.toHaveBeenCalled();
+      expect(updateReport).toHaveBeenCalledWith({
+        status: "error",
+        errorCode: "anonymous_not_allowed",
+        updatedAt: "server-timestamp",
+      });
+    },
+  );
+
+  it("rejectAnonymousOwner が false ならスキップし updateReport しない", async () => {
+    const claimProcessing = jest.fn();
+    const createIssue = jest.fn();
+    const updateReport = jest.fn();
+    const rejectAnonymousOwner = jest.fn().mockResolvedValue(false);
+
+    const result = await processBugReport(pendingReport, {
+      checkOwnerAllowed: async () => "anonymous_not_allowed",
+      rejectAnonymousOwner,
+      claimProcessing,
+      createIssue,
+      updateReport,
+      now: () => "server-timestamp",
+    });
+
+    expect(result).toBe("skipped");
+    expect(rejectAnonymousOwner).toHaveBeenCalledTimes(1);
+    expect(updateReport).not.toHaveBeenCalled();
+    expect(claimProcessing).not.toHaveBeenCalled();
+  });
+
   it("claimProcessing が false を返した場合はスキップする", async () => {
     const claimProcessing = jest.fn().mockResolvedValue(false);
     const createIssue = jest.fn();
     const updateReport = jest.fn();
 
     const result = await processBugReport(pendingReport, {
+      checkOwnerAllowed: allowOwner,
       claimProcessing,
       createIssue,
       updateReport,
@@ -113,6 +170,7 @@ describe("processBugReport", () => {
 
     await expect(
       processBugReport(pendingReport, {
+        checkOwnerAllowed: allowOwner,
         claimProcessing,
         createIssue,
         updateReport,
@@ -131,6 +189,7 @@ describe("processBugReport", () => {
     const updateReport = jest.fn().mockResolvedValue(undefined);
 
     const result = await processBugReport(pendingReport, {
+      checkOwnerAllowed: allowOwner,
       claimProcessing,
       createIssue,
       updateReport,
@@ -152,6 +211,7 @@ describe("processBugReport", () => {
     const updateReport = jest.fn().mockResolvedValue(undefined);
 
     await processBugReport(pendingReport, {
+      checkOwnerAllowed: allowOwner,
       claimProcessing,
       createIssue,
       updateReport,
@@ -175,7 +235,7 @@ describe("processBugReport", () => {
 
     const result = await processBugReport(
       { ...pendingReport, status: "processing" },
-      { claimProcessing, createIssue, updateReport },
+      { checkOwnerAllowed: allowOwner, claimProcessing, createIssue, updateReport },
     );
 
     expect(result).toBe("issued");
@@ -191,7 +251,7 @@ describe("processBugReport", () => {
 
     const result = await processBugReport(
       { ...pendingReport, status: "processing" },
-      { claimProcessing, createIssue, updateReport },
+      { checkOwnerAllowed: allowOwner, claimProcessing, createIssue, updateReport },
     );
 
     expect(result).toBe("skipped");
@@ -206,6 +266,7 @@ describe("processBugReport", () => {
     const updateReport = jest.fn().mockResolvedValue(undefined);
 
     const result = await processBugReport(pendingReport, {
+      checkOwnerAllowed: allowOwner,
       claimProcessing,
       createIssue,
       updateReport,
@@ -225,6 +286,7 @@ describe("processBugReport", () => {
     const updateReport = jest.fn().mockResolvedValue(undefined);
 
     await processBugReport(pendingReport, {
+      checkOwnerAllowed: allowOwner,
       claimProcessing,
       createIssue,
       updateReport,
@@ -251,6 +313,7 @@ describe("processBugReport", () => {
 
     await expect(
       processBugReport(pendingReport, {
+        checkOwnerAllowed: allowOwner,
         claimProcessing,
         createIssue,
         updateReport,
@@ -271,6 +334,7 @@ describe("processBugReport", () => {
 
     await expect(
       processBugReport(pendingReport, {
+        checkOwnerAllowed: allowOwner,
         claimProcessing,
         createIssue,
         updateReport,
@@ -300,6 +364,7 @@ describe("processBugReport", () => {
 
     await expect(
       processBugReport(pendingReport, {
+        checkOwnerAllowed: allowOwner,
         claimProcessing,
         createIssue,
         updateReport,
@@ -324,6 +389,7 @@ describe("processBugReport", () => {
 
     await expect(
       processBugReport(pendingReport, {
+        checkOwnerAllowed: allowOwner,
         claimProcessing,
         createIssue,
         updateReport,
@@ -343,6 +409,7 @@ describe("processBugReport", () => {
     const updateReport = jest.fn().mockResolvedValue(undefined);
 
     const result = await processBugReport(pendingReport, {
+      checkOwnerAllowed: allowOwner,
       claimProcessing,
       createIssue,
       updateReport,
@@ -361,6 +428,7 @@ describe("processBugReport — Claude による整形（draftIssue）", () => {
   const draft = { title: "保存できない", body: "## 報告・問い合わせの内容\n\n要約本文" };
 
   const makeDeps = (draftIssue?: jest.Mock) => ({
+    checkOwnerAllowed: allowOwner,
     claimProcessing: jest.fn().mockResolvedValue(true),
     createIssue: jest.fn().mockResolvedValue(issueResult),
     updateReport: jest.fn().mockResolvedValue(undefined),
@@ -450,6 +518,7 @@ describe("processBugReport — 画像の解決と埋め込み（resolveImages）
     const createIssue = jest.fn().mockResolvedValue(issueResult);
 
     const result = await processBugReport(pendingReport, {
+      checkOwnerAllowed: allowOwner,
       claimProcessing: jest.fn().mockResolvedValue(true),
       resolveImages,
       draftIssue,
@@ -475,6 +544,7 @@ describe("processBugReport — 画像の解決と埋め込み（resolveImages）
     const createIssue = jest.fn().mockResolvedValue(issueResult);
 
     await processBugReport(pendingReport, {
+      checkOwnerAllowed: allowOwner,
       claimProcessing: jest.fn().mockResolvedValue(true),
       resolveImages,
       createIssue,
@@ -493,6 +563,7 @@ describe("processBugReport — 画像の解決と埋め込み（resolveImages）
   it("claimProcessing が false または shouldSkipProcessing が true の場合は resolveImages を呼ばない", async () => {
     const resolveImages = jest.fn();
     await processBugReport(pendingReport, {
+      checkOwnerAllowed: allowOwner,
       claimProcessing: jest.fn().mockResolvedValue(false),
       resolveImages,
       createIssue: jest.fn(),
@@ -503,6 +574,7 @@ describe("processBugReport — 画像の解決と埋め込み（resolveImages）
     await processBugReport(
       { ...pendingReport, status: "issued" },
       {
+        checkOwnerAllowed: allowOwner,
         claimProcessing: jest.fn().mockResolvedValue(true),
         resolveImages,
         createIssue: jest.fn(),
@@ -523,6 +595,7 @@ describe("processBugReport — 画像の解決と埋め込み（resolveImages）
     };
 
     const result = await processBugReport(reportWithImages, {
+      checkOwnerAllowed: allowOwner,
       claimProcessing: jest.fn().mockResolvedValue(true),
       resolveImages,
       createIssue,
@@ -544,6 +617,7 @@ describe("processBugReport — 画像の解決と埋め込み（resolveImages）
     const createIssue = jest.fn().mockResolvedValue(issueResult);
 
     await processBugReport(pendingReport, {
+      checkOwnerAllowed: allowOwner,
       claimProcessing: jest.fn().mockResolvedValue(true),
       resolveImages,
       draftIssue,

@@ -1,5 +1,6 @@
 import type { Firestore } from "../adminSdk";
 import { FieldValue } from "../adminSdk";
+import { getAuth } from "firebase-admin/auth";
 import { onDocumentCreated } from "firebase-functions/v2/firestore";
 import * as logger from "firebase-functions/logger";
 import { getStorage } from "firebase-admin/storage";
@@ -14,6 +15,7 @@ import {
 } from "./config";
 import { handleBugReport } from "./handleBugReport";
 import { claimBugReportProcessing } from "./claimBugReportProcessing";
+import { resolveBugReportOwnerAccess } from "./isAnonymousBugReportOwner";
 import { createStorageImageStore } from "./storageImageStore";
 
 /**
@@ -53,6 +55,8 @@ export const onBugReportCreated = (db: Firestore) =>
             projectLimit: bugReportProjectDailyLimit.value(),
             nowMs: Date.now(),
           }),
+        checkOwnerAllowed: (uid) =>
+          resolveBugReportOwnerAccess(uid, getAuth()),
       });
     },
   );

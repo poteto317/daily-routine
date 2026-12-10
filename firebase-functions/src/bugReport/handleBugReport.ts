@@ -4,6 +4,7 @@ import { createScrumBoardItem } from "./createScrumBoardItem";
 import { BUG_REPORTS_COLLECTION } from "./constants";
 import { createIssueDrafter } from "./createIssueDrafter";
 import type { DraftRequester } from "./draftIssueWithClaude";
+import type { BugReportOwnerAccess } from "./isAnonymousBugReportOwner";
 import {
   countReferencedImages,
   resolveReportImages,
@@ -22,6 +23,14 @@ type DbLike = {
       update(fields: Record<string, unknown>): Promise<unknown>;
     };
   };
+  runTransaction?<T>(
+    updateFunction: (transaction: {
+      get(ref: {
+        path?: string;
+      }): Promise<{ exists: boolean; data(): unknown }>;
+      update(ref: unknown, fields: Record<string, unknown>): void;
+    }) => Promise<T>,
+  ): Promise<T>;
 };
 
 type HandleBugReportDeps = {
@@ -41,6 +50,7 @@ type HandleBugReportDeps = {
   };
   now?: () => unknown;
   claimProcessing: () => Promise<boolean>;
+  checkOwnerAllowed: (uid: string) => Promise<BugReportOwnerAccess>;
 };
 
 /**
@@ -101,8 +111,10 @@ export const handleBugReport = async (
     : undefined;
 
   try {
+    const reportRef = db.collection(BUG_REPORTS_COLLECTION).doc(reportId);
     const result = await processBugReport(report, {
       claimProcessing: deps.claimProcessing,
+      checkOwnerAllowed: deps.checkOwnerAllowed,
       resolveImages,
       draftIssue: drafter.draftIssue,
       createIssue: (content) =>
@@ -113,11 +125,22 @@ export const handleBugReport = async (
           content,
         }),
       updateReport: async (fields) => {
-        await db
-          .collection(BUG_REPORTS_COLLECTION)
-          .doc(reportId)
-          .update(fields);
+        await reportRef.update(fields);
       },
+      rejectAnonymousOwner: db.runTransaction
+        ? async (fields) =>
+            db.runTransaction!(async (transaction) => {
+              const snap = await transaction.get(reportRef);
+              if (!snap.exists) return false;
+              const status = (snap.data() as { status?: string } | undefined)
+                ?.status;
+              if (status !== "pending" && status !== "processing") {
+                return false;
+              }
+              transaction.update(reportRef, fields);
+              return true;
+            })
+        : undefined,
       now: deps.now,
     });
     deps.logger.info(
