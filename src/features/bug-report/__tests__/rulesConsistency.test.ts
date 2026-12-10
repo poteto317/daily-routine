@@ -47,6 +47,21 @@ describe("rulesConsistency (Storage・Firestore・クライアント・サーバ
     expect(block).not.toContain('"images"');
   });
 
+  it("Firestore の bugReports create は匿名サインインを拒否する", () => {
+    const rules = fs.readFileSync(
+      path.join(repoRoot, "firestore.rules"),
+      "utf8",
+    );
+    const block = rules.match(
+      /match \/bugReports\/\{reportId\} \{[\s\S]*?allow update, delete: if false;\s*\}/,
+    )?.[0];
+
+    expect(block).toBeDefined();
+    expect(block).toContain(
+      "request.auth.token.firebase.sign_in_provider != 'anonymous'",
+    );
+  });
+
   it("firebase.json に storage.rules が設定されている", () => {
     const firebaseJsonPath = path.join(repoRoot, "firebase.json");
     const firebaseConfig = JSON.parse(
