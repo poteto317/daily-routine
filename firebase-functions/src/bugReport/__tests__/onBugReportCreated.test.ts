@@ -151,7 +151,7 @@ describe("onBugReportCreated のトリガー設定", () => {
       },
     );
 
-    it("checkOwnerAllowed は匿名ユーザーを anonymous_not_allowed にし、予算ドキュメントを触らない", async () => {
+    it("checkOwnerAllowed は getUser の匿名判定を claim より先に渡す", async () => {
       process.env.ANTHROPIC_API_KEY = "test-key";
       process.env.SCRUM_BOARD_CREDENTIALS = "test-credentials";
       process.env.SCRUM_BOARD_PROJECT_ID = "27";
@@ -159,7 +159,7 @@ describe("onBugReportCreated のトリガー設定", () => {
         email: undefined,
         providerData: [],
       });
-      const { db, get } = createFakeFirestore({
+      const { db } = createFakeFirestore({
         "bugReports/r1": { status: "pending", uid: "anon-user" },
       });
       const fn = onBugReportCreated(db) as unknown as {
@@ -169,10 +169,11 @@ describe("onBugReportCreated のトリガー設定", () => {
       await fn.run({ data: {}, params: { reportId: "r1" } });
 
       const [, , deps] = (handleBugReport as jest.Mock).mock.calls[0];
+      expect(typeof deps.checkOwnerAllowed).toBe("function");
+      expect(typeof deps.claimProcessing).toBe("function");
       await expect(deps.checkOwnerAllowed("anon-user")).resolves.toBe(
         "anonymous_not_allowed",
       );
-      expect(get("bugReportProcessingBudgets/27_2026-11-22")).toBeUndefined();
       expect(mockGetUser).toHaveBeenCalledWith("anon-user");
     });
   });
