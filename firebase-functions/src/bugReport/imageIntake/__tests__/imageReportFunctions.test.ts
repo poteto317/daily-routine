@@ -164,6 +164,27 @@ describe("submitBugReportWithImages", () => {
     expect(fakeBucket.save).not.toHaveBeenCalled();
   });
 
+  it("匿名サインインなら permission-denied にし、予約・利用枠・報告を作らず、保存もしない", async () => {
+    const { fn, get, paths, usagePaths } = setup();
+
+    await expect(
+      fn.handler({
+        auth: {
+          uid: UID,
+          token: { firebase: { sign_in_provider: "anonymous" } },
+        },
+        data,
+      }),
+    ).rejects.toMatchObject({
+      code: "permission-denied",
+    });
+
+    expect(get(paths.reservation)).toBeUndefined();
+    expect(get(paths.report)).toBeUndefined();
+    for (const path of usagePaths(UID)) expect(get(path)).toBeUndefined();
+    expect(fakeBucket.save).not.toHaveBeenCalled();
+  });
+
   it.each(["a/b", "x..y"])(
     "UID が %s なら failed-precondition にし、予約・利用枠・報告を作らず、保存もしない",
     async (uid) => {
