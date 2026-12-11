@@ -35,14 +35,17 @@ const writeSnapshotMetaAndPayload = (
   snapshotId: string,
   args: SaveSnapshotArgs,
 ): void => {
+  const payload = toSnapshotPayload(args.data);
+  // 移行中は親にも data を残す（旧クライアントの昇格が親 data を読むため）
   transaction.set(snapshotRef, {
     id: snapshotId,
     uploadedAt: args.lastModified,
     deviceId: API_DEVICE_ID,
+    data: payload,
     updatedAt: args.serverTimestamp,
   });
   transaction.set(snapshotRef.collection("payload").doc("main"), {
-    data: toSnapshotPayload(args.data),
+    data: payload,
   });
 };
 

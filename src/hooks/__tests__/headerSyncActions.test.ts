@@ -28,7 +28,17 @@ describe("headerSyncActions", () => {
     mockUploadToFirestore.mockResolvedValue(undefined);
 
     await expect(runHeaderUpload(false)).resolves.toBe("uploaded");
-    expect(mockUploadToFirestore).toHaveBeenCalledTimes(1);
+    expect(mockUploadToFirestore).toHaveBeenCalledWith({
+      warnOnLargePayload: true,
+    });
+  });
+
+  it("upload-cancelled のときは cancelled を返し failed にしない", async () => {
+    mockUploadToFirestore.mockRejectedValue(
+      Object.assign(new Error("cancelled"), { code: "upload-cancelled" }),
+    );
+
+    await expect(runHeaderUpload(false)).resolves.toBe("cancelled");
   });
 
   it("ダウンロード成功時はdownloadedを返す", async () => {

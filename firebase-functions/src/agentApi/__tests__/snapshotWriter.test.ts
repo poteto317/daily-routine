@@ -91,6 +91,7 @@ describe("saveApiSnapshot", () => {
       id: "new-id",
       uploadedAt: 5000,
       deviceId: API_DEVICE_ID,
+      data: { budgetCategories: [] },
       updatedAt: "SERVER_TS",
     });
     expect(transaction.set).toHaveBeenCalledWith(
@@ -138,6 +139,7 @@ describe("saveApiSnapshot", () => {
       id: "api-latest",
       uploadedAt: 5000,
       deviceId: API_DEVICE_ID,
+      data: { budgetCategories: [{ id: "c1" }] },
       updatedAt: "SERVER_TS",
     });
     expect(transaction.set).toHaveBeenCalledWith(

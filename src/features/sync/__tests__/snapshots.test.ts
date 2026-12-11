@@ -66,6 +66,7 @@ describe("sync snapshots", () => {
         id: "generated-snapshot-id",
         uploadedAt: expect.any(Number),
         deviceId: expect.any(String),
+        data: expect.objectContaining({ todoLists: [], todoCategories: [] }),
       }),
     );
     expect(mockSetDoc).toHaveBeenCalledWith(

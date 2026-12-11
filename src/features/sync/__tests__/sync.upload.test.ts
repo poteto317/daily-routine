@@ -37,6 +37,9 @@ const expectSnapshotDocumentUploaded = (): void => {
       id: "generated-snapshot-id",
       uploadedAt: expect.any(Number),
       deviceId: expect.any(String),
+      data: expect.objectContaining({
+        ...uploadStorageData,
+      }),
       updatedAt: "server-timestamp",
     }),
   );
@@ -113,6 +116,29 @@ describe("sync upload", () => {
       isSyncing: false,
       error: null,
     });
+    confirm.mockRestore();
+  });
+
+  it("warnOnLargePayload で承認したら setDoc まで進む", async () => {
+    seedSyncStorageReadMocks({
+      ...uploadStorageData,
+      routines: [
+        {
+          id: "huge",
+          title: "x".repeat(SYNC_UPLOAD_WARN_BYTES),
+          categoryId: "c1",
+          estimatedMinutes: 1,
+          order: 0,
+        },
+      ],
+    } as never);
+    const confirm = jest.spyOn(window, "confirm").mockReturnValue(true);
+
+    await uploadToFirestore({ warnOnLargePayload: true });
+
+    expect(confirm).toHaveBeenCalled();
+    expect(mockSetDoc).toHaveBeenCalled();
+    expect(getSyncStatus()).toMatchObject({ isSyncing: false, error: null });
     confirm.mockRestore();
   });
 
