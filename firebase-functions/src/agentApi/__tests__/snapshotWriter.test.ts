@@ -1,8 +1,9 @@
 /** @jest-environment node */
-import type {
-  CollectionReference,
-  QueryDocumentSnapshot,
-  Transaction,
+import {
+  FieldPath,
+  type CollectionReference,
+  type QueryDocumentSnapshot,
+  type Transaction,
 } from "../../adminSdk";
 import { saveApiSnapshot, toSnapshotPayload } from "../snapshotWriter";
 import { API_DEVICE_ID, MAX_SYNC_SNAPSHOTS } from "../syncConstants";
@@ -44,13 +45,20 @@ const withPayloadCollection = (path: string, id: string) => ({
 });
 
 const setup = (existing: FakeSnapshotDoc[]) => {
-  const transaction = { set: jest.fn(), delete: jest.fn() };
+  const transaction = { set: jest.fn(), delete: jest.fn(), update: jest.fn() };
   const newRef = withPayloadCollection(
     "users/u1/syncSnapshots/new-id",
     "new-id",
   );
   const snapshotsRef = { doc: jest.fn(() => newRef) };
-  const save = (data: Record<string, unknown> = { budgetCategories: [] }) =>
+  const save = (
+    data: Record<string, unknown> = { budgetCategories: [] },
+    extra: {
+      mode?: "hot" | "cold";
+      changes?: Record<string, unknown>;
+      payloadBase?: Record<string, unknown>;
+    } = {},
+  ) =>
     saveApiSnapshot({
       transaction: transaction as unknown as Transaction,
       snapshotsRef: snapshotsRef as unknown as CollectionReference,
@@ -58,6 +66,8 @@ const setup = (existing: FakeSnapshotDoc[]) => {
       data,
       lastModified: 5000,
       serverTimestamp: "SERVER_TS",
+      mode: "cold",
+      ...extra,
     });
   return { transaction, snapshotsRef, newRef, save };
 };
@@ -122,29 +132,103 @@ describe("saveApiSnapshot", () => {
     expect(transaction.set.mock.calls[0][0]).toBe(newRef);
   });
 
-  it("最新が API 由来なら新規作成も削除もせず、同じドキュメントを上書きする", () => {
+  it("hot は親と payload の data.<k> を FieldPath で更新し、渡した全文は書かない", () => {
     const latest = snapshotDoc("api-latest", API_DEVICE_ID);
-    const existing = [
-      latest,
-      snapshotDoc("s1", "device-a"),
-      snapshotDoc("s2", "device-a"),
-    ];
-    const { transaction, snapshotsRef, save } = setup(existing);
-    save({ budgetCategories: [{ id: "c1" }] });
+    const { transaction, snapshotsRef, save } = setup([latest]);
+    save(
+      {
+        budgetCategories: [{ id: "c1" }],
+        routines: [{ id: "from-user" }],
+      },
+      { mode: "hot", changes: { budgetCategories: [{ id: "c1" }] } },
+    );
 
     expect(snapshotsRef.doc).not.toHaveBeenCalled();
+    expect(transaction.set).not.toHaveBeenCalled();
     expect(transaction.delete).not.toHaveBeenCalled();
-    expect(transaction.set).toHaveBeenCalledTimes(2);
+    expect(transaction.update).toHaveBeenCalledTimes(2);
+
+    const parentArgs = transaction.update.mock.calls[0];
+    expect(parentArgs[0]).toBe(latest.ref);
+    expect(parentArgs).toEqual(
+      expect.arrayContaining([
+        "uploadedAt",
+        5000,
+        "deviceId",
+        API_DEVICE_ID,
+        "updatedAt",
+        "SERVER_TS",
+      ]),
+    );
+    const fieldPathsOf = (args: unknown[]) =>
+      args
+        .filter((arg) => arg instanceof FieldPath)
+        .map((arg) => (arg as FieldPath & { segments: string[] }).segments);
+    expect(fieldPathsOf(parentArgs)).toEqual([["data", "budgetCategories"]]);
+    expect(parentArgs).toContainEqual([{ id: "c1" }]);
+    expect(JSON.stringify(parentArgs)).not.toContain("from-user");
+
+    const payloadArgs = transaction.update.mock.calls[1];
+    expect(payloadArgs[0]).toEqual(
+      latest.ref.collection("payload").doc("main"),
+    );
+    expect(fieldPathsOf(payloadArgs)).toEqual([["data", "budgetCategories"]]);
+    expect(payloadArgs).toContainEqual([{ id: "c1" }]);
+  });
+
+  it("hot の FieldPath 数は changes のキー数と一致する", () => {
+    const latest = snapshotDoc("api-latest", API_DEVICE_ID);
+    const { transaction, save } = setup([latest]);
+    save(
+      {},
+      {
+        mode: "hot",
+        changes: { budgetCategories: [], journalHistory: { a: 1 } },
+      },
+    );
+    const fieldPathCount = (args: unknown[]) =>
+      args.filter((arg) => arg instanceof FieldPath).length;
+    expect(fieldPathCount(transaction.update.mock.calls[0])).toBe(2);
+    expect(fieldPathCount(transaction.update.mock.calls[1])).toBe(2);
+  });
+
+  it("payload 欠落時は渡し済みの全文基点で二重 set する", () => {
+    const latest = snapshotDoc("api-latest", API_DEVICE_ID);
+    const { transaction, save } = setup([latest]);
+    const parentData = {
+      routines: [{ id: "from-parent" }],
+      budgetCategories: [{ id: "old" }],
+      journalHistory: { kept: true },
+    };
+    save(
+      {
+        budgetCategories: [{ id: "new" }],
+        routines: [{ id: "from-user" }],
+        journalHistory: { fromUser: true },
+      },
+      {
+        mode: "hot",
+        changes: { budgetCategories: [{ id: "new" }] },
+        payloadBase: parentData,
+      },
+    );
+
+    const merged = {
+      routines: [{ id: "from-parent" }],
+      budgetCategories: [{ id: "new" }],
+      journalHistory: { kept: true },
+    };
+    expect(transaction.update).not.toHaveBeenCalled();
     expect(transaction.set).toHaveBeenCalledWith(latest.ref, {
       id: "api-latest",
       uploadedAt: 5000,
       deviceId: API_DEVICE_ID,
-      data: { budgetCategories: [{ id: "c1" }] },
+      data: merged,
       updatedAt: "SERVER_TS",
     });
     expect(transaction.set).toHaveBeenCalledWith(
       latest.ref.collection("payload").doc("main"),
-      { data: { budgetCategories: [{ id: "c1" }] } },
+      { data: merged },
     );
   });
 

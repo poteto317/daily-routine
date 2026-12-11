@@ -1,8 +1,9 @@
-import type {
-  CollectionReference,
-  DocumentReference,
-  QueryDocumentSnapshot,
-  Transaction,
+import {
+  FieldPath,
+  type CollectionReference,
+  type DocumentReference,
+  type QueryDocumentSnapshot,
+  type Transaction,
 } from "../adminSdk";
 import type { SyncDocData } from "./syncDoc";
 import { API_DEVICE_ID, MAX_SYNC_SNAPSHOTS, META_KEYS } from "./syncConstants";
@@ -18,15 +19,21 @@ type SaveSnapshotArgs = {
   snapshotsRef: CollectionReference;
   /** uploadedAt の降順で読み取り済みの既存スナップショット（deviceId のみ取得） */
   existing: QueryDocumentSnapshot[];
-  /** 変更後の users/{uid} の内容 */
-  data: SyncDocData;
+  /** 変更後の users/{uid} の内容。cold の新規スナップショットに使う（hot では不要） */
+  data?: SyncDocData;
   lastModified: number;
   serverTimestamp: unknown;
+  /** hot で data.<k> を更新する変更 */
+  changes?: SyncDocData;
+  /** hot: 最新 API を上書き。cold: 新規作成 */
+  mode: "hot" | "cold";
+  /**
+   * hot で payload/main が無いときの二重 set の基点。
+   * 呼び出し側は users/{uid} の全文 current を渡す（partial は不可）。
+   * 未指定なら payload ありとみなして差分更新する。
+   */
+  payloadBase?: SyncDocData;
 };
-
-/** 最新のスナップショットが API 由来か（アプリ由来の復元ポイントを押し出さないための判定） */
-const isLatestFromApi = (existing: QueryDocumentSnapshot[]): boolean =>
-  existing[0]?.data().deviceId === API_DEVICE_ID;
 
 /**
  * クライアントと同じ保存形。
@@ -39,7 +46,7 @@ const writeSnapshotMetaAndPayload = (
   snapshotId: string,
   args: SaveSnapshotArgs,
 ): void => {
-  const payload = toSnapshotPayload(args.data);
+  const payload = toSnapshotPayload(args.data ?? {});
   // 移行中は親にも data を残す（旧クライアントの昇格が親 data を読むため）
   transaction.set(snapshotRef, {
     id: snapshotId,
@@ -62,10 +69,55 @@ const deleteSnapshotWithPayload = (
   transaction.delete(snapshotRef);
 };
 
-/** 最新（API 由来）のスナップショットを、同じ ID のまま上書きする */
-const overwriteLatest = (args: SaveSnapshotArgs): void => {
+const dataFieldEntries = (changes: SyncDocData): Array<[FieldPath, unknown]> =>
+  Object.entries(toSnapshotPayload(changes)).map(([key, value]) => [
+    new FieldPath("data", key),
+    value,
+  ]);
+
+const updateFields = (
+  transaction: Transaction,
+  ref: DocumentReference,
+  entries: ReadonlyArray<readonly [string | FieldPath, unknown]>,
+): void => {
+  const [first, ...rest] = entries;
+  if (!first) return;
+  transaction.update(
+    ref,
+    first[0],
+    first[1],
+    ...rest.flatMap(([field, value]) => [field, value]),
+  );
+};
+
+/** hot: 親 data.<k> と payload/main の data.<k> を両方 FieldPath 更新する */
+const overwriteHotFields = (args: SaveSnapshotArgs): void => {
   const latest = args.existing[0];
-  writeSnapshotMetaAndPayload(args.transaction, latest.ref, latest.id, args);
+  const dataEntries = dataFieldEntries(args.changes ?? {});
+  updateFields(args.transaction, latest.ref, [
+    ["uploadedAt", args.lastModified],
+    ["deviceId", API_DEVICE_ID],
+    ["updatedAt", args.serverTimestamp],
+    ...dataEntries,
+  ]);
+  updateFields(
+    args.transaction,
+    latest.ref.collection("payload").doc("main"),
+    dataEntries,
+  );
+};
+
+/** payload 欠落時は渡し済みの全文基点（users の current）で二重 set へ戻す */
+const overwriteFromPayloadBase = (args: SaveSnapshotArgs): void => {
+  const latest = args.existing[0];
+  const merged = toSnapshotPayload({
+    ...args.payloadBase,
+    ...toSnapshotPayload(args.changes ?? {}),
+  });
+  writeSnapshotMetaAndPayload(args.transaction, latest.ref, latest.id, {
+    ...args,
+    data: merged,
+  });
 };
 
 /** 上限を超える古いスナップショットを削除し、新しいスナップショットを作成する */
@@ -86,8 +138,12 @@ const createWithRetention = (args: SaveSnapshotArgs): void => {
  * 最新が API 由来なら上書きし、それ以外は保持数を守って新規作成する。
  */
 export const saveApiSnapshot = (args: SaveSnapshotArgs): void => {
-  if (isLatestFromApi(args.existing)) {
-    overwriteLatest(args);
+  if (args.mode === "hot") {
+    if (args.payloadBase !== undefined) {
+      overwriteFromPayloadBase(args);
+      return;
+    }
+    overwriteHotFields(args);
     return;
   }
   createWithRetention(args);

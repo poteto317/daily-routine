@@ -2,6 +2,7 @@
 import { ApiError } from "../errors";
 import { API_DEVICE_ID, MAX_SYNC_SNAPSHOTS } from "../syncConstants";
 import type { OperationOutcome } from "../operations/types";
+import type { SyncDocData } from "../syncDoc";
 import { applyChanges } from "../syncWriter";
 import { createFakeFirestore } from "./fakeFirestore";
 
@@ -9,6 +10,8 @@ const deps = (now: number) => ({
   now: () => now,
   serverTimestamp: () => "SERVER_TS",
 });
+
+const fields = ["budgetCategories", "journalHistory", "lastModified"];
 
 const baseDoc = {
   routines: [{ id: "r1" }],
@@ -30,6 +33,7 @@ describe("applyChanges", () => {
         changes: { budgetCategories: [{ id: "c1" }] },
       }),
       deps(5000),
+      fields,
     );
 
     expect(outcome.status).toBe(201);
@@ -51,6 +55,7 @@ describe("applyChanges", () => {
       "u1",
       () => ({ status: 200, body: {}, changes: { budgetCategories: [] } }),
       deps(100),
+      fields,
     );
     expect(
       (fake.get("users/u1") as { lastModified: number }).lastModified,
@@ -68,6 +73,7 @@ describe("applyChanges", () => {
         changes: { budgetCategories: [{ id: "c1" }] },
       }),
       deps(5000),
+      fields,
     );
 
     const snapshots = fake.snapshotsOf("u1");
@@ -107,6 +113,7 @@ describe("applyChanges", () => {
       "u1",
       () => ({ status: 200, body: {}, changes: { budgetCategories: [] } }),
       deps(5000),
+      fields,
     );
 
     const uploadedAts = fake
@@ -130,6 +137,9 @@ describe("applyChanges", () => {
         deviceId: API_DEVICE_ID,
         data: { old: true },
       },
+      "users/u1/syncSnapshots/api1/payload/main": {
+        data: { old: true },
+      },
     });
     await applyChanges(
       fake.db,
@@ -140,6 +150,7 @@ describe("applyChanges", () => {
         changes: { budgetCategories: [{ id: "c1" }] },
       }),
       deps(5000),
+      fields,
     );
 
     expect(fake.snapshotsOf("u1")).toHaveLength(2);
@@ -153,11 +164,11 @@ describe("applyChanges", () => {
       id: "api1",
       uploadedAt: 5000,
       deviceId: API_DEVICE_ID,
-      data: { routines: [{ id: "r1" }], budgetCategories: [{ id: "c1" }] },
+      data: { old: true, budgetCategories: [{ id: "c1" }] },
       updatedAt: "SERVER_TS",
     });
     expect(fake.get("users/u1/syncSnapshots/api1/payload/main")).toEqual({
-      data: { routines: [{ id: "r1" }], budgetCategories: [{ id: "c1" }] },
+      data: { old: true, budgetCategories: [{ id: "c1" }] },
     });
   });
 
@@ -184,6 +195,7 @@ describe("applyChanges", () => {
       "u1",
       () => ({ status: 200, body: {}, changes: { budgetCategories: [] } }),
       deps(5000),
+      fields,
     );
     const uploadedAts = fake
       .snapshotsOf("u1")
@@ -206,6 +218,7 @@ describe("applyChanges", () => {
       "u1",
       () => ({ status: 200, body: {}, changes: { budgetCategories: [] } }),
       deps(5000),
+      fields,
     );
     const snapshots = fake.snapshotsOf("u1") as {
       uploadedAt: number;
@@ -222,6 +235,7 @@ describe("applyChanges", () => {
       "u1",
       () => ({ status: 200, body: { x: 1 } }),
       deps(5000),
+      fields,
     );
     expect(outcome.body).toEqual({ x: 1 });
     expect(fake.get("users/u1")).toEqual(baseDoc);
@@ -242,6 +256,7 @@ describe("applyChanges", () => {
           changes: { budgetCategories: [{ id: "c1" }] },
         }),
         deps(5000),
+        fields,
       ),
     ).rejects.toMatchObject({ status: 409, code: "outdated_sync_data" });
     expect(fake.get("users/u1")).toEqual(withoutCategories);
@@ -262,6 +277,7 @@ describe("applyChanges", () => {
           changes: { budgetCategories: [] },
         }),
         deps(5000),
+        fields,
       ),
     ).rejects.toMatchObject({ code: "outdated_sync_data" });
   });
@@ -278,6 +294,7 @@ describe("applyChanges", () => {
           changes: { budgetCategories: [], journalHistory: {} },
         }),
         deps(5000),
+        fields,
       ),
     ).rejects.toMatchObject({ code: "outdated_sync_data" });
     expect(fake.get("users/u1")).toEqual(baseDoc);
@@ -297,6 +314,7 @@ describe("applyChanges", () => {
           changes: { budgetCategories: [{ id: "c1" }] },
         }),
         deps(5000),
+        fields,
       ),
     ).resolves.toMatchObject({ status: 201 });
   });
@@ -308,6 +326,7 @@ describe("applyChanges", () => {
       "u1",
       () => ({ status: 200, body: {} }),
       deps(5000),
+      fields,
     );
     expect(outcome.status).toBe(200);
   });
@@ -324,6 +343,7 @@ describe("applyChanges", () => {
           throw new ApiError(400, "invalid_field", "x");
         },
         deps(5000),
+        fields,
       ),
     ).rejects.toMatchObject({ status: 400 });
   });
@@ -336,6 +356,7 @@ describe("applyChanges", () => {
         "u1",
         () => ({ status: 200, body: {}, changes: { budgetCategories: [] } }),
         deps(5000),
+        fields,
       ),
     ).rejects.toMatchObject({ status: 404, code: "no_sync_data" });
     expect(fake.get("users/u1")).toBeUndefined();
@@ -351,8 +372,192 @@ describe("applyChanges", () => {
           throw new Error("boom");
         },
         deps(5000),
+        fields,
       ),
     ).rejects.toThrow("boom");
     expect(fake.get("users/u1")).toEqual(baseDoc);
+  });
+});
+
+describe("applyChanges の部分読みと hot 差分", () => {
+  const journalHistory = Object.fromEntries(
+    Array.from({ length: 40 }, (_, index) => [
+      `day-${index}`,
+      [{ id: `j${index}`, text: "あ".repeat(80) }],
+    ]),
+  );
+  const todoList = {
+    id: "l1",
+    title: "買い物",
+    items: [] as unknown[],
+    createdAt: "t",
+    updatedAt: "t",
+  };
+  const userDoc = {
+    journalHistory,
+    routines: [{ id: "r1" }],
+    todoLists: [todoList],
+    todoCategories: [{ id: "c1", name: "食" }],
+    lastModified: 1000,
+    deviceId: "device-a",
+  };
+  const todoFields = ["todoLists", "todoCategories", "lastModified"];
+
+  it("cold は全文 get し、無関係フィールドを current とスナップショットに残す", async () => {
+    let seen: SyncDocData = {};
+    const fake = createFakeFirestore({
+      "users/u1": userDoc,
+      "users/u1/syncSnapshots/app1": {
+        id: "app1",
+        uploadedAt: 100,
+        deviceId: "phone",
+        data: { routines: [{ id: "r1" }] },
+      },
+    });
+    await applyChanges(
+      fake.db,
+      "u1",
+      (data) => {
+        seen = data;
+        return {
+          status: 200,
+          body: {},
+          changes: { todoLists: [{ ...todoList, title: "更新" }] },
+        };
+      },
+      deps(5000),
+      todoFields,
+    );
+
+    expect(seen.journalHistory).toEqual(journalHistory);
+    expect(seen.routines).toEqual([{ id: "r1" }]);
+    expect(
+      fake.reads
+        .filter((read) => read.path === "users/u1")
+        .map((read) => read.kind),
+    ).toEqual(["get"]);
+    expect(fake.reads.some((read) => read.kind === "getAll")).toBe(false);
+    const created = fake
+      .snapshotsOf("u1")
+      .find(
+        (snapshot) => (snapshot as { uploadedAt?: number }).uploadedAt === 5000,
+      ) as { data: SyncDocData };
+    expect(created.data.journalHistory).toEqual(journalHistory);
+    expect(created.data.routines).toEqual([{ id: "r1" }]);
+    expect(created.data.todoLists).toEqual([{ ...todoList, title: "更新" }]);
+  });
+
+  it("hot は getAll の fieldMask で読み、無関係キーを current に載せない", async () => {
+    const fake = createFakeFirestore({
+      "users/u1": { ...userDoc, deviceId: API_DEVICE_ID },
+      "users/u1/syncSnapshots/api1": {
+        id: "api1",
+        uploadedAt: 900,
+        deviceId: API_DEVICE_ID,
+        data: {
+          journalHistory,
+          routines: [{ id: "r1" }],
+          todoLists: [todoList],
+          todoCategories: [{ id: "c1", name: "食" }],
+        },
+      },
+      "users/u1/syncSnapshots/api1/payload/main": {
+        data: {
+          journalHistory,
+          routines: [{ id: "r1" }],
+          todoLists: [todoList],
+          todoCategories: [{ id: "c1", name: "食" }],
+        },
+      },
+    });
+    let seen: SyncDocData = {};
+    await applyChanges(
+      fake.db,
+      "u1",
+      (data) => {
+        seen = data;
+        return {
+          status: 200,
+          body: {},
+          changes: { todoLists: [{ ...todoList, title: "更新" }] },
+        };
+      },
+      deps(5000),
+      todoFields,
+    );
+
+    expect(todoFields).toContain("lastModified");
+    expect(seen.journalHistory).toBeUndefined();
+    expect(seen.routines).toBeUndefined();
+    expect(seen.todoLists).toEqual([todoList]);
+    expect(seen.lastModified).toBe(1000);
+    const userReads = fake.reads.filter((read) => read.path === "users/u1");
+    expect(userReads.map((read) => read.kind)).toEqual(["getAll"]);
+    expect(userReads[0]?.fieldMask).toEqual(todoFields);
+    const stored = fake.get("users/u1/syncSnapshots/api1") as {
+      data: SyncDocData;
+    };
+    const payload = fake.get("users/u1/syncSnapshots/api1/payload/main") as {
+      data: SyncDocData;
+    };
+    expect(stored.data.journalHistory).toEqual(journalHistory);
+    expect(stored.data.routines).toEqual([{ id: "r1" }]);
+    expect(stored.data.todoLists).toEqual([{ ...todoList, title: "更新" }]);
+    expect(payload.data.journalHistory).toEqual(journalHistory);
+    expect(payload.data.routines).toEqual([{ id: "r1" }]);
+    expect(payload.data.todoLists).toEqual([{ ...todoList, title: "更新" }]);
+  });
+
+  it("hot 2 回目の読取とスナップショット書き込みは全文より小さい", async () => {
+    const fake = createFakeFirestore({ "users/u1": userDoc });
+    const retitle = (title: string) => (data: SyncDocData) => ({
+      status: 200 as const,
+      body: {},
+      changes: {
+        todoLists: [{ ...(data.todoLists as (typeof todoList)[])[0], title }],
+      },
+    });
+    await applyChanges(fake.db, "u1", retitle("1回目"), deps(2000), todoFields);
+
+    const fullBytes = JSON.stringify(fake.get("users/u1")).length;
+    fake.reads.length = 0;
+    fake.writes.length = 0;
+    await applyChanges(fake.db, "u1", retitle("2回目"), deps(3000), todoFields);
+
+    const masked = fake.reads.find(
+      (read) => read.kind === "getAll" && read.path === "users/u1",
+    );
+    expect(masked?.fieldMask).toEqual(todoFields);
+    expect(masked?.fieldMask?.length).toBeLessThan(
+      Object.keys(fake.get("users/u1") as object).length,
+    );
+    expect(masked?.bytes).toBeLessThan(fullBytes);
+
+    const snapshotWrites = fake.writes.filter((write) =>
+      write.path.includes("/syncSnapshots/"),
+    );
+    expect(snapshotWrites.length).toBeGreaterThan(0);
+    expect(snapshotWrites.every((write) => write.type === "update")).toBe(true);
+    const parentWrite = snapshotWrites.find((write) =>
+      /syncSnapshots\/[^/]+$/.test(write.path),
+    );
+    const payloadWrite = snapshotWrites.find((write) =>
+      write.path.endsWith("/payload/main"),
+    );
+    expect(parentWrite?.fieldCount).toBe(1 + 3);
+    expect(payloadWrite?.fieldCount).toBe(1);
+    const hotWriteBytes = snapshotWrites.reduce(
+      (sum, write) => sum + write.bytes,
+      0,
+    );
+    const snapshot = fake.snapshotsOf("u1")[0];
+    expect(hotWriteBytes).toBeLessThan(JSON.stringify(snapshot).length);
+    expect((snapshot as { data: SyncDocData }).data.journalHistory).toEqual(
+      journalHistory,
+    );
+    expect(
+      (fake.get(`${parentWrite?.path}/payload/main`) as { data: SyncDocData })
+        .data.journalHistory,
+    ).toEqual(journalHistory);
   });
 });
