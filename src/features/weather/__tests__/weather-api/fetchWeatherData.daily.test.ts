@@ -2,11 +2,13 @@ import { fetchWeatherData } from "../../weather-api";
 import {
   createDailyResponse,
   mockFetch,
+  resetWeatherApiMocks,
   mockWeatherAndLocation,
 } from "./testUtils";
 
 describe("fetchWeatherData daily", () => {
   beforeEach(() => {
+    resetWeatherApiMocks();
     jest.clearAllMocks();
   });
 

@@ -2,6 +2,7 @@ import { fetchWeatherData, type OpenMeteoResponse } from "../../weather-api";
 import {
   createDailyResponse,
   mockFetch,
+  resetWeatherApiMocks,
   mockWeatherAndLocation,
 } from "./testUtils";
 
@@ -23,6 +24,7 @@ describe("fetchWeatherData の失敗経路と不完全な応答", () => {
   let consoleErrorSpy: jest.SpyInstance;
 
   beforeEach(() => {
+    resetWeatherApiMocks();
     jest.clearAllMocks();
     consoleErrorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
   });

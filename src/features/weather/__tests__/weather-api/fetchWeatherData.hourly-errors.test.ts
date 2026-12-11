@@ -1,8 +1,10 @@
 import { fetchWeatherData } from "../../weather-api";
-import { mockFetch, mockWeatherAndLocation } from "./testUtils";
+import { mockFetch,
+  resetWeatherApiMocks, mockWeatherAndLocation } from "./testUtils";
 
 describe("fetchWeatherData hourly/errors", () => {
   beforeEach(() => {
+    resetWeatherApiMocks();
     jest.clearAllMocks();
     jest.useFakeTimers();
   });

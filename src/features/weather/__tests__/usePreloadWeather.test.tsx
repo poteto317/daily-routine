@@ -3,6 +3,7 @@ import { render, waitFor } from "@testing-library/react";
 import { usePreloadWeather } from "../usePreloadWeather";
 import * as weatherApi from "../weather-api";
 import * as weatherCache from "../weather-cache";
+import * as preloadSkip from "../preload/shouldSkipWeatherPreload";
 import { WEATHER_CONSOLE_MESSAGES } from "../texts";
 
 jest.mock("../weather-api", () => ({
@@ -12,6 +13,11 @@ jest.mock("../weather-api", () => ({
 jest.mock("../weather-cache", () => ({
   cacheWeatherData: jest.fn(),
   getPreferredWeatherLocation: jest.fn(),
+}));
+
+jest.mock("../preload/shouldSkipWeatherPreload", () => ({
+  readRawWeatherCache: jest.fn(() => null),
+  shouldSkipWeatherPreload: jest.fn(() => false),
 }));
 
 const mockFetchWeatherData = weatherApi.fetchWeatherData as jest.MockedFunction<
@@ -24,6 +30,10 @@ const mockCacheWeatherData =
 const mockGetPreferredWeatherLocation =
   weatherCache.getPreferredWeatherLocation as jest.MockedFunction<
     typeof weatherCache.getPreferredWeatherLocation
+  >;
+const mockShouldSkipWeatherPreload =
+  preloadSkip.shouldSkipWeatherPreload as jest.MockedFunction<
+    typeof preloadSkip.shouldSkipWeatherPreload
   >;
 
 const TestComponent = () => {
@@ -115,6 +125,21 @@ describe("usePreloadWeather", () => {
     });
     expect(mockCacheWeatherData).not.toHaveBeenCalled();
     expect(logSpy).not.toHaveBeenCalled();
+  });
+
+  it("新鮮な時間別キャッシュがあれば外部取得しない", async () => {
+    mockShouldSkipWeatherPreload.mockReturnValue(true);
+
+    render(<TestComponent />);
+    await jest.advanceTimersByTimeAsync(1000);
+
+    expect(mockShouldSkipWeatherPreload).toHaveBeenCalled();
+    expect(mockShouldSkipWeatherPreload.mock.calls[0][1]).toBe(35.6762);
+    expect(mockShouldSkipWeatherPreload.mock.calls[0][2]).toBe(139.6503);
+    expect(typeof mockShouldSkipWeatherPreload.mock.calls[0][3]).toBe("number");
+    expect(mockFetchWeatherData).not.toHaveBeenCalled();
+    expect(mockCacheWeatherData).not.toHaveBeenCalled();
+    expect(warnSpy).not.toHaveBeenCalled();
   });
 
   it("1 秒たつまでは取得せず、その前にアンマウントすると後で時間が進んでも取得しない", async () => {
