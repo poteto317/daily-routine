@@ -29,30 +29,30 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Empty: Story = {
-  args: { expenseDate: "2026-05-22", expenseAmount: "", expenseCategoryId: "" },
+  args: {
+    date: "2026-05-22",
+    draft: { amount: "", categoryId: "" },
+  },
 };
 
 export const WithAmount: Story = {
   args: {
-    expenseDate: "2026-05-22",
-    expenseAmount: "1500",
-    expenseCategoryId: "",
+    date: "2026-05-22",
+    draft: { amount: "1500", categoryId: "" },
   },
 };
 
 export const WithAll: Story = {
   args: {
-    expenseDate: "2026-05-22",
-    expenseAmount: "850",
-    expenseCategoryId: "cat-lunch",
+    date: "2026-05-22",
+    draft: { amount: "850", categoryId: "cat-lunch" },
   },
 };
 
 export const ClickAdd: Story = {
   args: {
-    expenseDate: "2026-05-22",
-    expenseAmount: "1500",
-    expenseCategoryId: "cat-grocery",
+    date: "2026-05-22",
+    draft: { amount: "1500", categoryId: "cat-grocery" },
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);

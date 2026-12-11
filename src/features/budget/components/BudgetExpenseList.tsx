@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import type { BudgetCategory, Expense } from "@/types/routine";
+import type { EditingExpense } from "../expenseFormModels";
 import { buildBudgetCategoryLookup, resolveExpenseCategory } from "../helpers";
 import { sortExpensesByDateDesc } from "../budgetExpenseListSort";
 import budgetTexts from "../locales/ja.json";
@@ -8,10 +9,7 @@ import { BudgetExpenseListItem } from "./BudgetExpenseListItem";
 type BudgetExpenseListProps = {
   categories: BudgetCategory[];
   expenses: Expense[];
-  editingExpenseId: string | null;
-  editingExpenseDate: string;
-  editingExpenseAmount: string;
-  editingExpenseCategoryId: string;
+  editingExpense: EditingExpense;
   onStartEdit: (expense: Expense) => void;
   onCancelEdit: () => void;
   onSaveEdit: () => void;
@@ -24,10 +22,7 @@ type BudgetExpenseListProps = {
 export const BudgetExpenseList = ({
   categories,
   expenses,
-  editingExpenseId,
-  editingExpenseDate,
-  editingExpenseAmount,
-  editingExpenseCategoryId,
+  editingExpense,
   onStartEdit,
   onCancelEdit,
   onSaveEdit,
@@ -62,10 +57,7 @@ export const BudgetExpenseList = ({
               expense={expense}
               category={resolveExpenseCategory(categoryLookup, expense)}
               categories={categories}
-              isEditing={editingExpenseId === expense.id}
-              editingExpenseDate={editingExpenseDate}
-              editingExpenseAmount={editingExpenseAmount}
-              editingExpenseCategoryId={editingExpenseCategoryId}
+              editingExpense={editingExpense}
               onStartEdit={onStartEdit}
               onCancelEdit={onCancelEdit}
               onSaveEdit={onSaveEdit}

@@ -9,9 +9,8 @@ import { BudgetExpenseForm } from "../components/BudgetExpenseForm";
 
 const props = {
   categories: [],
-  expenseAmount: "0",
-  expenseCategoryId: "",
-  expenseDate: "2026-03-06",
+  draft: { amount: "0", categoryId: "" },
+  date: "2026-03-06",
   scrollRequestKey: 0,
   onAdd: jest.fn(),
   onAmountChange: jest.fn(),
@@ -45,7 +44,7 @@ describe("BudgetExpenseForm の 0 円の通知の今日は共通フック useLoc
   it("フックの今日（2026-03-09）では 03-08 は今日より前なので、0 円を通知しない", () => {
     (useLocalTodayKey as jest.Mock).mockReturnValue("2026-03-09");
 
-    render(<BudgetExpenseForm {...props} expenseDate="2026-03-08" />);
+    render(<BudgetExpenseForm {...props} date="2026-03-08" />);
 
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
@@ -56,7 +55,12 @@ describe("BudgetExpenseForm の 0 円の通知の今日は共通フック useLoc
     expect(screen.getByRole("alert")).toBeInTheDocument();
 
     (useLocalTodayKey as jest.Mock).mockReturnValue("2026-03-07");
-    rerender(<BudgetExpenseForm {...props} expenseCategoryId="c1" />);
+    rerender(
+      <BudgetExpenseForm
+        {...props}
+        draft={{ amount: "0", categoryId: "c1" }}
+      />,
+    );
 
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });

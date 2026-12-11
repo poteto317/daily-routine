@@ -6,7 +6,16 @@ const categories = [
   { id: "cat-book", name: "書籍", createdAt: "2026-05-01T00:00:00.000Z" },
 ];
 
-const renderForm = (overrides: Record<string, unknown> = {}) => {
+const baseEditing = {
+  id: "e1",
+  amount: "850",
+  date: "2026-05-22",
+  categoryId: "cat-lunch",
+};
+
+const renderForm = (
+  editingOverrides: Partial<typeof baseEditing> = {},
+) => {
   const handlers = {
     onCancelEdit: jest.fn(),
     onSaveEdit: jest.fn(),
@@ -17,11 +26,8 @@ const renderForm = (overrides: Record<string, unknown> = {}) => {
   render(
     <BudgetExpenseEditForm
       categories={categories}
-      editingExpenseDate="2026-05-22"
-      editingExpenseAmount="850"
-      editingExpenseCategoryId="cat-lunch"
+      editingExpense={{ ...baseEditing, ...editingOverrides }}
       {...handlers}
-      {...overrides}
     />,
   );
   return handlers;
@@ -105,8 +111,8 @@ describe("BudgetExpenseEditForm", () => {
 
     it("今日の日付の支出を 0 円にすると、理由を通知し、金額欄を無効（aria-invalid）にする", () => {
       renderForm({
-        editingExpenseDate: "2026-05-22",
-        editingExpenseAmount: "0",
+        date: "2026-05-22",
+        amount: "0",
       });
 
       expect(screen.getByRole("alert")).toHaveTextContent(
@@ -122,8 +128,8 @@ describe("BudgetExpenseEditForm", () => {
 
     it("過去の日付の支出を 0 円にしても、通知しない", () => {
       renderForm({
-        editingExpenseDate: "2026-05-21",
-        editingExpenseAmount: "0",
+        date: "2026-05-21",
+        amount: "0",
       });
 
       expect(screen.queryByRole("alert")).not.toBeInTheDocument();
@@ -135,8 +141,8 @@ describe("BudgetExpenseEditForm", () => {
 
     it("0 円以外の金額は、今日の日付でも通知しない", () => {
       renderForm({
-        editingExpenseDate: "2026-05-22",
-        editingExpenseAmount: "850",
+        date: "2026-05-22",
+        amount: "850",
       });
 
       expect(screen.queryByRole("alert")).not.toBeInTheDocument();
@@ -147,11 +153,15 @@ describe("BudgetExpenseEditForm", () => {
     // 赤は BudgetExpenseEditForm.useToday.test.tsx（共通フックのモック）と契約テストで作る
     it("今日の日付の支出を 0 円にして通知が出たまま 0 時をまたぐと、再描画で通知が消える", () => {
       jest.setSystemTime(new Date("2026-05-22T23:59:00+09:00"));
+      const editingExpense = {
+        id: "e1",
+        amount: "0",
+        date: "2026-05-22",
+        categoryId: "cat-lunch",
+      };
       const props = {
         categories,
-        editingExpenseDate: "2026-05-22",
-        editingExpenseAmount: "0",
-        editingExpenseCategoryId: "cat-lunch",
+        editingExpense,
         onCancelEdit: jest.fn(),
         onSaveEdit: jest.fn(),
         onEditDateChange: jest.fn(),
@@ -165,7 +175,7 @@ describe("BudgetExpenseEditForm", () => {
       rerender(
         <BudgetExpenseEditForm
           {...props}
-          editingExpenseCategoryId="cat-book"
+          editingExpense={{ ...editingExpense, categoryId: "cat-book" }}
         />,
       );
 

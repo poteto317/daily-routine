@@ -1,13 +1,12 @@
 import { useState } from "react";
 import type { Expense } from "@/types/routine";
-import { createBudgetPageActionBindings } from "./budgetPageActionBindings";
 import { createBudgetPageInputHandlers } from "./budgetPageInputHandlers";
 import { createBudgetPageStateResult } from "./budgetPageStateResult";
 import { useBudgetCategoriesState } from "./useBudgetCategoriesState";
+import { useBudgetExpenseActions } from "./useBudgetExpenseActions";
 import { useBudgetExpenseEditState } from "./useBudgetExpenseEditState";
 import { useBudgetMissingExpenseDates } from "./useBudgetMissingExpenseDates";
 import { useBudgetMonthAndMetricsState } from "./useBudgetMonthAndMetricsState";
-import { useBudgetPageActionHandlers } from "./useBudgetPageActionHandlers";
 import { useBudgetPageFormState } from "./useBudgetPageFormState";
 import { getDefaultExpenseDate } from "./utils/date";
 
@@ -20,11 +19,9 @@ export const useBudgetPageState = ({ navigate }: UseBudgetPageStateParams) => {
   const { initialState, monthState, metrics } = useBudgetMonthAndMetricsState();
   const {
     closeExpenseForm,
-    expenseAmount,
-    expenseCategoryId,
+    expenseDraft,
     openExpenseForm,
-    setExpenseAmount,
-    setExpenseCategoryId,
+    patchExpenseDraft,
     showExpenseForm,
   } = useBudgetPageFormState({ initialState });
   const expenseEdit = useBudgetExpenseEditState();
@@ -36,29 +33,20 @@ export const useBudgetPageState = ({ navigate }: UseBudgetPageStateParams) => {
   });
 
   const { handleAddExpense, handleUpdateExpense, handleDeleteExpense } =
-    useBudgetPageActionHandlers(
-      createBudgetPageActionBindings({
-        currentMonth: monthState.currentMonth,
-        currentDate: monthState.currentDate,
-        expenseAmount,
-        expenseDate: monthState.expenseDate,
-        expenseCategoryId,
-        editingExpenseId: expenseEdit.editingExpenseId,
-        editingExpenseAmount: expenseEdit.editingExpenseAmount,
-        editingExpenseDate: expenseEdit.editingExpenseDate,
-        editingExpenseCategoryId: expenseEdit.editingExpenseCategoryId,
-        setExpenses: monthState.setExpenses,
-        closeExpenseForm,
-        closeExpenseEdit: expenseEdit.cancelEditExpense,
-      }),
-    );
+    useBudgetExpenseActions({
+      currentMonth: monthState.currentMonth,
+      currentDate: monthState.currentDate,
+      expenseDraft,
+      expenseDate: monthState.expenseDate,
+      editingExpense: expenseEdit.editingExpense,
+      setExpenses: monthState.setExpenses,
+      closeExpenseForm,
+      closeExpenseEdit: expenseEdit.cancelEditExpense,
+    });
   const inputHandlers = createBudgetPageInputHandlers({
-    setExpenseAmount,
+    patchExpenseDraft,
     setExpenseDate: monthState.setExpenseDate,
-    setExpenseCategoryId,
-    setEditingExpenseAmount: expenseEdit.setEditingExpenseAmount,
-    setEditingExpenseDate: expenseEdit.setEditingExpenseDate,
-    setEditingExpenseCategoryId: expenseEdit.setEditingExpenseCategoryId,
+    patchEditingExpense: expenseEdit.patchEditingExpense,
   });
 
   // 追加フォームと編集フォームの同時表示による入力状態の混在を避けるため、
@@ -89,13 +77,9 @@ export const useBudgetPageState = ({ navigate }: UseBudgetPageStateParams) => {
     closeExpenseForm,
     currentDate: monthState.currentDate,
     dailyRemainingBudget: metrics.dailyRemainingBudget,
-    editingExpenseId: expenseEdit.editingExpenseId,
-    editingExpenseAmount: expenseEdit.editingExpenseAmount,
-    editingExpenseDate: expenseEdit.editingExpenseDate,
-    editingExpenseCategoryId: expenseEdit.editingExpenseCategoryId,
-    expenseAmount,
+    editingExpense: expenseEdit.editingExpense,
+    expenseDraft,
     expenseDate: monthState.expenseDate,
-    expenseCategoryId,
     expenses: monthState.expenses,
     formOpenRequest,
     goToCurrentMonth: monthState.goToCurrentMonth,

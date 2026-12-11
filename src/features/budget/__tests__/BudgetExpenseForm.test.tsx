@@ -12,9 +12,8 @@ const renderForm = (overrides: Record<string, unknown> = {}) => {
   render(
     <BudgetExpenseForm
       categories={[]}
-      expenseAmount=""
-      expenseCategoryId=""
-      expenseDate="2026-03-07"
+      draft={{ amount: "", categoryId: "" }}
+      date="2026-03-07"
       scrollRequestKey={0}
       {...handlers}
       {...overrides}
@@ -26,9 +25,8 @@ const renderForm = (overrides: Record<string, unknown> = {}) => {
 const renderFormWithRerender = () => {
   const props = {
     categories: [],
-    expenseAmount: "",
-    expenseCategoryId: "",
-    expenseDate: "2026-03-07",
+    draft: { amount: "", categoryId: "" },
+    date: "2026-03-07",
     scrollRequestKey: 0,
     onAdd: jest.fn(),
     onAmountChange: jest.fn(),
@@ -72,12 +70,16 @@ describe("BudgetExpenseForm", () => {
     it("日付が同じ再描画（金額・カテゴリの入力など）では、スクロールは増えない", () => {
       const { rerender, props } = renderFormWithRerender();
 
-      rerender(<BudgetExpenseForm {...props} expenseAmount="1200" />);
       rerender(
         <BudgetExpenseForm
           {...props}
-          expenseAmount="1200"
-          expenseCategoryId="c1"
+          draft={{ amount: "1200", categoryId: "" }}
+        />,
+      );
+      rerender(
+        <BudgetExpenseForm
+          {...props}
+          draft={{ amount: "1200", categoryId: "c1" }}
         />,
       );
 
@@ -102,7 +104,7 @@ describe("BudgetExpenseForm", () => {
         <BudgetExpenseForm
           {...props}
           scrollRequestKey={1}
-          expenseAmount="800"
+          draft={{ amount: "800", categoryId: props.draft.categoryId }}
         />,
       );
       expect(scrollIntoView).toHaveBeenCalledTimes(2);
@@ -118,12 +120,12 @@ describe("BudgetExpenseForm", () => {
       expect(scrollIntoView).toHaveBeenCalledTimes(3);
     });
 
-    it("expenseDate だけが変わる再描画（月の移動・日付欄の手動変更）では、スクロールしない", () => {
+    it("date だけが変わる再描画（月の移動・日付欄の手動変更）では、スクロールしない", () => {
       const { rerender, props } = renderFormWithRerender();
       expect(scrollIntoView).toHaveBeenCalledTimes(1);
 
-      rerender(<BudgetExpenseForm {...props} expenseDate="2026-03-05" />);
-      rerender(<BudgetExpenseForm {...props} expenseDate="2026-04-01" />);
+      rerender(<BudgetExpenseForm {...props} date="2026-03-05" />);
+      rerender(<BudgetExpenseForm {...props} date="2026-04-01" />);
 
       expect(scrollIntoView).toHaveBeenCalledTimes(1);
     });
@@ -170,7 +172,7 @@ describe("BudgetExpenseForm", () => {
     });
 
     it("今日の日付で 0 円を入力すると、理由を通知し、金額欄を無効（aria-invalid）にする", () => {
-      renderForm({ expenseAmount: "0", expenseDate: "2026-03-07" });
+      renderForm({ draft: { amount: "0", categoryId: "" }, date: "2026-03-07" });
 
       expect(screen.getByRole("alert")).toHaveTextContent(
         "0 円は、今日より前の日付だけ記録できます",
@@ -184,13 +186,13 @@ describe("BudgetExpenseForm", () => {
     });
 
     it("未来の日付で 0 円を入力したときも、通知する", () => {
-      renderForm({ expenseAmount: "0", expenseDate: "2026-03-08" });
+      renderForm({ draft: { amount: "0", categoryId: "" }, date: "2026-03-08" });
 
       expect(screen.getByRole("alert")).toBeInTheDocument();
     });
 
     it("今日より前の日付の 0 円は、通知しない（記録できる）", () => {
-      renderForm({ expenseAmount: "0", expenseDate: "2026-03-06" });
+      renderForm({ draft: { amount: "0", categoryId: "" }, date: "2026-03-06" });
 
       expect(screen.queryByRole("alert")).not.toBeInTheDocument();
       expect(screen.getByPlaceholderText("例: 1500")).toHaveAttribute(
@@ -203,9 +205,8 @@ describe("BudgetExpenseForm", () => {
       const { unmount } = render(
         <BudgetExpenseForm
           categories={[]}
-          expenseAmount="100"
-          expenseCategoryId=""
-          expenseDate="2026-03-07"
+          draft={{ amount: "100", categoryId: "" }}
+          date="2026-03-07"
           scrollRequestKey={0}
           onAdd={jest.fn()}
           onAmountChange={jest.fn()}
@@ -217,7 +218,7 @@ describe("BudgetExpenseForm", () => {
       expect(screen.queryByRole("alert")).not.toBeInTheDocument();
       unmount();
 
-      renderForm({ expenseAmount: "", expenseDate: "2026-03-07" });
+      renderForm({ draft: { amount: "", categoryId: "" }, date: "2026-03-07" });
       expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     });
 
@@ -227,15 +228,14 @@ describe("BudgetExpenseForm", () => {
     it("今日の日付で 0 円の通知が出たまま 0 時をまたぐと、再描画で通知が消える（またいだ後は「昨日」の 0 円は記録できる）", () => {
       jest.setSystemTime(new Date("2026-03-07T23:59:00+09:00"));
       const { rerender, props } = renderFormWithRerender();
-      rerender(<BudgetExpenseForm {...props} expenseAmount="0" />);
+      rerender(<BudgetExpenseForm {...props} draft={{ amount: "0", categoryId: "" }} />);
       expect(screen.getByRole("alert")).toBeInTheDocument();
 
       jest.setSystemTime(new Date("2026-03-08T00:01:00+09:00"));
       rerender(
         <BudgetExpenseForm
           {...props}
-          expenseAmount="0"
-          expenseCategoryId="c1"
+          draft={{ amount: "0", categoryId: "c1" }}
         />,
       );
 

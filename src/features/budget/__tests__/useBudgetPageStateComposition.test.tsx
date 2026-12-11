@@ -1,9 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
 
-jest.mock("../budgetPageActionBindings", () => ({
-  createBudgetPageActionBindings: jest.fn(),
-}));
-
 jest.mock("../budgetPageInputHandlers", () => ({
   createBudgetPageInputHandlers: jest.fn(),
 }));
@@ -12,8 +8,8 @@ jest.mock("../budgetPageStateResult", () => ({
   createBudgetPageStateResult: jest.fn(),
 }));
 
-jest.mock("../useBudgetPageActionHandlers", () => ({
-  useBudgetPageActionHandlers: jest.fn(),
+jest.mock("../useBudgetExpenseActions", () => ({
+  useBudgetExpenseActions: jest.fn(),
 }));
 
 jest.mock("../useBudgetPageFormState", () => ({
@@ -32,10 +28,9 @@ jest.mock("../useBudgetMissingExpenseDates", () => ({
   useBudgetMissingExpenseDates: jest.fn(),
 }));
 
-import { createBudgetPageActionBindings } from "../budgetPageActionBindings";
 import { createBudgetPageInputHandlers } from "../budgetPageInputHandlers";
 import { createBudgetPageStateResult } from "../budgetPageStateResult";
-import { useBudgetPageActionHandlers } from "../useBudgetPageActionHandlers";
+import { useBudgetExpenseActions } from "../useBudgetExpenseActions";
 import { useBudgetPageFormState } from "../useBudgetPageFormState";
 import { useBudgetMonthAndMetricsState } from "../useBudgetMonthAndMetricsState";
 import { useBudgetCategoriesState } from "../useBudgetCategoriesState";
@@ -84,17 +79,12 @@ describe("useBudgetPageState composition", () => {
     });
     (useBudgetPageFormState as jest.Mock).mockReturnValue({
       closeExpenseForm: jest.fn(),
-      expenseAmount: "",
-      expenseCategoryId: "",
+      expenseDraft: { amount: "", categoryId: "" },
       openExpenseForm: jest.fn(),
-      setExpenseAmount: jest.fn(),
-      setExpenseCategoryId: jest.fn(),
+      patchExpenseDraft: jest.fn(),
       showExpenseForm: false,
     });
-    (createBudgetPageActionBindings as jest.Mock).mockReturnValue({
-      bound: true,
-    });
-    (useBudgetPageActionHandlers as jest.Mock).mockReturnValue({
+    (useBudgetExpenseActions as jest.Mock).mockReturnValue({
       handleAddExpense: jest.fn(),
       handleUpdateExpense: jest.fn(),
       handleDeleteExpense: jest.fn(),
@@ -131,28 +121,25 @@ describe("useBudgetPageState composition", () => {
         expenseAmount: "",
       }),
     });
-    expect(createBudgetPageActionBindings).toHaveBeenCalledWith(
+    expect(useBudgetExpenseActions).toHaveBeenCalledWith(
       expect.objectContaining({
         currentMonth: "2026-03",
         expenseDate: "2026-03-07",
-      }),
-    );
-    expect(useBudgetPageActionHandlers).toHaveBeenCalledWith({ bound: true });
-    expect(createBudgetPageActionBindings).toHaveBeenCalledWith(
-      expect.objectContaining({
-        editingExpenseId: null,
-        editingExpenseAmount: "",
-        editingExpenseDate: "",
-        editingExpenseCategoryId: "",
+        expenseDraft: { amount: "", categoryId: "" },
+        editingExpense: {
+          id: null,
+          amount: "",
+          date: "",
+          categoryId: "",
+        },
         closeExpenseEdit: expect.any(Function),
       }),
     );
     expect(createBudgetPageInputHandlers).toHaveBeenCalledWith(
       expect.objectContaining({
-        setExpenseAmount: expect.any(Function),
-        setEditingExpenseAmount: expect.any(Function),
-        setEditingExpenseDate: expect.any(Function),
-        setEditingExpenseCategoryId: expect.any(Function),
+        patchExpenseDraft: expect.any(Function),
+        setExpenseDate: expect.any(Function),
+        patchEditingExpense: expect.any(Function),
       }),
     );
     expect(useBudgetCategoriesState).toHaveBeenCalledTimes(1);
@@ -170,7 +157,14 @@ describe("useBudgetPageState composition", () => {
         navigateToSummary: expect.any(Function),
         todayExpense: 400,
         handleUpdateExpense: expect.any(Function),
-        editingExpenseId: null,
+        expenseDraft: { amount: "", categoryId: "" },
+        editingExpense: {
+          id: null,
+          amount: "",
+          date: "",
+          categoryId: "",
+        },
+        expenseDate: "2026-03-07",
         handleEditExpenseAmountChange: expect.any(Function),
         handleEditExpenseDateChange: expect.any(Function),
         handleEditExpenseCategoryIdChange: expect.any(Function),

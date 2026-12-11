@@ -1,4 +1,8 @@
-import { createBudgetPageStateResult } from "../budgetPageStateResult";
+import {
+  createBudgetPageActions,
+  createBudgetPageStateResult,
+  createBudgetPageViewState,
+} from "../budgetPageStateResult";
 
 describe("budgetPageStateResult", () => {
   it("budget page の公開 state を組み立てる", () => {
@@ -38,57 +42,22 @@ describe("budgetPageStateResult", () => {
     const startEditExpense = jest.fn();
     const missingExpenseDates = ["2026-03-01", "2026-03-02"];
     const cancelEditExpense = jest.fn();
+    const expenseDraft = { amount: "2500", categoryId: "category-books" };
+    const editingExpense = {
+      id: "e1",
+      amount: "3000",
+      date: "2026-03-10",
+      categoryId: "category-books",
+    };
 
-    expect(
-      createBudgetPageStateResult({
-        categories,
-        closeExpenseForm,
-        currentDate,
-        dailyRemainingBudget: 1200,
-        editingExpenseId: "e1",
-        editingExpenseAmount: "3000",
-        editingExpenseDate: "2026-03-10",
-        editingExpenseCategoryId: "category-books",
-        expenseAmount: "2500",
-        expenseDate: "2026-03-05",
-        expenseCategoryId: "category-books",
-        expenses,
-        goToCurrentMonth,
-        goToNextMonth,
-        goToPreviousMonth,
-        handleAddExpense,
-        handleUpdateExpense,
-        handleDeleteExpense,
-        handleExpenseAmountChange,
-        handleExpenseDateChange,
-        handleExpenseCategoryIdChange,
-        handleEditExpenseAmountChange,
-        handleEditExpenseDateChange,
-        handleEditExpenseCategoryIdChange,
-        isCurrentMonth: true,
-        missingExpenseDates,
-        navigateToCategoryManagement,
-        navigateToSummary,
-        openExpenseForm,
-        startAddExpenseOnDate,
-        formOpenRequest: 4,
-        startEditExpense,
-        cancelEditExpense,
-        showExpenseForm: false,
-        todayExpense: 300,
-      }),
-    ).toEqual({
+    const result = createBudgetPageStateResult({
       categories,
       closeExpenseForm,
       currentDate,
       dailyRemainingBudget: 1200,
-      editingExpenseId: "e1",
-      editingExpenseAmount: "3000",
-      editingExpenseDate: "2026-03-10",
-      editingExpenseCategoryId: "category-books",
-      expenseAmount: "2500",
+      editingExpense,
+      expenseDraft,
       expenseDate: "2026-03-05",
-      expenseCategoryId: "category-books",
       expenses,
       goToCurrentMonth,
       goToNextMonth,
@@ -114,5 +83,54 @@ describe("budgetPageStateResult", () => {
       showExpenseForm: false,
       todayExpense: 300,
     });
+
+    const view = {
+      categories,
+      currentDate,
+      dailyRemainingBudget: 1200,
+      editingExpense,
+      expenseDraft,
+      expenseDate: "2026-03-05",
+      expenses,
+      formOpenRequest: 4,
+      isCurrentMonth: true,
+      missingExpenseDates,
+      showExpenseForm: false,
+      todayExpense: 300,
+    };
+    const actions = {
+      closeExpenseForm,
+      goToCurrentMonth,
+      goToNextMonth,
+      goToPreviousMonth,
+      handleAddExpense,
+      handleUpdateExpense,
+      handleDeleteExpense,
+      handleExpenseAmountChange,
+      handleExpenseDateChange,
+      handleExpenseCategoryIdChange,
+      handleEditExpenseAmountChange,
+      handleEditExpenseDateChange,
+      handleEditExpenseCategoryIdChange,
+      navigateToCategoryManagement,
+      navigateToSummary,
+      openExpenseForm,
+      startAddExpenseOnDate,
+      startEditExpense,
+      cancelEditExpense,
+    };
+
+    expect(createBudgetPageViewState(view)).toEqual(view);
+    expect(createBudgetPageActions(actions)).toEqual(actions);
+    expect(result.view).toEqual(view);
+    expect(result.view).not.toHaveProperty("expenseAmount");
+    expect(result.view).not.toHaveProperty("expenseCategoryId");
+    expect(result.view).not.toHaveProperty("editingExpenseAmount");
+    expect(result.view).not.toHaveProperty("editingExpenseDate");
+    expect(result.view).not.toHaveProperty("editingExpenseCategoryId");
+    expect(result.actions).toEqual(actions);
+    expect(result.actions).not.toHaveProperty("expenseDraft");
+    expect(result.actions).not.toHaveProperty("editingExpense");
+    expect(Object.keys(result)).toEqual(["view", "actions"]);
   });
 });

@@ -14,10 +14,12 @@ const renderItem = (isEditing: boolean) =>
       expense={expense}
       category={undefined}
       categories={[]}
-      isEditing={isEditing}
-      editingExpenseDate="2026-05-22"
-      editingExpenseAmount="850"
-      editingExpenseCategoryId=""
+      editingExpense={{
+        id: isEditing ? expense.id : null,
+        amount: "850",
+        date: "2026-05-22",
+        categoryId: "",
+      }}
       onStartEdit={jest.fn()}
       onCancelEdit={jest.fn()}
       onSaveEdit={jest.fn()}

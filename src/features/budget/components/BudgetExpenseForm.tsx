@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from "react";
 import { useLocalTodayKey } from "@/hooks/useToday";
 import type { BudgetCategory } from "@/types/routine";
+import type { ExpenseFormDraft } from "../expenseFormModels";
 import { isZeroAmountOnUnavailableDate } from "../utils/expenseAmountRule";
 import { BudgetExpenseDateSelect } from "./BudgetExpenseDateSelect";
 import { BudgetZeroAmountNotice } from "./BudgetZeroAmountNotice";
@@ -8,9 +9,8 @@ import budgetTexts from "../locales/ja.json";
 
 type BudgetExpenseFormProps = {
   categories: BudgetCategory[];
-  expenseAmount: string;
-  expenseCategoryId: string;
-  expenseDate: string;
+  draft: ExpenseFormDraft;
+  date: string;
   /** 変わるたびに、フォームを見える位置へスクロールする（開く操作が行われた合図） */
   scrollRequestKey: number;
   onAdd: () => void;
@@ -22,9 +22,8 @@ type BudgetExpenseFormProps = {
 
 export const BudgetExpenseForm = ({
   categories,
-  expenseAmount,
-  expenseCategoryId,
-  expenseDate,
+  draft,
+  date,
   scrollRequestKey,
   onAdd,
   onAmountChange,
@@ -39,8 +38,8 @@ export const BudgetExpenseForm = ({
   // 共通フックから取り、日をまたいだ後の再描画で新しい今日で判定する（React Compiler の固定を避ける）
   const todayKey = useLocalTodayKey();
   const isZeroRejected = isZeroAmountOnUnavailableDate(
-    expenseAmount,
-    expenseDate,
+    draft.amount,
+    date,
     new Date(`${todayKey}T00:00:00`),
   );
 
@@ -63,10 +62,7 @@ export const BudgetExpenseForm = ({
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-900 mb-1">
             {budgetTexts.expenseForm.dateLabel}
           </label>
-          <BudgetExpenseDateSelect
-            value={expenseDate}
-            onChange={onDateChange}
-          />
+          <BudgetExpenseDateSelect value={date} onChange={onDateChange} />
         </div>
         <div>
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-900 mb-1">
@@ -77,7 +73,7 @@ export const BudgetExpenseForm = ({
           </label>
           <input
             type="number"
-            value={expenseAmount}
+            value={draft.amount}
             onChange={(e) => onAmountChange(e.target.value)}
             placeholder={budgetTexts.expenseForm.amountPlaceholder}
             aria-invalid={isZeroRejected}
@@ -99,7 +95,7 @@ export const BudgetExpenseForm = ({
             {budgetTexts.expenseForm.categoryLabel}
           </label>
           <select
-            value={expenseCategoryId}
+            value={draft.categoryId}
             onChange={(e) => onCategoryIdChange(e.target.value)}
             aria-label={budgetTexts.expenseForm.categoryLabel}
             className="w-full px-4 py-2 border border-gray-300 dark:border-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-white text-gray-900"

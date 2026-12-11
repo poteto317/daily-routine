@@ -7,10 +7,8 @@ describe("createBudgetPageFormStateResult", () => {
       setShowExpenseForm: jest.fn(),
     };
     const inputState = {
-      expenseAmount: "1200",
-      expenseCategoryId: "category-lunch",
-      setExpenseAmount: jest.fn(),
-      setExpenseCategoryId: jest.fn(),
+      expenseDraft: { amount: "1200", categoryId: "category-lunch" },
+      patchExpenseDraft: jest.fn(),
     };
     const closeExpenseForm = jest.fn();
     const openExpenseForm = jest.fn();

@@ -31,52 +31,61 @@ const categories = [
   },
 ];
 
-const createState = (overrides: Record<string, unknown> = {}) => ({
-  categories,
-  closeExpenseForm: jest.fn(),
-  currentDate: new Date("2026-03-07T00:00:00+09:00"),
-  dailyRemainingBudget: 1200,
-  expenseAmount: "1500",
-  expenseDate: "2026-03-07",
-  expenseCategoryId: "",
-  expenses: [
-    {
-      id: "e1",
-      date: "2026-03-06",
-      amount: 1500,
-      categoryId: "cat-lunch",
-      createdAt: "2026-03-06T00:00:00.000Z",
+const defaultExpense = {
+  id: "e1",
+  date: "2026-03-06",
+  amount: 1500,
+  categoryId: "cat-lunch",
+  createdAt: "2026-03-06T00:00:00.000Z",
+};
+
+const createState = (viewOverrides: Record<string, unknown> = {}) => {
+  const view = {
+    categories,
+    currentDate: new Date("2026-03-07T00:00:00+09:00"),
+    dailyRemainingBudget: 1200,
+    expenseDraft: {
+      amount: "1500",
+      categoryId: "",
     },
-  ],
-  editingExpenseId: null,
-  editingExpenseDate: "",
-  editingExpenseAmount: "",
-  editingExpenseCategoryId: "",
-  goToCurrentMonth: jest.fn(),
-  goToNextMonth: jest.fn(),
-  goToPreviousMonth: jest.fn(),
-  handleAddExpense: jest.fn(),
-  handleUpdateExpense: jest.fn(),
-  handleDeleteExpense: jest.fn(),
-  handleExpenseAmountChange: jest.fn(),
-  handleExpenseDateChange: jest.fn(),
-  handleExpenseCategoryIdChange: jest.fn(),
-  handleEditExpenseAmountChange: jest.fn(),
-  handleEditExpenseDateChange: jest.fn(),
-  handleEditExpenseCategoryIdChange: jest.fn(),
-  startEditExpense: jest.fn(),
-  cancelEditExpense: jest.fn(),
-  isCurrentMonth: true,
-  missingExpenseDates: [],
-  navigateToCategoryManagement: jest.fn(),
-  navigateToSummary: jest.fn(),
-  openExpenseForm: jest.fn(),
-  startAddExpenseOnDate: jest.fn(),
-  formOpenRequest: 0,
-  showExpenseForm: false,
-  todayExpense: 3000,
-  ...overrides,
-});
+    expenseDate: "2026-03-07",
+    expenses: [defaultExpense],
+    editingExpense: {
+      id: null as string | null,
+      date: "",
+      amount: "",
+      categoryId: "",
+    },
+    isCurrentMonth: true,
+    missingExpenseDates: [] as string[],
+    formOpenRequest: 0,
+    showExpenseForm: false,
+    todayExpense: 3000,
+    ...viewOverrides,
+  };
+  const actions = {
+    closeExpenseForm: jest.fn(),
+    goToCurrentMonth: jest.fn(),
+    goToNextMonth: jest.fn(),
+    goToPreviousMonth: jest.fn(),
+    handleAddExpense: jest.fn(),
+    handleUpdateExpense: jest.fn(),
+    handleDeleteExpense: jest.fn(),
+    handleExpenseAmountChange: jest.fn(),
+    handleExpenseDateChange: jest.fn(),
+    handleExpenseCategoryIdChange: jest.fn(),
+    handleEditExpenseAmountChange: jest.fn(),
+    handleEditExpenseDateChange: jest.fn(),
+    handleEditExpenseCategoryIdChange: jest.fn(),
+    startEditExpense: jest.fn(),
+    cancelEditExpense: jest.fn(),
+    navigateToCategoryManagement: jest.fn(),
+    navigateToSummary: jest.fn(),
+    openExpenseForm: jest.fn(),
+    startAddExpenseOnDate: jest.fn(),
+  };
+  return { view, actions };
+};
 
 describe("BudgetPage", () => {
   beforeEach(() => {
@@ -91,7 +100,7 @@ describe("BudgetPage", () => {
 
     fireEvent.click(screen.getByText("🏷️ カテゴリ管理"));
 
-    expect(state.navigateToCategoryManagement).toHaveBeenCalled();
+    expect(state.actions.navigateToCategoryManagement).toHaveBeenCalled();
   });
 
   it("月次サマリーボタンをクリックするとstateのnavigateToSummaryが呼ばれる", () => {
@@ -102,7 +111,7 @@ describe("BudgetPage", () => {
 
     fireEvent.click(screen.getByText("📊 月次サマリー"));
 
-    expect(state.navigateToSummary).toHaveBeenCalled();
+    expect(state.actions.navigateToSummary).toHaveBeenCalled();
   });
 
   it("useNavigationContextから取得したnavigateをuseBudgetPageStateに渡す", () => {
@@ -134,9 +143,9 @@ describe("BudgetPage", () => {
     fireEvent.click(screen.getByText("次月 →"));
     fireEvent.click(screen.getByText("➕"));
 
-    expect(state.goToPreviousMonth).toHaveBeenCalled();
-    expect(state.goToNextMonth).toHaveBeenCalled();
-    expect(state.openExpenseForm).toHaveBeenCalled();
+    expect(state.actions.goToPreviousMonth).toHaveBeenCalled();
+    expect(state.actions.goToNextMonth).toHaveBeenCalled();
+    expect(state.actions.openExpenseForm).toHaveBeenCalled();
   });
 
   it("フォーム表示時に入力イベントを委譲する", () => {
@@ -162,14 +171,14 @@ describe("BudgetPage", () => {
     fireEvent.click(screen.getByText("追加"));
     fireEvent.click(screen.getByText("キャンセル"));
 
-    expect(state.goToCurrentMonth).toHaveBeenCalled();
-    expect(state.handleExpenseDateChange).toHaveBeenCalledWith("2026-03-08");
-    expect(state.handleExpenseAmountChange).toHaveBeenCalledWith("2000");
-    expect(state.handleExpenseCategoryIdChange).toHaveBeenCalledWith(
+    expect(state.actions.goToCurrentMonth).toHaveBeenCalled();
+    expect(state.actions.handleExpenseDateChange).toHaveBeenCalledWith("2026-03-08");
+    expect(state.actions.handleExpenseAmountChange).toHaveBeenCalledWith("2000");
+    expect(state.actions.handleExpenseCategoryIdChange).toHaveBeenCalledWith(
       "cat-transport",
     );
-    expect(state.handleAddExpense).toHaveBeenCalled();
-    expect(state.closeExpenseForm).toHaveBeenCalled();
+    expect(state.actions.handleAddExpense).toHaveBeenCalled();
+    expect(state.actions.closeExpenseForm).toHaveBeenCalled();
   });
 
   it("削除確認の結果に応じて削除する", () => {
@@ -186,8 +195,8 @@ describe("BudgetPage", () => {
     fireEvent.click(screen.getByRole("button", { name: /削除/ }));
 
     expect(window.confirm).toHaveBeenCalledTimes(2);
-    expect(state.handleDeleteExpense).toHaveBeenCalledTimes(1);
-    expect(state.handleDeleteExpense).toHaveBeenCalledWith("e1");
+    expect(state.actions.handleDeleteExpense).toHaveBeenCalledTimes(1);
+    expect(state.actions.handleDeleteExpense).toHaveBeenCalledWith("e1");
 
     (window.confirm as jest.Mock).mockRestore();
   });
@@ -231,15 +240,17 @@ describe("BudgetPage", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "3月6日の支出を編集" }));
 
-    expect(state.startEditExpense).toHaveBeenCalledWith(state.expenses[0]);
+    expect(state.actions.startEditExpense).toHaveBeenCalledWith(state.view.expenses[0]);
   });
 
   it("編集中の行でフィールド変更と保存/キャンセルが対応するハンドラを呼ぶ", () => {
     const state = createState({
-      editingExpenseId: "e1",
-      editingExpenseDate: "2026-03-06",
-      editingExpenseAmount: "1500",
-      editingExpenseCategoryId: "cat-lunch",
+      editingExpense: {
+        id: "e1",
+        date: "2026-03-06",
+        amount: "1500",
+        categoryId: "cat-lunch",
+      },
     });
     mockUseBudgetPageState.mockReturnValue(state as never);
 
@@ -256,17 +267,17 @@ describe("BudgetPage", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "保存" }));
 
-    expect(state.handleEditExpenseDateChange).toHaveBeenCalledWith(
+    expect(state.actions.handleEditExpenseDateChange).toHaveBeenCalledWith(
       "2026-03-08",
     );
-    expect(state.handleEditExpenseAmountChange).toHaveBeenCalledWith("2000");
-    expect(state.handleEditExpenseCategoryIdChange).toHaveBeenCalledWith(
+    expect(state.actions.handleEditExpenseAmountChange).toHaveBeenCalledWith("2000");
+    expect(state.actions.handleEditExpenseCategoryIdChange).toHaveBeenCalledWith(
       "cat-transport",
     );
-    expect(state.handleUpdateExpense).toHaveBeenCalledTimes(1);
+    expect(state.actions.handleUpdateExpense).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole("button", { name: "キャンセル" }));
-    expect(state.cancelEditExpense).toHaveBeenCalledTimes(1);
+    expect(state.actions.cancelEditExpense).toHaveBeenCalledTimes(1);
   });
 
   describe("未入力の日", () => {
@@ -290,8 +301,8 @@ describe("BudgetPage", () => {
         screen.getByRole("button", { name: "3月4日(水)の支出を記録" }),
       );
 
-      expect(state.startAddExpenseOnDate).toHaveBeenCalledTimes(1);
-      expect(state.startAddExpenseOnDate).toHaveBeenCalledWith("2026-03-04");
+      expect(state.actions.startAddExpenseOnDate).toHaveBeenCalledTimes(1);
+      expect(state.actions.startAddExpenseOnDate).toHaveBeenCalledWith("2026-03-04");
     });
 
     it("未入力の日が無ければ欄を出さない", () => {
@@ -331,7 +342,10 @@ describe("BudgetPage", () => {
       expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest" });
 
       mockUseBudgetPageState.mockReturnValue(
-        createState({ showExpenseForm: true, expenseAmount: "2000" }) as never,
+        createState({
+          showExpenseForm: true,
+          expenseDraft: { amount: "2000", categoryId: "" },
+        }) as never,
       );
       rerender(<BudgetPage />);
 
@@ -383,9 +397,12 @@ describe("BudgetPage 月別エクスポートの配線", () => {
 
   it("表示月の保存済み支出と参照カテゴリを実部品から書き出し、未保存の値は含めない", () => {
     const state = createState({
-      editingExpenseId: "e1",
-      editingExpenseAmount: "9999",
-      editingExpenseDate: "2026-03-06",
+      editingExpense: {
+        id: "e1",
+        amount: "9999",
+        date: "2026-03-06",
+        categoryId: "",
+      },
     });
     mockUseBudgetPageState.mockReturnValue(state as never);
     render(<BudgetPage />);
@@ -397,7 +414,7 @@ describe("BudgetPage 月別エクスポートの配線", () => {
     expect(mockDownloadJsonFile).toHaveBeenCalledWith(
       "daily-routine-budget-2026-03.json",
       {
-        budgetData: { expenses: { "2026-03": state.expenses } },
+        budgetData: { expenses: { "2026-03": state.view.expenses } },
         budgetCategories: [categories[0]],
       },
     );
@@ -414,7 +431,7 @@ describe("BudgetPage 月別エクスポートの配線", () => {
         name: "この月の支出を JSON でエクスポート",
       }),
     );
-    const nextExpense = { ...createState().expenses[0], date: "2027-01-01" };
+    const nextExpense = { ...createState().view.expenses[0], date: "2027-01-01" };
     mockUseBudgetPageState.mockReturnValue(
       createState({
         currentDate: new Date(2027, 0, 1),
