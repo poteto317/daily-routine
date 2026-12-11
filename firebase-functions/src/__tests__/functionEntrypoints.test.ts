@@ -118,6 +118,17 @@ describe("Cloud Functions のエントリーポイント", () => {
       expect(deleteOldNotifications).toHaveBeenCalledWith(db, threshold);
       expect(logger.info).toHaveBeenCalledWith("Deleted 3 old notifications");
     });
+
+    it("削除が失敗したら例外を投げ、件数ログは出さない", async () => {
+      const threshold = new Date("2026-10-29T00:00:00+09:00");
+      jest.mocked(getCleanupThresholdDate).mockReturnValue(threshold);
+      jest
+        .mocked(deleteOldNotifications)
+        .mockRejectedValue(new Error("commit failed"));
+
+      await expect(fn.handler()).rejects.toThrow("commit failed");
+      expect(logger.info).not.toHaveBeenCalled();
+    });
   });
 
   describe("syncRoutines", () => {
