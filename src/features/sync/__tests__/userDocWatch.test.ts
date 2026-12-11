@@ -53,6 +53,7 @@ describe("subscribeUserDoc", () => {
     await Promise.resolve();
     await Promise.resolve();
 
+    expect(mockDoc).toHaveBeenCalledWith({}, "users", "user-1");
     expect(mockOnSnapshot).toHaveBeenCalledTimes(1);
     const successHandler = mockOnSnapshot.mock.calls[0][1] as (
       snap: DocumentSnapshot,

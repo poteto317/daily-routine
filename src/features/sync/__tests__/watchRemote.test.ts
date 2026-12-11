@@ -36,9 +36,7 @@ jest.mock("../sync/statusStore", () => ({
   setSyncStatus: jest.fn(),
 }));
 
-jest.mock("../sync/timestamp", () => ({
-  extractTimestamp: jest.fn((v: number) => v),
-}));
+// extractTimestamp は本番実装を使う（ISO / 解釈不能の経路を残す）
 
 jest.mock("../sync/errorMessage", () => ({
   getSyncErrorMessage: jest.fn((_err: unknown, msg: string) => msg),
@@ -200,6 +198,46 @@ describe("watchRemoteChanges", () => {
 
     expect(callback).toHaveBeenCalledWith(false);
     expect(mockNotifyRemoteChange).not.toHaveBeenCalled();
+  });
+
+  it("ISO 文字列の lastModified をミリ秒に変換して比較する", async () => {
+    const iso = "2026-10-30T00:00:00.000Z";
+    watchRemoteChanges(jest.fn());
+    await flush();
+
+    const successHandler = mockOnSnapshot.mock.calls[0][1] as (
+      snapshot: ReturnType<typeof makeSnapshot>,
+    ) => void;
+    successHandler(
+      makeSnapshot(true, {
+        deviceId: "device-a",
+        lastModified: iso,
+      }),
+    );
+
+    expect(mockSetSyncStatusFromComparison).toHaveBeenCalledWith(Date.parse(iso));
+  });
+
+  it.each([
+    ["解釈できない文字列", "not-a-date"],
+    ["オブジェクト", { seconds: 1 }],
+    ["NaN", Number.NaN],
+    ["null", null],
+  ])("lastModified が%sのときは 0 として扱う", async (_label, value) => {
+    watchRemoteChanges(jest.fn());
+    await flush();
+
+    const successHandler = mockOnSnapshot.mock.calls[0][1] as (
+      snapshot: ReturnType<typeof makeSnapshot>,
+    ) => void;
+    successHandler(
+      makeSnapshot(true, {
+        deviceId: "device-a",
+        lastModified: value,
+      }),
+    );
+
+    expect(mockSetSyncStatusFromComparison).toHaveBeenCalledWith(0);
   });
 
   it("onSnapshot エラー時は setSyncStatus にエラーメッセージを設定する", async () => {
