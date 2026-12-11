@@ -55,7 +55,7 @@ describe("shouldSkipWeatherPreload", () => {
     ).toBe(false);
   });
 
-  it("地点差 0.5 ちょうどは HIT、超えはミス", () => {
+  it("地点差 0.5 ちょうどは HIT、超えはミス（緯度・経度）", () => {
     expect(
       shouldSkipWeatherPreload(
         base({ latitude: 35.6762 }),
@@ -68,6 +68,41 @@ describe("shouldSkipWeatherPreload", () => {
       shouldSkipWeatherPreload(
         base({ latitude: 35.6762 }),
         35.6762 + LOCATION_DIFF_THRESHOLD + 0.0001,
+        139.6503,
+        now,
+      ),
+    ).toBe(false);
+    expect(
+      shouldSkipWeatherPreload(
+        base({ longitude: 139.6503 }),
+        35.6762,
+        139.6503 + LOCATION_DIFF_THRESHOLD,
+        now,
+      ),
+    ).toBe(true);
+    expect(
+      shouldSkipWeatherPreload(
+        base({ longitude: 139.6503 }),
+        35.6762,
+        139.6503 + LOCATION_DIFF_THRESHOLD + 0.0001,
+        now,
+      ),
+    ).toBe(false);
+  });
+
+  it("キャッシュの緯度経度が非 number ならスキップしない", () => {
+    expect(
+      shouldSkipWeatherPreload(
+        base({ latitude: "35.6762" }),
+        35.6762,
+        139.6503,
+        now,
+      ),
+    ).toBe(false);
+    expect(
+      shouldSkipWeatherPreload(
+        base({ longitude: undefined }),
+        35.6762,
         139.6503,
         now,
       ),
@@ -115,5 +150,23 @@ describe("readRawWeatherCache", () => {
     expect(readRawWeatherCache()).toBeNull();
     store.set("weather_cache", "null");
     expect(readRawWeatherCache()).toBeNull();
+  });
+
+  it("有効な weather_cache からオブジェクトを返す", () => {
+    store.set(
+      "weather_cache",
+      JSON.stringify({
+        latitude: 35.6762,
+        longitude: 139.6503,
+        timestamp: 1,
+        hourly: [{ hour: "09:00" }],
+      }),
+    );
+    expect(readRawWeatherCache()).toEqual(
+      expect.objectContaining({
+        latitude: 35.6762,
+        hourly: [{ hour: "09:00" }],
+      }),
+    );
   });
 });
