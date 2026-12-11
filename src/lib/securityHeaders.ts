@@ -4,6 +4,20 @@
  * nonce／hash の script-src 厳格化はかんばん #78。
  */
 
+const CONNECT_SRC = [
+  "'self'",
+  "https://*.googleapis.com",
+  "https://*.firebaseio.com",
+  "https://*.cloudfunctions.net",
+  "wss://*.firebaseio.com",
+  "https://api.open-meteo.com",
+  "https://identitytoolkit.googleapis.com",
+  "https://securetoken.googleapis.com",
+  "https://firestore.googleapis.com",
+  "https://firebaseinstallations.googleapis.com",
+  "https://fcmregistrations.googleapis.com",
+].join(" ");
+
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "base-uri 'self'",
@@ -14,7 +28,7 @@ export const CONTENT_SECURITY_POLICY = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.cloudfunctions.net wss://*.firebaseio.com https://api.open-meteo.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com",
+  `connect-src ${CONNECT_SRC}`,
   "worker-src 'self' blob:",
   "form-action 'self'",
 ].join("; ");
