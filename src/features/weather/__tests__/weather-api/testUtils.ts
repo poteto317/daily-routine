@@ -4,6 +4,12 @@ global.fetch = jest.fn();
 
 export const mockFetch = global.fetch as jest.MockedFunction<typeof fetch>;
 
+/** 地名キャッシュと fetch mock の once 列を落とす（getLocationName キャッシュ導入後必須） */
+export const resetWeatherApiMocks = (): void => {
+  localStorage.removeItem("weather_location_name_cache");
+  mockFetch.mockReset();
+};
+
 export const mockWeatherAndLocation = (
   weather: OpenMeteoResponse,
   locationName: string = "東京都",
