@@ -133,20 +133,29 @@ describe("processNotificationSubscriptions", () => {
     jest.clearAllMocks();
   });
 
-  const makeDb = (users: DocumentData[]) => {
+  const makeDb = (matchedUsers: DocumentData[], allUsers?: DocumentData[]) => {
+    const whereGet = jest.fn().mockResolvedValue({
+      docs: matchedUsers.map((data) => ({ data: () => data })),
+    });
+    const collectionGet = jest.fn().mockResolvedValue({
+      docs: (allUsers ?? matchedUsers).map((data) => ({ data: () => data })),
+    });
+    const where = jest.fn(() => ({ get: whereGet }));
     const collection = jest.fn(() => ({
-      get: jest.fn().mockResolvedValue({
-        docs: users.map((data) => ({ data: () => data })),
-      }),
+      where,
+      get: collectionGet,
     }));
     return {
       db: { collection } as unknown as Firestore,
       collection,
+      where,
+      whereGet,
+      collectionGet,
     };
   };
 
-  it("通知専用コレクションの全ドキュメントについて通知処理を行う", async () => {
-    const { db: usersDb, collection } = makeDb([
+  it("notificationSlots の array-contains で該当登録だけ通知する", async () => {
+    const { db: usersDb, collection, where, collectionGet } = makeDb([
       { fcmToken: "tok-a", routines: [makeRoutine({ id: "a" })] },
       { fcmToken: "tok-b", routines: [makeRoutine({ id: "b" })] },
     ]);
@@ -154,6 +163,12 @@ describe("processNotificationSubscriptions", () => {
     await processNotificationSubscriptions(usersDb, CONTEXT);
 
     expect(collection.mock.calls).toEqual([["notificationSubscriptions"]]);
+    expect(where).toHaveBeenCalledWith(
+      "notificationSlots",
+      "array-contains",
+      "09:00",
+    );
+    expect(collectionGet).not.toHaveBeenCalled();
     expect(mockedSend.mock.calls.map(([token]) => token)).toEqual([
       "tok-a",
       "tok-b",
@@ -173,6 +188,34 @@ describe("processNotificationSubscriptions", () => {
     await processNotificationSubscriptions(usersDb, CONTEXT);
 
     expect(sentRoutineIds()).toEqual(["a", "b"]);
+  });
+
+  it("where が空なら送信せず collection.get もしない", async () => {
+    const { db: usersDb, collectionGet } = makeDb(
+      [],
+      [{ fcmToken: "tok-other", routines: [makeRoutine({ id: "other" })] }],
+    );
+
+    await processNotificationSubscriptions(usersDb, CONTEXT);
+
+    expect(mockedSend).not.toHaveBeenCalled();
+    expect(collectionGet).not.toHaveBeenCalled();
+  });
+
+  it("スロット一致ドキュメントでも別時刻の routine は送らない", async () => {
+    const { db: usersDb } = makeDb([
+      {
+        fcmToken: "tok",
+        routines: [
+          makeRoutine({ id: "match" }),
+          makeRoutine({ id: "other-time", startTime: "10:00" }),
+        ],
+      },
+    ]);
+
+    await processNotificationSubscriptions(usersDb, CONTEXT);
+
+    expect(sentRoutineIds()).toEqual(["match"]);
   });
 
   it("ユーザーがいなければ送信しない", async () => {
