@@ -1,52 +1,68 @@
-import { doc, onSnapshot, type Unsubscribe } from "firebase/firestore";
-import { getAuthInstance, getFirestoreInstance } from "@/lib/firebase";
+import type { Unsubscribe } from "firebase/firestore";
 import { getSyncErrorMessage } from "./errorMessage";
 import { getDeviceId } from "./deviceId";
 import { notifyRemoteChange } from "./remoteChangeNotification";
 import { setSyncStatusFromComparison } from "./remoteStatus";
 import { setSyncStatus } from "./statusStore";
 import { extractTimestamp } from "./timestamp";
+import { subscribeUserDoc } from "./userDocWatch";
 import type { SyncData } from "./types";
 import texts from "../locales/ja.json";
 
+const changeCallbacks = new Set<(hasChanges: boolean) => void>();
+let bridgeUnsub: Unsubscribe | null = null;
+
+const ensureBridge = (): void => {
+  if (bridgeUnsub) return;
+  bridgeUnsub = subscribeUserDoc({
+    onData: (snapshot) => {
+      if (!snapshot.exists()) {
+        setSyncStatusFromComparison(0);
+        for (const callback of changeCallbacks) {
+          callback(false);
+        }
+        return;
+      }
+
+      const data = snapshot.data() as SyncData;
+      const remoteLastModified = extractTimestamp(data.lastModified);
+      setSyncStatusFromComparison(remoteLastModified);
+
+      const hasChanges =
+        data.deviceId !== getDeviceId() && remoteLastModified > 0;
+
+      for (const callback of changeCallbacks) {
+        callback(hasChanges);
+      }
+
+      if (hasChanges) {
+        notifyRemoteChange();
+      }
+    },
+    onError: (error) =>
+      setSyncStatus({
+        error: getSyncErrorMessage(error, texts.syncError.watchFailed),
+      }),
+  });
+};
+
 export const watchRemoteChanges = (
   callback: (hasChanges: boolean) => void,
-): Unsubscribe | null => {
-  try {
-    const user = getAuthInstance().currentUser;
-    if (!user) return null;
+): Unsubscribe => {
+  changeCallbacks.add(callback);
+  ensureBridge();
 
-    const firestore = getFirestoreInstance();
-    const docRef = doc(firestore, "users", user.uid);
-    const deviceId = getDeviceId();
+  return () => {
+    changeCallbacks.delete(callback);
+    if (changeCallbacks.size > 0) return;
+    bridgeUnsub?.();
+    bridgeUnsub = null;
+  };
+};
 
-    return onSnapshot(
-      docRef,
-      (snapshot) => {
-        if (!snapshot.exists()) {
-          setSyncStatusFromComparison(0);
-          callback(false);
-          return;
-        }
-
-        const data = snapshot.data() as SyncData;
-        const remoteLastModified = extractTimestamp(data.lastModified);
-        setSyncStatusFromComparison(remoteLastModified);
-
-        const hasChanges = data.deviceId !== deviceId && remoteLastModified > 0;
-
-        callback(hasChanges);
-
-        if (hasChanges) {
-          notifyRemoteChange();
-        }
-      },
-      (error) =>
-        setSyncStatus({
-          error: getSyncErrorMessage(error, texts.syncError.watchFailed),
-        }),
-    );
-  } catch {
-    return null;
-  }
+/** テスト用 */
+export const resetWatchRemoteForTests = (): void => {
+  changeCallbacks.clear();
+  bridgeUnsub?.();
+  bridgeUnsub = null;
 };

@@ -31,8 +31,7 @@ jest.mock("@/features/sync/sync", () => ({
   uploadToFirestore: jest.fn(),
   downloadFromFirestore: jest.fn(),
   getSyncStatus: jest.fn(),
-  refreshRemoteSyncStatus: jest.fn(),
-  watchRemoteChanges: jest.fn(),
+  watchRemoteChanges: jest.fn(() => jest.fn()),
 }));
 
 jest.mock("@/features/api-key", () => ({

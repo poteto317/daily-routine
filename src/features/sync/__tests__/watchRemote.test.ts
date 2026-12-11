@@ -1,15 +1,21 @@
-import { watchRemoteChanges } from "../sync/watchRemote";
+import {
+  resetWatchRemoteForTests,
+  watchRemoteChanges,
+} from "../sync/watchRemote";
+import { resetUserDocWatchForTests } from "../sync/userDocWatch";
 
 // ---------- firebase モック ----------
 const mockOnSnapshot = jest.fn();
 const mockDoc = jest.fn(() => ({ path: "users/user-1" }));
+const mockGetOrCreateUser = jest.fn();
 jest.mock("firebase/firestore", () => ({
   doc: (...args: unknown[]) => mockDoc(...(args as [])),
   onSnapshot: (...args: unknown[]) => mockOnSnapshot(...(args as [])),
 }));
 
 jest.mock("@/lib/firebase", () => ({
-  getAuthInstance: jest.fn(() => ({ currentUser: { uid: "user-1" } })),
+  getOrCreateUser: (...args: unknown[]) =>
+    mockGetOrCreateUser(...(args as [])),
   getFirestoreInstance: jest.fn(() => ({})),
 }));
 // ------------------------------------
@@ -30,22 +36,16 @@ jest.mock("../sync/statusStore", () => ({
   setSyncStatus: jest.fn(),
 }));
 
-jest.mock("../sync/timestamp", () => ({
-  extractTimestamp: jest.fn((v: number) => v),
-}));
+// extractTimestamp は本番実装を使う（ISO / 解釈不能の経路を残す）
 
 jest.mock("../sync/errorMessage", () => ({
   getSyncErrorMessage: jest.fn((_err: unknown, msg: string) => msg),
 }));
 
-import * as firebaseLib from "@/lib/firebase";
 import * as remoteChangeNotification from "../sync/remoteChangeNotification";
 import * as remoteStatus from "../sync/remoteStatus";
 import * as statusStore from "../sync/statusStore";
 
-const mockGetAuthInstance = firebaseLib.getAuthInstance as jest.MockedFunction<
-  typeof firebaseLib.getAuthInstance
->;
 const mockNotifyRemoteChange =
   remoteChangeNotification.notifyRemoteChange as jest.MockedFunction<
     typeof remoteChangeNotification.notifyRemoteChange
@@ -58,40 +58,58 @@ const mockSetSyncStatus = statusStore.setSyncStatus as jest.MockedFunction<
   typeof statusStore.setSyncStatus
 >;
 
-// snapshot ヘルパー
 const makeSnapshot = (exists: boolean, data?: Record<string, unknown>) => ({
   exists: () => exists,
   data: () => data ?? {},
 });
 
+const flush = async () => {
+  await Promise.resolve();
+  await Promise.resolve();
+};
+
 describe("watchRemoteChanges", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockGetAuthInstance.mockReturnValue({
-      currentUser: { uid: "user-1" },
-    } as never);
-    mockOnSnapshot.mockReturnValue(() => undefined); // unsubscribe 関数
+    resetWatchRemoteForTests();
+    resetUserDocWatchForTests();
+    mockGetOrCreateUser.mockResolvedValue({ uid: "user-1" });
+    mockOnSnapshot.mockReturnValue(() => undefined);
   });
 
-  it("未ログインの場合は null を返し onSnapshot を呼ばない", () => {
-    mockGetAuthInstance.mockReturnValue({ currentUser: null } as never);
-
-    const result = watchRemoteChanges(jest.fn());
-
-    expect(result).toBeNull();
-    expect(mockOnSnapshot).not.toHaveBeenCalled();
+  afterEach(() => {
+    resetWatchRemoteForTests();
+    resetUserDocWatchForTests();
   });
 
-  it("ログイン済みの場合は Unsubscribe 関数を返す", () => {
+  it("常に Unsubscribe 関数を返す", async () => {
     const result = watchRemoteChanges(jest.fn());
     expect(typeof result).toBe("function");
+    await flush();
   });
 
-  it("スナップショットが存在しない場合 callback(false) を呼び setSyncStatusFromComparison(0) を呼ぶ", () => {
+  it("2 回呼んでも onSnapshot は 1 回、全解除後の再購読で 2 回目", async () => {
+    const fsUnsub = jest.fn();
+    mockOnSnapshot.mockReturnValue(fsUnsub);
+    const unsubA = watchRemoteChanges(jest.fn());
+    const unsubB = watchRemoteChanges(jest.fn());
+    await flush();
+    expect(mockOnSnapshot).toHaveBeenCalledTimes(1);
+    unsubA();
+    expect(fsUnsub).not.toHaveBeenCalled();
+    unsubB();
+    expect(fsUnsub).toHaveBeenCalledTimes(1);
+
+    watchRemoteChanges(jest.fn());
+    await flush();
+    expect(mockOnSnapshot).toHaveBeenCalledTimes(2);
+  });
+
+  it("スナップショットが存在しない場合 callback(false) を呼び setSyncStatusFromComparison(0) を呼ぶ", async () => {
     const callback = jest.fn();
     watchRemoteChanges(callback);
+    await flush();
 
-    // onSnapshot に渡した success ハンドラを取り出して実行
     const successHandler = mockOnSnapshot.mock.calls[0][1] as (
       snapshot: ReturnType<typeof makeSnapshot>,
     ) => void;
@@ -102,44 +120,30 @@ describe("watchRemoteChanges", () => {
     expect(mockNotifyRemoteChange).not.toHaveBeenCalled();
   });
 
-  it("同じデバイスからの変更は callback(false) を呼び notifyRemoteChange を呼ばない", () => {
+  it("同じデバイスからの変更は callback(false) を呼び notifyRemoteChange を呼ばない", async () => {
     const callback = jest.fn();
     watchRemoteChanges(callback);
+    await flush();
 
     const successHandler = mockOnSnapshot.mock.calls[0][1] as (
       snapshot: ReturnType<typeof makeSnapshot>,
     ) => void;
     successHandler(
       makeSnapshot(true, {
-        deviceId: "device-a", // 自分のデバイス ID と同じ
+        deviceId: "device-a",
         lastModified: 9999,
       }),
     );
 
     expect(callback).toHaveBeenCalledWith(false);
     expect(mockNotifyRemoteChange).not.toHaveBeenCalled();
+    expect(mockSetSyncStatusFromComparison).toHaveBeenCalledWith(9999);
   });
 
-  it("別デバイスからの変更は callback(true) を呼ぶ", () => {
+  it("別デバイスからの変更は callback(true) を呼ぶ", async () => {
     const callback = jest.fn();
     watchRemoteChanges(callback);
-
-    const successHandler = mockOnSnapshot.mock.calls[0][1] as (
-      snapshot: ReturnType<typeof makeSnapshot>,
-    ) => void;
-    successHandler(
-      makeSnapshot(true, {
-        deviceId: "device-b", // 別デバイス
-        lastModified: 9999,
-      }),
-    );
-
-    expect(callback).toHaveBeenCalledWith(true);
-  });
-
-  it("別デバイスからの変更は notifyRemoteChange を呼ぶ", () => {
-    const callback = jest.fn();
-    watchRemoteChanges(callback);
+    await flush();
 
     const successHandler = mockOnSnapshot.mock.calls[0][1] as (
       snapshot: ReturnType<typeof makeSnapshot>,
@@ -151,12 +155,36 @@ describe("watchRemoteChanges", () => {
       }),
     );
 
+    expect(callback).toHaveBeenCalledWith(true);
+    expect(mockSetSyncStatusFromComparison).toHaveBeenCalledWith(9999);
+  });
+
+  it("別デバイスからの変更は notifyRemoteChange を購読数に関わらず 1 回呼ぶ", async () => {
+    const callbackA = jest.fn();
+    const callbackB = jest.fn();
+    watchRemoteChanges(callbackA);
+    watchRemoteChanges(callbackB);
+    await flush();
+
+    const successHandler = mockOnSnapshot.mock.calls[0][1] as (
+      snapshot: ReturnType<typeof makeSnapshot>,
+    ) => void;
+    successHandler(
+      makeSnapshot(true, {
+        deviceId: "device-b",
+        lastModified: 9999,
+      }),
+    );
+
+    expect(callbackA).toHaveBeenCalledWith(true);
+    expect(callbackB).toHaveBeenCalledWith(true);
     expect(mockNotifyRemoteChange).toHaveBeenCalledTimes(1);
   });
 
-  it("lastModified が 0 の場合は hasChanges=false で callback(false) を呼ぶ", () => {
+  it("lastModified が 0 の場合は hasChanges=false で callback(false) を呼ぶ", async () => {
     const callback = jest.fn();
     watchRemoteChanges(callback);
+    await flush();
 
     const successHandler = mockOnSnapshot.mock.calls[0][1] as (
       snapshot: ReturnType<typeof makeSnapshot>,
@@ -172,10 +200,50 @@ describe("watchRemoteChanges", () => {
     expect(mockNotifyRemoteChange).not.toHaveBeenCalled();
   });
 
-  it("onSnapshot エラー時は setSyncStatus にエラーメッセージを設定する", () => {
+  it("ISO 文字列の lastModified をミリ秒に変換して比較する", async () => {
+    const iso = "2026-10-30T00:00:00.000Z";
     watchRemoteChanges(jest.fn());
+    await flush();
 
-    // onSnapshot に渡した error ハンドラを取り出して実行
+    const successHandler = mockOnSnapshot.mock.calls[0][1] as (
+      snapshot: ReturnType<typeof makeSnapshot>,
+    ) => void;
+    successHandler(
+      makeSnapshot(true, {
+        deviceId: "device-a",
+        lastModified: iso,
+      }),
+    );
+
+    expect(mockSetSyncStatusFromComparison).toHaveBeenCalledWith(Date.parse(iso));
+  });
+
+  it.each([
+    ["解釈できない文字列", "not-a-date"],
+    ["オブジェクト", { seconds: 1 }],
+    ["NaN", Number.NaN],
+    ["null", null],
+  ])("lastModified が%sのときは 0 として扱う", async (_label, value) => {
+    watchRemoteChanges(jest.fn());
+    await flush();
+
+    const successHandler = mockOnSnapshot.mock.calls[0][1] as (
+      snapshot: ReturnType<typeof makeSnapshot>,
+    ) => void;
+    successHandler(
+      makeSnapshot(true, {
+        deviceId: "device-a",
+        lastModified: value,
+      }),
+    );
+
+    expect(mockSetSyncStatusFromComparison).toHaveBeenCalledWith(0);
+  });
+
+  it("onSnapshot エラー時は setSyncStatus にエラーメッセージを設定する", async () => {
+    watchRemoteChanges(jest.fn());
+    await flush();
+
     const errorHandler = mockOnSnapshot.mock.calls[0][2] as (
       error: Error,
     ) => void;
@@ -186,13 +254,15 @@ describe("watchRemoteChanges", () => {
     );
   });
 
-  it("getAuthInstance が例外を投げた場合は null を返す", () => {
-    mockGetAuthInstance.mockImplementation(() => {
-      throw new Error("auth error");
-    });
+  it("getOrCreateUser が失敗しても解除関数を返し onSnapshot せず status も変えない", async () => {
+    mockGetOrCreateUser.mockRejectedValue(new Error("auth error"));
 
     const result = watchRemoteChanges(jest.fn());
+    await flush();
 
-    expect(result).toBeNull();
+    expect(typeof result).toBe("function");
+    expect(mockOnSnapshot).not.toHaveBeenCalled();
+    expect(mockSetSyncStatus).not.toHaveBeenCalled();
+    expect(mockSetSyncStatusFromComparison).not.toHaveBeenCalled();
   });
 });

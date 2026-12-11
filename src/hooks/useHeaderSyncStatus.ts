@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { refreshRemoteSyncStatus } from "@/features/sync";
+import { watchRemoteChanges } from "@/features/sync";
 import {
   initializeHeaderSyncState,
   getInitialHeaderSyncStatus,
@@ -13,15 +13,18 @@ export const useHeaderSyncStatus = (): HeaderSyncStatus => {
   useEffect(() => {
     // リスナーを先に登録し、initializeHeaderSyncState が発火する
     // sync-status-changed イベントを確実に受け取れるようにする
-    const cleanup = registerHeaderSyncListeners({
+    const cleanupListeners = registerHeaderSyncListeners({
       setSyncStatus,
     });
 
     // 残留 isSyncing をクリアし、sync-status-changed イベント経由で状態を更新する
     initializeHeaderSyncState();
-    void refreshRemoteSyncStatus();
+    const unsubscribeRemote = watchRemoteChanges(() => {});
 
-    return cleanup;
+    return () => {
+      cleanupListeners();
+      unsubscribeRemote();
+    };
   }, []);
 
   return syncStatus;
