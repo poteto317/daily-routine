@@ -1,6 +1,8 @@
 import { hasAnyLocalSyncData } from "../sync/localDataHelpers";
 import {
   budgetCategoryFixture,
+  budgetExpenseItemFixture,
+  budgetIncomeItemFixture,
   createSyncPayloadFixture,
   routineFixture,
   todoCategoryFixture,
@@ -53,6 +55,57 @@ describe("hasAnyLocalSyncData", () => {
       hasAnyLocalSyncData({
         ...emptyData,
         todoCategories: [todoCategoryFixture],
+      }),
+    ).toBe(true);
+  });
+
+  it("dailyProgressがあればtrueを返す", () => {
+    expect(
+      hasAnyLocalSyncData({
+        ...emptyData,
+        dailyProgress: {
+          date: "2026-12-12",
+          completedRoutineIds: ["r1"],
+          lastResetTime: "2026-12-12T00:00:00.000Z",
+        },
+      }),
+    ).toBe(true);
+  });
+
+  it("budgetのexpensesが1件でもあればtrueを返す", () => {
+    expect(
+      hasAnyLocalSyncData({
+        ...emptyData,
+        budgetData: {
+          expenses: {
+            "2026-12": [
+              {
+                id: "e1",
+                date: "2026-12-12",
+                amount: 1200,
+                createdAt: "2026-12-12T00:00:00.000Z",
+              },
+            ],
+          },
+        },
+      }),
+    ).toBe(true);
+  });
+
+  it("budgetIncomeItemsが1件でもあればtrueを返す", () => {
+    expect(
+      hasAnyLocalSyncData({
+        ...emptyData,
+        budgetIncomeItems: [budgetIncomeItemFixture],
+      }),
+    ).toBe(true);
+  });
+
+  it("budgetExpenseItemsが1件でもあればtrueを返す", () => {
+    expect(
+      hasAnyLocalSyncData({
+        ...emptyData,
+        budgetExpenseItems: [budgetExpenseItemFixture],
       }),
     ).toBe(true);
   });

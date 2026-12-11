@@ -73,20 +73,28 @@ jest.mock("@/lib/storage/core", () => ({
   setLocalDataUpdatedAt: jest.fn(),
   withSyncBatch: jest.fn((fn: () => void) => fn()),
 }));
-jest.mock("../sync/localDataHelpers", () => ({
-  hasAnyLocalSyncData: jest.fn(() => false),
-}));
 jest.mock("../sync/timestamp", () => ({
   collectLatestTimestamp: jest.fn(() => 9999),
+}));
+jest.mock("@/lib/dateKeyMigration", () => ({
+  migrateDateKeys: jest.fn(() => true),
+  registerDateKeyMigrator: jest.fn(),
 }));
 // -------------------------
 
 import * as routineStorage from "@/features/routine/storage";
 import * as settingsStorage from "@/features/settings/storage";
+import * as pomodoroStorage from "@/features/pomodoro/storage";
+import * as workTrackerStorage from "@/features/work-tracker/storage";
+import * as weightStorage from "@/features/weight-tracker/storage";
+import * as workoutStorage from "@/features/workout-tracker/storage";
+import * as journalStorage from "@/features/journal/storage";
 import * as budgetStorage from "@/features/budget/storage";
+import * as mealStorage from "@/features/meal/storage";
+import * as presetStorage from "@/features/preset/storage";
 import * as todoListsStorage from "@/features/todo-lists/storage";
+import { migrateDateKeys } from "@/lib/dateKeyMigration";
 import * as storageCore from "@/lib/storage/core";
-import * as localDataHelpers from "../sync/localDataHelpers";
 import * as timestamp from "../sync/timestamp";
 import {
   budgetCategoryFixture,
@@ -105,7 +113,6 @@ import {
 const resetLocalDataStorageMocks = (): void => {
   seedSyncStorageReadMocks(createSyncPayloadFixture());
   (storageCore.getLocalDataUpdatedAt as jest.Mock).mockReturnValue(0);
-  (localDataHelpers.hasAnyLocalSyncData as jest.Mock).mockReturnValue(false);
   (timestamp.collectLatestTimestamp as jest.Mock).mockReturnValue(9999);
 };
 
@@ -240,6 +247,61 @@ describe("localData", () => {
       expect(storageCore.withSyncBatch).toHaveBeenCalledTimes(1);
     });
 
+    it("withSyncBatch のコールバック内で全保存のあとに migrateDateKeys を1回呼ぶ", () => {
+      const saveMocks = [
+        routineStorage.saveRoutines,
+        routineStorage.saveDailyProgressForSync,
+        routineStorage.saveMonthlyHistory,
+        settingsStorage.saveSettings,
+        pomodoroStorage.savePomodoroHistory,
+        workTrackerStorage.saveWorkSessionHistory,
+        workTrackerStorage.saveWorkTemplates,
+        weightStorage.saveWeightHistory,
+        workoutStorage.saveWorkoutRecordHistory,
+        workoutStorage.saveWorkoutExercises,
+        journalStorage.saveJournalHistory,
+        journalStorage.saveWeeklyLogHistory,
+        budgetStorage.saveBudgetData,
+        budgetStorage.saveBudgetCategories,
+        budgetStorage.saveBudgetIncomeItems,
+        budgetStorage.saveBudgetExpenseItems,
+        mealStorage.saveMealHistory,
+        presetStorage.savePresets,
+        todoListsStorage.saveTodoLists,
+        todoListsStorage.saveTodoCategories,
+      ] as jest.Mock[];
+      let insideBatch = false;
+      let calledInsideBatch = false;
+      let saveCountAtMigrate = -1;
+
+      (storageCore.withSyncBatch as jest.Mock).mockImplementationOnce(
+        (fn: () => void) => {
+          insideBatch = true;
+          fn();
+          insideBatch = false;
+        },
+      );
+      (migrateDateKeys as jest.Mock).mockImplementationOnce(() => {
+        calledInsideBatch = insideBatch;
+        saveCountAtMigrate = saveMocks.reduce(
+          (total, mock) => total + mock.mock.calls.length,
+          0,
+        );
+        return true;
+      });
+
+      saveSyncDataToLocal({});
+
+      const saveCountAfter = saveMocks.reduce(
+        (total, mock) => total + mock.mock.calls.length,
+        0,
+      );
+      expect(migrateDateKeys).toHaveBeenCalledTimes(1);
+      expect(calledInsideBatch).toBe(true);
+      expect(saveCountAtMigrate).toBe(saveCountAfter);
+      expect(saveCountAfter).toBeGreaterThan(0);
+    });
+
     it("budgetCategories を保存する", () => {
       const budgetData = { expenses: { "2026-02": [] } };
 
@@ -311,15 +373,14 @@ describe("localData", () => {
   });
 
   describe("hasLocalData", () => {
-    it("hasAnyLocalSyncData が true を返す場合 true を返す", () => {
-      (localDataHelpers.hasAnyLocalSyncData as jest.Mock).mockReturnValue(true);
+    it("ルーティンがあれば true を返す", () => {
+      (routineStorage.getRoutines as jest.Mock).mockReturnValue([
+        routineFixture,
+      ]);
       expect(hasLocalData()).toBe(true);
     });
 
-    it("hasAnyLocalSyncData が false を返す場合 false を返す", () => {
-      (localDataHelpers.hasAnyLocalSyncData as jest.Mock).mockReturnValue(
-        false,
-      );
+    it("設定だけがある場合は false を返す", () => {
       expect(hasLocalData()).toBe(false);
     });
   });

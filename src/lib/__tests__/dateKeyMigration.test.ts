@@ -7,6 +7,7 @@ jest.mock("@/features/meal/migrateMealDateKeys", () => ({
 
 import { migrateMealDateKeys } from "@/features/meal/migrateMealDateKeys";
 import { migrateWeightDateKeys } from "@/features/weight-tracker/migrateWeightDateKeys";
+import "@/features/sync/sync/dateKeyMigrationRegistration";
 import { migrateDateKeys, runDateKeyMigrationOnce } from "../dateKeyMigration";
 
 describe("runDateKeyMigrationOnce", () => {
@@ -109,6 +110,42 @@ describe("migrateDateKeys", () => {
       throw new Error("boom");
     });
     expect(migrateDateKeys()).toBe(false);
+  });
+
+  it("登録モジュールが無いときは移行せず完了マーカーを書かない", async () => {
+    await jest.isolateModulesAsync(async () => {
+      localStorage.clear();
+      const migration = await import("../dateKeyMigration");
+
+      expect(migration.migrateDateKeys()).toBe(false);
+      migration.runDateKeyMigrationOnce("uid-unregistered");
+
+      expect(
+        localStorage.getItem("user:uid-unregistered:_date-key-migrated"),
+      ).toBeNull();
+    });
+  });
+
+  it("localData の import だけで体重と食事の移行が登録される", async () => {
+    await jest.isolateModulesAsync(async () => {
+      const weightModule = await import(
+        "@/features/weight-tracker/migrateWeightDateKeys"
+      );
+      const mealModule = await import("@/features/meal/migrateMealDateKeys");
+      (weightModule.migrateWeightDateKeys as jest.Mock).mockImplementation(
+        () => 0,
+      );
+      (mealModule.migrateMealDateKeys as jest.Mock).mockImplementation(
+        () => 0,
+      );
+
+      await import("@/features/sync/sync/localData");
+      const migration = await import("@/lib/dateKeyMigration");
+
+      expect(migration.migrateDateKeys()).toBe(true);
+      expect(weightModule.migrateWeightDateKeys).toHaveBeenCalledTimes(1);
+      expect(mealModule.migrateMealDateKeys).toHaveBeenCalledTimes(1);
+    });
   });
 
   it("移行が例外を投げてもログイン処理を止めない", () => {

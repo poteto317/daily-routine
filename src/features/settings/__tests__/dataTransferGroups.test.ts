@@ -1,3 +1,7 @@
+import {
+  saveDailyProgress,
+  saveMonthlyHistory,
+} from "@/features/routine/storage";
 import { ALL_TRANSFER_OPTIONS } from "../state/constants";
 import { TRANSFER_GROUPS } from "../state/dataTransferGroups";
 
@@ -40,6 +44,43 @@ describe("TRANSFER_GROUPS", () => {
       const filled = Object.fromEntries(exportedKeys.map((key) => [key, []]));
       expect(group.hasData(filled)).toBe(true);
     });
+  });
+
+  it("進捗と履歴は別名で書き出し、同期キーを含めない", () => {
+    localStorage.clear();
+    saveDailyProgress({
+      date: "2026-08-13",
+      completedRoutineIds: ["routine-1"],
+      lastResetTime: "2026-08-13T00:00:00.000Z",
+    });
+    saveMonthlyHistory({
+      "2026-08-13": {
+        date: "2026-08-13",
+        completedRoutineIds: ["routine-1"],
+        routineSnapshots: [],
+      },
+    });
+
+    const progressKeys = Object.keys(
+      TRANSFER_GROUPS.find((group) => group.key === "progress")!.collect(),
+    );
+    const historyKeys = Object.keys(
+      TRANSFER_GROUPS.find((group) => group.key === "history")!.collect(),
+    );
+
+    expect(progressKeys).toEqual(["progress"]);
+    expect(historyKeys).toEqual(["history"]);
+    expect(progressKeys).not.toContain("dailyProgress");
+    expect(historyKeys).not.toContain("dailyHistory");
+    localStorage.clear();
+  });
+
+  it("進捗が無い日は progress も dailyProgress も書き出さない", () => {
+    localStorage.clear();
+
+    expect(
+      TRANSFER_GROUPS.find((group) => group.key === "progress")!.collect(),
+    ).toEqual({});
   });
 
   it("ラベルが重複していない", () => {

@@ -1,3 +1,4 @@
+import "@/features/sync/sync/dateKeyMigrationRegistration";
 import {
   ALL_TRANSFER_OPTIONS,
   EMPTY_TRANSFER_OPTIONS,
@@ -10,6 +11,8 @@ import {
 import { TRANSFER_GROUPS } from "../state/dataTransferGroups";
 import { getTodoLists, saveTodoLists } from "@/features/todo-lists/storage";
 import { getPresets, savePresets } from "@/features/preset/storage";
+import { getSettings, saveSettings } from "@/features/settings/storage";
+import { getWeightHistory } from "@/features/weight-tracker/storage";
 import {
   getDailyProgress,
   getMonthlyHistory,
@@ -239,6 +242,61 @@ describe("importSelectedData", () => {
         select("presets"),
       ),
     ).toThrow();
+  });
+
+  it("進捗の取り込みは達成履歴も残す", () => {
+    localStorage.clear();
+
+    importSelectedData(
+      {
+        progress: {
+          date: "2026-08-13",
+          completedRoutineIds: ["routine-1"],
+          lastResetTime: "2026-08-13T00:00:00.000Z",
+        },
+      },
+      select("progress"),
+    );
+
+    expect(getDailyProgress()?.completedRoutineIds).toEqual(["routine-1"]);
+    expect(getMonthlyHistory()["2026-08-13"]).toBeDefined();
+  });
+
+  it("設定の取り込みは同期のマージを使わずファイルの内容を保存する", () => {
+    localStorage.clear();
+    const current = getSettings();
+    saveSettings({
+      ...current,
+      theme: "dark",
+      visibleFeatures: { ...current.visibleFeatures, journal: false },
+    });
+
+    importSelectedData({ settings: { theme: "light" } }, select("settings"));
+
+    const stored = getSettings();
+    expect(stored.theme).toBe("light");
+    expect(stored.visibleFeatures?.journal).toBe(true);
+  });
+
+  it("取り込みでは日付キー移行を走らせない", () => {
+    localStorage.clear();
+
+    importSelectedData(
+      {
+        weightHistory: {
+          "2026-08-12": {
+            id: "a",
+            date: "2026-08-12",
+            weight: 69.5,
+            createdAt: "2026-08-12T22:00:00Z",
+            updatedAt: "2026-08-12T22:00:00Z",
+          },
+        },
+      },
+      select("records"),
+    );
+
+    expect(Object.keys(getWeightHistory())).toEqual(["2026-08-12"]);
   });
 
   it("履歴がオブジェクトでなければエラーにする", () => {
