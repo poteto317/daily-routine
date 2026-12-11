@@ -1,14 +1,12 @@
 import { hasValidRoutineShape } from "./routineShapeValidation";
 import {
-  getDailyProgress,
-  getMonthlyHistory,
-  getRoutines,
   saveDailyProgress,
   saveMonthlyHistory,
   saveRoutines,
 } from "@/features/routine/storage";
-import { getPresets, savePresets } from "@/features/preset/storage";
-import { getSettings, saveSettings } from "@/features/settings/storage";
+import { savePresets } from "@/features/preset/storage";
+import { saveSettings } from "@/features/settings/storage";
+import { collectTransferPayload } from "@/features/sync/sync/featureRegistry";
 import { DATA_TRANSFER_ERROR_MESSAGES } from "./errorMessages";
 import {
   anyField,
@@ -62,12 +60,12 @@ type TransferGroupDefinition = {
  * `Record<TransferGroupKey, ...>` で受けることで、キーを足したのに定義を
  * 書き忘れるとコンパイルエラーになる。
  *
- * JSON のキー名はクラウド同期のペイロードと揃えてある。将来どちらかを
- * 見比べるときに対応が取れるようにするため。
+ * 収集は同期レジストリと共有する。進捗と履歴だけ JSON のキー名が違い、
+ * `progress` / `history` で書き出す。同期の `dailyProgress` / `dailyHistory`
+ * はそのまま出さない。進捗が null の日はキー自体を出さない。
  *
- * 複数のキーを持つグループは別ファイルに置く。同期側も
- * `budgetSyncData.ts` と `todoListSyncData.ts` だけを独立させ、単一キーの
- * ものは `localData.ts` に並べてある。その作りに合わせる。
+ * 復元は転送専用のまま。進捗は履歴も書く `saveDailyProgress`、設定は
+ * マージしない `saveSettings`。同期の save は使わない。
  *
  * `progress` と `settings` に形の検証を付けないのは、今回の変更より前から
  * 検証していないため。挙動を変えないようそのままにしてある。
@@ -75,7 +73,7 @@ type TransferGroupDefinition = {
 const GROUP_DEFINITIONS: Record<TransferGroupKey, TransferGroupDefinition> = {
   routines: {
     label: "ルーティン登録データ",
-    collect: () => ({ routines: getRoutines() }),
+    collect: () => collectTransferPayload(["routines"]),
     fields: [
       arrayField(
         "routines",
@@ -95,17 +93,14 @@ const GROUP_DEFINITIONS: Record<TransferGroupKey, TransferGroupDefinition> = {
     //
     // null を「進捗なし」として復元する案もあるが、取り込み先の端末で
     // その日すでに完了させたルーティンを消してしまう。同期側も同じ理由で
-    // dailyProgress の null は尊重せずローカルを維持している
-    // （src/features/sync/sync/localData.ts）。
-    collect: () => {
-      const progress = getDailyProgress();
-      return progress === null ? {} : { progress };
-    },
+    // dailyProgress の null は保存しない。復元は同期 save ではなく
+    // saveDailyProgress（履歴も書く）のまま。
+    collect: () => collectTransferPayload(["dailyProgress"]),
     fields: [anyField("progress", saveDailyProgress)],
   },
   history: {
     label: "達成カレンダー・統計データ（全履歴）",
-    collect: () => ({ history: getMonthlyHistory() }),
+    collect: () => collectTransferPayload(["dailyHistory"]),
     fields: [
       objectField(
         "history",
@@ -116,7 +111,7 @@ const GROUP_DEFINITIONS: Record<TransferGroupKey, TransferGroupDefinition> = {
   },
   settings: {
     label: "アプリ設定",
-    collect: () => ({ settings: getSettings() }),
+    collect: () => collectTransferPayload(["settings"]),
     fields: [anyField("settings", saveSettings)],
   },
   records: {
@@ -136,7 +131,7 @@ const GROUP_DEFINITIONS: Record<TransferGroupKey, TransferGroupDefinition> = {
   },
   presets: {
     label: "プリセット",
-    collect: () => ({ presets: getPresets() }),
+    collect: () => collectTransferPayload(["presets"]),
     fields: [
       arrayField(
         "presets",

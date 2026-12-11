@@ -1,13 +1,10 @@
 import {
-  getBudgetCategories,
-  getBudgetData,
-  getBudgetExpenseItems,
-  getBudgetIncomeItems,
   saveBudgetCategories,
   saveBudgetData,
   saveBudgetExpenseItems,
   saveBudgetIncomeItems,
 } from "@/features/budget/storage";
+import { collectTransferPayload } from "@/features/sync/sync/featureRegistry";
 import { DATA_TRANSFER_ERROR_MESSAGES } from "../errorMessages";
 import {
   arrayField,
@@ -19,12 +16,13 @@ import {
 const invalid = DATA_TRANSFER_ERROR_MESSAGES.invalidFieldFormat;
 
 /** 家計簿グループ。設定・カテゴリ・収入項目・支出項目をまとめて扱う */
-export const collectBudgetTransferData = (): TransferPayload => ({
-  budgetData: getBudgetData(),
-  budgetCategories: getBudgetCategories(),
-  budgetIncomeItems: getBudgetIncomeItems(),
-  budgetExpenseItems: getBudgetExpenseItems(),
-});
+export const collectBudgetTransferData = (): TransferPayload =>
+  collectTransferPayload([
+    "budgetData",
+    "budgetCategories",
+    "budgetIncomeItems",
+    "budgetExpenseItems",
+  ]);
 
 export const BUDGET_TRANSFER_FIELDS: TransferField[] = [
   objectField("budgetData", saveBudgetData, invalid("budgetData")),
