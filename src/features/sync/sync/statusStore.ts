@@ -43,8 +43,21 @@ const setSyncStatusToStorage = (status: Partial<SyncStatus>): SyncStatus => {
   return updated;
 };
 
+const isSameSyncStatus = (a: SyncStatus, b: SyncStatus): boolean =>
+  a.isSyncing === b.isSyncing &&
+  a.lastSyncTime === b.lastSyncTime &&
+  a.localLastModified === b.localLastModified &&
+  a.remoteLastModified === b.remoteLastModified &&
+  a.hasRemoteChanges === b.hasRemoteChanges &&
+  a.hasLocalChanges === b.hasLocalChanges &&
+  a.error === b.error;
+
 export const setSyncStatus = (status: Partial<SyncStatus>): void => {
-  const updated = setSyncStatusToStorage(status);
+  const current = getSyncStatus();
+  const updated = { ...current, ...status };
+  if (isSameSyncStatus(current, updated)) return;
+
+  setSyncStatusToStorage(status);
   if (typeof window === "undefined") return;
   window.dispatchEvent(
     new CustomEvent("sync-status-changed", { detail: updated }),
