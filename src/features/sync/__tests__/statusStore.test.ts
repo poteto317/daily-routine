@@ -103,6 +103,62 @@ describe("statusStore", () => {
         window.removeEventListener("sync-status-changed", handler);
       }
     });
+
+    it("マージ結果が現状と同じならイベントを発火せずストレージも変えない", () => {
+      setSyncStatus({ isSyncing: true, error: "同一" });
+      const before = localStorage.getItem(SYNC_STATUS_KEY);
+      const handler = jest.fn();
+      window.addEventListener("sync-status-changed", handler);
+
+      try {
+        setSyncStatus({ isSyncing: true, error: "同一" });
+        expect(handler).not.toHaveBeenCalled();
+        expect(localStorage.getItem(SYNC_STATUS_KEY)).toBe(before);
+      } finally {
+        window.removeEventListener("sync-status-changed", handler);
+      }
+    });
+
+    it.each([
+      ["isSyncing", { isSyncing: true }, { isSyncing: false }],
+      ["error", { error: "a" }, { error: "b" }],
+      ["lastSyncTime", { lastSyncTime: 1 }, { lastSyncTime: 2 }],
+      [
+        "localLastModified",
+        { localLastModified: 1 },
+        { localLastModified: 2 },
+      ],
+      [
+        "remoteLastModified",
+        { remoteLastModified: 1 },
+        { remoteLastModified: 2 },
+      ],
+      [
+        "hasRemoteChanges",
+        { hasRemoteChanges: true },
+        { hasRemoteChanges: false },
+      ],
+      [
+        "hasLocalChanges",
+        { hasLocalChanges: true },
+        { hasLocalChanges: false },
+      ],
+    ] as const)(
+      "%s が違えば 2 回目も発火する",
+      (_field, first, second) => {
+        localStorage.clear();
+        const handler = jest.fn();
+        window.addEventListener("sync-status-changed", handler);
+
+        try {
+          setSyncStatus(first);
+          setSyncStatus(second);
+          expect(handler).toHaveBeenCalledTimes(2);
+        } finally {
+          window.removeEventListener("sync-status-changed", handler);
+        }
+      },
+    );
   });
 
   describe("resetStaleSyncingState", () => {
