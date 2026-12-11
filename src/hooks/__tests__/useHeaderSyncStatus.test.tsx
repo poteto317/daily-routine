@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import {
   mockGetSyncStatus,
-  mockRefreshRemoteSyncStatus,
+  mockWatchRemoteChanges,
   setupHeaderHooksMocks,
 } from "./header-hooks.test-setup";
 import { useHeaderSyncStatus } from "@/hooks/useHeaderSyncStatus";
@@ -12,11 +12,16 @@ describe("useHeaderSyncStatus", () => {
     setupHeaderHooksMocks();
   });
 
-  it("初期状態を読み取り、mount 時に remote status を更新する", () => {
-    const { result } = renderHook(() => useHeaderSyncStatus());
+  it("初期状態を読み取り、mount 時に共有のリモート購読を張る", () => {
+    const unsubscribe = jest.fn();
+    mockWatchRemoteChanges.mockReturnValue(unsubscribe);
+
+    const { result, unmount } = renderHook(() => useHeaderSyncStatus());
 
     expect(result.current).toEqual(mockGetSyncStatus.mock.results[0]?.value);
-    expect(mockRefreshRemoteSyncStatus).toHaveBeenCalledTimes(1);
+    expect(mockWatchRemoteChanges).toHaveBeenCalledTimes(1);
+    unmount();
+    expect(unsubscribe).toHaveBeenCalledTimes(1);
   });
 
   it("mount 時に initializeHeaderSyncState を呼び出して残留 isSyncing をリセットする", async () => {

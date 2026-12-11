@@ -33,9 +33,7 @@ export const useCloudSyncStatusState = () => {
         LOCAL_DATA_UPDATED_AT_EVENT,
         scheduleRefreshSyncStatusFromStoredRemote,
       );
-      if (unsubscribe) {
-        unsubscribe();
-      }
+      unsubscribe();
     };
   }, []);
 

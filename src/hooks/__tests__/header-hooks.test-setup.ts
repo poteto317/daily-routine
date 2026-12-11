@@ -1,22 +1,22 @@
 import {
   downloadFromFirestore,
   getSyncStatus,
-  refreshRemoteSyncStatus,
   refreshSyncStatusFromStoredRemote,
   resetStaleSyncingState,
   uploadToFirestore,
   scheduleRefreshSyncStatusFromStoredRemote,
+  watchRemoteChanges,
 } from "@/features/sync";
 
 jest.mock("@/features/sync", () => ({
   ...jest.requireActual("@/features/sync"),
   downloadFromFirestore: jest.fn(),
   getSyncStatus: jest.fn(),
-  refreshRemoteSyncStatus: jest.fn(),
   refreshSyncStatusFromStoredRemote: jest.fn(),
   resetStaleSyncingState: jest.fn(),
   uploadToFirestore: jest.fn(),
   scheduleRefreshSyncStatusFromStoredRemote: jest.fn(),
+  watchRemoteChanges: jest.fn(() => jest.fn()),
 }));
 
 export const mockGetSyncStatus = getSyncStatus as jest.MockedFunction<
@@ -26,11 +26,6 @@ export const mockGetSyncStatus = getSyncStatus as jest.MockedFunction<
 export const mockUploadToFirestore = uploadToFirestore as jest.MockedFunction<
   typeof uploadToFirestore
 >;
-
-export const mockRefreshRemoteSyncStatus =
-  refreshRemoteSyncStatus as jest.MockedFunction<
-    typeof refreshRemoteSyncStatus
-  >;
 
 export const mockRefreshSyncStatusFromStoredRemote =
   refreshSyncStatusFromStoredRemote as jest.MockedFunction<
@@ -48,6 +43,10 @@ export const mockScheduleRefreshSyncStatusFromStoredRemote =
     typeof scheduleRefreshSyncStatusFromStoredRemote
   >;
 
+export const mockWatchRemoteChanges = watchRemoteChanges as jest.MockedFunction<
+  typeof watchRemoteChanges
+>;
+
 export const setupHeaderHooksMocks = () => {
   jest.restoreAllMocks();
   jest.clearAllMocks();
@@ -61,5 +60,5 @@ export const setupHeaderHooksMocks = () => {
     hasLocalChanges: false,
     error: null,
   });
-  mockRefreshRemoteSyncStatus.mockResolvedValue(undefined);
+  mockWatchRemoteChanges.mockReturnValue(jest.fn());
 };

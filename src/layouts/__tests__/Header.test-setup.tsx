@@ -20,7 +20,7 @@ jest.mock("@/features/sync", () => ({
     hasLocalChanges: false,
     error: null,
   })),
-  refreshRemoteSyncStatus: jest.fn(),
+  watchRemoteChanges: jest.fn(() => jest.fn()),
   uploadToFirestore: jest.fn(),
 }));
 
