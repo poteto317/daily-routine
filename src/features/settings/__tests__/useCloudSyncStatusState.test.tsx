@@ -7,15 +7,21 @@ jest.mock("../state/cloudSyncStatusStateResult", () => ({
 
 jest.mock("@/features/sync", () => ({
   getSyncStatus: jest.fn(),
-  refreshSyncStatusFromStoredRemote: jest.fn(),
+  scheduleRefreshSyncStatusFromStoredRemote: jest.fn(),
   watchRemoteChanges: jest.fn(),
+}));
+
+jest.mock("@/features/sync/sync/scheduleRefreshSyncStatus", () => ({
+  ...jest.requireActual("@/features/sync/sync/scheduleRefreshSyncStatus"),
+  cancelScheduledRefreshSyncStatusFromStoredRemote: jest.fn(),
 }));
 
 import {
   getSyncStatus,
-  refreshSyncStatusFromStoredRemote,
+  scheduleRefreshSyncStatusFromStoredRemote,
   watchRemoteChanges,
 } from "@/features/sync";
+import { cancelScheduledRefreshSyncStatusFromStoredRemote } from "@/features/sync/sync/scheduleRefreshSyncStatus";
 import { createCloudSyncStatusStateResult } from "../state/cloudSyncStatusStateResult";
 import { useCloudSyncStatusState } from "../state/useCloudSyncStatusState";
 
@@ -64,7 +70,7 @@ describe("useCloudSyncStatusState", () => {
     );
     expect(addEventListenerSpy).toHaveBeenCalledWith(
       LOCAL_DATA_UPDATED_AT_EVENT,
-      refreshSyncStatusFromStoredRemote,
+      scheduleRefreshSyncStatusFromStoredRemote,
     );
     expect(watchRemoteChanges).toHaveBeenCalledWith(expect.any(Function));
   });
@@ -92,7 +98,7 @@ describe("useCloudSyncStatusState", () => {
     });
   });
 
-  it("unmount 時にイベント購読と remote watcher を解除する", () => {
+  it("unmount 時にイベント購読と remote watcher を解除し cancel は呼ばない（R4）", () => {
     const unsubscribe = jest.fn();
     removeEventListenerSpy = jest.spyOn(window, "removeEventListener");
 
@@ -108,8 +114,11 @@ describe("useCloudSyncStatusState", () => {
     );
     expect(removeEventListenerSpy).toHaveBeenCalledWith(
       LOCAL_DATA_UPDATED_AT_EVENT,
-      refreshSyncStatusFromStoredRemote,
+      scheduleRefreshSyncStatusFromStoredRemote,
     );
     expect(unsubscribe).toHaveBeenCalled();
+    expect(
+      cancelScheduledRefreshSyncStatusFromStoredRemote,
+    ).not.toHaveBeenCalled();
   });
 });

@@ -2,7 +2,7 @@ import { LOCAL_DATA_UPDATED_AT_EVENT } from "@/lib/storage/core";
 import {
   getSyncStatus,
   resetStaleSyncingState,
-  refreshSyncStatusFromStoredRemote,
+  scheduleRefreshSyncStatusFromStoredRemote,
   type SyncStatus,
 } from "@/features/sync";
 
@@ -43,19 +43,17 @@ export const getInitialHeaderSyncStatus = (): HeaderSyncStatus => {
 
 type RegisterHeaderSyncListenersArgs = {
   setSyncStatus: (status: HeaderSyncStatus) => void;
-  recalculateSyncStatus: () => void;
 };
 
 export const registerHeaderSyncListeners = ({
   setSyncStatus,
-  recalculateSyncStatus,
 }: RegisterHeaderSyncListenersArgs): (() => void) => {
   const handleSyncStatusChanged = (event: CustomEvent<HeaderSyncStatus>) => {
     setSyncStatus(event.detail);
   };
 
   const handleLocalDataUpdated = () => {
-    recalculateSyncStatus();
+    scheduleRefreshSyncStatusFromStoredRemote();
   };
 
   window.addEventListener("sync-status-changed", handleSyncStatusChanged);
@@ -68,8 +66,4 @@ export const registerHeaderSyncListeners = ({
       handleLocalDataUpdated,
     );
   };
-};
-
-export const recalculateHeaderSyncStatus = (): void => {
-  refreshSyncStatusFromStoredRemote();
 };

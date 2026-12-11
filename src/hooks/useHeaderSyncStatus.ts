@@ -4,7 +4,6 @@ import {
   initializeHeaderSyncState,
   getInitialHeaderSyncStatus,
   registerHeaderSyncListeners,
-  recalculateHeaderSyncStatus,
   type HeaderSyncStatus,
 } from "./headerSyncState";
 
@@ -16,7 +15,6 @@ export const useHeaderSyncStatus = (): HeaderSyncStatus => {
     // sync-status-changed イベントを確実に受け取れるようにする
     const cleanup = registerHeaderSyncListeners({
       setSyncStatus,
-      recalculateSyncStatus: recalculateHeaderSyncStatus,
     });
 
     // 残留 isSyncing をクリアし、sync-status-changed イベント経由で状態を更新する

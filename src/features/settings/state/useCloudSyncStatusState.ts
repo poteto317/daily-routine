@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { LOCAL_DATA_UPDATED_AT_EVENT } from "@/lib/storage/core";
 import {
   getSyncStatus,
-  refreshSyncStatusFromStoredRemote,
+  scheduleRefreshSyncStatusFromStoredRemote,
   watchRemoteChanges,
   type SyncStatus,
 } from "@/features/sync";
@@ -21,7 +21,7 @@ export const useCloudSyncStatusState = () => {
     window.addEventListener("sync-status-changed", handleSyncStatusChange);
     window.addEventListener(
       LOCAL_DATA_UPDATED_AT_EVENT,
-      refreshSyncStatusFromStoredRemote,
+      scheduleRefreshSyncStatusFromStoredRemote,
     );
     const unsubscribe = watchRemoteChanges(() => {
       // Remote changes are reflected via sync status updates.
@@ -31,7 +31,7 @@ export const useCloudSyncStatusState = () => {
       window.removeEventListener("sync-status-changed", handleSyncStatusChange);
       window.removeEventListener(
         LOCAL_DATA_UPDATED_AT_EVENT,
-        refreshSyncStatusFromStoredRemote,
+        scheduleRefreshSyncStatusFromStoredRemote,
       );
       if (unsubscribe) {
         unsubscribe();
