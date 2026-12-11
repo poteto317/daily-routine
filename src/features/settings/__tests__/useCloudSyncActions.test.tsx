@@ -3,6 +3,10 @@ import { act, renderHook } from "@testing-library/react";
 jest.mock("@/features/sync", () => ({
   uploadToFirestore: jest.fn(),
   downloadFromFirestore: jest.fn(),
+  isSyncUploadCancelledError: (error: unknown) =>
+    typeof error === "object" &&
+    error !== null &&
+    (error as { code?: string }).code === "upload-cancelled",
 }));
 
 jest.mock("../state/cloudSyncActionsResult", () => ({
@@ -52,13 +56,35 @@ describe("useCloudSyncActions", () => {
     expect(window.confirm).toHaveBeenCalledWith(
       CLOUD_SYNC_MESSAGES.confirmUpload,
     );
-    expect(uploadToFirestore).toHaveBeenCalled();
+    expect(uploadToFirestore).toHaveBeenCalledWith({ warnOnLargePayload: true });
     expect(window.alert).toHaveBeenCalledWith(
       CLOUD_SYNC_MESSAGES.uploadSuccess,
     );
     expect(window.alert).not.toHaveBeenCalledWith(
       CLOUD_SYNC_MESSAGES.uploadError,
     );
+    expect(console.error).not.toHaveBeenCalled();
+  });
+
+  it("upload-cancelled のときは成功も失敗も alert せず console.error もしない", async () => {
+    const cancelled = Object.assign(new Error("cancelled"), {
+      code: "upload-cancelled",
+    });
+    (uploadToFirestore as jest.Mock).mockRejectedValueOnce(cancelled);
+    (createCloudSyncActionsResult as jest.Mock).mockReturnValue({
+      handleUploadToCloud: jest.fn(),
+      handleDownloadFromCloud: jest.fn(),
+    });
+    renderHook(() => useCloudSyncActions());
+
+    const builtHandleUploadToCloud = (createCloudSyncActionsResult as jest.Mock)
+      .mock.calls[0][0].handleUploadToCloud as () => Promise<void>;
+
+    await act(async () => {
+      await builtHandleUploadToCloud();
+    });
+
+    expect(window.alert).not.toHaveBeenCalled();
     expect(console.error).not.toHaveBeenCalled();
   });
 

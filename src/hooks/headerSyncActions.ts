@@ -1,11 +1,23 @@
-import { downloadFromFirestore, uploadToFirestore } from "@/features/sync";
+import {
+  downloadFromFirestore,
+  uploadToFirestore,
+  isSyncUploadCancelledError,
+} from "@/features/sync";
 
-export type HeaderSyncResult = "uploaded" | "downloaded" | "failed" | "skipped";
+export type HeaderSyncResult =
+  | "uploaded"
+  | "downloaded"
+  | "failed"
+  | "skipped"
+  | "cancelled";
 
 type RunSyncActionArgs = {
   isSyncing: boolean;
   run: () => Promise<void>;
-  successResult: Exclude<HeaderSyncResult, "failed" | "skipped">;
+  successResult: Exclude<
+    HeaderSyncResult,
+    "failed" | "skipped" | "cancelled"
+  >;
 };
 
 export const runHeaderSyncAction = async ({
@@ -20,7 +32,10 @@ export const runHeaderSyncAction = async ({
   try {
     await run();
     return successResult;
-  } catch {
+  } catch (error) {
+    if (isSyncUploadCancelledError(error)) {
+      return "cancelled";
+    }
     return "failed";
   }
 };
@@ -30,7 +45,7 @@ export const runHeaderUpload = async (
 ): Promise<HeaderSyncResult> => {
   return runHeaderSyncAction({
     isSyncing,
-    run: () => uploadToFirestore(),
+    run: () => uploadToFirestore({ warnOnLargePayload: true }),
     successResult: "uploaded",
   });
 };

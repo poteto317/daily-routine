@@ -31,6 +31,7 @@ describe("useHeaderSyncController", () => {
       "同期に失敗しました。通信状況を確認して再試行してください。",
     );
     expect(getHeaderSyncFeedbackMessage("skipped")).toBeNull();
+    expect(getHeaderSyncFeedbackMessage("cancelled")).toBeNull();
   });
 
   it("sync hook と feedback action hook を compose する", async () => {

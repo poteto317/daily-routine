@@ -9,7 +9,9 @@
     "uploadFailed": "アップロードに失敗しました",
     "syncLatestFailed": "同期に失敗しました",
     "watchFailed": "同期監視に失敗しました",
-    "timeout": "同期がタイムアウトしました"
+    "timeout": "同期がタイムアウトしました",
+    "uploadCancelled": "アップロードをキャンセルしました",
+    "uploadSizeWarn": "同期データのサイズが上限の約75%以上です。このままアップロードしますか？"
   },
   "snapshotManager": {
     "title": "☁️ 同期履歴管理",

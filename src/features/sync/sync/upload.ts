@@ -18,18 +18,25 @@ import { buildSyncUploadData, buildUploadSuccessStatus } from "./uploadState";
 import { SYNC_TIMEOUT_MS } from "./constants";
 import { withSyncTimeout } from "./withSyncTimeout";
 import { saveSyncedContentHash } from "./syncedContentHash";
+import {
+  confirmLargeSyncUploadOrThrow,
+  isSyncUploadCancelledError,
+  type UploadToFirestoreOptions,
+} from "./uploadSize";
 import type { SyncData, SyncStatus } from "./types";
 import texts from "../locales/ja.json";
 
-/**
- * Firestore へのアップロード操作を実行する。
- * 同期ステータス管理・エラーハンドリングを含まないアップロード処理。
- */
-const performUploadOperation = async (): Promise<Partial<SyncStatus>> => {
+type PreparedUpload = {
+  userId: string;
+  syncData: SyncData;
+  localData: ReturnType<typeof collectLocalSyncData>;
+  syncedAt: number;
+};
+
+const prepareUploadData = async (): Promise<PreparedUpload> => {
   const user = await getOrCreateUser();
   setCurrentUserId(user.uid);
   migrateToUserStorage(user.uid);
-  const firestore = getFirestoreInstance();
   const syncedAt = Date.now();
   const localData = collectLocalSyncData();
   const syncData: SyncData = buildSyncUploadData({
@@ -37,8 +44,21 @@ const performUploadOperation = async (): Promise<Partial<SyncStatus>> => {
     lastModified: syncedAt,
     deviceId: getDeviceId(),
   });
+  return { userId: user.uid, syncData, localData, syncedAt };
+};
 
-  const docRef = doc(firestore, "users", user.uid);
+/**
+ * Firestore へのアップロード操作を実行する。
+ * 同期ステータス管理・エラーハンドリング・サイズ確認を含まない書き込み処理。
+ */
+const performUploadOperation = async ({
+  userId,
+  syncData,
+  localData,
+  syncedAt,
+}: PreparedUpload): Promise<Partial<SyncStatus>> => {
+  const firestore = getFirestoreInstance();
+  const docRef = doc(firestore, "users", userId);
   await setDoc(docRef, { ...syncData, updatedAt: serverTimestamp() });
   await saveSyncSnapshot(syncData);
   saveSyncedContentHash(localData);
@@ -50,18 +70,30 @@ const performUploadOperation = async (): Promise<Partial<SyncStatus>> => {
 /**
  * Firestore へデータをアップロードする。
  * 同期ステータス管理・タイムアウト制御・エラーハンドリングを担当する。
+ * サイズ警告はタイムアウト付き書き込みの外で行う。
  */
-export const uploadToFirestore = async (): Promise<void> => {
+export const uploadToFirestore = async (
+  options: UploadToFirestoreOptions = {},
+): Promise<void> => {
   try {
     setSyncStatus({ isSyncing: true, error: null });
 
+    const prepared = await prepareUploadData();
+    if (options.warnOnLargePayload) {
+      confirmLargeSyncUploadOrThrow(prepared.syncData);
+    }
+
     const status = await withSyncTimeout(
-      performUploadOperation,
+      () => performUploadOperation(prepared),
       SYNC_TIMEOUT_MS,
       texts.syncError.timeout,
     );
     setSyncStatus(status);
   } catch (error) {
+    if (isSyncUploadCancelledError(error)) {
+      setSyncStatus({ isSyncing: false, error: null });
+      throw error;
+    }
     const errorMessage = getSyncErrorMessage(
       error,
       texts.syncError.uploadFailed,
