@@ -16,10 +16,25 @@ const setup = (initial: Record<string, Record<string, unknown>>) => {
 };
 
 describe("createFirestoreHandlerDeps", () => {
-  it("resolveUid は apiKeys のハッシュから uid を引く", async () => {
-    const { deps } = setup({ [`apiKeys/${hashApiKey(KEY)}`]: { uid: "u1" } });
-    await expect(deps.resolveUid(KEY)).resolves.toBe("u1");
-    await expect(deps.resolveUid(`drk_${"B".repeat(43)}`)).resolves.toBeNull();
+  it("resolveUid は注入時計で expiresAt を判定する", async () => {
+    const expiresAt = { toMillis: () => 5000 };
+    const { deps } = setup({
+      [`apiKeys/${hashApiKey(KEY)}`]: { uid: "u1", expiresAt },
+    });
+    // writeDeps.now は 5000 → nowMs >= expiresAt で null
+    await expect(deps.resolveUid(KEY)).resolves.toBeNull();
+
+    const future = createFakeFirestore({
+      [`apiKeys/${hashApiKey(KEY)}`]: {
+        uid: "u1",
+        expiresAt: { toMillis: () => 5001 },
+      },
+    });
+    const futureDeps = createFirestoreHandlerDeps(future.db, writeDeps);
+    await expect(futureDeps.resolveUid(KEY)).resolves.toBe("u1");
+    await expect(
+      futureDeps.resolveUid(`drk_${"B".repeat(43)}`),
+    ).resolves.toBeNull();
   });
 
   it("readData は users/{uid} の内容を返し、無ければ null", async () => {
