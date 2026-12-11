@@ -17,12 +17,24 @@ const setup = (
   });
   const handler = createAgentApiHandler({
     resolveUid: async (key) => (key === "test-key" ? "u1" : null),
-    readData: async (uid) => (fake.get(`users/${uid}`) as SyncDocData) ?? null,
-    runWrite: (uid, build) =>
-      applyChanges(fake.db, uid, build, {
-        now: () => 5000,
-        serverTimestamp: () => "SERVER_TS",
-      }),
+    readData: async (uid, fields) => {
+      const full = fake.get(`users/${uid}`) as SyncDocData | undefined;
+      if (!full) return null;
+      return Object.fromEntries(
+        fields.map((key) => [key, full[key]]),
+      ) as SyncDocData;
+    },
+    runWrite: (uid, build, writeFields) =>
+      applyChanges(
+        fake.db,
+        uid,
+        build,
+        {
+          now: () => 5000,
+          serverTimestamp: () => "SERVER_TS",
+        },
+        writeFields,
+      ),
     now: () => new Date("2026-10-08T00:00:00.000Z"),
   });
   const call = async (

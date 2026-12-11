@@ -32,7 +32,7 @@ describe("executeOperation", () => {
       { resource: "categories", action: "list" },
       request,
     );
-    expect(deps.readData).toHaveBeenCalledWith("u1");
+    expect(deps.readData).toHaveBeenCalledWith("u1", ["budgetCategories"]);
     expect(deps.runWrite).not.toHaveBeenCalled();
     expect(outcome).toEqual({
       status: 200,
@@ -61,7 +61,10 @@ describe("executeOperation", () => {
       request,
     );
     expect(deps.readData).not.toHaveBeenCalled();
-    expect(deps.runWrite).toHaveBeenCalledWith("u1", expect.any(Function));
+    expect(deps.runWrite).toHaveBeenCalledWith("u1", expect.any(Function), [
+      "budgetCategories",
+      "lastModified",
+    ]);
     expect(outcome.status).toBe(201);
     expect(outcome.changes).toEqual({
       budgetCategories: [expect.objectContaining({ name: "食費" })],
