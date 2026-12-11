@@ -5,6 +5,8 @@ let currentUserId: string | null = null;
 
 const ROUTINES_KEY = STORAGE_KEY_ROUTINES;
 const COPIED_ROUTINES_KEY = "_legacy-routines-copy";
+const LOCAL_DATA_UPDATED_AT_KEY = "local-data-updated-at";
+const LOCAL_DATA_UPDATED_AT_EVENT = "local-data-updated-at-changed";
 
 export const setCurrentUserId = (uid: string | null): void => {
   currentUserId = uid;
@@ -38,23 +40,43 @@ export const migrateToUserStorage = (uid: string): void => {
   if (typeof window === "undefined") return;
 
   const migrationKey = `user:${uid}:_migrated`;
+  let copied = false;
 
-  for (const key of USER_DATA_KEYS) {
-    const scopedKey = `user:${uid}:${key}`;
-    const existingScoped = localStorage.getItem(scopedKey);
-    if (existingScoped) continue;
+  try {
+    for (const key of USER_DATA_KEYS) {
+      const scopedKey = `user:${uid}:${key}`;
+      const existingScoped = localStorage.getItem(scopedKey);
+      if (existingScoped) continue;
 
-    const oldData = localStorage.getItem(key);
-    if (oldData) {
-      if (key === ROUTINES_KEY) {
-        localStorage.setItem(
-          getUserScopedKey(COPIED_ROUTINES_KEY, uid),
-          "true",
-        );
+      const oldData = localStorage.getItem(key);
+      if (oldData) {
+        if (key === ROUTINES_KEY) {
+          localStorage.setItem(
+            getUserScopedKey(COPIED_ROUTINES_KEY, uid),
+            "true",
+          );
+        }
+        localStorage.setItem(scopedKey, oldData);
+        copied = true;
       }
-      localStorage.setItem(scopedKey, oldData);
     }
-  }
 
-  localStorage.setItem(migrationKey, "true");
+    localStorage.setItem(migrationKey, "true");
+
+    if (copied) {
+      // localDataUpdatedAt を import すると循環するため、時計だけここで進める
+      const timestamp = Date.now();
+      localStorage.setItem(
+        getUserScopedKey(LOCAL_DATA_UPDATED_AT_KEY, uid),
+        String(timestamp),
+      );
+      window.dispatchEvent(
+        new CustomEvent(LOCAL_DATA_UPDATED_AT_EVENT, {
+          detail: { timestamp },
+        }),
+      );
+    }
+  } catch {
+    // 認証完了を止めない（容量不足などで setItem が失敗してもログインは続行）
+  }
 };

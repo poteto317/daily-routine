@@ -199,12 +199,24 @@ describe("storage/core user storage", () => {
     expect(localStorage.getItem("user:uid-1:meal-history")).toBeNull();
   });
 
-  it("migrateToUserStorageは複写しても local-data-updated-at を書かない", () => {
+  it("migrateToUserStorageは複写したら local-data-updated-at を進め、未スコープ時計は書かない", () => {
     localStorage.setItem("todo-lists", JSON.stringify([{ id: "1" }]));
+    setCurrentUserId("uid-1");
 
     migrateToUserStorage("uid-1");
 
     expect(localStorage.getItem("local-data-updated-at")).toBeNull();
+    expect(
+      localStorage.getItem("user:uid-1:local-data-updated-at"),
+    ).not.toBeNull();
+  });
+
+  it("migrateToUserStorageは複写が無いとき local-data-updated-at を書かない", () => {
+    setCurrentUserId("uid-1");
+    localStorage.setItem("user:uid-1:_migrated", "true");
+
+    migrateToUserStorage("uid-1");
+
     expect(localStorage.getItem("user:uid-1:local-data-updated-at")).toBeNull();
   });
 
