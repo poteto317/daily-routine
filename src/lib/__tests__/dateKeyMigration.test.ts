@@ -7,6 +7,7 @@ jest.mock("@/features/meal/migrateMealDateKeys", () => ({
 
 import { migrateMealDateKeys } from "@/features/meal/migrateMealDateKeys";
 import { migrateWeightDateKeys } from "@/features/weight-tracker/migrateWeightDateKeys";
+import "@/features/sync/sync/dateKeyMigrationRegistration";
 import { migrateDateKeys, runDateKeyMigrationOnce } from "../dateKeyMigration";
 
 describe("runDateKeyMigrationOnce", () => {
@@ -109,6 +110,20 @@ describe("migrateDateKeys", () => {
       throw new Error("boom");
     });
     expect(migrateDateKeys()).toBe(false);
+  });
+
+  it("登録モジュールが無いときは移行せず完了マーカーを書かない", async () => {
+    await jest.isolateModulesAsync(async () => {
+      localStorage.clear();
+      const migration = await import("../dateKeyMigration");
+
+      expect(migration.migrateDateKeys()).toBe(false);
+      migration.runDateKeyMigrationOnce("uid-unregistered");
+
+      expect(
+        localStorage.getItem("user:uid-unregistered:_date-key-migrated"),
+      ).toBeNull();
+    });
   });
 
   it("移行が例外を投げてもログイン処理を止めない", () => {

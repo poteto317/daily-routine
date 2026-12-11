@@ -6,6 +6,8 @@ import {
   useRef,
 } from "react";
 import { type User } from "firebase/auth";
+// runDateKeyMigrationOnce より前に meal / weight を登録する
+import "@/features/sync/sync/dateKeyMigrationRegistration";
 import {
   getCurrentUserId,
   migrateToUserStorage,
