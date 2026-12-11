@@ -1,6 +1,7 @@
 /** @jest-environment node */
 import { createHash } from "node:crypto";
 import type { Firestore } from "../../adminSdk";
+import type { Routine } from "../../types";
 import { saveNotificationSubscription } from "../storage";
 
 jest.mock("../../adminSdk", () => ({
@@ -55,8 +56,40 @@ it("通知専用コレクションへ、トークンのハッシュをキーに�
       ownerUid: "owner",
       fcmToken: token,
       routines,
+      notificationSlots: ["09:00"],
       updatedAt: "SERVER_TIMESTAMP",
     },
+  );
+});
+
+it("notificationSlots は算出時刻（加算・日跨ぎ）をリテラルで書く", async () => {
+  const { db, set } = makeDb();
+  const offsetRoutines: Routine[] = [
+    {
+      id: "add",
+      title: "a",
+      startTime: "09:50",
+      notificationMinutes: 15,
+      daysOfWeek: [1],
+      isActive: true,
+    },
+    {
+      id: "wrap",
+      title: "w",
+      startTime: "23:50",
+      notificationMinutes: 20,
+      daysOfWeek: [1],
+      isActive: true,
+    },
+  ];
+  await expect(
+    saveNotificationSubscription(db, "owner", token, offsetRoutines),
+  ).resolves.toBe(true);
+  expect(set).toHaveBeenCalledWith(
+    { id: tokenHash },
+    expect.objectContaining({
+      notificationSlots: ["00:10", "10:05"],
+    }),
   );
 });
 
