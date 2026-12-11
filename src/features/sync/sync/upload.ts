@@ -76,13 +76,14 @@ export const uploadToFirestore = async (
   options: UploadToFirestoreOptions = {},
 ): Promise<void> => {
   try {
-    setSyncStatus({ isSyncing: true, error: null });
+    setSyncStatus({ error: null });
 
     const prepared = await prepareUploadData();
     if (options.warnOnLargePayload) {
       confirmLargeSyncUploadOrThrow(prepared.syncData);
     }
 
+    setSyncStatus({ isSyncing: true, error: null });
     const status = await withSyncTimeout(
       () => performUploadOperation(prepared),
       SYNC_TIMEOUT_MS,
