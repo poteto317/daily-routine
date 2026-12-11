@@ -64,6 +64,7 @@ export const evaluatePrecache = ({
   missingCssFiles = [],
 }) => {
   const missing = refChunks.filter((c) => !precachedSet.has(c));
+  const missingCssInPrecache = cssFiles.filter((c) => !precachedSet.has(c));
   const missingMedia = [...mediaRefs].filter((m) => !precachedSet.has(m));
   const foreignAppChunks = findForeignAppChunks(precachedSet);
   const ok =
@@ -71,9 +72,17 @@ export const evaluatePrecache = ({
     missing.length === 0 &&
     cssFiles.length > 0 &&
     missingCssFiles.length === 0 &&
+    missingCssInPrecache.length === 0 &&
     missingMedia.length === 0 &&
     foreignAppChunks.length === 0;
-  return { missing, missingMedia, missingCssFiles, foreignAppChunks, ok };
+  return {
+    missing,
+    missingCssInPrecache,
+    missingMedia,
+    missingCssFiles,
+    foreignAppChunks,
+    ok,
+  };
 };
 
 const sumExistingBytes = (relativeNames) => {
@@ -107,7 +116,13 @@ export const main = () => {
       mediaRefs.add(m);
     }
   }
-  const { missing, missingMedia, foreignAppChunks, ok } = evaluatePrecache({
+  const {
+    missing,
+    missingCssInPrecache,
+    missingMedia,
+    foreignAppChunks,
+    ok,
+  } = evaluatePrecache({
     precachedCount: precached.length,
     maxCount: MAX_PRECACHE_COUNT,
     refChunks,
@@ -127,9 +142,11 @@ export const main = () => {
   );
   for (const m of missing) console.log(`  欠け: ${m}`);
   console.log(
-    `ホームの CSS: ${cssFiles.length} 件、ディスク欠落: ${missingCssFiles.length} 件`,
+    `ホームの CSS: ${cssFiles.length} 件、ディスク欠落: ${missingCssFiles.length} 件、precache 欠落: ${missingCssInPrecache.length} 件`,
   );
   for (const m of missingCssFiles) console.log(`  欠け（CSS ファイル）: ${m}`);
+  for (const m of missingCssInPrecache)
+    console.log(`  欠け（CSS precache）: ${m}`);
   console.log(
     `ホームの CSS が参照するメディア: ${mediaRefs.size} 件、欠けたもの: ${missingMedia.length} 件`,
   );

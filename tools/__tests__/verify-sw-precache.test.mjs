@@ -46,6 +46,40 @@ test("findForeignAppChunks は layout/page 以外の app チャンクを返す",
   assert.deepEqual(foreign, ["static/chunks/app/settings-9.js"]);
 });
 
+test("evaluatePrecache は充足時に合格", () => {
+  const ok = evaluatePrecache({
+    precachedCount: 2,
+    maxCount: 30,
+    refChunks: ["static/chunks/app/page-1.js"],
+    precachedSet: new Set([
+      "static/chunks/app/page-1.js",
+      "static/css/x.css",
+      "static/media/f.woff2",
+    ]),
+    cssFiles: ["static/css/x.css"],
+    mediaRefs: new Set(["static/media/f.woff2"]),
+    missingCssFiles: [],
+  });
+  assert.equal(ok.ok, true);
+  assert.equal(ok.missing.length, 0);
+  assert.equal(ok.missingCssInPrecache.length, 0);
+  assert.equal(ok.foreignAppChunks.length, 0);
+});
+
+test("evaluatePrecache は CSS が precache に無いと不合格", () => {
+  const fail = evaluatePrecache({
+    precachedCount: 1,
+    maxCount: 30,
+    refChunks: ["static/chunks/app/page-1.js"],
+    precachedSet: new Set(["static/chunks/app/page-1.js"]),
+    cssFiles: ["static/css/x.css"],
+    mediaRefs: new Set(),
+    missingCssFiles: [],
+  });
+  assert.equal(fail.ok, false);
+  assert.deepEqual(fail.missingCssInPrecache, ["static/css/x.css"]);
+});
+
 test("evaluatePrecache は CSS 欠落と混入で不合格", () => {
   const fail = evaluatePrecache({
     precachedCount: 2,
