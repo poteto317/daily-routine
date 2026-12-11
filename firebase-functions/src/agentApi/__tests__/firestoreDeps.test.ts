@@ -32,6 +32,9 @@ describe("createFirestoreHandlerDeps", () => {
     });
     const futureDeps = createFirestoreHandlerDeps(future.db, writeDeps);
     await expect(futureDeps.resolveUid(KEY)).resolves.toBe("u1");
+    expect(future.get(`apiKeys/${hashApiKey(KEY)}`)).toMatchObject({
+      lastUsedAt: "SERVER_TS",
+    });
     await expect(
       futureDeps.resolveUid(`drk_${"B".repeat(43)}`),
     ).resolves.toBeNull();

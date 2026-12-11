@@ -1,3 +1,4 @@
+import * as logger from "firebase-functions/logger";
 import type { Firestore } from "../adminSdk";
 import { FieldValue } from "../adminSdk";
 import { API_KEY_PATTERN, hashApiKey } from "./apiKey";
@@ -51,7 +52,10 @@ export const resolveUidByApiKey = async (
     const log =
       options.onLastUsedUpdateError ??
       ((err: unknown, hash: string) => {
-        console.error("apiKeys lastUsedAt update failed", { keyHash: hash, err });
+        logger.error("apiKeys lastUsedAt update failed", {
+          keyHash: hash,
+          err,
+        });
       });
     log(error, keyHash);
   }
