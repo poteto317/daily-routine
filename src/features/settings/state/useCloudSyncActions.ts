@@ -1,4 +1,8 @@
-import { downloadFromFirestore, uploadToFirestore } from "@/features/sync";
+import {
+  downloadFromFirestore,
+  uploadToFirestore,
+  isSyncUploadCancelledError,
+} from "@/features/sync";
 import { CLOUD_SYNC_MESSAGES } from "../helpers/cloudSync";
 import { createCloudSyncActionsResult } from "./cloudSyncActionsResult";
 
@@ -9,9 +13,12 @@ export const useCloudSyncActions = () => {
     }
 
     try {
-      await uploadToFirestore();
+      await uploadToFirestore({ warnOnLargePayload: true });
       alert(CLOUD_SYNC_MESSAGES.uploadSuccess);
     } catch (error) {
+      if (isSyncUploadCancelledError(error)) {
+        return;
+      }
       console.error(error);
       alert(CLOUD_SYNC_MESSAGES.uploadError);
     }

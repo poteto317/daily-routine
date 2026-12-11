@@ -14,7 +14,7 @@ export const HEADER_SYNC_MESSAGES = {
 export const getHeaderSyncFeedbackMessage = (
   result: HeaderSyncResult,
 ): string | null => {
-  if (result === "skipped") return null;
+  if (result === "skipped" || result === "cancelled") return null;
 
   if (result === "uploaded") return HEADER_SYNC_MESSAGES.uploaded;
 
