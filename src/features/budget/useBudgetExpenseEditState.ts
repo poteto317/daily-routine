@@ -1,34 +1,35 @@
 import { useCallback, useState } from "react";
 import type { Expense } from "@/types/routine";
-import { createBudgetExpenseEditStateResult } from "./budgetExpenseEditStateResult";
+import {
+  cancelEditingExpense,
+  EMPTY_EDITING_EXPENSE,
+  type EditingExpense,
+  patchEditingExpense,
+  startEditingExpense,
+} from "./expenseFormModels";
 
-/** 支出一覧のインライン編集状態（対象IDと編集中の入力値）を管理する。 */
+/** 支出一覧のインライン編集状態を editingExpense 1 つにまとめて返す。 */
 export const useBudgetExpenseEditState = () => {
-  const [editingExpenseId, setEditingExpenseId] = useState<string | null>(null);
-  const [editingExpenseDate, setEditingExpenseDate] = useState("");
-  const [editingExpenseAmount, setEditingExpenseAmount] = useState("");
-  const [editingExpenseCategoryId, setEditingExpenseCategoryId] = useState("");
+  const [editingExpense, setEditingExpense] = useState<EditingExpense>(
+    EMPTY_EDITING_EXPENSE,
+  );
 
   const startEditExpense = useCallback((expense: Expense) => {
-    setEditingExpenseId(expense.id);
-    setEditingExpenseDate(expense.date);
-    setEditingExpenseAmount(String(expense.amount));
-    setEditingExpenseCategoryId(expense.categoryId ?? "");
+    setEditingExpense(() => startEditingExpense(expense));
+  }, []);
+
+  const patchEditing = useCallback((patch: Partial<EditingExpense>) => {
+    setEditingExpense((prev) => patchEditingExpense(prev, patch));
   }, []);
 
   const cancelEditExpense = useCallback(() => {
-    setEditingExpenseId(null);
+    setEditingExpense((prev) => cancelEditingExpense(prev));
   }, []);
 
-  return createBudgetExpenseEditStateResult({
-    editingExpenseId,
-    editingExpenseDate,
-    editingExpenseAmount,
-    editingExpenseCategoryId,
-    setEditingExpenseDate,
-    setEditingExpenseAmount,
-    setEditingExpenseCategoryId,
+  return {
+    editingExpense,
     startEditExpense,
+    patchEditingExpense: patchEditing,
     cancelEditExpense,
-  });
+  };
 };

@@ -1,4 +1,10 @@
 import type { Expense } from "@/types/routine";
+import {
+  EMPTY_EXPENSE_DRAFT,
+  expenseDraftFromEditing,
+  type EditingExpense,
+  type ExpenseFormDraft,
+} from "./expenseFormModels";
 import type { MonthStateSnapshot } from "./budgetPageStateHelpers";
 import type { ExpensePayload } from "./budgetPageStateLogic";
 
@@ -35,14 +41,12 @@ export const syncBudgetMonthData = (params: {
 
 export const closeExpenseInputForm = (params: {
   setShowExpenseForm: SetValue<boolean>;
-  setExpenseAmount: SetValue<string>;
-  setExpenseCategoryId: SetValue<string>;
+  patchExpenseDraft: (patch: Partial<ExpenseFormDraft>) => void;
 }): void => {
-  const { setShowExpenseForm, setExpenseAmount, setExpenseCategoryId } = params;
+  const { setShowExpenseForm, patchExpenseDraft } = params;
 
   setShowExpenseForm(false);
-  setExpenseAmount("");
-  setExpenseCategoryId("");
+  patchExpenseDraft(EMPTY_EXPENSE_DRAFT);
 };
 
 export const navigateBudgetMonth = (params: {
@@ -57,13 +61,11 @@ export const navigateBudgetMonth = (params: {
 };
 
 export const addExpenseFromInput = (params: {
-  expenseAmount: string;
+  draft: ExpenseFormDraft;
   expenseDate: string;
-  expenseCategoryId: string;
   buildPayload: (params: {
-    expenseAmount: string;
+    draft: ExpenseFormDraft;
     expenseDate: string;
-    expenseCategoryId: string;
   }) => ExpensePayload | null;
   saveExpense: (date: string, amount: number, categoryId?: string) => void;
   currentDate: Date;
@@ -72,9 +74,8 @@ export const addExpenseFromInput = (params: {
   closeExpenseForm: () => void;
 }): boolean => {
   const {
-    expenseAmount,
+    draft,
     expenseDate,
-    expenseCategoryId,
     buildPayload,
     saveExpense,
     currentDate,
@@ -83,9 +84,8 @@ export const addExpenseFromInput = (params: {
     closeExpenseForm,
   } = params;
   const payload = buildPayload({
-    expenseAmount,
+    draft,
     expenseDate,
-    expenseCategoryId,
   });
 
   if (!payload) {
@@ -100,14 +100,10 @@ export const addExpenseFromInput = (params: {
 
 export const updateExpenseFromInput = (params: {
   currentMonth: string;
-  expenseId: string;
-  expenseAmount: string;
-  expenseDate: string;
-  expenseCategoryId: string;
+  editingExpense: EditingExpense;
   buildPayload: (params: {
-    expenseAmount: string;
+    draft: ExpenseFormDraft;
     expenseDate: string;
-    expenseCategoryId: string;
   }) => ExpensePayload | null;
   saveExpense: (
     monthKey: string,
@@ -125,10 +121,7 @@ export const updateExpenseFromInput = (params: {
 }): boolean => {
   const {
     currentMonth,
-    expenseId,
-    expenseAmount,
-    expenseDate,
-    expenseCategoryId,
+    editingExpense,
     buildPayload,
     saveExpense,
     currentDate,
@@ -136,17 +129,19 @@ export const updateExpenseFromInput = (params: {
     setExpenses,
     closeExpenseEdit,
   } = params;
+  if (!editingExpense.id) {
+    return false;
+  }
   const payload = buildPayload({
-    expenseAmount,
-    expenseDate,
-    expenseCategoryId,
+    draft: expenseDraftFromEditing(editingExpense),
+    expenseDate: editingExpense.date,
   });
 
   if (!payload) {
     return false;
   }
 
-  saveExpense(currentMonth, expenseId, {
+  saveExpense(currentMonth, editingExpense.id, {
     date: payload.date,
     amount: payload.amount,
     categoryId: payload.categoryId,

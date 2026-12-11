@@ -1,30 +1,27 @@
+import type { EditingExpense, ExpenseFormDraft } from "./expenseFormModels";
+
 type CreateBudgetPageInputHandlersParams = {
-  setExpenseAmount: (value: string) => void;
+  patchExpenseDraft: (patch: Partial<ExpenseFormDraft>) => void;
   setExpenseDate: (value: string) => void;
-  setExpenseCategoryId: (value: string) => void;
-  setEditingExpenseAmount: (value: string) => void;
-  setEditingExpenseDate: (value: string) => void;
-  setEditingExpenseCategoryId: (value: string) => void;
+  patchEditingExpense: (patch: Partial<EditingExpense>) => void;
 };
 
 export const createBudgetPageInputHandlers = ({
-  setExpenseAmount,
+  patchExpenseDraft,
   setExpenseDate,
-  setExpenseCategoryId,
-  setEditingExpenseAmount,
-  setEditingExpenseDate,
-  setEditingExpenseCategoryId,
+  patchEditingExpense,
 }: CreateBudgetPageInputHandlersParams) => {
   return {
-    handleExpenseAmountChange: (value: string) => setExpenseAmount(value),
+    handleExpenseAmountChange: (value: string) =>
+      patchExpenseDraft({ amount: value }),
     handleExpenseDateChange: (value: string) => setExpenseDate(value),
     handleExpenseCategoryIdChange: (value: string) =>
-      setExpenseCategoryId(value),
+      patchExpenseDraft({ categoryId: value }),
     handleEditExpenseAmountChange: (value: string) =>
-      setEditingExpenseAmount(value),
+      patchEditingExpense({ amount: value }),
     handleEditExpenseDateChange: (value: string) =>
-      setEditingExpenseDate(value),
+      patchEditingExpense({ date: value }),
     handleEditExpenseCategoryIdChange: (value: string) =>
-      setEditingExpenseCategoryId(value),
+      patchEditingExpense({ categoryId: value }),
   };
 };

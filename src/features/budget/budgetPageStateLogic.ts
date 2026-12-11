@@ -1,3 +1,4 @@
+import type { ExpenseFormDraft } from "./expenseFormModels";
 import { parseNonNegativeAmount } from "./budgetPageStateHelpers";
 import { isExpenseAmountAllowedOnDate } from "./utils/expenseAmountRule";
 
@@ -13,18 +14,12 @@ export type ExpensePayload = {
  * （0 円は今日より前の日付だけ。今日と未来の日付は null）。
  */
 export const buildExpensePayload = (params: {
-  expenseAmount: string;
+  draft: ExpenseFormDraft;
   expenseDate: string;
-  expenseCategoryId: string;
   now?: Date;
 }): ExpensePayload | null => {
-  const {
-    expenseAmount,
-    expenseDate,
-    expenseCategoryId,
-    now = new Date(),
-  } = params;
-  const amount = parseNonNegativeAmount(expenseAmount);
+  const { draft, expenseDate, now = new Date() } = params;
+  const amount = parseNonNegativeAmount(draft.amount);
 
   if (amount === null || !expenseDate) {
     return null;
@@ -36,6 +31,6 @@ export const buildExpensePayload = (params: {
   return {
     amount,
     date: expenseDate,
-    categoryId: expenseCategoryId || undefined,
+    categoryId: draft.categoryId || undefined,
   };
 };

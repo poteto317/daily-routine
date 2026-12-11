@@ -1,33 +1,39 @@
 import { act, renderHook } from "@testing-library/react";
 import { useBudgetExpenseEditState } from "../useBudgetExpenseEditState";
 
+const expense = {
+  id: "e1",
+  date: "2026-03-05",
+  amount: 2500,
+  categoryId: "category-books",
+  createdAt: "2026-03-05T00:00:00.000Z",
+};
+
 describe("useBudgetExpenseEditState", () => {
   it("初期状態では編集対象なし", () => {
     const { result } = renderHook(() => useBudgetExpenseEditState());
 
-    expect(result.current.editingExpenseId).toBeNull();
-    expect(result.current.editingExpenseDate).toBe("");
-    expect(result.current.editingExpenseAmount).toBe("");
-    expect(result.current.editingExpenseCategoryId).toBe("");
+    expect(result.current.editingExpense).toEqual({
+      id: null,
+      amount: "",
+      date: "",
+      categoryId: "",
+    });
   });
 
-  it("startEditExpenseで対象支出の値を編集stateへセットする", () => {
+  it("startEditExpenseで対象支出の4フィールドを同時にセットする", () => {
     const { result } = renderHook(() => useBudgetExpenseEditState());
 
     act(() => {
-      result.current.startEditExpense({
-        id: "e1",
-        date: "2026-03-05",
-        amount: 2500,
-        categoryId: "category-books",
-        createdAt: "2026-03-05T00:00:00.000Z",
-      });
+      result.current.startEditExpense(expense);
     });
 
-    expect(result.current.editingExpenseId).toBe("e1");
-    expect(result.current.editingExpenseDate).toBe("2026-03-05");
-    expect(result.current.editingExpenseAmount).toBe("2500");
-    expect(result.current.editingExpenseCategoryId).toBe("category-books");
+    expect(result.current.editingExpense).toEqual({
+      id: "e1",
+      amount: "2500",
+      date: "2026-03-05",
+      categoryId: "category-books",
+    });
   });
 
   it("追加時刻（usedTime）は編集対象に含めない（追加時刻であり、実際に使った時刻ではないため）", () => {
@@ -43,6 +49,7 @@ describe("useBudgetExpenseEditState", () => {
       });
     });
 
+    expect(result.current.editingExpense).not.toHaveProperty("usedTime");
     expect(result.current).not.toHaveProperty("editingExpenseUsedTime");
     expect(result.current).not.toHaveProperty("setEditingExpenseUsedTime");
   });
@@ -59,48 +66,45 @@ describe("useBudgetExpenseEditState", () => {
       });
     });
 
-    expect(result.current.editingExpenseCategoryId).toBe("");
+    expect(result.current.editingExpense.categoryId).toBe("");
+    expect(result.current.editingExpense.id).toBe("e2");
   });
 
-  it("編集中の入力値をセッターで更新できる", () => {
+  it("金額だけの patch は日付とカテゴリを消さない", () => {
     const { result } = renderHook(() => useBudgetExpenseEditState());
 
     act(() => {
-      result.current.startEditExpense({
-        id: "e1",
-        date: "2026-03-05",
-        amount: 2500,
-        createdAt: "2026-03-05T00:00:00.000Z",
-      });
+      result.current.startEditExpense(expense);
     });
 
     act(() => {
-      result.current.setEditingExpenseDate("2026-03-10");
-      result.current.setEditingExpenseAmount("3000");
-      result.current.setEditingExpenseCategoryId("category-food");
+      result.current.patchEditingExpense({ amount: "3000", date: undefined });
     });
 
-    expect(result.current.editingExpenseDate).toBe("2026-03-10");
-    expect(result.current.editingExpenseAmount).toBe("3000");
-    expect(result.current.editingExpenseCategoryId).toBe("category-food");
+    expect(result.current.editingExpense).toEqual({
+      id: "e1",
+      amount: "3000",
+      date: "2026-03-05",
+      categoryId: "category-books",
+    });
   });
 
-  it("cancelEditExpenseで編集対象を解除する", () => {
+  it("cancelEditExpenseはidだけをnullにし、金額・日付・カテゴリは残す", () => {
     const { result } = renderHook(() => useBudgetExpenseEditState());
 
     act(() => {
-      result.current.startEditExpense({
-        id: "e1",
-        date: "2026-03-05",
-        amount: 2500,
-        createdAt: "2026-03-05T00:00:00.000Z",
-      });
+      result.current.startEditExpense(expense);
     });
 
     act(() => {
       result.current.cancelEditExpense();
     });
 
-    expect(result.current.editingExpenseId).toBeNull();
+    expect(result.current.editingExpense).toEqual({
+      id: null,
+      amount: "2500",
+      date: "2026-03-05",
+      categoryId: "category-books",
+    });
   });
 });

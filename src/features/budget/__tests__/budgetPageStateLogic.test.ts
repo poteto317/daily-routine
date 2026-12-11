@@ -4,9 +4,8 @@ describe("budgetPageStateLogic", () => {
   it("有効な支出入力からpayloadを作る", () => {
     expect(
       buildExpensePayload({
-        expenseAmount: "1500",
+        draft: { amount: "1500", categoryId: "category-lunch" },
         expenseDate: "2026-03-07",
-        expenseCategoryId: "category-lunch",
       }),
     ).toEqual({
       amount: 1500,
@@ -18,9 +17,8 @@ describe("budgetPageStateLogic", () => {
   it("カテゴリ未選択の場合は categoryId が undefined になる", () => {
     expect(
       buildExpensePayload({
-        expenseAmount: "1500",
+        draft: { amount: "1500", categoryId: "" },
         expenseDate: "2026-03-07",
-        expenseCategoryId: "",
       }),
     ).toEqual({
       amount: 1500,
@@ -32,27 +30,24 @@ describe("budgetPageStateLogic", () => {
   it("無効な支出入力ではnullを返す", () => {
     expect(
       buildExpensePayload({
-        expenseAmount: "",
+        draft: { amount: "", categoryId: "" },
         expenseDate: "2026-03-07",
-        expenseCategoryId: "",
       }),
     ).toBeNull();
     expect(
       buildExpensePayload({
-        expenseAmount: "1500",
+        draft: { amount: "1500", categoryId: "" },
         expenseDate: "",
-        expenseCategoryId: "",
       }),
     ).toBeNull();
   });
 
   describe("0 円の支出（今日より前の日付のみ）", () => {
     const now = new Date("2026-03-07T12:00:00+09:00");
-    const build = (expenseAmount: string, expenseDate: string) =>
+    const build = (amount: string, expenseDate: string) =>
       buildExpensePayload({
-        expenseAmount,
+        draft: { amount, categoryId: "" },
         expenseDate,
-        expenseCategoryId: "",
         now,
       });
 
@@ -90,16 +85,14 @@ describe("budgetPageStateLogic", () => {
       try {
         expect(
           buildExpensePayload({
-            expenseAmount: "0",
+            draft: { amount: "0", categoryId: "" },
             expenseDate: "2026-03-06",
-            expenseCategoryId: "",
           }),
         ).toMatchObject({ amount: 0 });
         expect(
           buildExpensePayload({
-            expenseAmount: "0",
+            draft: { amount: "0", categoryId: "" },
             expenseDate: "2026-03-07",
-            expenseCategoryId: "",
           }),
         ).toBeNull();
       } finally {

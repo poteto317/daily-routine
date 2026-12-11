@@ -43,19 +43,19 @@ describe("budgetMutationActions", () => {
     const closeExpenseForm = jest.fn();
     const currentDate = new Date("2026-03-07T00:00:00.000Z");
 
+    const expenseDraft = { amount: "2500", categoryId: "category-books" };
+
     createExpenseAddHandler({
-      expenseAmount: "2500",
+      expenseDraft,
       expenseDate: "2026-03-05",
-      expenseCategoryId: "category-books",
       currentDate,
       setExpenses,
       closeExpenseForm,
     })();
 
     expect(addExpenseFromInput).toHaveBeenCalledWith({
-      expenseAmount: "2500",
+      draft: expenseDraft,
       expenseDate: "2026-03-05",
-      expenseCategoryId: "category-books",
       buildPayload: buildExpensePayload,
       saveExpense: addExpense,
       currentDate,
@@ -70,12 +70,16 @@ describe("budgetMutationActions", () => {
     const closeExpenseEdit = jest.fn();
     const currentDate = new Date("2026-03-07T00:00:00.000Z");
 
+    const editingExpense = {
+      id: "e-mar",
+      amount: "2500",
+      date: "2026-03-05",
+      categoryId: "category-books",
+    };
+
     createExpenseUpdateHandler({
       currentMonth: "2026-03",
-      editingExpenseId: "e-mar",
-      editingExpenseAmount: "2500",
-      editingExpenseDate: "2026-03-05",
-      editingExpenseCategoryId: "category-books",
+      editingExpense,
       currentDate,
       setExpenses,
       closeExpenseEdit,
@@ -83,10 +87,7 @@ describe("budgetMutationActions", () => {
 
     expect(updateExpenseFromInput).toHaveBeenCalledWith({
       currentMonth: "2026-03",
-      expenseId: "e-mar",
-      expenseAmount: "2500",
-      expenseDate: "2026-03-05",
-      expenseCategoryId: "category-books",
+      editingExpense,
       buildPayload: buildExpensePayload,
       saveExpense: updateExpense,
       currentDate,
@@ -99,10 +100,12 @@ describe("budgetMutationActions", () => {
   it("編集対象が無い場合は支出更新 action を呼ばない", () => {
     createExpenseUpdateHandler({
       currentMonth: "2026-03",
-      editingExpenseId: null,
-      editingExpenseAmount: "2500",
-      editingExpenseDate: "2026-03-05",
-      editingExpenseCategoryId: "",
+      editingExpense: {
+        id: null,
+        amount: "2500",
+        date: "2026-03-05",
+        categoryId: "",
+      },
       currentDate: new Date("2026-03-07T00:00:00.000Z"),
       setExpenses: jest.fn(),
       closeExpenseEdit: jest.fn(),

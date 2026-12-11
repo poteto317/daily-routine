@@ -1,4 +1,5 @@
 import type { Expense } from "@/types/routine";
+import type { EditingExpense, ExpenseFormDraft } from "./expenseFormModels";
 import { getMonthStateSnapshot } from "./budgetPageStateHelpers";
 import { buildExpensePayload } from "./budgetPageStateLogic";
 import {
@@ -11,17 +12,15 @@ import { addExpense, deleteExpense, updateExpense } from "./storage";
 type SetValue<T> = (value: T) => void;
 
 export const createExpenseAddHandler = (params: {
-  expenseAmount: string;
+  expenseDraft: ExpenseFormDraft;
   expenseDate: string;
-  expenseCategoryId: string;
   currentDate: Date;
   setExpenses: SetValue<Expense[]>;
   closeExpenseForm: () => void;
 }) => {
   const {
-    expenseAmount,
+    expenseDraft,
     expenseDate,
-    expenseCategoryId,
     currentDate,
     setExpenses,
     closeExpenseForm,
@@ -29,9 +28,8 @@ export const createExpenseAddHandler = (params: {
 
   return () => {
     addExpenseFromInput({
-      expenseAmount,
+      draft: expenseDraft,
       expenseDate,
-      expenseCategoryId,
       buildPayload: buildExpensePayload,
       saveExpense: addExpense,
       currentDate,
@@ -44,36 +42,27 @@ export const createExpenseAddHandler = (params: {
 
 export const createExpenseUpdateHandler = (params: {
   currentMonth: string;
-  editingExpenseId: string | null;
-  editingExpenseAmount: string;
-  editingExpenseDate: string;
-  editingExpenseCategoryId: string;
+  editingExpense: EditingExpense;
   currentDate: Date;
   setExpenses: SetValue<Expense[]>;
   closeExpenseEdit: () => void;
 }) => {
   const {
     currentMonth,
-    editingExpenseId,
-    editingExpenseAmount,
-    editingExpenseDate,
-    editingExpenseCategoryId,
+    editingExpense,
     currentDate,
     setExpenses,
     closeExpenseEdit,
   } = params;
 
   return () => {
-    if (!editingExpenseId) {
+    if (!editingExpense.id) {
       return;
     }
 
     updateExpenseFromInput({
       currentMonth,
-      expenseId: editingExpenseId,
-      expenseAmount: editingExpenseAmount,
-      expenseDate: editingExpenseDate,
-      expenseCategoryId: editingExpenseCategoryId,
+      editingExpense,
       buildPayload: buildExpensePayload,
       saveExpense: updateExpense,
       currentDate,

@@ -1,4 +1,5 @@
 import type { Dispatch, SetStateAction } from "react";
+import type { ExpenseFormDraft } from "./expenseFormModels";
 import {
   createExpenseFormCloseHandler,
   createExpenseFormOpenHandler,
@@ -6,20 +7,17 @@ import {
 
 type UseBudgetPageFormActionsArgs = {
   setShowExpenseForm: Dispatch<SetStateAction<boolean>>;
-  setExpenseAmount: Dispatch<SetStateAction<string>>;
-  setExpenseCategoryId: Dispatch<SetStateAction<string>>;
+  patchExpenseDraft: (patch: Partial<ExpenseFormDraft>) => void;
 };
 
 export const useBudgetPageFormActions = ({
   setShowExpenseForm,
-  setExpenseAmount,
-  setExpenseCategoryId,
+  patchExpenseDraft,
 }: UseBudgetPageFormActionsArgs) => {
   return {
     closeExpenseForm: createExpenseFormCloseHandler({
       setShowExpenseForm,
-      setExpenseAmount,
-      setExpenseCategoryId,
+      patchExpenseDraft,
     }),
     openExpenseForm: createExpenseFormOpenHandler({ setShowExpenseForm }),
   };

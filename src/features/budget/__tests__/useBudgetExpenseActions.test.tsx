@@ -44,13 +44,14 @@ describe("useBudgetExpenseActions", () => {
     const params = {
       currentMonth: "2026-03",
       currentDate: new Date("2026-03-07T00:00:00.000Z"),
-      expenseAmount: "2500",
+      expenseDraft: { amount: "2500", categoryId: "category-books" },
       expenseDate: "2026-03-05",
-      expenseCategoryId: "category-books",
-      editingExpenseId: "e-mar",
-      editingExpenseAmount: "3000",
-      editingExpenseDate: "2026-03-10",
-      editingExpenseCategoryId: "category-food",
+      editingExpense: {
+        id: "e-mar",
+        amount: "3000",
+        date: "2026-03-10",
+        categoryId: "category-food",
+      },
       setExpenses: jest.fn(),
       closeExpenseForm: jest.fn(),
       closeExpenseEdit: jest.fn(),
@@ -79,19 +80,15 @@ describe("useBudgetExpenseActions", () => {
     });
 
     expect(createExpenseAddHandler).toHaveBeenCalledWith({
-      expenseAmount: "2500",
+      expenseDraft: params.expenseDraft,
       expenseDate: "2026-03-05",
-      expenseCategoryId: "category-books",
       currentDate: params.currentDate,
       setExpenses: params.setExpenses,
       closeExpenseForm: params.closeExpenseForm,
     });
     expect(createExpenseUpdateHandler).toHaveBeenCalledWith({
       currentMonth: "2026-03",
-      editingExpenseId: "e-mar",
-      editingExpenseAmount: "3000",
-      editingExpenseDate: "2026-03-10",
-      editingExpenseCategoryId: "category-food",
+      editingExpense: params.editingExpense,
       currentDate: params.currentDate,
       setExpenses: params.setExpenses,
       closeExpenseEdit: params.closeExpenseEdit,
