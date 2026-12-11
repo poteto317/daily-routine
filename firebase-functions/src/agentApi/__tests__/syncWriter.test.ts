@@ -508,6 +508,44 @@ describe("applyChanges の部分読みと hot 差分", () => {
     expect(payload.data.todoLists).toEqual([{ ...todoList, title: "更新" }]);
   });
 
+  it("payload 欠落の API 最新は全文 current を基点に二重 set する", async () => {
+    const fake = createFakeFirestore({
+      "users/u1": userDoc,
+      "users/u1/syncSnapshots/api1": {
+        id: "api1",
+        uploadedAt: 900,
+        deviceId: API_DEVICE_ID,
+        data: { thin: true },
+      },
+    });
+    await applyChanges(
+      fake.db,
+      "u1",
+      (data) => ({
+        status: 200 as const,
+        body: {},
+        changes: {
+          todoLists: [
+            { ...(data.todoLists as (typeof todoList)[])[0], title: "欠落" },
+          ],
+        },
+      }),
+      deps(5000),
+      todoFields,
+    );
+    const stored = fake.get("users/u1/syncSnapshots/api1") as {
+      data: SyncDocData;
+    };
+    expect(stored.data.journalHistory).toEqual(journalHistory);
+    expect(stored.data.thin).toBeUndefined();
+    expect(fake.get("users/u1/syncSnapshots/api1/payload/main")).toEqual({
+      data: expect.objectContaining({
+        journalHistory,
+        todoLists: [{ ...todoList, title: "欠落" }],
+      }),
+    });
+  });
+
   it("hot 2 回目の読取とスナップショット書き込みは全文より小さい", async () => {
     const fake = createFakeFirestore({ "users/u1": userDoc });
     const retitle = (title: string) => (data: SyncDocData) => ({
