@@ -3,9 +3,11 @@ import {
   listApiKeyHashes,
   replaceApiKeyHash,
 } from "../apiKeyRepository";
+import { API_KEY_TTL_MS } from "../apiKeyTtl";
 
 const mockBatch = { set: jest.fn(), delete: jest.fn(), commit: jest.fn() };
 const mockGetDocs = jest.fn();
+const FIXED_NOW = 1_700_000_000_000;
 
 jest.mock("@/lib/firebase", () => ({
   getFirestoreInstance: () => ({ kind: "firestore" }),
@@ -19,6 +21,9 @@ jest.mock("firebase/firestore", () => ({
   where: (field: string, op: string, value: string) => ({ field, op, value }),
   getDocs: (q: unknown) => mockGetDocs(q),
   serverTimestamp: () => "SERVER_TS",
+  Timestamp: {
+    fromMillis: (ms: number) => ({ kind: "Timestamp", ms }),
+  },
   writeBatch: () => mockBatch,
 }));
 
@@ -47,13 +52,19 @@ describe("listApiKeyHashes", () => {
 
 describe("replaceApiKeyHash", () => {
   it("新しいハッシュの作成と旧ハッシュの削除を 1 回のバッチでコミットする", async () => {
+    jest.spyOn(Date, "now").mockReturnValue(FIXED_NOW);
     await replaceApiKeyHash("user-1", "hash-new", ["old-1", "old-2"]);
 
     expect(mockBatch.set).toHaveBeenCalledTimes(1);
     expect(mockBatch.set).toHaveBeenCalledWith(
       { path: "apiKeys/hash-new" },
-      { uid: "user-1", createdAt: "SERVER_TS" },
+      {
+        uid: "user-1",
+        createdAt: "SERVER_TS",
+        expiresAt: { kind: "Timestamp", ms: FIXED_NOW + API_KEY_TTL_MS },
+      },
     );
+    jest.restoreAllMocks();
     expect(mockBatch.delete).toHaveBeenCalledTimes(2);
     expect(mockBatch.delete).toHaveBeenCalledWith({ path: "apiKeys/old-1" });
     expect(mockBatch.delete).toHaveBeenCalledWith({ path: "apiKeys/old-2" });
