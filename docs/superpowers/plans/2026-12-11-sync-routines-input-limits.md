@@ -4,7 +4,7 @@
 
 **Goal:** `syncRoutines` の `routines` 件数・`title` 長・`daysOfWeek` 配列長に上限を付け、超過を既存どおり 400 で拒否する（#53）。共有 `notificationRoutine` は変えない。
 
-**Architecture:** `firebase-functions/src/sync-helpers/request.ts` で sync 専用に `notificationRoutine` を extend（または同等のオブジェクト）し、`title.max(200)`・`daysOfWeek.max(8)`・`routines.max(100)` を置く。定数 `MAX_SYNC_ROUTINES = 100`。共有スキーマと抽出経路は触らない。境界テストは他上限を満杯にしない（L-187）。
+**Architecture:** `firebase-functions/src/sync-helpers/request.ts` で sync 専用に `notificationRoutine` を extend し、`title` は UTF-16 の `value.length <= 200`（`refine`。Zod 4 の `.max` はコードポイントのため使わない）、`daysOfWeek.max(8)`、`routines.max(100)` を置く。定数 `const MAX_SYNC_ROUTINES = 100`（export しない）。共有スキーマと抽出経路は触らない。境界テストは他上限を満杯にしない（L-187）。
 
 **Tech Stack:** zod、Jest（node）、既存 `parseSyncRequestBody`。
 
@@ -41,8 +41,8 @@
 
 **Files:** `request.ts`
 
-- [x] `export const MAX_SYNC_ROUTINES = 100`
-- [x] sync 用 routine: `notificationRoutine.extend({ title: z.string().max(200), daysOfWeek: z.array(z.number().int().min(0).max(7)).max(8) })`（または同等。ユニーク制約は付けない）
+- [x] `const MAX_SYNC_ROUTINES = 100`（export しない）
+- [x] sync 用 routine: `notificationRoutine.extend({ title: shape.title.refine((v) => v.length <= 200), daysOfWeek: shape.daysOfWeek.max(8) })`（ユニーク制約は付けない）
 - [x] `routines: z.array(syncRoutine).max(MAX_SYNC_ROUTINES)`
 - [x] `notification-schema.ts` は差分ゼロ
 
