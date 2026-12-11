@@ -1,7 +1,10 @@
 import type { Firestore } from "../../adminSdk";
 /** @jest-environment node */
+import * as logger from "firebase-functions/logger";
 import { hashApiKey } from "../apiKey";
 import { resolveUidByApiKey } from "../apiKeyLookup";
+
+jest.mock("firebase-functions/logger", () => ({ error: jest.fn() }));
 
 const VALID_KEY = `drk_${"A".repeat(43)}`;
 const NOW = 1_700_000_000_000;
@@ -147,18 +150,19 @@ describe("resolveUidByApiKey", () => {
     expect(JSON.stringify(onError.mock.calls)).not.toContain(VALID_KEY);
   });
 
-  it("未注入の console.error でも平文キーを出さない", async () => {
+  it("未注入の logger.error でも平文キーを出さない", async () => {
     const { db, update } = fakeDb({
       [hashApiKey(VALID_KEY)]: validDoc(),
     });
     update.mockRejectedValue(new Error("unavailable"));
-    const spy = jest.spyOn(console, "error").mockImplementation(() => {});
+    (logger.error as jest.Mock).mockClear();
     await expect(
       resolveUidByApiKey(db, VALID_KEY, { nowMs: NOW }),
     ).resolves.toBe("user-1");
-    expect(spy).toHaveBeenCalled();
-    expect(JSON.stringify(spy.mock.calls)).not.toContain(VALID_KEY);
-    spy.mockRestore();
+    expect(logger.error).toHaveBeenCalled();
+    expect(JSON.stringify((logger.error as jest.Mock).mock.calls)).not.toContain(
+      VALID_KEY,
+    );
   });
 
   it("ドキュメントは存在するが data() が undefined なら null", async () => {
