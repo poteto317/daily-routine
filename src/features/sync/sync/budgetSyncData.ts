@@ -8,6 +8,13 @@ import {
   saveBudgetExpenseItems,
   saveBudgetIncomeItems,
 } from "@/features/budget/storage";
+import {
+  STORAGE_KEY_BUDGET,
+  STORAGE_KEY_BUDGET_CATEGORIES,
+  STORAGE_KEY_BUDGET_EXPENSE_ITEMS,
+  STORAGE_KEY_BUDGET_INCOME_ITEMS,
+} from "@/features/budget/storageKeys";
+import type { SyncFeatureEntry } from "./syncFeature";
 import type { SyncPayload } from "./types";
 
 export type BudgetSyncData = Pick<
@@ -58,3 +65,23 @@ export const hasBudgetSyncData = (data: BudgetSyncDataSummary): boolean =>
   data.budgetCategories.length > 0 ||
   data.budgetIncomeItems.length > 0 ||
   data.budgetExpenseItems.length > 0;
+
+/** 支出・カテゴリ・収入項目・支出項目のいずれかがあれば同期対象あり */
+export const budgetSyncFeature: SyncFeatureEntry = {
+  payloadKeys: [
+    "budgetData",
+    "budgetCategories",
+    "budgetIncomeItems",
+    "budgetExpenseItems",
+  ],
+  storageKeys: [
+    STORAGE_KEY_BUDGET,
+    STORAGE_KEY_BUDGET_CATEGORIES,
+    STORAGE_KEY_BUDGET_INCOME_ITEMS,
+    STORAGE_KEY_BUDGET_EXPENSE_ITEMS,
+  ],
+  collect: collectBudgetSyncData,
+  normalize: (partial) => normalizeBudgetSyncData(partial),
+  save: (normalized) => saveBudgetSyncData(normalized as BudgetSyncData),
+  hasLocal: (data) => hasBudgetSyncData(data),
+};

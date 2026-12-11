@@ -4,6 +4,11 @@ import {
   saveWorkoutExercises,
   saveWorkoutRecordHistory,
 } from "@/features/workout-tracker/storage";
+import {
+  STORAGE_KEY_WORKOUT_EXERCISES,
+  STORAGE_KEY_WORKOUT_RECORDS,
+} from "@/features/workout-tracker/storageKeys";
+import type { SyncFeatureEntry } from "./syncFeature";
 import type { SyncPayload } from "./types";
 
 export type WorkoutSyncData = Pick<
@@ -32,3 +37,12 @@ export const saveWorkoutSyncData = (data: WorkoutSyncData): void => {
 export const hasWorkoutSyncData = (data: WorkoutSyncData): boolean =>
   data.workoutExercises.length > 0 ||
   Object.keys(data.workoutRecordHistory).length > 0;
+
+export const workoutSyncFeature: SyncFeatureEntry = {
+  payloadKeys: ["workoutRecordHistory", "workoutExercises"],
+  storageKeys: [STORAGE_KEY_WORKOUT_RECORDS, STORAGE_KEY_WORKOUT_EXERCISES],
+  collect: collectWorkoutSyncData,
+  normalize: (partial) => normalizeWorkoutSyncData(partial),
+  save: (normalized) => saveWorkoutSyncData(normalized as WorkoutSyncData),
+  hasLocal: (data) => hasWorkoutSyncData(data),
+};

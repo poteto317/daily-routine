@@ -4,6 +4,11 @@ import {
   saveTodoCategories,
   saveTodoLists,
 } from "@/features/todo-lists/storage";
+import {
+  STORAGE_KEY_TODO_CATEGORIES,
+  STORAGE_KEY_TODO_LISTS,
+} from "@/features/todo-lists/storageKeys";
+import type { SyncFeatureEntry } from "./syncFeature";
 import type { SyncPayload } from "./types";
 
 export type TodoListSyncData = Pick<
@@ -42,3 +47,12 @@ export const saveTodoListSyncData = (data: TodoListSyncData): void => {
 
 export const hasTodoListSyncData = (data: TodoListSyncDataSummary): boolean =>
   data.todoLists.length > 0 || data.todoCategories.length > 0;
+
+export const todoListSyncFeature: SyncFeatureEntry = {
+  payloadKeys: ["todoLists", "todoCategories"],
+  storageKeys: [STORAGE_KEY_TODO_LISTS, STORAGE_KEY_TODO_CATEGORIES],
+  collect: collectTodoListSyncData,
+  normalize: (partial) => normalizeTodoListSyncData(partial),
+  save: (normalized) => saveTodoListSyncData(normalized as TodoListSyncData),
+  hasLocal: (data) => hasTodoListSyncData(data),
+};
