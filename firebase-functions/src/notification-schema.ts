@@ -9,7 +9,7 @@ export const notificationRoutine = z.object({
   title: z.string(),
   startTime: z.string().regex(/^(?:[01]?\d|2[0-3]):[0-5]\d$/),
   daysOfWeek: z.array(z.number().int().min(0).max(7)),
-  notificationMinutes: z.number().finite().optional(),
+  notificationMinutes: z.number().int().min(0).optional(),
   holidayMode: z.enum(["normal", "include", "exclude", "only"]).optional(),
 });
 

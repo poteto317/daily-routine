@@ -25,3 +25,19 @@ it("共有スキーマは daysOfWeek 長さ 9 を受け入れる", () => {
     }).success,
   ).toBe(true);
 });
+
+it("notificationMinutes は 0 以上の整数だけ受け入れる", () => {
+  expect(
+    notificationRoutine.safeParse({ ...base, notificationMinutes: 0 }).success,
+  ).toBe(true);
+  expect(
+    notificationRoutine.safeParse({ ...base, notificationMinutes: 15 }).success,
+  ).toBe(true);
+  expect(
+    notificationRoutine.safeParse({ ...base, notificationMinutes: 15.5 })
+      .success,
+  ).toBe(false);
+  expect(
+    notificationRoutine.safeParse({ ...base, notificationMinutes: -1 }).success,
+  ).toBe(false);
+});
