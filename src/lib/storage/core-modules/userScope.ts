@@ -1,22 +1,10 @@
+import { STORAGE_KEY_ROUTINES } from "@/features/routine/storageKeys";
+import { USER_DATA_KEYS } from "../userDataKeys";
+
 let currentUserId: string | null = null;
 
-const ROUTINES_KEY = "daily-routines";
+const ROUTINES_KEY = STORAGE_KEY_ROUTINES;
 const COPIED_ROUTINES_KEY = "_legacy-routines-copy";
-
-const USER_DATA_KEYS = [
-  ROUTINES_KEY,
-  "daily-progress",
-  "daily-history",
-  "app-settings",
-  "pomodoro-history",
-  "work-sessions",
-  "work-templates",
-  "budget-data",
-  "meal-history",
-  "journal-history",
-  "weight-history",
-  "routine-presets",
-];
 
 export const setCurrentUserId = (uid: string | null): void => {
   currentUserId = uid;
@@ -50,7 +38,6 @@ export const migrateToUserStorage = (uid: string): void => {
   if (typeof window === "undefined") return;
 
   const migrationKey = `user:${uid}:_migrated`;
-  if (localStorage.getItem(migrationKey)) return;
 
   for (const key of USER_DATA_KEYS) {
     const scopedKey = `user:${uid}:${key}`;
