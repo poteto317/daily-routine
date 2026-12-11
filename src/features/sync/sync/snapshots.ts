@@ -10,7 +10,7 @@ import {
 } from "./snapshotStore";
 import { runSnapshotTask } from "./snapshotTaskStatus";
 import { createSyncPayload } from "./syncPayload";
-import type { SyncData, SyncSnapshot } from "./types";
+import type { SyncData, SyncSnapshotMeta } from "./types";
 import texts from "../locales/ja.json";
 
 const MAX_SYNC_SNAPSHOTS = 5;
@@ -36,8 +36,8 @@ export const saveSyncSnapshot = async (data: SyncData): Promise<void> => {
   });
 };
 
-/** 履歴を新しい順で取得する */
-export const getSyncSnapshots = (): Promise<SyncSnapshot[]> =>
+/** 履歴を新しい順でメタのみ取得する */
+export const getSyncSnapshots = (): Promise<SyncSnapshotMeta[]> =>
   runSnapshotTask(
     async () => {
       const user = await getOrCreateUser();
@@ -88,18 +88,30 @@ export const deleteSyncSnapshot = (snapshotId: string): Promise<void> =>
       );
       if (deletedIndex === -1) return;
 
-      await deleteSnapshot(user.uid, snapshotId);
-      if (deletedIndex !== 0) return;
+      if (deletedIndex !== 0) {
+        await deleteSnapshot(user.uid, snapshotId);
+        return;
+      }
 
       const nextLatest = snapshots[1];
       if (nextLatest) {
+        const fullNext = await readSnapshot(user.uid, nextLatest.id);
+        if (!fullNext) {
+          throw new FirebaseError(
+            texts.syncError.downloadFailed,
+            "snapshot-promote-failed",
+          );
+        }
+        // 最新の反映が成功してから履歴を消す（昇格失敗で最新が空になるのを防ぐ）
         await saveLatestSyncData(
           user.uid,
-          nextLatest.data,
-          nextLatest.uploadedAt,
-          nextLatest.deviceId,
+          fullNext.data,
+          fullNext.uploadedAt,
+          fullNext.deviceId,
         );
+        await deleteSnapshot(user.uid, snapshotId);
       } else {
+        await deleteSnapshot(user.uid, snapshotId);
         await deleteLatestSyncData(user.uid);
       }
     },

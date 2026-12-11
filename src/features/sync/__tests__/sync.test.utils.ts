@@ -3,18 +3,42 @@ import * as firebaseLib from "@/lib/firebase";
 import { setCurrentUserId } from "@/lib/storage/core";
 import * as todoListsStorage from "@/features/todo-lists/storage";
 
-jest.mock("firebase/firestore", () => ({
-  collection: jest.fn(),
-  deleteDoc: jest.fn(),
-  doc: jest.fn(),
-  getDoc: jest.fn(),
-  getDocs: jest.fn(),
-  orderBy: jest.fn(),
-  setDoc: jest.fn(),
-  query: jest.fn(),
-  onSnapshot: jest.fn(),
-  serverTimestamp: jest.fn(() => "server-timestamp"),
-}));
+jest.mock("firebase/firestore", () => {
+  const setDoc = jest.fn();
+  const deleteDoc = jest.fn();
+  return {
+    collection: jest.fn(),
+    deleteDoc,
+    doc: jest.fn(),
+    getDoc: jest.fn(),
+    getDocs: jest.fn(),
+    orderBy: jest.fn(),
+    setDoc,
+    query: jest.fn(),
+    onSnapshot: jest.fn(),
+    serverTimestamp: jest.fn(() => "server-timestamp"),
+    writeBatch: jest.fn(() => {
+      const sets: Array<[unknown, unknown]> = [];
+      const deletes: unknown[] = [];
+      return {
+        set: (ref: unknown, data: unknown) => {
+          sets.push([ref, data]);
+        },
+        delete: (ref: unknown) => {
+          deletes.push(ref);
+        },
+        commit: async () => {
+          for (const [ref, data] of sets) {
+            await setDoc(ref, data);
+          }
+          for (const ref of deletes) {
+            await deleteDoc(ref);
+          }
+        },
+      };
+    }),
+  };
+});
 
 jest.mock("@/lib/firebase", () => {
   class MockFirebaseError extends Error {

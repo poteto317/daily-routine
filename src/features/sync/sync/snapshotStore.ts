@@ -8,79 +8,123 @@ import {
   query,
   serverTimestamp,
   setDoc,
+  writeBatch,
 } from "firebase/firestore";
 import { getFirestoreInstance } from "@/lib/firebase";
-import type { SyncPayload, SyncSnapshot } from "./types";
+import { resolveSnapshotPayload } from "./resolveSnapshotPayload";
+import type { SyncPayload, SyncSnapshot, SyncSnapshotMeta } from "./types";
 
 /*
  * 同期スナップショットの Firestore 読み書き。
  *
- * - 履歴: users/{uid}/syncSnapshots/{snapshotId}
+ * - 履歴メタ: users/{uid}/syncSnapshots/{snapshotId}
+ * - 履歴本文: users/{uid}/syncSnapshots/{snapshotId}/payload/main
  * - 最新の同期データ: users/{uid}
  *
- * 同期状態（statusStore）の更新やエラーの変換は行わない。
+ * 一覧はメタのみ。本文は復元・昇格時だけ読む。
  */
 
-type SnapshotFields = Omit<SyncSnapshot, "id">;
+type SnapshotMetaFields = {
+  uploadedAt: number;
+  deviceId: string;
+};
+
+type SnapshotPayloadFields = {
+  data: SyncPayload;
+};
 
 const getSyncSnapshotsCollectionRef = (userId: string) => {
   return collection(getFirestoreInstance(), "users", userId, "syncSnapshots");
 };
 
+const getSnapshotRef = (userId: string, snapshotId: string) =>
+  doc(getSyncSnapshotsCollectionRef(userId), snapshotId);
+
+const getSnapshotPayloadRef = (userId: string, snapshotId: string) =>
+  doc(getSnapshotRef(userId, snapshotId), "payload", "main");
+
 const getLatestSyncDataRef = (userId: string) => {
   return doc(getFirestoreInstance(), "users", userId);
 };
 
-const toSyncSnapshot = (id: string, fields: SnapshotFields): SyncSnapshot => ({
-  id,
-  ...fields,
-});
-
-/** 履歴を新しい順（uploadedAt の降順）で取得する */
+/** 履歴を新しい順（uploadedAt の降順）でメタのみ取得する */
 export const listSnapshotsNewestFirst = async (
   userId: string,
-): Promise<SyncSnapshot[]> => {
+): Promise<SyncSnapshotMeta[]> => {
   const snapshotDocs = await getDocs(
     query(getSyncSnapshotsCollectionRef(userId), orderBy("uploadedAt", "desc")),
   );
-  return snapshotDocs.docs.map((snapshotDoc) =>
-    toSyncSnapshot(snapshotDoc.id, snapshotDoc.data() as SnapshotFields),
-  );
+  return snapshotDocs.docs.map((snapshotDoc) => {
+    const fields = snapshotDoc.data() as SnapshotMetaFields;
+    return {
+      id: snapshotDoc.id,
+      uploadedAt: fields.uploadedAt,
+      deviceId: fields.deviceId,
+    };
+  });
 };
 
-/** 履歴を 1 件取得する。無ければ null */
+/** 履歴を 1 件取得する（本文必須）。無ければ null */
 export const readSnapshot = async (
   userId: string,
   snapshotId: string,
 ): Promise<SyncSnapshot | null> => {
-  const snapshotDoc = await getDoc(
-    doc(getSyncSnapshotsCollectionRef(userId), snapshotId),
-  );
+  const snapshotDoc = await getDoc(getSnapshotRef(userId, snapshotId));
   if (!snapshotDoc.exists()) return null;
-  return toSyncSnapshot(snapshotDoc.id, snapshotDoc.data() as SnapshotFields);
+
+  const meta = snapshotDoc.data() as SnapshotMetaFields & {
+    data?: SyncPayload;
+  };
+
+  const payloadDoc = await getDoc(getSnapshotPayloadRef(userId, snapshotId));
+  const payloadFields = payloadDoc.exists()
+    ? (payloadDoc.data() as SnapshotPayloadFields)
+    : undefined;
+  const payloadData = resolveSnapshotPayload(meta.data, {
+    exists: payloadDoc.exists(),
+    data: payloadFields?.data,
+  });
+
+  if (!payloadData) return null;
+
+  return {
+    id: snapshotDoc.id,
+    uploadedAt: meta.uploadedAt,
+    deviceId: meta.deviceId,
+    data: payloadData,
+  };
 };
 
-/** 履歴を新しい ID で 1 件追加する */
+/** 履歴を新しい ID で 1 件追加する（メタと本文を分離・同一バッチ） */
 export const createSnapshot = async (
   userId: string,
-  snapshot: Pick<SyncSnapshot, "uploadedAt" | "deviceId" | "data">,
+  snapshot: Omit<SyncSnapshot, "id">,
 ): Promise<void> => {
+  const firestore = getFirestoreInstance();
   const snapshotRef = doc(getSyncSnapshotsCollectionRef(userId));
-  await setDoc(snapshotRef, {
+  const batch = writeBatch(firestore);
+  batch.set(snapshotRef, {
     id: snapshotRef.id,
     uploadedAt: snapshot.uploadedAt,
     deviceId: snapshot.deviceId,
-    data: snapshot.data,
     updatedAt: serverTimestamp(),
   });
+  batch.set(doc(snapshotRef, "payload", "main"), {
+    data: snapshot.data,
+  });
+  await batch.commit();
 };
 
-/** 履歴を 1 件削除する */
+/** 履歴を 1 件削除する（本文と親を同一バッチ） */
 export const deleteSnapshot = async (
   userId: string,
   snapshotId: string,
 ): Promise<void> => {
-  await deleteDoc(doc(getSyncSnapshotsCollectionRef(userId), snapshotId));
+  // delete は文書が無くても成功する。旧形式の payload 欠落はそのまま通る。
+  const batch = writeBatch(getFirestoreInstance());
+  batch.delete(getSnapshotPayloadRef(userId, snapshotId));
+  batch.delete(getSnapshotRef(userId, snapshotId));
+  await batch.commit();
 };
 
 /** 最新の同期データ（users/{uid}）を指定した内容で上書きする */

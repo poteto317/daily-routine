@@ -1,11 +1,11 @@
-import type { SyncSnapshot } from "./sync";
+import type { SyncSnapshotMeta } from "./sync";
 
 type SyncManagementPageStateResultArgs = {
   activeSnapshotId: string | null;
   error: string | null;
   isLoading: boolean;
   loadSnapshots: () => Promise<void>;
-  snapshots: SyncSnapshot[];
+  snapshots: SyncSnapshotMeta[];
   handleApply: (snapshotId: string) => Promise<boolean>;
   handleDelete: (snapshotId: string) => Promise<boolean>;
 };

@@ -12,6 +12,7 @@ export {
   refreshSyncStatusFromStoredRemote,
   scheduleRefreshSyncStatusFromStoredRemote,
   syncLatestData,
+  isSyncUploadCancelledError,
 } from "./sync";
 export type {
   SyncData,
@@ -19,4 +20,6 @@ export type {
   SyncLatestAction,
   SyncPayload,
   SyncSnapshot,
+  SyncSnapshotMeta,
+  UploadToFirestoreOptions,
 } from "./sync";

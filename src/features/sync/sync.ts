@@ -14,11 +14,14 @@ export {
 export { syncLatestData } from "./sync/syncLatest";
 export { watchRemoteChanges } from "./sync/watchRemote";
 export { initialSync } from "./sync/initialSync";
+export { isSyncUploadCancelledError } from "./sync/uploadSize";
+export type { UploadToFirestoreOptions } from "./sync/uploadSize";
 
 export type {
   SyncData,
   SyncLatestAction,
   SyncPayload,
   SyncSnapshot,
+  SyncSnapshotMeta,
   SyncStatus,
 } from "./sync/types";
