@@ -51,7 +51,7 @@
 
 - AI エージェント API（`firebase-functions`）・OpenAPI。
 - 日次のジャーナルの「今日」を JST に統一すること。
-- `userScope.ts` の `USER_DATA_KEYS`（ログイン前のデータを移す一覧）には入れない。既存のほかの新しいキー（workout-records・Todo など）と同じ扱いで、未ログインで書いた業務日誌は、初めてのログインの後には移されない（既存の記録と同じ制約）。
+- `weekly-log-history` は `USER_DATA_KEYS`（`userDataKeys.ts`）に含める。未ログインで書いた業務日誌は、ログイン時にユーザー別キーへ複写される。
 - `firestore.rules`（`users/{userId}` の文書を丸ごと読み書きする規則で、フィールドごとの検査が無いため変更不要）。
 
 ## データ
