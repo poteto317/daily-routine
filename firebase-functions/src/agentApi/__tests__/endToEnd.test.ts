@@ -23,13 +23,24 @@ describe("agentApi end-to-end（フェイク Firestore）", () => {
     });
     const handler = createAgentApiHandler({
       resolveUid: async (key) => (key === KEY ? "u1" : null),
-      readData: async (uid) =>
-        (fake.get(`users/${uid}`) as SyncDocData) ?? null,
-      runWrite: (uid, build) =>
-        applyChanges(fake.db, uid, build, {
-          now: () => 5000,
-          serverTimestamp: () => "SERVER_TS",
-        }),
+      readData: async (uid, fields) => {
+        const full = fake.get(`users/${uid}`) as SyncDocData | undefined;
+        if (!full) return null;
+        return Object.fromEntries(
+          fields.map((key) => [key, full[key]]),
+        ) as SyncDocData;
+      },
+      runWrite: (uid, build, writeFields) =>
+        applyChanges(
+          fake.db,
+          uid,
+          build,
+          {
+            now: () => 5000,
+            serverTimestamp: () => "SERVER_TS",
+          },
+          writeFields,
+        ),
       now: () => new Date("2026-10-03T00:00:00.000Z"),
     });
 
@@ -70,13 +81,24 @@ describe("agentApi end-to-end（フェイク Firestore）", () => {
     });
     const handler = createAgentApiHandler({
       resolveUid: async (key) => (key === KEY ? "u1" : null),
-      readData: async (uid) =>
-        (fake.get(`users/${uid}`) as SyncDocData) ?? null,
-      runWrite: (uid, build) =>
-        applyChanges(fake.db, uid, build, {
-          now: () => 6000,
-          serverTimestamp: () => "SERVER_TS",
-        }),
+      readData: async (uid, fields) => {
+        const full = fake.get(`users/${uid}`) as SyncDocData | undefined;
+        if (!full) return null;
+        return Object.fromEntries(
+          fields.map((key) => [key, full[key]]),
+        ) as SyncDocData;
+      },
+      runWrite: (uid, build, writeFields) =>
+        applyChanges(
+          fake.db,
+          uid,
+          build,
+          {
+            now: () => 6000,
+            serverTimestamp: () => "SERVER_TS",
+          },
+          writeFields,
+        ),
       now: () => new Date("2026-10-05T00:00:00.000Z"),
     });
 
@@ -212,13 +234,24 @@ describe("agentApi end-to-end: 古い形式の同期データ（フィールド�
     const fake = createFakeFirestore({ "users/u1": doc });
     const handler = createAgentApiHandler({
       resolveUid: async (key) => (key === KEY ? "u1" : null),
-      readData: async (uid) =>
-        (fake.get(`users/${uid}`) as SyncDocData) ?? null,
-      runWrite: (uid, build) =>
-        applyChanges(fake.db, uid, build, {
-          now: () => 5000,
-          serverTimestamp: () => "SERVER_TS",
-        }),
+      readData: async (uid, fields) => {
+        const full = fake.get(`users/${uid}`) as SyncDocData | undefined;
+        if (!full) return null;
+        return Object.fromEntries(
+          fields.map((key) => [key, full[key]]),
+        ) as SyncDocData;
+      },
+      runWrite: (uid, build, writeFields) =>
+        applyChanges(
+          fake.db,
+          uid,
+          build,
+          {
+            now: () => 5000,
+            serverTimestamp: () => "SERVER_TS",
+          },
+          writeFields,
+        ),
       now: () => new Date("2026-10-03T00:00:00.000Z"),
     });
     const call = async (method: string, path: string, body: unknown = {}) => {

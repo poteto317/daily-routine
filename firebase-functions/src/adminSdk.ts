@@ -4,6 +4,7 @@
  */
 import { initializeApp, getApps } from "firebase-admin/app";
 import {
+  FieldPath,
   FieldValue,
   getFirestore,
   type CollectionReference,
@@ -24,7 +25,7 @@ export type {
   QueryDocumentSnapshot,
   Transaction,
 };
-export { FieldValue, getFirestore, getMessaging };
+export { FieldPath, FieldValue, getFirestore, getMessaging };
 
 export const ensureAdminApp = (): void => {
   if (getApps().length === 0) {

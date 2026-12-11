@@ -15,10 +15,12 @@ export const createFirestoreHandlerDeps = (
       nowMs: writeDeps.now(),
       serverTimestamp: writeDeps.serverTimestamp,
     }),
-  readData: async (uid) => {
-    const snapshot = await db.collection(USERS_COLLECTION).doc(uid).get();
-    return snapshot.exists ? (snapshot.data() as SyncDocData) : null;
+  readData: async (uid, fields) => {
+    const ref = db.collection(USERS_COLLECTION).doc(uid);
+    const [snapshot] = await db.getAll(ref, { fieldMask: [...fields] });
+    return snapshot?.exists ? (snapshot.data() as SyncDocData) : null;
   },
-  runWrite: (uid, build) => applyChanges(db, uid, build, writeDeps),
+  runWrite: (uid, build, fields) =>
+    applyChanges(db, uid, build, writeDeps, fields),
   now: () => new Date(writeDeps.now()),
 });

@@ -40,12 +40,14 @@ describe("createFirestoreHandlerDeps", () => {
     ).resolves.toBeNull();
   });
 
-  it("readData は users/{uid} の内容を返し、無ければ null", async () => {
-    const { deps } = setup({ "users/u1": { budgetCategories: [] } });
-    await expect(deps.readData("u1")).resolves.toEqual({
+  it("readData は fieldMask で指定したフィールドだけ返し、無ければ null", async () => {
+    const { deps } = setup({
+      "users/u1": { budgetCategories: [], journalHistory: { big: true } },
+    });
+    await expect(deps.readData("u1", ["budgetCategories"])).resolves.toEqual({
       budgetCategories: [],
     });
-    await expect(deps.readData("u2")).resolves.toBeNull();
+    await expect(deps.readData("u2", ["budgetCategories"])).resolves.toBeNull();
   });
 
   it("runWrite はトランザクションで書き込み、同期メタ情報を更新する", async () => {
@@ -57,11 +59,15 @@ describe("createFirestoreHandlerDeps", () => {
         deviceId: "device-a",
       },
     });
-    const outcome = await deps.runWrite("u1", () => ({
-      status: 200,
-      body: {},
-      changes: { budgetCategories: [{ id: "c1" }] },
-    }));
+    const outcome = await deps.runWrite(
+      "u1",
+      () => ({
+        status: 200,
+        body: {},
+        changes: { budgetCategories: [{ id: "c1" }] },
+      }),
+      ["budgetCategories", "lastModified"],
+    );
 
     expect(outcome.status).toBe(200);
     expect(fake.get("users/u1")).toMatchObject({
@@ -75,7 +81,7 @@ describe("createFirestoreHandlerDeps", () => {
   it("runWrite は users/{uid} が無ければ no_sync_data で失敗する", async () => {
     const { deps } = setup({});
     await expect(
-      deps.runWrite("u1", () => ({ status: 200, body: {} })),
+      deps.runWrite("u1", () => ({ status: 200, body: {} }), ["lastModified"]),
     ).rejects.toMatchObject({ status: 404, code: "no_sync_data" });
   });
 

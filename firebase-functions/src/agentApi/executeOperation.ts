@@ -1,6 +1,7 @@
 import { noSyncData } from "./errors";
 import type { HandlerDeps } from "./handlerDeps";
 import { getAllowedQueryKeys, RESOURCE_OPERATIONS } from "./operations";
+import { fieldsForResource } from "./resourceFields";
 import type { OperationContext, OperationOutcome } from "./operations/types";
 import type { RouteMatch } from "./router";
 import { assertKnownQueryKeys } from "./validation";
@@ -24,11 +25,17 @@ export const executeOperation = async (
     getAllowedQueryKeys(route.resource, route.action),
   );
 
+  const fields = fieldsForResource(route.resource);
+
   if (route.action === "list") {
-    const data = await deps.readData(uid);
+    const data = await deps.readData(uid, fields);
     if (!data) throw noSyncData();
     return operation({ ...request, data });
   }
 
-  return deps.runWrite(uid, (data) => operation({ ...request, data }));
+  // 書き込みの部分読みには lastModified（次の値の計算）が必要
+  return deps.runWrite(uid, (data) => operation({ ...request, data }), [
+    ...fields,
+    "lastModified",
+  ]);
 };

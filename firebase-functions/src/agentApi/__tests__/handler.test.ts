@@ -70,7 +70,7 @@ describe("createAgentApiHandler", () => {
   it("GET は readData の結果を返し、書き込みはしない", async () => {
     const deps = makeDeps();
     const res = await run(deps, makeReq());
-    expect(deps.readData).toHaveBeenCalledWith("u1");
+    expect(deps.readData).toHaveBeenCalledWith("u1", ["budgetCategories"]);
     expect(deps.runWrite).not.toHaveBeenCalled();
     expect(res.status).toHaveBeenCalledWith(200);
     expect(res.json).toHaveBeenCalledWith({ categories: [{ id: "c1" }] });
@@ -93,7 +93,10 @@ describe("createAgentApiHandler", () => {
       deps,
       makeReq({ method: "POST", body: { name: "食費" } }),
     );
-    expect(deps.runWrite).toHaveBeenCalledWith("u1", expect.any(Function));
+    expect(deps.runWrite).toHaveBeenCalledWith("u1", expect.any(Function), [
+      "budgetCategories",
+      "lastModified",
+    ]);
     expect(res.status).toHaveBeenCalledWith(201);
     expect(res.json).toHaveBeenCalledWith({
       category: expect.objectContaining({ name: "食費" }),
