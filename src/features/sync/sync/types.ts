@@ -48,10 +48,15 @@ export type SyncData = SyncPayload & {
   deviceId: string;
 };
 
-export interface SyncSnapshot {
+/** 履歴一覧用（本文なし） */
+export interface SyncSnapshotMeta {
   id: string;
   uploadedAt: number;
   deviceId: string;
+}
+
+/** 本文付き履歴（復元・昇格用） */
+export interface SyncSnapshot extends SyncSnapshotMeta {
   data: SyncPayload;
 }
 
