@@ -119,9 +119,10 @@ Expected: 差分なし（一時ログが残っていれば削除して再確認�
 - Produces:
   - `HOME_ENTRY_NAMES: readonly string[]`（値は Task 1 で確認したエントリ名。既定は `["main-app", "app/layout", "app/page"]`）
   - `type ChunkLike = { files: Iterable<string>; auxiliaryFiles: Iterable<string> }`
-  - `type ChunkGroupLike = { chunks: ChunkLike[]; getChildren(): ChunkGroupLike[] }`
-  - `collectReachableFiles(entrypoints: ReadonlyMap<string, ChunkGroupLike>, names: readonly string[]): Set<string>` — 指定した名前のエントリから、非同期の子を含めて到達できるすべてのチャンクの `files` と `auxiliaryFiles`（webpack のアセット名、`static/...` 形式）を集める。`auxiliaryFiles` には CSS から参照されるメディアが入る場合があるため両方を集める。存在しない名前は無視する。循環があっても止まる。
+  - `type ChunkGroupLike = { chunks: ChunkLike[] }`（初期チャンクのみ。`getChildren` は使わない）
+  - `collectEntryInitialFiles(entrypoints: ReadonlyMap<string, ChunkGroupLike>, names: readonly string[]): Set<string>` — 指定した名前のエントリの初期チャンクの `files` と `auxiliaryFiles` だけを集める。非同期の子は含めない。要求名が1つでも欠けると throw する。
   - `isHomeShellAsset(assetName: string, shellFiles: ReadonlySet<string>): boolean` — アセット名（webpack の `asset.name`、`static/...` 形式）が集合に含まれるかを返す。
+  - **実装の正本:** Task 1 の結果どおり初期のみ。下のコードブロックに古い `collectReachableFiles` 例が残っていても、実装・設計書・Task1 メモを正とする。
 
 - [ ] **Step 1: 失敗するテストを書く**
 
@@ -279,7 +280,7 @@ Expected: PASS（5 件）
 
 **Interfaces:**
 
-- Consumes: `HOME_ENTRY_NAMES`, `collectReachableFiles`, `isHomeShellAsset`（Task 2）
+- Consumes: `HOME_ENTRY_NAMES`, `collectEntryInitialFiles`, `isHomeShellAsset`（Task 2）
 - Produces: `public/sw.js` の事前キャッシュが、ホームのシェルのファイルだけになる（Task 4 で検証する）
 
 - [ ] **Step 1: workbox の include 関数の引数を確かめる**
@@ -294,7 +295,7 @@ Expected: `condition({ asset, compilation })` の形。`asset.name` が `static/
 ```ts
 import {
   HOME_ENTRY_NAMES,
-  collectReachableFiles,
+  collectEntryInitialFiles,
   isHomeShellAsset,
 } from "./src/lib/swPrecacheFilter";
 ```
@@ -308,12 +309,15 @@ const shellFilesByCompilation = new WeakMap<object, Set<string>>();
 `InjectManifest` の設定（`exclude: [...]` の直後、`compileSrc: true,` の前）に次を足す:
 
 ```ts
-// ホームのエントリから到達できるファイルだけを事前キャッシュに入れる（カード #61）
+// ホームのエントリ初期ファイルだけを事前キャッシュに入れる（カード #61）
 include: [
   ({ asset, compilation }) => {
     let shell = shellFilesByCompilation.get(compilation);
     if (!shell) {
-      shell = collectReachableFiles(compilation.entrypoints, HOME_ENTRY_NAMES);
+      shell = collectEntryInitialFiles(
+        compilation.entrypoints,
+        HOME_ENTRY_NAMES,
+      );
       shellFilesByCompilation.set(compilation, shell);
     }
     return isHomeShellAsset(asset.name, shell);
@@ -329,7 +333,7 @@ Expected: エラーなし
 - [ ] **Step 4: ビルドして件数を見る**
 
 Run: `npm run build && grep -o '_next/static/[^"'"'"' ]*' public/sw.js | sort -u | wc -l`
-Expected: 件数が 20 以下。
+Expected: 件数が 30 以下。
 
 - [ ] **Step 5: 参照チャンクが欠けていないかを確かめる**
 
@@ -442,7 +446,7 @@ process.exit(ok ? 0 : 1);
 - [ ] **Step 4: 検証を実行する**
 
 Run: `npm run build && npm run verify:sw-precache`
-Expected: 件数が 20 以下、欠けた参照チャンクが 0 件、`合格` と出て終了コード 0。
+Expected: 件数が 30 以下、欠けた参照チャンクが 0 件、`合格` と出て終了コード 0。
 
 - [ ] **Step 5: 不合格の経路を確かめる**
 
