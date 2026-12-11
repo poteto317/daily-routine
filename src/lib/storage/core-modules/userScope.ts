@@ -1,22 +1,12 @@
+import { STORAGE_KEY_ROUTINES } from "@/features/routine/storageKeys";
+import { USER_DATA_KEYS } from "../userDataKeys";
+
 let currentUserId: string | null = null;
 
-const ROUTINES_KEY = "daily-routines";
+const ROUTINES_KEY = STORAGE_KEY_ROUTINES;
 const COPIED_ROUTINES_KEY = "_legacy-routines-copy";
-
-const USER_DATA_KEYS = [
-  ROUTINES_KEY,
-  "daily-progress",
-  "daily-history",
-  "app-settings",
-  "pomodoro-history",
-  "work-sessions",
-  "work-templates",
-  "budget-data",
-  "meal-history",
-  "journal-history",
-  "weight-history",
-  "routine-presets",
-];
+const LOCAL_DATA_UPDATED_AT_KEY = "local-data-updated-at";
+const LOCAL_DATA_UPDATED_AT_EVENT = "local-data-updated-at-changed";
 
 export const setCurrentUserId = (uid: string | null): void => {
   currentUserId = uid;
@@ -46,28 +36,59 @@ export const wasLegacyRoutineStorageCopied = (uid: string): boolean => {
   return true;
 };
 
+const bumpLocalDataUpdatedAt = (uid: string): void => {
+  const timestamp = Date.now();
+  localStorage.setItem(
+    getUserScopedKey(LOCAL_DATA_UPDATED_AT_KEY, uid),
+    String(timestamp),
+  );
+  window.dispatchEvent(
+    new CustomEvent(LOCAL_DATA_UPDATED_AT_EVENT, {
+      detail: { timestamp },
+    }),
+  );
+};
+
 export const migrateToUserStorage = (uid: string): void => {
   if (typeof window === "undefined") return;
 
   const migrationKey = `user:${uid}:_migrated`;
-  if (localStorage.getItem(migrationKey)) return;
+  let copied = false;
 
-  for (const key of USER_DATA_KEYS) {
-    const scopedKey = `user:${uid}:${key}`;
-    const existingScoped = localStorage.getItem(scopedKey);
-    if (existingScoped) continue;
+  try {
+    for (const key of USER_DATA_KEYS) {
+      const scopedKey = `user:${uid}:${key}`;
+      const existingScoped = localStorage.getItem(scopedKey);
+      if (existingScoped) continue;
 
-    const oldData = localStorage.getItem(key);
-    if (oldData) {
-      if (key === ROUTINES_KEY) {
-        localStorage.setItem(
-          getUserScopedKey(COPIED_ROUTINES_KEY, uid),
-          "true",
-        );
+      const oldData = localStorage.getItem(key);
+      if (oldData) {
+        if (key === ROUTINES_KEY) {
+          localStorage.setItem(
+            getUserScopedKey(COPIED_ROUTINES_KEY, uid),
+            "true",
+          );
+        }
+        localStorage.setItem(scopedKey, oldData);
+        copied = true;
       }
-      localStorage.setItem(scopedKey, oldData);
     }
-  }
 
-  localStorage.setItem(migrationKey, "true");
+    const alreadyMigrated = localStorage.getItem(migrationKey) !== null;
+    if (copied) {
+      bumpLocalDataUpdatedAt(uid);
+    } else if (!alreadyMigrated) {
+      // 前回: 複写後に時計だけ失敗した可能性がある。スコープに値があれば時計だけ再試行
+      const hasScoped = USER_DATA_KEYS.some(
+        (key) => localStorage.getItem(`user:${uid}:${key}`) !== null,
+      );
+      if (hasScoped) {
+        bumpLocalDataUpdatedAt(uid);
+      }
+    }
+
+    localStorage.setItem(migrationKey, "true");
+  } catch {
+    // 認証完了を止めない（容量不足などで setItem が失敗してもログインは続行）
+  }
 };

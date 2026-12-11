@@ -8,7 +8,7 @@ import {
   getTodayString,
 } from "@/lib/storage/core";
 
-const STORAGE_KEY_POMODORO = "pomodoro-history";
+import { STORAGE_KEY_POMODORO } from "./storageKeys";
 
 /**
  * ポモドーロ履歴を取得する

@@ -1,7 +1,6 @@
 import type { TodoCategory } from "./types";
 import { getStorageItem, setStorageItem } from "@/lib/storage/core";
-
-const STORAGE_KEY_TODO_CATEGORIES = "todo-categories";
+import { STORAGE_KEY_TODO_CATEGORIES } from "./storageKeys";
 
 export const getTodoCategories = (): TodoCategory[] => {
   return getStorageItem<TodoCategory[]>(STORAGE_KEY_TODO_CATEGORIES, []);

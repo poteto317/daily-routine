@@ -50,7 +50,7 @@ npm run dev    # http://localhost:3000 を開き、「匿名」または「テ�
 ### 3-2. ログインとユーザーごとのデータ
 
 - 認証の操作は `src/services/authService.ts`（Firebase）と `src/services/localAuthService.ts`（ローカル疑似認証）。画面からは `useAuth()`（`src/features/auth`）で状態を受け取ります。
-- ログインを検知すると `src/hooks/authSyncStateActions.ts` の `applyAuthenticatedUserState` が、ユーザー ID の設定 → ログイン前データのユーザー別キーへの移行（`migrateToUserStorage`）→ 日付キーの移行、の順に実行します。ログインを検知するたびに呼ばれますが、移行はユーザーごとのフラグで 1 度だけ行われます。
+- ログインを検知すると `src/hooks/authSyncStateActions.ts` の `applyAuthenticatedUserState` が、ユーザー ID の設定 → ログイン前データのユーザー別キーへの移行（`migrateToUserStorage`）→ 日付キーの移行、の順に実行します。ログインを検知するたびに呼ばれます。`_migrated` フラグ後も、スコープ側にまだ無いキーは未スコープから複写します（対象は `userDataKeys.ts` の 21 キー）。
 - 以降の localStorage のキーは `user:{uid}:{key}` になります（`src/lib/storage/core-modules/userScope.ts`）。
 
 ### 3-3. データの保存（ルーティンを例に）
@@ -124,7 +124,7 @@ npx cross-env TZ=Asia/Tokyo jest path/to/file.test.ts   # 1 ファイル
 | 落とし穴                                                                             | 対処                                                                                                                                                                                                                                                             |
 | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `localStorage` を直接読み書きする                                                    | 機能の `storage.ts` を通す。直接書くとユーザー別のキー・書き込み失敗の通知・最終更新時刻の更新がすべて抜ける。                                                                                                                                                   |
-| ログイン前に保存したデータが、ログイン後に消えたように見える                         | ユーザー別キーへ移すのは `USER_DATA_KEYS` の 12 キーだけ。新しい機能のキーは移らない（[architecture.md 2-1 節](../02-development/architecture.md#2-1-データアクセスの基本原則)）。                                                                               |
+| ログイン前に保存したデータが、ログイン後に消えたように見える                         | 移行対象は `USER_DATA_KEYS`（`userDataKeys.ts`・21 キー）。新機能のキーを足すときは feature の `storageKeys` とレジストリに追加する（[architecture.md 2-1 節](../02-development/architecture.md#2-1-データアクセスの基本原則)）。                         |
 | 「無い」と「空」を同じに扱う                                                         | 同期データで `undefined`（古い端末が書いたため情報が無い）と `[]`（ユーザーが全削除した）は別物。`dailyProgress` の `null` は「今日はまだ何も完了していない」で、上書きしない。                                                                                  |
 | 日付が 1 日ずれる                                                                    | 日付キーは JST 基準。テストは `TZ=Asia/Tokyo` で動くので、`npm test` 以外の方法で実行するときも `cross-env TZ=Asia/Tokyo` を付ける。                                                                                                                             |
 | `arr[0]` が `undefined` になり得るのに型は通る                                       | tsconfig で `noUncheckedIndexedAccess` を有効にしていないため、配列の添字アクセスは常に要素型になる。空配列があり得る箇所は自分で分岐し、空のときのテストを書く。                                                                                                |

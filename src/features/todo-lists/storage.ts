@@ -4,11 +4,15 @@ import {
   setStorageItem,
 } from "@/lib/storage/core";
 import type { TodoList } from "./types";
+import {
+  STORAGE_KEY_SELECTED_TODO_LIST_ID,
+  STORAGE_KEY_TODO_LISTS,
+} from "./storageKeys";
 
 export { getTodoCategories, saveTodoCategories } from "./storageCategories";
 
-const STORAGE_KEY = "todo-lists";
-const SELECTED_TODO_LIST_ID_KEY = "selected-todo-list-id";
+const STORAGE_KEY = STORAGE_KEY_TODO_LISTS;
+const SELECTED_TODO_LIST_ID_KEY = STORAGE_KEY_SELECTED_TODO_LIST_ID;
 
 export const getTodoLists = (): TodoList[] => {
   return getStorageItem<TodoList[]>(STORAGE_KEY, []);
@@ -33,6 +37,8 @@ export const saveSelectedTodoListId = (id: string | null): void => {
     const storageKey = getUserScopedKey(SELECTED_TODO_LIST_ID_KEY);
     if (id === null) {
       localStorage.removeItem(storageKey);
+      // 未スコープに残ると次回 migrate で選択が復活する
+      localStorage.removeItem(SELECTED_TODO_LIST_ID_KEY);
       return;
     }
 

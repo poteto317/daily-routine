@@ -5,6 +5,7 @@ import {
   getUnscopedStorageItem,
   getUserScopedKey,
   migrateToUserStorage,
+  wasLegacyRoutineStorageCopied,
   removeStorageItem,
   removeUnscopedStorageItem,
   setCurrentUserId,
@@ -149,13 +150,101 @@ describe("storage/core user storage", () => {
     expect(localStorage.getItem("user:uid-1:_migrated")).toBe("true");
   });
 
-  it("migrateToUserStorageは既に移行済みなら再実行しない", () => {
+  it("migrateToUserStorageは_migrated済みでもスコープに無いキーは複写する", () => {
+    localStorage.setItem("user:uid-1:_migrated", "true");
+    localStorage.setItem("todo-lists", JSON.stringify([{ id: "1" }]));
     localStorage.setItem("daily-routines", JSON.stringify([{ id: "r1" }]));
+
+    migrateToUserStorage("uid-1");
+
+    expect(localStorage.getItem("user:uid-1:todo-lists")).toBe(
+      JSON.stringify([{ id: "1" }]),
+    );
+    expect(localStorage.getItem("user:uid-1:daily-routines")).toBe(
+      JSON.stringify([{ id: "r1" }]),
+    );
+    expect(localStorage.getItem("user:uid-1:_legacy-routines-copy")).toBe(
+      "true",
+    );
+  });
+
+  it("migrateToUserStorageはスコープ側に既にあるキーは上書きしない", () => {
+    localStorage.setItem("user:uid-1:_migrated", "true");
+    localStorage.setItem(
+      "user:uid-1:todo-lists",
+      JSON.stringify([{ id: "kept" }]),
+    );
+    localStorage.setItem("todo-lists", JSON.stringify([{ id: "new" }]));
+
+    migrateToUserStorage("uid-1");
+
+    expect(localStorage.getItem("user:uid-1:todo-lists")).toBe(
+      JSON.stringify([{ id: "kept" }]),
+    );
+    expect(localStorage.getItem("todo-lists")).toBe(
+      JSON.stringify([{ id: "new" }]),
+    );
+  });
+
+  it("migrateToUserStorageはスコープ側が空文字なら未スコープで上書きし、未スコープ空文字は値にしない", () => {
+    localStorage.setItem("user:uid-1:todo-lists", "");
+    localStorage.setItem("todo-lists", JSON.stringify([{ id: "from-old" }]));
+    localStorage.setItem("meal-history", "");
+
+    migrateToUserStorage("uid-1");
+
+    expect(localStorage.getItem("user:uid-1:todo-lists")).toBe(
+      JSON.stringify([{ id: "from-old" }]),
+    );
+    expect(localStorage.getItem("user:uid-1:meal-history")).toBeNull();
+  });
+
+  it("migrateToUserStorageは複写したらスコープ時計を進めイベントを出し、未スコープ時計は書かない", () => {
+    localStorage.setItem("todo-lists", JSON.stringify([{ id: "1" }]));
+    localStorage.setItem("local-data-updated-at", "1");
+    const listener = jest.fn();
+    window.addEventListener("local-data-updated-at-changed", listener);
+
+    migrateToUserStorage("uid-1");
+
+    const scopedAt = Number(
+      localStorage.getItem("user:uid-1:local-data-updated-at"),
+    );
+    expect(localStorage.getItem("local-data-updated-at")).toBe("1");
+    expect(scopedAt).toBeGreaterThan(1);
+    expect(listener).toHaveBeenCalled();
+    window.removeEventListener("local-data-updated-at-changed", listener);
+  });
+
+  it("migrateToUserStorageは複写が無いとき local-data-updated-at を書かない", () => {
     localStorage.setItem("user:uid-1:_migrated", "true");
 
     migrateToUserStorage("uid-1");
 
-    expect(localStorage.getItem("user:uid-1:daily-routines")).toBeNull();
+    expect(localStorage.getItem("user:uid-1:local-data-updated-at")).toBeNull();
+  });
+
+  it("migrateToUserStorageは setItem が失敗しても例外を投げない", () => {
+    localStorage.setItem("todo-lists", JSON.stringify([{ id: "1" }]));
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = jest.fn(() => {
+      throw new Error("quota");
+    });
+
+    expect(() => migrateToUserStorage("uid-1")).not.toThrow();
+
+    Storage.prototype.setItem = original;
+  });
+
+  it("migrateToUserStorageは複写後も未スコープを残し legacy 等値判定を維持する", () => {
+    const routines = JSON.stringify([{ id: "r1" }]);
+    localStorage.setItem("daily-routines", routines);
+
+    migrateToUserStorage("uid-1");
+
+    expect(localStorage.getItem("user:uid-1:daily-routines")).toBe(routines);
+    expect(localStorage.getItem("daily-routines")).toBe(routines);
+    expect(wasLegacyRoutineStorageCopied("uid-1")).toBe(true);
   });
 });
 

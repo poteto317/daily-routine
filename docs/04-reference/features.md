@@ -1015,7 +1015,7 @@ Progressive Web App (PWA) 技術と Workbox による Service Worker を活用�
 | `sync-status`                   | 同期状態の表示用キャッシュ（ユーザースコープなし）   | クラウド同期     |
 | `synced-content-hash`           | 同期済み内容のハッシュ                               | クラウド同期     |
 | `local-data-updated-at`         | ローカルデータの最終更新時刻                         | ストレージ基盤   |
-| `user:<uid>:_migrated`          | ユーザースコープストレージ移行完了マーカー           | ストレージ基盤   |
+| `user:<uid>:_migrated`          | 移行実行済みフラグ（フラグ後もスコープに無いキーは再複写） | ストレージ基盤   |
 | `user:<uid>:_date-key-migrated` | JST 日付キー補正移行完了マーカー                     | ストレージ基盤   |
 
 ### Firestore コレクション構造 / Firebase Storage パス構造

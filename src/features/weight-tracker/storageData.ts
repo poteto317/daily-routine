@@ -1,7 +1,6 @@
 import { type WeightHistory } from "@/types/routine";
 import { getStorageItem, setStorageItem } from "@/lib/storage/core";
-
-export const STORAGE_KEY_WEIGHT = "weight-history";
+import { STORAGE_KEY_WEIGHT } from "./storageKeys";
 
 const DEFAULT_WEIGHT_HISTORY: WeightHistory = {};
 

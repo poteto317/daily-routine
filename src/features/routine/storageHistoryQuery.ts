@@ -1,8 +1,7 @@
 import type { DailyHistory, MonthlyHistory } from "@/types/routine";
 import type { SetStorageItemOptions } from "@/lib/storage/core";
 import { getStorageItem, setStorageItem } from "@/lib/storage/core";
-
-const STORAGE_KEY_HISTORY = "daily-history";
+import { STORAGE_KEY_HISTORY } from "./storageKeys";
 
 export const getMonthlyHistory = (): MonthlyHistory => {
   return getStorageItem<MonthlyHistory>(STORAGE_KEY_HISTORY, {});

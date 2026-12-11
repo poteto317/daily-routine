@@ -1,8 +1,7 @@
 import { type WeeklyLogHistory } from "@/types/routine";
 import { generateId, getStorageItem, setStorageItem } from "@/lib/storage/core";
 import { normalizeWeeklyLogHistory } from "./weeklyLogHistoryData";
-
-const STORAGE_KEY_WEEKLY_LOG = "weekly-log-history";
+import { STORAGE_KEY_WEEKLY_LOG } from "./storageKeys";
 
 /** 業務日誌の履歴を読む。壊れた値は捨てる。毎回新しいオブジェクトを返す */
 export const getWeeklyLogHistory = (): WeeklyLogHistory =>
