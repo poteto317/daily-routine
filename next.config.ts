@@ -3,6 +3,7 @@ import { InjectManifest } from "workbox-webpack-plugin";
 import path from "path";
 import TerserPlugin from "terser-webpack-plugin";
 import packageJson from "./package.json";
+import { SECURITY_HEADERS } from "./src/lib/securityHeaders";
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
@@ -12,6 +13,14 @@ const nextConfig: NextConfig = {
   typescript: {
     // ビルド時のTypeScriptエラーを警告に変更
     ignoreBuildErrors: false,
+  },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: SECURITY_HEADERS,
+      },
+    ];
   },
   webpack: (config, { isServer, dev }) => {
     // プロダクションビルドまたは明示的に有効化されている場合のみService Workerを生成
