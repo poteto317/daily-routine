@@ -30,7 +30,7 @@ describe("getLocationName", () => {
     await getLocationName(LAT, LON);
 
     expect(mockFetch).toHaveBeenCalledWith(
-      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${LAT}&lon=${LON}&accept-language=ja`,
+      "https://nominatim.openstreetmap.org/reverse?format=json&lat=35.68&lon=139.65&accept-language=ja",
       { headers: { "User-Agent": "DailyRoutineApp/1.0" } },
     );
   });

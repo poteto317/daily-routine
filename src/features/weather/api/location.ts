@@ -1,4 +1,5 @@
 import { WEATHER_CONSOLE_MESSAGES } from "../texts";
+import { buildNominatimReverseUrl } from "./nominatimUrl";
 
 const getFallbackLocation = (latitude: number, longitude: number) =>
   `${latitude.toFixed(2)}, ${longitude.toFixed(2)}`;
@@ -8,8 +9,7 @@ export const getLocationName = async (
   longitude: number,
 ): Promise<string> => {
   try {
-    const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&accept-language=ja`;
-    const response = await fetch(url, {
+    const response = await fetch(buildNominatimReverseUrl(latitude, longitude), {
       headers: {
         "User-Agent": "DailyRoutineApp/1.0",
       },

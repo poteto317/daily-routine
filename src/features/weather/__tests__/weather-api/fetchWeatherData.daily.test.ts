@@ -57,13 +57,7 @@ describe("fetchWeatherData daily", () => {
 
     expect(result.forecasts).toHaveLength(7);
     expect(mockFetch).toHaveBeenCalledWith(
-      expect.stringContaining("latitude=35.6762"),
-    );
-    expect(mockFetch).toHaveBeenCalledWith(
-      expect.stringContaining("longitude=139.6503"),
-    );
-    expect(mockFetch).toHaveBeenCalledWith(
-      expect.stringContaining("timezone=auto"),
+      "https://api.open-meteo.com/v1/forecast?latitude=35.68&longitude=139.65&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&forecast_days=7&timezone=auto",
     );
   });
 
