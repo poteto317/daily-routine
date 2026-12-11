@@ -19,8 +19,7 @@ describe("next.config のセキュリティヘッダー配線（R5b / L-060）",
     jest.resetModules();
     jest.doMock("workbox-webpack-plugin", () => ({ InjectManifest: class {} }));
     jest.doMock("terser-webpack-plugin", () => class {});
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const mod = require("../../../next.config") as {
+    const mod = (await import("../../../next.config")) as {
       default: {
         headers?: () => Promise<
           { source: string; headers: { key: string; value: string }[] }[]
