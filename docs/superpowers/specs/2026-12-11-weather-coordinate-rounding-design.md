@@ -10,7 +10,7 @@ Open-Meteo の forecast URL に、端末／保存地点の緯度経度を桁を�
 ## 決めたこと（推奨案を採用）
 
 1. **丸め桁**: 小数点以下 **2 桁**（約 1 km オーダー）。`Number(value.toFixed(2))`。
-2. **適用箇所**: 第三者へ送る直前だけ。`buildForecastUrl` と `getLocationName`（Nominatim URL）の両方。共通関数（例: `roundCoordinate`）に閉じる。
+2. **適用箇所**: 第三者へ送る直前だけ。`buildForecastUrl` と `buildNominatimReverseUrl`（`getLocationName` から呼ぶ）。共通関数 `roundCoordinate` に閉じる。
 3. **localStorage**: `weather_preferred_location` の保存桁はこのカードでは変えない。天気キャッシュキーは定数 `weather_cache` で、照合は `LOCATION_DIFF_THRESHOLD`（0.5 度）。送信丸めとは別。
 4. **やらないこと**: Nominatim の頻度削減・キャッシュ（#83）、プライバシーポリシーへの送信先明記（#84）。
 
