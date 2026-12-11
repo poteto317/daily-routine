@@ -10,7 +10,11 @@ export const createFirestoreHandlerDeps = (
   db: Firestore,
   writeDeps: WriteDeps,
 ): HandlerDeps => ({
-  resolveUid: (key) => resolveUidByApiKey(db, key),
+  resolveUid: (key) =>
+    resolveUidByApiKey(db, key, {
+      nowMs: writeDeps.now(),
+      serverTimestamp: writeDeps.serverTimestamp,
+    }),
   readData: async (uid) => {
     const snapshot = await db.collection(USERS_COLLECTION).doc(uid).get();
     return snapshot.exists ? (snapshot.data() as SyncDocData) : null;

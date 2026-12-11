@@ -8,6 +8,7 @@ type FakeRef = {
   id: string;
   collection: (name: string) => FakeCollection;
   get: () => Promise<{ exists: boolean; data: () => Data | undefined }>;
+  update: (data: Data) => Promise<void>;
 };
 type FakeCollection = {
   path: string;
@@ -47,6 +48,13 @@ export const createFakeFirestore = (initial: Record<string, Data>) => {
     get: async () => {
       const data = store.get(path);
       return { exists: data !== undefined, data: () => data };
+    },
+    update: async (data: Data) => {
+      const existing = store.get(path);
+      if (!existing) {
+        throw new Error(`NOT_FOUND: No document to update: ${path}`);
+      }
+      store.set(path, { ...existing, ...data });
     },
   });
 
