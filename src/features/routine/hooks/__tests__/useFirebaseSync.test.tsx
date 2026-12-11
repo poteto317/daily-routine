@@ -1,11 +1,9 @@
 import React from "react";
 import { render, waitFor } from "@testing-library/react";
 import { useFirebaseSync } from "../useFirebaseSync";
-import * as firebaseLib from "@/lib/firebase";
 import * as syncFeature from "@/features/sync";
 
 jest.mock("@/lib/firebase", () => ({
-  getOrCreateUser: jest.fn(),
   isFirebaseConfigured: true,
 }));
 
@@ -13,9 +11,6 @@ jest.mock("@/features/sync", () => ({
   watchRemoteChanges: jest.fn(),
 }));
 
-const mockGetOrCreateUser = firebaseLib.getOrCreateUser as jest.MockedFunction<
-  typeof firebaseLib.getOrCreateUser
->;
 const mockWatchRemoteChanges =
   syncFeature.watchRemoteChanges as jest.MockedFunction<
     typeof syncFeature.watchRemoteChanges
@@ -29,17 +24,15 @@ const TestComponent = () => {
 describe("useFirebaseSync", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockGetOrCreateUser.mockResolvedValue({ uid: "u1" } as never);
   });
 
-  it("初回マウント時に認証確保とリモート監視を開始する", async () => {
+  it("初回マウント時にリモート監視を開始する（認証は購読側）", async () => {
     const unsubscribe = jest.fn();
     mockWatchRemoteChanges.mockReturnValue(unsubscribe);
 
     render(<TestComponent />);
 
     await waitFor(() => {
-      expect(mockGetOrCreateUser).toHaveBeenCalledTimes(1);
       expect(mockWatchRemoteChanges).toHaveBeenCalledTimes(1);
     });
   });
