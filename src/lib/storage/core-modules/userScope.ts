@@ -36,6 +36,19 @@ export const wasLegacyRoutineStorageCopied = (uid: string): boolean => {
   return true;
 };
 
+const bumpLocalDataUpdatedAt = (uid: string): void => {
+  const timestamp = Date.now();
+  localStorage.setItem(
+    getUserScopedKey(LOCAL_DATA_UPDATED_AT_KEY, uid),
+    String(timestamp),
+  );
+  window.dispatchEvent(
+    new CustomEvent(LOCAL_DATA_UPDATED_AT_EVENT, {
+      detail: { timestamp },
+    }),
+  );
+};
+
 export const migrateToUserStorage = (uid: string): void => {
   if (typeof window === "undefined") return;
 
@@ -61,21 +74,20 @@ export const migrateToUserStorage = (uid: string): void => {
       }
     }
 
-    localStorage.setItem(migrationKey, "true");
-
+    const alreadyMigrated = localStorage.getItem(migrationKey) !== null;
     if (copied) {
-      // localDataUpdatedAt を import すると循環するため、時計だけここで進める
-      const timestamp = Date.now();
-      localStorage.setItem(
-        getUserScopedKey(LOCAL_DATA_UPDATED_AT_KEY, uid),
-        String(timestamp),
+      bumpLocalDataUpdatedAt(uid);
+    } else if (!alreadyMigrated) {
+      // 前回: 複写後に時計だけ失敗した可能性がある。スコープに値があれば時計だけ再試行
+      const hasScoped = USER_DATA_KEYS.some(
+        (key) => localStorage.getItem(`user:${uid}:${key}`) !== null,
       );
-      window.dispatchEvent(
-        new CustomEvent(LOCAL_DATA_UPDATED_AT_EVENT, {
-          detail: { timestamp },
-        }),
-      );
+      if (hasScoped) {
+        bumpLocalDataUpdatedAt(uid);
+      }
     }
+
+    localStorage.setItem(migrationKey, "true");
   } catch {
     // 認証完了を止めない（容量不足などで setItem が失敗してもログインは続行）
   }

@@ -199,25 +199,41 @@ describe("storage/core user storage", () => {
     expect(localStorage.getItem("user:uid-1:meal-history")).toBeNull();
   });
 
-  it("migrateToUserStorageは複写したら local-data-updated-at を進め、未スコープ時計は書かない", () => {
+  it("migrateToUserStorageは複写したらスコープ時計を進めイベントを出し、未スコープ時計は書かない", () => {
     localStorage.setItem("todo-lists", JSON.stringify([{ id: "1" }]));
-    setCurrentUserId("uid-1");
+    localStorage.setItem("local-data-updated-at", "1");
+    const listener = jest.fn();
+    window.addEventListener("local-data-updated-at-changed", listener);
 
     migrateToUserStorage("uid-1");
 
-    expect(localStorage.getItem("local-data-updated-at")).toBeNull();
-    expect(
+    const scopedAt = Number(
       localStorage.getItem("user:uid-1:local-data-updated-at"),
-    ).not.toBeNull();
+    );
+    expect(localStorage.getItem("local-data-updated-at")).toBe("1");
+    expect(scopedAt).toBeGreaterThan(1);
+    expect(listener).toHaveBeenCalled();
+    window.removeEventListener("local-data-updated-at-changed", listener);
   });
 
   it("migrateToUserStorageは複写が無いとき local-data-updated-at を書かない", () => {
-    setCurrentUserId("uid-1");
     localStorage.setItem("user:uid-1:_migrated", "true");
 
     migrateToUserStorage("uid-1");
 
     expect(localStorage.getItem("user:uid-1:local-data-updated-at")).toBeNull();
+  });
+
+  it("migrateToUserStorageは setItem が失敗しても例外を投げない", () => {
+    localStorage.setItem("todo-lists", JSON.stringify([{ id: "1" }]));
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = jest.fn(() => {
+      throw new Error("quota");
+    });
+
+    expect(() => migrateToUserStorage("uid-1")).not.toThrow();
+
+    Storage.prototype.setItem = original;
   });
 
   it("migrateToUserStorageは複写後も未スコープを残し legacy 等値判定を維持する", () => {
