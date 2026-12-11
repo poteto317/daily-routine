@@ -4,7 +4,7 @@
 
 **Goal:** Open-Meteo / Nominatim へ送る緯度経度を小数点以下 2 桁に丸める（#54）。
 
-**Architecture:** `roundCoordinate(n) => Number(n.toFixed(2))` を共通化し、`buildForecastUrl` と `getLocationName` の URL 組み立て直前だけに適用。期待 URL は全文リテラル（L-187）。
+**Architecture:** `roundCoordinate(n) => Number(n.toFixed(2))` を共通化し、`buildForecastUrl` と `buildNominatimReverseUrl` の URL 組み立て直前だけに適用（`getLocationName` は URL 関数を呼ぶだけ）。期待 URL は全文リテラル（L-187）。
 
 **Tech Stack:** TypeScript、Jest、既存 weather api テスト。
 
@@ -20,7 +20,8 @@
 |---|---|
 | `src/features/weather/api/roundCoordinate.ts`（新規） | `roundCoordinate` |
 | `src/features/weather/api/request.ts` | forecast URL で丸め |
-| `src/features/weather/api/location.ts` | Nominatim URL で丸め |
+| `src/features/weather/api/nominatimUrl.ts` | `buildNominatimReverseUrl`（丸め込み） |
+| `src/features/weather/api/location.ts` | `buildNominatimReverseUrl` を呼ぶ |
 | `src/features/weather/__tests__/weather-api/roundCoordinate.test.ts`（新規） | R3 |
 | `src/features/weather/__tests__/weather-api/fetchWeatherData.daily.test.ts` | R1。対象 `it("東京座標で正しいエンドポイントを呼び出し最大7日分に制限する")`（引数なし・デフォルト座標） |
 | `src/features/weather/__tests__/weather-api/getLocationName.test.ts` | R2。対象 `it("座標と日本語指定を含む URL を User-Agent 付きで呼び出す")` |
@@ -39,7 +40,7 @@
 
 ### Task 2: 配線
 
-- [x] `buildForecastUrl` / `getLocationName` で `roundCoordinate` を呼ぶ
+- [x] `buildForecastUrl` / `buildNominatimReverseUrl` で `roundCoordinate` を呼ぶ
 - [x] green
 - [x] R4（一時破壊→red→戻して green。期待リテラルは書き換えない）:
   - 共有関数の丸め削除 → 両 URL 全文 red
