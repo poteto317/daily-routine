@@ -36,7 +36,6 @@ jobs:
     name: Lint / Typecheck / Test / Build (Node ${{ matrix.node-version }})
     permissions:
       contents: read
-      actions: write
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -167,7 +166,6 @@ jobs:
     name: E2E Tests (Playwright)
     permissions:
       contents: read
-      actions: write
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
