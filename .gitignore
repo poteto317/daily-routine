@@ -90,3 +90,4 @@ next-env.d.ts
 **/public/worker-*.js.map
 
 .vercel
+public/swe-worker-*.js
