@@ -1,15 +1,15 @@
 import { LOCAL_DATA_UPDATED_AT_EVENT } from "@/lib/storage/core";
 import {
   mockGetSyncStatus,
-  mockRefreshSyncStatusFromStoredRemote,
   mockResetStaleSyncingState,
+  mockScheduleRefreshSyncStatusFromStoredRemote,
+  mockCancelScheduledRefreshSyncStatusFromStoredRemote,
   setupHeaderHooksMocks,
 } from "./header-hooks.test-setup";
 import {
   initializeHeaderSyncState,
   getInitialHeaderSyncStatus,
   registerHeaderSyncListeners,
-  recalculateHeaderSyncStatus,
 } from "@/hooks/headerSyncState";
 
 describe("headerSyncState", () => {
@@ -56,7 +56,6 @@ describe("headerSyncState", () => {
     const setSyncStatus = jest.fn();
     const dispose = registerHeaderSyncListeners({
       setSyncStatus,
-      recalculateSyncStatus: jest.fn(),
     });
 
     const nextStatus = {
@@ -77,22 +76,26 @@ describe("headerSyncState", () => {
     dispose();
   });
 
-  it("ローカル更新イベントで再計算する", () => {
-    const recalculateSyncStatus = jest.fn();
+  it("ローカル更新イベントで scheduleRefresh を呼ぶ", () => {
     const dispose = registerHeaderSyncListeners({
       setSyncStatus: jest.fn(),
-      recalculateSyncStatus,
     });
 
     window.dispatchEvent(new CustomEvent(LOCAL_DATA_UPDATED_AT_EVENT));
 
-    expect(recalculateSyncStatus).toHaveBeenCalledTimes(1);
+    expect(
+      mockScheduleRefreshSyncStatusFromStoredRemote,
+    ).toHaveBeenCalledTimes(1);
     dispose();
   });
 
-  it("recalculateHeaderSyncStatusは保存済みremote基準の再比較を行う", () => {
-    recalculateHeaderSyncStatus();
-
-    expect(mockRefreshSyncStatusFromStoredRemote).toHaveBeenCalledTimes(1);
+  it("dispose では cancel しない（R4）", () => {
+    const dispose = registerHeaderSyncListeners({
+      setSyncStatus: jest.fn(),
+    });
+    dispose();
+    expect(
+      mockCancelScheduledRefreshSyncStatusFromStoredRemote,
+    ).not.toHaveBeenCalled();
   });
 });
