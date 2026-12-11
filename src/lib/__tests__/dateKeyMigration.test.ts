@@ -126,6 +126,28 @@ describe("migrateDateKeys", () => {
     });
   });
 
+  it("localData の import だけで体重と食事の移行が登録される", async () => {
+    await jest.isolateModulesAsync(async () => {
+      const weightModule = await import(
+        "@/features/weight-tracker/migrateWeightDateKeys"
+      );
+      const mealModule = await import("@/features/meal/migrateMealDateKeys");
+      (weightModule.migrateWeightDateKeys as jest.Mock).mockImplementation(
+        () => 0,
+      );
+      (mealModule.migrateMealDateKeys as jest.Mock).mockImplementation(
+        () => 0,
+      );
+
+      await import("@/features/sync/sync/localData");
+      const migration = await import("@/lib/dateKeyMigration");
+
+      expect(migration.migrateDateKeys()).toBe(true);
+      expect(weightModule.migrateWeightDateKeys).toHaveBeenCalledTimes(1);
+      expect(mealModule.migrateMealDateKeys).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it("移行が例外を投げてもログイン処理を止めない", () => {
     // runDateKeyMigrationOnce はログイン直後の準備処理から同期的に
     // 呼ばれる。例外が抜けるとログインそのものが失敗する。
