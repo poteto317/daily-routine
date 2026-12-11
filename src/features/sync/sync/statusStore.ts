@@ -43,14 +43,20 @@ const setSyncStatusToStorage = (status: Partial<SyncStatus>): SyncStatus => {
   return updated;
 };
 
+const SYNC_STATUS_COMPARE_KEYS = {
+  isSyncing: true,
+  lastSyncTime: true,
+  localLastModified: true,
+  remoteLastModified: true,
+  hasRemoteChanges: true,
+  hasLocalChanges: true,
+  error: true,
+} as const satisfies Record<keyof SyncStatus, true>;
+
 const isSameSyncStatus = (a: SyncStatus, b: SyncStatus): boolean =>
-  a.isSyncing === b.isSyncing &&
-  a.lastSyncTime === b.lastSyncTime &&
-  a.localLastModified === b.localLastModified &&
-  a.remoteLastModified === b.remoteLastModified &&
-  a.hasRemoteChanges === b.hasRemoteChanges &&
-  a.hasLocalChanges === b.hasLocalChanges &&
-  a.error === b.error;
+  (Object.keys(SYNC_STATUS_COMPARE_KEYS) as (keyof SyncStatus)[]).every(
+    (key) => a[key] === b[key],
+  );
 
 export const setSyncStatus = (status: Partial<SyncStatus>): void => {
   const current = getSyncStatus();

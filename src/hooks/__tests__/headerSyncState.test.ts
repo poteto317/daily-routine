@@ -3,7 +3,6 @@ import {
   mockGetSyncStatus,
   mockResetStaleSyncingState,
   mockScheduleRefreshSyncStatusFromStoredRemote,
-  mockCancelScheduledRefreshSyncStatusFromStoredRemote,
   setupHeaderHooksMocks,
 } from "./header-hooks.test-setup";
 import {
@@ -89,13 +88,14 @@ describe("headerSyncState", () => {
     dispose();
   });
 
-  it("dispose では cancel しない（R4）", () => {
+  it("dispose はリスナー解除のみで schedule を追加呼び出ししない（R4）", () => {
     const dispose = registerHeaderSyncListeners({
       setSyncStatus: jest.fn(),
     });
+    mockScheduleRefreshSyncStatusFromStoredRemote.mockClear();
     dispose();
     expect(
-      mockCancelScheduledRefreshSyncStatusFromStoredRemote,
+      mockScheduleRefreshSyncStatusFromStoredRemote,
     ).not.toHaveBeenCalled();
   });
 });

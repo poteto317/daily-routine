@@ -40,7 +40,7 @@ export const scheduleRefreshSyncStatusFromStoredRemote = (): void => {
   if (typeof window === "undefined") return;
 
   const userId = getCurrentUserId();
-  if (maxWaitTimerId !== null && scheduledUserId !== userId) {
+  if (scheduledUserId !== undefined && scheduledUserId !== userId) {
     clearTimers();
     scheduledUserId = undefined;
   }
