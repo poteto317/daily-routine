@@ -8,10 +8,12 @@ const categories = [
 const createProps = (overrides: Record<string, unknown> = {}) => ({
   categories,
   expenses: [],
-  editingExpenseId: null as string | null,
-  editingExpenseDate: "",
-  editingExpenseAmount: "",
-  editingExpenseCategoryId: "",
+  editingExpense: {
+    id: null as string | null,
+    amount: "",
+    date: "",
+    categoryId: "",
+  },
   onStartEdit: jest.fn(),
   onCancelEdit: jest.fn(),
   onSaveEdit: jest.fn(),
@@ -164,10 +166,12 @@ describe("BudgetExpenseList", () => {
     render(
       <BudgetExpenseList
         {...createProps({
-          editingExpenseId: "e1",
-          editingExpenseDate: "2026-05-22",
-          editingExpenseAmount: "850",
-          editingExpenseCategoryId: "cat-lunch",
+          editingExpense: {
+            id: "e1",
+            amount: "4242",
+            date: "2026-05-11",
+            categoryId: "cat-lunch",
+          },
           expenses: [
             {
               id: "e1",
@@ -182,8 +186,8 @@ describe("BudgetExpenseList", () => {
     );
 
     expect(screen.getByLabelText("日付（月）")).toHaveValue("2026-05");
-    expect(screen.getByLabelText("日付（日）")).toHaveValue("2026-05-22");
-    expect(screen.getByLabelText(/金額/)).toHaveValue(850);
+    expect(screen.getByLabelText("日付（日）")).toHaveValue("2026-05-11");
+    expect(screen.getByLabelText(/金額/)).toHaveValue(4242);
     expect(screen.getByLabelText(/カテゴリ/)).toHaveValue("cat-lunch");
     expect(screen.getByRole("button", { name: "保存" })).toBeInTheDocument();
     expect(
@@ -201,10 +205,12 @@ describe("BudgetExpenseList", () => {
     render(
       <BudgetExpenseList
         {...createProps({
-          editingExpenseId: "e1",
-          editingExpenseDate: "2026-05-22",
-          editingExpenseAmount: "850",
-          editingExpenseCategoryId: "",
+          editingExpense: {
+            id: "e1",
+            amount: "850",
+            date: "2026-05-22",
+            categoryId: "",
+          },
           expenses: [
             {
               id: "e1",
@@ -238,10 +244,12 @@ describe("BudgetExpenseList", () => {
     render(
       <BudgetExpenseList
         {...createProps({
-          editingExpenseId: "e1",
-          editingExpenseDate: "2026-05-22",
-          editingExpenseAmount: "850",
-          editingExpenseCategoryId: "",
+          editingExpense: {
+            id: "e1",
+            amount: "850",
+            date: "2026-05-22",
+            categoryId: "",
+          },
           onEditDateChange,
           onEditAmountChange,
           onEditCategoryIdChange,
@@ -277,10 +285,12 @@ describe("BudgetExpenseList", () => {
     render(
       <BudgetExpenseList
         {...createProps({
-          editingExpenseId: "e1",
-          editingExpenseDate: "2026-05-22",
-          editingExpenseAmount: "850",
-          editingExpenseCategoryId: "",
+          editingExpense: {
+            id: "e1",
+            amount: "850",
+            date: "2026-05-22",
+            categoryId: "",
+          },
           onEditDateChange,
           expenses: [
             {
@@ -307,10 +317,12 @@ describe("BudgetExpenseList", () => {
     render(
       <BudgetExpenseList
         {...createProps({
-          editingExpenseId: "e1",
-          editingExpenseDate: "2026-05-22",
-          editingExpenseAmount: "850",
-          editingExpenseCategoryId: "",
+          editingExpense: {
+            id: "e1",
+            amount: "850",
+            date: "2026-05-22",
+            categoryId: "",
+          },
           onSaveEdit,
           onCancelEdit,
           expenses: [

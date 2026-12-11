@@ -1,3 +1,4 @@
+import type { ExpenseFormDraft } from "./expenseFormModels";
 import { createOpenedExpenseFormState } from "./budgetViewStateActions";
 import { closeExpenseInputForm } from "./stateActions";
 
@@ -5,8 +6,7 @@ type SetValue<T> = (value: T) => void;
 
 export const createExpenseFormCloseHandler = (params: {
   setShowExpenseForm: SetValue<boolean>;
-  setExpenseAmount: SetValue<string>;
-  setExpenseCategoryId: SetValue<string>;
+  patchExpenseDraft: (patch: Partial<ExpenseFormDraft>) => void;
 }) => {
   return () => {
     closeExpenseInputForm(params);

@@ -11,10 +11,12 @@ const meta = {
   },
   args: {
     categories: [],
-    editingExpenseId: null,
-    editingExpenseDate: "",
-    editingExpenseAmount: "",
-    editingExpenseCategoryId: "",
+    editingExpense: {
+      id: null,
+      amount: "",
+      date: "",
+      categoryId: "",
+    },
     onStartEdit: fn(),
     onCancelEdit: fn(),
     onSaveEdit: fn(),
@@ -85,10 +87,12 @@ export const EditingExpense: Story = {
   args: {
     categories,
     expenses,
-    editingExpenseId: "e-1",
-    editingExpenseDate: "2026-05-22",
-    editingExpenseAmount: "850",
-    editingExpenseCategoryId: "cat-lunch",
+    editingExpense: {
+      id: "e-1",
+      amount: "850",
+      date: "2026-05-22",
+      categoryId: "cat-lunch",
+    },
   },
 };
 

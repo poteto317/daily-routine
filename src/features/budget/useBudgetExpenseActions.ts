@@ -1,4 +1,5 @@
 import type { Expense } from "@/types/routine";
+import type { EditingExpense, ExpenseFormDraft } from "./expenseFormModels";
 import { createBudgetExpenseActionsResult } from "./budgetExpenseActionsResult";
 import {
   createExpenseAddHandler,
@@ -9,13 +10,9 @@ import {
 type UseBudgetExpenseActionsParams = {
   currentMonth: string;
   currentDate: Date;
-  expenseAmount: string;
+  expenseDraft: ExpenseFormDraft;
   expenseDate: string;
-  expenseCategoryId: string;
-  editingExpenseId: string | null;
-  editingExpenseAmount: string;
-  editingExpenseDate: string;
-  editingExpenseCategoryId: string;
+  editingExpense: EditingExpense;
   setExpenses: (value: Expense[]) => void;
   closeExpenseForm: () => void;
   closeExpenseEdit: () => void;
@@ -24,21 +21,16 @@ type UseBudgetExpenseActionsParams = {
 export const useBudgetExpenseActions = ({
   currentMonth,
   currentDate,
-  expenseAmount,
+  expenseDraft,
   expenseDate,
-  expenseCategoryId,
-  editingExpenseId,
-  editingExpenseAmount,
-  editingExpenseDate,
-  editingExpenseCategoryId,
+  editingExpense,
   setExpenses,
   closeExpenseForm,
   closeExpenseEdit,
 }: UseBudgetExpenseActionsParams) => {
   const handleAddExpense = createExpenseAddHandler({
-    expenseAmount,
+    expenseDraft,
     expenseDate,
-    expenseCategoryId,
     currentDate,
     setExpenses,
     closeExpenseForm,
@@ -46,10 +38,7 @@ export const useBudgetExpenseActions = ({
 
   const handleUpdateExpense = createExpenseUpdateHandler({
     currentMonth,
-    editingExpenseId,
-    editingExpenseAmount,
-    editingExpenseDate,
-    editingExpenseCategoryId,
+    editingExpense,
     currentDate,
     setExpenses,
     closeExpenseEdit,

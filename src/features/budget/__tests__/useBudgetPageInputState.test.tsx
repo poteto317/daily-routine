@@ -1,49 +1,48 @@
 import { act, renderHook } from "@testing-library/react";
-import { createBudgetPageInputStateResult } from "../budgetPageInputStateResult";
 import { useBudgetPageInputState } from "../useBudgetPageInputState";
 
-jest.mock("../budgetPageInputStateResult", () => ({
-  createBudgetPageInputStateResult: jest.fn(),
-}));
-
 describe("useBudgetPageInputState", () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
-    (createBudgetPageInputStateResult as jest.Mock).mockImplementation(
-      (args) => args,
-    );
-  });
-
-  it("支出入力 state を管理する", () => {
+  it("追加 draft の amount と categoryId だけを持ち、片方の更新でもう片方を消さない", () => {
     const { result } = renderHook(() =>
       useBudgetPageInputState({
-        initialExpenseAmount: "1200",
-        initialExpenseCategoryId: "category-lunch",
+        initialDraft: { amount: "1200", categoryId: "category-lunch" },
       }),
     );
 
-    expect(createBudgetPageInputStateResult).toHaveBeenCalledWith({
-      expenseAmount: "1200",
-      expenseCategoryId: "category-lunch",
-      setExpenseAmount: expect.any(Function),
-      setExpenseCategoryId: expect.any(Function),
+    expect(result.current.expenseDraft).toEqual({
+      amount: "1200",
+      categoryId: "category-lunch",
     });
-
-    expect(result.current.expenseAmount).toBe("1200");
-    expect(result.current.expenseCategoryId).toBe("category-lunch");
+    expect(result.current.expenseDraft).not.toHaveProperty("date");
 
     act(() => {
-      result.current.setExpenseAmount("2500");
-      result.current.setExpenseCategoryId("category-books");
+      result.current.patchExpenseDraft({ amount: "2500" });
     });
 
-    expect(result.current.expenseAmount).toBe("2500");
-    expect(result.current.expenseCategoryId).toBe("category-books");
-    expect(createBudgetPageInputStateResult).toHaveBeenLastCalledWith({
-      expenseAmount: "2500",
-      expenseCategoryId: "category-books",
-      setExpenseAmount: expect.any(Function),
-      setExpenseCategoryId: expect.any(Function),
+    expect(result.current.expenseDraft).toEqual({
+      amount: "2500",
+      categoryId: "category-lunch",
+    });
+
+    act(() => {
+      result.current.patchExpenseDraft({ categoryId: "category-books" });
+    });
+
+    expect(result.current.expenseDraft).toEqual({
+      amount: "2500",
+      categoryId: "category-books",
+    });
+
+    act(() => {
+      result.current.patchExpenseDraft({
+        amount: "3000",
+        categoryId: undefined,
+      });
+    });
+
+    expect(result.current.expenseDraft).toEqual({
+      amount: "3000",
+      categoryId: "category-books",
     });
   });
 });

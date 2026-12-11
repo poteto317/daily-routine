@@ -1,24 +1,25 @@
-import { useState } from "react";
-import { createBudgetPageInputStateResult } from "./budgetPageInputStateResult";
+import { useCallback, useState } from "react";
+import {
+  type ExpenseFormDraft,
+  patchExpenseFormDraft,
+} from "./expenseFormModels";
 
 type UseBudgetPageInputStateParams = {
-  initialExpenseAmount: string;
-  initialExpenseCategoryId: string;
+  initialDraft: ExpenseFormDraft;
 };
 
 export const useBudgetPageInputState = ({
-  initialExpenseAmount,
-  initialExpenseCategoryId,
+  initialDraft,
 }: UseBudgetPageInputStateParams) => {
-  const [expenseAmount, setExpenseAmount] = useState(initialExpenseAmount);
-  const [expenseCategoryId, setExpenseCategoryId] = useState(
-    initialExpenseCategoryId,
-  );
+  const [expenseDraft, setExpenseDraft] =
+    useState<ExpenseFormDraft>(initialDraft);
 
-  return createBudgetPageInputStateResult({
-    expenseAmount,
-    expenseCategoryId,
-    setExpenseAmount,
-    setExpenseCategoryId,
-  });
+  const patchExpenseDraft = useCallback((patch: Partial<ExpenseFormDraft>) => {
+    setExpenseDraft((prev) => patchExpenseFormDraft(prev, patch));
+  }, []);
+
+  return {
+    expenseDraft,
+    patchExpenseDraft,
+  };
 };

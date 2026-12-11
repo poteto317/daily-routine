@@ -21,8 +21,7 @@ describe("useBudgetPageFormActions", () => {
     const openExpenseForm = jest.fn();
     const params = {
       setShowExpenseForm: jest.fn(),
-      setExpenseAmount: jest.fn(),
-      setExpenseCategoryId: jest.fn(),
+      patchExpenseDraft: jest.fn(),
     };
 
     (createExpenseFormCloseHandler as jest.Mock).mockReturnValue(
@@ -36,8 +35,7 @@ describe("useBudgetPageFormActions", () => {
 
     expect(createExpenseFormCloseHandler).toHaveBeenCalledWith({
       setShowExpenseForm: params.setShowExpenseForm,
-      setExpenseAmount: params.setExpenseAmount,
-      setExpenseCategoryId: params.setExpenseCategoryId,
+      patchExpenseDraft: params.patchExpenseDraft,
     });
     expect(createExpenseFormOpenHandler).toHaveBeenCalledWith({
       setShowExpenseForm: params.setShowExpenseForm,

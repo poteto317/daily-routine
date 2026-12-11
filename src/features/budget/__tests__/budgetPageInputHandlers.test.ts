@@ -1,21 +1,15 @@
 import { createBudgetPageInputHandlers } from "../budgetPageInputHandlers";
 
 describe("budgetPageInputHandlers", () => {
-  it("各入力 handler を対応する setter に委譲する", () => {
-    const setExpenseAmount = jest.fn();
+  it("追加は draft の1キーだけ、編集は editing の1キーだけを patch する", () => {
+    const patchExpenseDraft = jest.fn();
     const setExpenseDate = jest.fn();
-    const setExpenseCategoryId = jest.fn();
-    const setEditingExpenseAmount = jest.fn();
-    const setEditingExpenseDate = jest.fn();
-    const setEditingExpenseCategoryId = jest.fn();
+    const patchEditingExpense = jest.fn();
 
     const handlers = createBudgetPageInputHandlers({
-      setExpenseAmount,
+      patchExpenseDraft,
       setExpenseDate,
-      setExpenseCategoryId,
-      setEditingExpenseAmount,
-      setEditingExpenseDate,
-      setEditingExpenseCategoryId,
+      patchEditingExpense,
     });
 
     handlers.handleExpenseAmountChange("1200");
@@ -25,11 +19,17 @@ describe("budgetPageInputHandlers", () => {
     handlers.handleEditExpenseDateChange("2026-03-10");
     handlers.handleEditExpenseCategoryIdChange("category-food");
 
-    expect(setExpenseAmount).toHaveBeenCalledWith("1200");
+    expect(patchExpenseDraft).toHaveBeenNthCalledWith(1, { amount: "1200" });
+    expect(patchExpenseDraft).toHaveBeenNthCalledWith(2, {
+      categoryId: "category-transport",
+    });
     expect(setExpenseDate).toHaveBeenCalledWith("2026-03-08");
-    expect(setExpenseCategoryId).toHaveBeenCalledWith("category-transport");
-    expect(setEditingExpenseAmount).toHaveBeenCalledWith("3000");
-    expect(setEditingExpenseDate).toHaveBeenCalledWith("2026-03-10");
-    expect(setEditingExpenseCategoryId).toHaveBeenCalledWith("category-food");
+    expect(patchEditingExpense).toHaveBeenNthCalledWith(1, { amount: "3000" });
+    expect(patchEditingExpense).toHaveBeenNthCalledWith(2, {
+      date: "2026-03-10",
+    });
+    expect(patchEditingExpense).toHaveBeenNthCalledWith(3, {
+      categoryId: "category-food",
+    });
   });
 });

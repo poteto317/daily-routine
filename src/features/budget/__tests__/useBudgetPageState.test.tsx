@@ -98,19 +98,19 @@ describe("useBudgetPageState", () => {
       useBudgetPageState({ navigate: mockNavigate }),
     );
 
-    expect(result.current.expenses).toHaveLength(1);
-    expect(result.current.expenseDate).toBe("2026-03-07");
+    expect(result.current.view.expenses).toHaveLength(1);
+    expect(result.current.view.expenseDate).toBe("2026-03-07");
 
     act(() => {
-      result.current.openExpenseForm();
-      result.current.handleExpenseAmountChange("1200");
-      result.current.handleExpenseCategoryIdChange("category-lunch");
-      result.current.closeExpenseForm();
+      result.current.actions.openExpenseForm();
+      result.current.actions.handleExpenseAmountChange("1200");
+      result.current.actions.handleExpenseCategoryIdChange("category-lunch");
+      result.current.actions.closeExpenseForm();
     });
 
-    expect(result.current.showExpenseForm).toBe(false);
-    expect(result.current.expenseAmount).toBe("");
-    expect(result.current.expenseCategoryId).toBe("");
+    expect(result.current.view.showExpenseForm).toBe(false);
+    expect(result.current.view.expenseDraft.amount).toBe("");
+    expect(result.current.view.expenseDraft.categoryId).toBe("");
   });
 
   it("有効な支出を追加してフォームをリセットする", () => {
@@ -119,14 +119,14 @@ describe("useBudgetPageState", () => {
     );
 
     act(() => {
-      result.current.openExpenseForm();
-      result.current.handleExpenseAmountChange("2500");
-      result.current.handleExpenseCategoryIdChange("category-books");
-      result.current.handleExpenseDateChange("2026-03-05");
+      result.current.actions.openExpenseForm();
+      result.current.actions.handleExpenseAmountChange("2500");
+      result.current.actions.handleExpenseCategoryIdChange("category-books");
+      result.current.actions.handleExpenseDateChange("2026-03-05");
     });
 
     act(() => {
-      result.current.handleAddExpense();
+      result.current.actions.handleAddExpense();
     });
 
     expect(mockAddExpense).toHaveBeenCalledWith(
@@ -134,12 +134,13 @@ describe("useBudgetPageState", () => {
       2500,
       "category-books",
     );
-    expect(result.current.expenses).toEqual([
+    expect(result.current.view.expenses).toEqual([
       expect.objectContaining({ id: "e-mar", amount: 1000 }),
     ]);
-    expect(result.current.expenseAmount).toBe("");
-    expect(result.current.expenseCategoryId).toBe("");
-    expect(result.current.showExpenseForm).toBe(false);
+    expect(result.current.view.expenseDraft.amount).toBe("");
+    expect(result.current.view.expenseDraft.categoryId).toBe("");
+    expect(result.current.view.expenseDate).toBe("2026-03-05");
+    expect(result.current.view.showExpenseForm).toBe(false);
   });
 
   it("無効な支出では追加しない", () => {
@@ -148,8 +149,8 @@ describe("useBudgetPageState", () => {
     );
 
     act(() => {
-      result.current.handleExpenseAmountChange("");
-      result.current.handleAddExpense();
+      result.current.actions.handleExpenseAmountChange("");
+      result.current.actions.handleAddExpense();
     });
 
     expect(mockAddExpense).not.toHaveBeenCalled();
@@ -161,17 +162,17 @@ describe("useBudgetPageState", () => {
     );
 
     act(() => {
-      result.current.openExpenseForm();
-      result.current.handleExpenseAmountChange("0");
-      result.current.handleExpenseDateChange("2026-03-05");
+      result.current.actions.openExpenseForm();
+      result.current.actions.handleExpenseAmountChange("0");
+      result.current.actions.handleExpenseDateChange("2026-03-05");
     });
 
     act(() => {
-      result.current.handleAddExpense();
+      result.current.actions.handleAddExpense();
     });
 
     expect(mockAddExpense).toHaveBeenCalledWith("2026-03-05", 0, undefined);
-    expect(result.current.showExpenseForm).toBe(false);
+    expect(result.current.view.showExpenseForm).toBe(false);
   });
 
   it("今日の日付では、0 円の支出を追加せず、フォームを開いたままにする", () => {
@@ -180,17 +181,17 @@ describe("useBudgetPageState", () => {
     );
 
     act(() => {
-      result.current.openExpenseForm();
-      result.current.handleExpenseAmountChange("0");
-      result.current.handleExpenseDateChange("2026-03-07");
+      result.current.actions.openExpenseForm();
+      result.current.actions.handleExpenseAmountChange("0");
+      result.current.actions.handleExpenseDateChange("2026-03-07");
     });
 
     act(() => {
-      result.current.handleAddExpense();
+      result.current.actions.handleAddExpense();
     });
 
     expect(mockAddExpense).not.toHaveBeenCalled();
-    expect(result.current.showExpenseForm).toBe(true);
+    expect(result.current.view.showExpenseForm).toBe(true);
   });
 
   it("支出削除後に一覧を再取得する", () => {
@@ -199,11 +200,11 @@ describe("useBudgetPageState", () => {
     );
 
     act(() => {
-      result.current.handleDeleteExpense("e-mar");
+      result.current.actions.handleDeleteExpense("e-mar");
     });
 
     expect(mockDeleteExpense).toHaveBeenCalledWith("2026-03", "e-mar");
-    expect(result.current.expenses).toEqual([
+    expect(result.current.view.expenses).toEqual([
       expect.objectContaining({ id: "e-mar", amount: 1000 }),
     ]);
   });
@@ -214,27 +215,35 @@ describe("useBudgetPageState", () => {
     );
 
     act(() => {
-      result.current.goToNextMonth();
+      result.current.actions.handleExpenseAmountChange("800");
+      result.current.actions.handleExpenseCategoryIdChange("category-lunch");
+      result.current.actions.handleExpenseDateChange("2026-03-05");
     });
 
-    expect(result.current.currentDate.getMonth()).toBe(3);
-    expect(result.current.expenseDate).toBe("2026-04-01");
-    expect(result.current.expenses).toEqual([
+    act(() => {
+      result.current.actions.goToNextMonth();
+    });
+
+    expect(result.current.view.currentDate.getMonth()).toBe(3);
+    expect(result.current.view.expenseDate).toBe("2026-04-01");
+    expect(result.current.view.expenseDraft.amount).toBe("800");
+    expect(result.current.view.expenseDraft.categoryId).toBe("category-lunch");
+    expect(result.current.view.expenses).toEqual([
       expect.objectContaining({ id: "e-apr", amount: 3000 }),
     ]);
 
     act(() => {
-      result.current.goToPreviousMonth();
+      result.current.actions.goToPreviousMonth();
     });
 
-    expect(result.current.currentDate.getMonth()).toBe(2);
+    expect(result.current.view.currentDate.getMonth()).toBe(2);
 
     act(() => {
-      result.current.goToCurrentMonth();
+      result.current.actions.goToCurrentMonth();
     });
 
-    expect(result.current.currentDate.getMonth()).toBe(2);
-    expect(result.current.currentDate.getDate()).toBe(7);
+    expect(result.current.view.currentDate.getMonth()).toBe(2);
+    expect(result.current.view.currentDate.getDate()).toBe(7);
   });
 
   it("支出の編集を開始・入力変更・保存できる", () => {
@@ -243,7 +252,7 @@ describe("useBudgetPageState", () => {
     );
 
     act(() => {
-      result.current.startEditExpense({
+      result.current.actions.startEditExpense({
         id: "e-mar",
         date: "2026-03-03",
         amount: 1000,
@@ -251,19 +260,19 @@ describe("useBudgetPageState", () => {
       });
     });
 
-    expect(result.current.editingExpenseId).toBe("e-mar");
-    expect(result.current.editingExpenseDate).toBe("2026-03-03");
-    expect(result.current.editingExpenseAmount).toBe("1000");
-    expect(result.current.editingExpenseCategoryId).toBe("");
+    expect(result.current.view.editingExpense.id).toBe("e-mar");
+    expect(result.current.view.editingExpense.date).toBe("2026-03-03");
+    expect(result.current.view.editingExpense.amount).toBe("1000");
+    expect(result.current.view.editingExpense.categoryId).toBe("");
 
     act(() => {
-      result.current.handleEditExpenseDateChange("2026-03-10");
-      result.current.handleEditExpenseAmountChange("2000");
-      result.current.handleEditExpenseCategoryIdChange("category-books");
+      result.current.actions.handleEditExpenseDateChange("2026-03-10");
+      result.current.actions.handleEditExpenseAmountChange("2000");
+      result.current.actions.handleEditExpenseCategoryIdChange("category-books");
     });
 
     act(() => {
-      result.current.handleUpdateExpense();
+      result.current.actions.handleUpdateExpense();
     });
 
     expect(mockUpdateExpense).toHaveBeenCalledWith("2026-03", "e-mar", {
@@ -271,7 +280,7 @@ describe("useBudgetPageState", () => {
       amount: 2000,
       categoryId: "category-books",
     });
-    expect(result.current.editingExpenseId).toBeNull();
+    expect(result.current.view.editingExpense.id).toBeNull();
   });
 
   it("支出を編集して保存しても、追加時刻（usedTime）は更新内容に含めない（既存の値が保たれる）", () => {
@@ -280,7 +289,7 @@ describe("useBudgetPageState", () => {
     );
 
     act(() => {
-      result.current.startEditExpense({
+      result.current.actions.startEditExpense({
         id: "e-mar",
         date: "2026-03-03",
         amount: 1000,
@@ -294,7 +303,7 @@ describe("useBudgetPageState", () => {
     );
 
     act(() => {
-      result.current.handleUpdateExpense();
+      result.current.actions.handleUpdateExpense();
     });
 
     expect(mockUpdateExpense).toHaveBeenCalledTimes(1);
@@ -307,7 +316,7 @@ describe("useBudgetPageState", () => {
     );
 
     act(() => {
-      result.current.startEditExpense({
+      result.current.actions.startEditExpense({
         id: "e-mar",
         date: "2026-03-03",
         amount: 1000,
@@ -316,15 +325,15 @@ describe("useBudgetPageState", () => {
     });
 
     act(() => {
-      result.current.handleEditExpenseAmountChange("-100");
+      result.current.actions.handleEditExpenseAmountChange("-100");
     });
 
     act(() => {
-      result.current.handleUpdateExpense();
+      result.current.actions.handleUpdateExpense();
     });
 
     expect(mockUpdateExpense).not.toHaveBeenCalled();
-    expect(result.current.editingExpenseId).toBe("e-mar");
+    expect(result.current.view.editingExpense.id).toBe("e-mar");
   });
 
   it("支出の編集で、過去の日付の金額を 0 円にして保存できる", () => {
@@ -333,7 +342,7 @@ describe("useBudgetPageState", () => {
     );
 
     act(() => {
-      result.current.startEditExpense({
+      result.current.actions.startEditExpense({
         id: "e-mar",
         date: "2026-03-03",
         amount: 1000,
@@ -341,10 +350,10 @@ describe("useBudgetPageState", () => {
       });
     });
     act(() => {
-      result.current.handleEditExpenseAmountChange("0");
+      result.current.actions.handleEditExpenseAmountChange("0");
     });
     act(() => {
-      result.current.handleUpdateExpense();
+      result.current.actions.handleUpdateExpense();
     });
 
     expect(mockUpdateExpense).toHaveBeenCalledWith(
@@ -352,7 +361,7 @@ describe("useBudgetPageState", () => {
       "e-mar",
       expect.objectContaining({ amount: 0, date: "2026-03-03" }),
     );
-    expect(result.current.editingExpenseId).toBeNull();
+    expect(result.current.view.editingExpense.id).toBeNull();
   });
 
   it("支出の編集で、日付を今日にして金額を 0 円にすると、保存せず編集を継続する", () => {
@@ -361,7 +370,7 @@ describe("useBudgetPageState", () => {
     );
 
     act(() => {
-      result.current.startEditExpense({
+      result.current.actions.startEditExpense({
         id: "e-mar",
         date: "2026-03-03",
         amount: 1000,
@@ -369,15 +378,15 @@ describe("useBudgetPageState", () => {
       });
     });
     act(() => {
-      result.current.handleEditExpenseDateChange("2026-03-07");
-      result.current.handleEditExpenseAmountChange("0");
+      result.current.actions.handleEditExpenseDateChange("2026-03-07");
+      result.current.actions.handleEditExpenseAmountChange("0");
     });
     act(() => {
-      result.current.handleUpdateExpense();
+      result.current.actions.handleUpdateExpense();
     });
 
     expect(mockUpdateExpense).not.toHaveBeenCalled();
-    expect(result.current.editingExpenseId).toBe("e-mar");
+    expect(result.current.view.editingExpense.id).toBe("e-mar");
   });
 
   // 保存の検証は、押した時点（ハンドラの本体）の今日で行う（L-538）。前日の 23:59 に入力し、
@@ -389,14 +398,14 @@ describe("useBudgetPageState", () => {
       useBudgetPageState({ navigate: mockNavigate }),
     );
     act(() => {
-      result.current.openExpenseForm();
-      result.current.handleExpenseAmountChange("0");
-      result.current.handleExpenseDateChange("2026-03-07");
+      result.current.actions.openExpenseForm();
+      result.current.actions.handleExpenseAmountChange("0");
+      result.current.actions.handleExpenseDateChange("2026-03-07");
     });
 
     jest.setSystemTime(new Date("2026-03-08T00:01:00+09:00"));
     act(() => {
-      result.current.handleAddExpense();
+      result.current.actions.handleAddExpense();
     });
 
     expect(mockAddExpense).toHaveBeenCalledWith("2026-03-07", 0, undefined);
@@ -408,7 +417,7 @@ describe("useBudgetPageState", () => {
       useBudgetPageState({ navigate: mockNavigate }),
     );
     act(() => {
-      result.current.startEditExpense({
+      result.current.actions.startEditExpense({
         id: "e-mar",
         date: "2026-03-03",
         amount: 1000,
@@ -416,13 +425,13 @@ describe("useBudgetPageState", () => {
       });
     });
     act(() => {
-      result.current.handleEditExpenseDateChange("2026-03-07");
-      result.current.handleEditExpenseAmountChange("0");
+      result.current.actions.handleEditExpenseDateChange("2026-03-07");
+      result.current.actions.handleEditExpenseAmountChange("0");
     });
 
     jest.setSystemTime(new Date("2026-03-08T00:01:00+09:00"));
     act(() => {
-      result.current.handleUpdateExpense();
+      result.current.actions.handleUpdateExpense();
     });
 
     expect(mockUpdateExpense).toHaveBeenCalledWith(
@@ -438,7 +447,7 @@ describe("useBudgetPageState", () => {
     );
 
     act(() => {
-      result.current.startEditExpense({
+      result.current.actions.startEditExpense({
         id: "e-mar",
         date: "2026-03-03",
         amount: 1000,
@@ -447,11 +456,14 @@ describe("useBudgetPageState", () => {
     });
 
     act(() => {
-      result.current.cancelEditExpense();
+      result.current.actions.cancelEditExpense();
     });
 
     expect(mockUpdateExpense).not.toHaveBeenCalled();
-    expect(result.current.editingExpenseId).toBeNull();
+    expect(result.current.view.editingExpense.id).toBeNull();
+    expect(result.current.view.editingExpense.amount).toBe("1000");
+    expect(result.current.view.editingExpense.date).toBe("2026-03-03");
+    expect(result.current.view.editingExpense.categoryId).toBe("");
   });
 
   it("編集開始時に支出追加フォームを閉じる", () => {
@@ -460,12 +472,15 @@ describe("useBudgetPageState", () => {
     );
 
     act(() => {
-      result.current.openExpenseForm();
+      result.current.actions.openExpenseForm();
+      result.current.actions.handleExpenseAmountChange("888");
+      result.current.actions.handleExpenseCategoryIdChange("category-books");
     });
-    expect(result.current.showExpenseForm).toBe(true);
+    expect(result.current.view.showExpenseForm).toBe(true);
+    expect(result.current.view.expenseDraft.amount).toBe("888");
 
     act(() => {
-      result.current.startEditExpense({
+      result.current.actions.startEditExpense({
         id: "e-mar",
         date: "2026-03-03",
         amount: 1000,
@@ -473,8 +488,10 @@ describe("useBudgetPageState", () => {
       });
     });
 
-    expect(result.current.showExpenseForm).toBe(false);
-    expect(result.current.editingExpenseId).toBe("e-mar");
+    expect(result.current.view.showExpenseForm).toBe(false);
+    expect(result.current.view.editingExpense.id).toBe("e-mar");
+    expect(result.current.view.expenseDraft.amount).toBe("");
+    expect(result.current.view.expenseDraft.categoryId).toBe("");
   });
 
   it("支出追加フォームを開くと編集中の行をキャンセルする", () => {
@@ -483,21 +500,26 @@ describe("useBudgetPageState", () => {
     );
 
     act(() => {
-      result.current.startEditExpense({
+      result.current.actions.startEditExpense({
         id: "e-mar",
         date: "2026-03-03",
         amount: 1000,
         createdAt: "2026-03-03T00:00:00.000Z",
       });
     });
-    expect(result.current.editingExpenseId).toBe("e-mar");
+    expect(result.current.view.editingExpense.id).toBe("e-mar");
 
     act(() => {
-      result.current.openExpenseForm();
+      result.current.actions.openExpenseForm();
     });
 
-    expect(result.current.editingExpenseId).toBeNull();
-    expect(result.current.showExpenseForm).toBe(true);
+    expect(result.current.view.editingExpense).toEqual({
+      id: null,
+      amount: "1000",
+      date: "2026-03-03",
+      categoryId: "",
+    });
+    expect(result.current.view.showExpenseForm).toBe(true);
   });
 
   it("カテゴリ管理へ遷移できる", () => {
@@ -506,7 +528,7 @@ describe("useBudgetPageState", () => {
     );
 
     act(() => {
-      result.current.navigateToCategoryManagement();
+      result.current.actions.navigateToCategoryManagement();
     });
 
     expect(mockNavigate).toHaveBeenCalledWith("budget-category-management");
@@ -518,7 +540,7 @@ describe("useBudgetPageState", () => {
     );
 
     act(() => {
-      result.current.navigateToSummary();
+      result.current.actions.navigateToSummary();
     });
 
     expect(mockNavigate).toHaveBeenCalledWith("budget-summary");
@@ -531,7 +553,7 @@ describe("useBudgetPageState", () => {
       );
 
       // 今日は 2026-03-07。3 日だけ記録がある
-      expect(result.current.missingExpenseDates).toEqual([
+      expect(result.current.view.missingExpenseDates).toEqual([
         "2026-03-01",
         "2026-03-02",
         "2026-03-04",
@@ -540,10 +562,10 @@ describe("useBudgetPageState", () => {
       ]);
 
       act(() => {
-        result.current.goToNextMonth();
+        result.current.actions.goToNextMonth();
       });
 
-      expect(result.current.missingExpenseDates).toEqual([]);
+      expect(result.current.view.missingExpenseDates).toEqual([]);
     });
 
     it("startAddExpenseOnDate で、その日付を入れて追加フォームを開く", () => {
@@ -552,11 +574,11 @@ describe("useBudgetPageState", () => {
       );
 
       act(() => {
-        result.current.startAddExpenseOnDate("2026-03-02");
+        result.current.actions.startAddExpenseOnDate("2026-03-02");
       });
 
-      expect(result.current.showExpenseForm).toBe(true);
-      expect(result.current.expenseDate).toBe("2026-03-02");
+      expect(result.current.view.showExpenseForm).toBe(true);
+      expect(result.current.view.expenseDate).toBe("2026-03-02");
     });
 
     it("編集中に startAddExpenseOnDate を呼ぶと、編集を閉じて追加フォームを開く", () => {
@@ -565,7 +587,7 @@ describe("useBudgetPageState", () => {
       );
 
       act(() => {
-        result.current.startEditExpense({
+        result.current.actions.startEditExpense({
           id: "e-mar",
           date: "2026-03-03",
           amount: 1000,
@@ -573,12 +595,12 @@ describe("useBudgetPageState", () => {
         });
       });
       act(() => {
-        result.current.startAddExpenseOnDate("2026-03-04");
+        result.current.actions.startAddExpenseOnDate("2026-03-04");
       });
 
-      expect(result.current.editingExpenseId).toBeNull();
-      expect(result.current.showExpenseForm).toBe(true);
-      expect(result.current.expenseDate).toBe("2026-03-04");
+      expect(result.current.view.editingExpense.id).toBeNull();
+      expect(result.current.view.showExpenseForm).toBe(true);
+      expect(result.current.view.expenseDate).toBe("2026-03-04");
     });
 
     it("追加フォームに金額を入れたまま別の日付で開き直すと、日付だけが変わり金額とカテゴリは残る", () => {
@@ -587,18 +609,18 @@ describe("useBudgetPageState", () => {
       );
 
       act(() => {
-        result.current.startAddExpenseOnDate("2026-03-01");
-        result.current.handleExpenseAmountChange("800");
-        result.current.handleExpenseCategoryIdChange("category-lunch");
+        result.current.actions.startAddExpenseOnDate("2026-03-01");
+        result.current.actions.handleExpenseAmountChange("800");
+        result.current.actions.handleExpenseCategoryIdChange("category-lunch");
       });
       act(() => {
-        result.current.startAddExpenseOnDate("2026-03-05");
+        result.current.actions.startAddExpenseOnDate("2026-03-05");
       });
 
-      expect(result.current.expenseDate).toBe("2026-03-05");
-      expect(result.current.expenseAmount).toBe("800");
-      expect(result.current.expenseCategoryId).toBe("category-lunch");
-      expect(result.current.showExpenseForm).toBe(true);
+      expect(result.current.view.expenseDate).toBe("2026-03-05");
+      expect(result.current.view.expenseDraft.amount).toBe("800");
+      expect(result.current.view.expenseDraft.categoryId).toBe("category-lunch");
+      expect(result.current.view.showExpenseForm).toBe(true);
     });
 
     it("日付ボタンで開いてキャンセルしたあと「➕」で開くと、押した日付ではなく今日の日付で開く", () => {
@@ -607,19 +629,19 @@ describe("useBudgetPageState", () => {
       );
 
       act(() => {
-        result.current.startAddExpenseOnDate("2026-03-03");
+        result.current.actions.startAddExpenseOnDate("2026-03-03");
       });
-      expect(result.current.expenseDate).toBe("2026-03-03");
+      expect(result.current.view.expenseDate).toBe("2026-03-03");
 
       act(() => {
-        result.current.closeExpenseForm();
+        result.current.actions.closeExpenseForm();
       });
       act(() => {
-        result.current.openExpenseForm();
+        result.current.actions.openExpenseForm();
       });
 
-      expect(result.current.showExpenseForm).toBe(true);
-      expect(result.current.expenseDate).toBe("2026-03-07");
+      expect(result.current.view.showExpenseForm).toBe(true);
+      expect(result.current.view.expenseDate).toBe("2026-03-07");
     });
 
     it("日付欄を手で変えて閉じたあと「➕」で開いても、今日の日付に戻る", () => {
@@ -628,19 +650,19 @@ describe("useBudgetPageState", () => {
       );
 
       act(() => {
-        result.current.openExpenseForm();
-        result.current.handleExpenseDateChange("2026-03-05");
+        result.current.actions.openExpenseForm();
+        result.current.actions.handleExpenseDateChange("2026-03-05");
       });
-      expect(result.current.expenseDate).toBe("2026-03-05");
+      expect(result.current.view.expenseDate).toBe("2026-03-05");
 
       act(() => {
-        result.current.closeExpenseForm();
+        result.current.actions.closeExpenseForm();
       });
       act(() => {
-        result.current.openExpenseForm();
+        result.current.actions.openExpenseForm();
       });
 
-      expect(result.current.expenseDate).toBe("2026-03-07");
+      expect(result.current.view.expenseDate).toBe("2026-03-07");
     });
 
     it("今月以外を表示中は、「➕」で開くとその月の 1 日の日付で開く", () => {
@@ -649,23 +671,23 @@ describe("useBudgetPageState", () => {
       );
 
       act(() => {
-        result.current.goToNextMonth();
+        result.current.actions.goToNextMonth();
       });
       act(() => {
-        result.current.openExpenseForm();
+        result.current.actions.openExpenseForm();
       });
       act(() => {
-        result.current.handleExpenseDateChange("2026-04-15");
+        result.current.actions.handleExpenseDateChange("2026-04-15");
       });
-      expect(result.current.expenseDate).toBe("2026-04-15");
+      expect(result.current.view.expenseDate).toBe("2026-04-15");
       act(() => {
-        result.current.closeExpenseForm();
+        result.current.actions.closeExpenseForm();
       });
       act(() => {
-        result.current.openExpenseForm();
+        result.current.actions.openExpenseForm();
       });
 
-      expect(result.current.expenseDate).toBe("2026-04-01");
+      expect(result.current.view.expenseDate).toBe("2026-04-01");
     });
 
     it("startAddExpenseOnDate は、直前に「➕」で開いていても押した日付で開く", () => {
@@ -674,14 +696,14 @@ describe("useBudgetPageState", () => {
       );
 
       act(() => {
-        result.current.openExpenseForm();
+        result.current.actions.openExpenseForm();
       });
       act(() => {
-        result.current.startAddExpenseOnDate("2026-03-02");
+        result.current.actions.startAddExpenseOnDate("2026-03-02");
       });
 
-      expect(result.current.showExpenseForm).toBe(true);
-      expect(result.current.expenseDate).toBe("2026-03-02");
+      expect(result.current.view.showExpenseForm).toBe(true);
+      expect(result.current.view.expenseDate).toBe("2026-03-02");
     });
   });
   describe("formOpenRequest（フォームを開く操作のカウンタ）", () => {
@@ -690,7 +712,7 @@ describe("useBudgetPageState", () => {
         useBudgetPageState({ navigate: mockNavigate }),
       );
 
-      expect(result.current.formOpenRequest).toBe(0);
+      expect(result.current.view.formOpenRequest).toBe(0);
     });
 
     it("startAddExpenseOnDate のたびに 1 増える（同じ日付の押し直しでも増える）", () => {
@@ -699,19 +721,19 @@ describe("useBudgetPageState", () => {
       );
 
       act(() => {
-        result.current.startAddExpenseOnDate("2026-03-02");
+        result.current.actions.startAddExpenseOnDate("2026-03-02");
       });
-      expect(result.current.formOpenRequest).toBe(1);
+      expect(result.current.view.formOpenRequest).toBe(1);
 
       act(() => {
-        result.current.startAddExpenseOnDate("2026-03-02");
+        result.current.actions.startAddExpenseOnDate("2026-03-02");
       });
-      expect(result.current.formOpenRequest).toBe(2);
+      expect(result.current.view.formOpenRequest).toBe(2);
 
       act(() => {
-        result.current.startAddExpenseOnDate("2026-03-04");
+        result.current.actions.startAddExpenseOnDate("2026-03-04");
       });
-      expect(result.current.formOpenRequest).toBe(3);
+      expect(result.current.view.formOpenRequest).toBe(3);
     });
 
     it("openExpenseForm（「➕」）のたびに 1 増える", () => {
@@ -720,17 +742,17 @@ describe("useBudgetPageState", () => {
       );
 
       act(() => {
-        result.current.openExpenseForm();
+        result.current.actions.openExpenseForm();
       });
-      expect(result.current.formOpenRequest).toBe(1);
+      expect(result.current.view.formOpenRequest).toBe(1);
 
       act(() => {
-        result.current.closeExpenseForm();
+        result.current.actions.closeExpenseForm();
       });
       act(() => {
-        result.current.openExpenseForm();
+        result.current.actions.openExpenseForm();
       });
-      expect(result.current.formOpenRequest).toBe(2);
+      expect(result.current.view.formOpenRequest).toBe(2);
     });
 
     it("月の移動・日付欄の手動変更・編集の開始では増えない", () => {
@@ -739,24 +761,24 @@ describe("useBudgetPageState", () => {
       );
 
       act(() => {
-        result.current.startAddExpenseOnDate("2026-03-02");
+        result.current.actions.startAddExpenseOnDate("2026-03-02");
       });
-      expect(result.current.formOpenRequest).toBe(1);
+      expect(result.current.view.formOpenRequest).toBe(1);
 
       act(() => {
-        result.current.goToPreviousMonth();
+        result.current.actions.goToPreviousMonth();
       });
       act(() => {
-        result.current.goToNextMonth();
+        result.current.actions.goToNextMonth();
       });
       act(() => {
-        result.current.goToCurrentMonth();
+        result.current.actions.goToCurrentMonth();
       });
       act(() => {
-        result.current.handleExpenseDateChange("2026-03-05");
+        result.current.actions.handleExpenseDateChange("2026-03-05");
       });
       act(() => {
-        result.current.startEditExpense({
+        result.current.actions.startEditExpense({
           id: "e-mar",
           date: "2026-03-03",
           amount: 1000,
@@ -764,7 +786,7 @@ describe("useBudgetPageState", () => {
         });
       });
 
-      expect(result.current.formOpenRequest).toBe(1);
+      expect(result.current.view.formOpenRequest).toBe(1);
     });
   });
 });

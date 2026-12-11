@@ -8,23 +8,37 @@ describe("useBudgetPageFormState", () => {
     expenseCategoryId: "",
   };
 
-  it("初期フォーム状態と変更ハンドラを管理する", () => {
+  it("初期フォーム状態を expenseDraft として公開する", () => {
     const { result } = renderHook(() =>
       useBudgetPageFormState({ initialState }),
     );
 
     expect(result.current.showExpenseForm).toBe(false);
-
-    act(() => {
-      result.current.setExpenseAmount("1200");
-      result.current.setExpenseCategoryId("category-lunch");
+    expect(result.current.expenseDraft).toEqual({
+      amount: "",
+      categoryId: "",
     });
 
-    expect(result.current.expenseAmount).toBe("1200");
-    expect(result.current.expenseCategoryId).toBe("category-lunch");
+    act(() => {
+      result.current.patchExpenseDraft({ amount: "1200" });
+    });
+
+    expect(result.current.expenseDraft).toEqual({
+      amount: "1200",
+      categoryId: "",
+    });
+
+    act(() => {
+      result.current.patchExpenseDraft({ categoryId: "category-lunch" });
+    });
+
+    expect(result.current.expenseDraft).toEqual({
+      amount: "1200",
+      categoryId: "category-lunch",
+    });
   });
 
-  it("支出フォームの open/close を管理する", () => {
+  it("close は amount と categoryId だけを空にし、日付用のフィールドは持たない", () => {
     const { result } = renderHook(() =>
       useBudgetPageFormState({ initialState }),
     );
@@ -36,13 +50,18 @@ describe("useBudgetPageFormState", () => {
     expect(result.current.showExpenseForm).toBe(true);
 
     act(() => {
-      result.current.setExpenseAmount("999");
-      result.current.setExpenseCategoryId("category-books");
+      result.current.patchExpenseDraft({
+        amount: "999",
+        categoryId: "category-books",
+      });
       result.current.closeExpenseForm();
     });
 
     expect(result.current.showExpenseForm).toBe(false);
-    expect(result.current.expenseAmount).toBe("");
-    expect(result.current.expenseCategoryId).toBe("");
+    expect(result.current.expenseDraft).toEqual({
+      amount: "",
+      categoryId: "",
+    });
+    expect(result.current).not.toHaveProperty("expenseDate");
   });
 });

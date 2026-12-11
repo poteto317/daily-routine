@@ -12,11 +12,16 @@ const categories = [
   { id: "cat-book", name: "書籍", createdAt: "2026-05-01T00:00:00.000Z" },
 ];
 
+const editingExpense = {
+  id: "e1",
+  amount: "0",
+  date: "2026-05-21",
+  categoryId: "cat-lunch",
+};
+
 const props = {
   categories,
-  editingExpenseDate: "2026-05-21",
-  editingExpenseAmount: "0",
-  editingExpenseCategoryId: "cat-lunch",
+  editingExpense,
   onCancelEdit: jest.fn(),
   onSaveEdit: jest.fn(),
   onEditDateChange: jest.fn(),
@@ -50,7 +55,10 @@ describe("BudgetExpenseEditForm の 0 円の通知の今日は共通フック us
     (useLocalTodayKey as jest.Mock).mockReturnValue("2026-05-24");
 
     render(
-      <BudgetExpenseEditForm {...props} editingExpenseDate="2026-05-23" />,
+      <BudgetExpenseEditForm
+        {...props}
+        editingExpense={{ ...editingExpense, date: "2026-05-23" }}
+      />,
     );
 
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
@@ -63,7 +71,10 @@ describe("BudgetExpenseEditForm の 0 円の通知の今日は共通フック us
 
     (useLocalTodayKey as jest.Mock).mockReturnValue("2026-05-22");
     rerender(
-      <BudgetExpenseEditForm {...props} editingExpenseCategoryId="cat-book" />,
+      <BudgetExpenseEditForm
+        {...props}
+        editingExpense={{ ...editingExpense, categoryId: "cat-book" }}
+      />,
     );
 
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();

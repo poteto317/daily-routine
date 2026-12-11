@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { useLocalTodayKey } from "@/hooks/useToday";
 import type { BudgetCategory } from "@/types/routine";
+import type { EditingExpense } from "../expenseFormModels";
 import budgetTexts from "../locales/ja.json";
 import { isZeroAmountOnUnavailableDate } from "../utils/expenseAmountRule";
 import { BudgetExpenseDateSelect } from "./BudgetExpenseDateSelect";
@@ -8,9 +9,7 @@ import { BudgetZeroAmountNotice } from "./BudgetZeroAmountNotice";
 
 type BudgetExpenseEditFormProps = {
   categories: BudgetCategory[];
-  editingExpenseDate: string;
-  editingExpenseAmount: string;
-  editingExpenseCategoryId: string;
+  editingExpense: EditingExpense;
   onCancelEdit: () => void;
   onSaveEdit: () => void;
   onEditDateChange: (value: string) => void;
@@ -21,9 +20,7 @@ type BudgetExpenseEditFormProps = {
 /** 支出1件の編集フォーム（日付・金額・カテゴリの入力と、保存・キャンセル）。 */
 export const BudgetExpenseEditForm = ({
   categories,
-  editingExpenseDate,
-  editingExpenseAmount,
-  editingExpenseCategoryId,
+  editingExpense,
   onCancelEdit,
   onSaveEdit,
   onEditDateChange,
@@ -35,8 +32,8 @@ export const BudgetExpenseEditForm = ({
   // 共通フックから取り、日をまたいだ後の再描画で新しい今日で判定する（React Compiler の固定を避ける）
   const todayKey = useLocalTodayKey();
   const isZeroRejected = isZeroAmountOnUnavailableDate(
-    editingExpenseAmount,
-    editingExpenseDate,
+    editingExpense.amount,
+    editingExpense.date,
     new Date(`${todayKey}T00:00:00`),
   );
 
@@ -45,12 +42,12 @@ export const BudgetExpenseEditForm = ({
       <div className="space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <BudgetExpenseDateSelect
-            value={editingExpenseDate}
+            value={editingExpense.date}
             onChange={onEditDateChange}
           />
           <input
             type="number"
-            value={editingExpenseAmount}
+            value={editingExpense.amount}
             onChange={(e) => onEditAmountChange(e.target.value)}
             placeholder={budgetTexts.expenseForm.amountPlaceholder}
             aria-label={budgetTexts.expenseForm.amountLabel}
@@ -61,7 +58,7 @@ export const BudgetExpenseEditForm = ({
         </div>
         <BudgetZeroAmountNotice id={zeroNoticeId} visible={isZeroRejected} />
         <select
-          value={editingExpenseCategoryId}
+          value={editingExpense.categoryId}
           onChange={(e) => onEditCategoryIdChange(e.target.value)}
           aria-label={budgetTexts.expenseForm.categoryLabel}
           className="w-full px-3 py-2 border border-gray-300 dark:border-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-white text-gray-900"

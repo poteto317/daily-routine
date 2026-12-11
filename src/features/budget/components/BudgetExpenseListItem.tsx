@@ -1,4 +1,5 @@
 import type { BudgetCategory, Expense } from "@/types/routine";
+import type { EditingExpense } from "../expenseFormModels";
 import { BudgetExpenseEditForm } from "./BudgetExpenseEditForm";
 import { BudgetExpenseRow } from "./BudgetExpenseRow";
 
@@ -6,10 +7,7 @@ type BudgetExpenseListItemProps = {
   expense: Expense;
   category: BudgetCategory | undefined;
   categories: BudgetCategory[];
-  isEditing: boolean;
-  editingExpenseDate: string;
-  editingExpenseAmount: string;
-  editingExpenseCategoryId: string;
+  editingExpense: EditingExpense;
   onStartEdit: (expense: Expense) => void;
   onCancelEdit: () => void;
   onSaveEdit: () => void;
@@ -24,10 +22,7 @@ export const BudgetExpenseListItem = ({
   expense,
   category,
   categories,
-  isEditing,
-  editingExpenseDate,
-  editingExpenseAmount,
-  editingExpenseCategoryId,
+  editingExpense,
   onStartEdit,
   onCancelEdit,
   onSaveEdit,
@@ -36,12 +31,10 @@ export const BudgetExpenseListItem = ({
   onEditCategoryIdChange,
   onDelete,
 }: BudgetExpenseListItemProps) =>
-  isEditing ? (
+  editingExpense.id === expense.id ? (
     <BudgetExpenseEditForm
       categories={categories}
-      editingExpenseDate={editingExpenseDate}
-      editingExpenseAmount={editingExpenseAmount}
-      editingExpenseCategoryId={editingExpenseCategoryId}
+      editingExpense={editingExpense}
       onCancelEdit={onCancelEdit}
       onSaveEdit={onSaveEdit}
       onEditDateChange={onEditDateChange}

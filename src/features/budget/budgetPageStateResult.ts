@@ -1,20 +1,25 @@
 import type { BudgetCategory, Expense } from "@/types/routine";
+import type { EditingExpense, ExpenseFormDraft } from "./expenseFormModels";
 
-type BudgetPageStateResultArgs = {
+export type BudgetPageViewState = {
   categories: BudgetCategory[];
-  closeExpenseForm: () => void;
   currentDate: Date;
   dailyRemainingBudget: number;
-  editingExpenseId: string | null;
-  editingExpenseAmount: string;
-  editingExpenseDate: string;
-  editingExpenseCategoryId: string;
-  expenseAmount: string;
+  editingExpense: EditingExpense;
+  expenseDraft: ExpenseFormDraft;
   expenseDate: string;
-  expenseCategoryId: string;
   expenses: Expense[];
   /** 日付のボタン・「➕」でフォームを開いた回数（フォームを見える位置へスクロールする合図） */
   formOpenRequest: number;
+  isCurrentMonth: boolean;
+  /** 未入力の日（今月の 1 日〜昨日で支出の記録が無い日。昇順の "YYYY-MM-DD"） */
+  missingExpenseDates: string[];
+  showExpenseForm: boolean;
+  todayExpense: number;
+};
+
+export type BudgetPageActions = {
+  closeExpenseForm: () => void;
   goToCurrentMonth: () => void;
   goToNextMonth: () => void;
   goToPreviousMonth: () => void;
@@ -27,9 +32,6 @@ type BudgetPageStateResultArgs = {
   handleEditExpenseAmountChange: (value: string) => void;
   handleEditExpenseDateChange: (value: string) => void;
   handleEditExpenseCategoryIdChange: (value: string) => void;
-  isCurrentMonth: boolean;
-  /** 未入力の日（今月の 1 日〜昨日で支出の記録が無い日。昇順の "YYYY-MM-DD"） */
-  missingExpenseDates: string[];
   navigateToCategoryManagement: () => void;
   navigateToSummary: () => void;
   openExpenseForm: () => void;
@@ -37,82 +39,54 @@ type BudgetPageStateResultArgs = {
   startAddExpenseOnDate: (date: string) => void;
   startEditExpense: (expense: Expense) => void;
   cancelEditExpense: () => void;
-  showExpenseForm: boolean;
-  todayExpense: number;
 };
 
-export const createBudgetPageStateResult = ({
-  categories,
-  closeExpenseForm,
-  currentDate,
-  dailyRemainingBudget,
-  editingExpenseId,
-  editingExpenseAmount,
-  editingExpenseDate,
-  editingExpenseCategoryId,
-  expenseAmount,
-  expenseDate,
-  expenseCategoryId,
-  expenses,
-  formOpenRequest,
-  goToCurrentMonth,
-  goToNextMonth,
-  goToPreviousMonth,
-  handleAddExpense,
-  handleUpdateExpense,
-  handleDeleteExpense,
-  handleExpenseAmountChange,
-  handleExpenseDateChange,
-  handleExpenseCategoryIdChange,
-  handleEditExpenseAmountChange,
-  handleEditExpenseDateChange,
-  handleEditExpenseCategoryIdChange,
-  isCurrentMonth,
-  missingExpenseDates,
-  navigateToCategoryManagement,
-  navigateToSummary,
-  openExpenseForm,
-  startAddExpenseOnDate,
-  startEditExpense,
-  cancelEditExpense,
-  showExpenseForm,
-  todayExpense,
-}: BudgetPageStateResultArgs) => {
-  return {
-    categories,
-    closeExpenseForm,
-    currentDate,
-    dailyRemainingBudget,
-    editingExpenseId,
-    editingExpenseAmount,
-    editingExpenseDate,
-    editingExpenseCategoryId,
-    expenseAmount,
-    expenseDate,
-    expenseCategoryId,
-    expenses,
-    formOpenRequest,
-    goToCurrentMonth,
-    goToNextMonth,
-    goToPreviousMonth,
-    handleAddExpense,
-    handleUpdateExpense,
-    handleDeleteExpense,
-    handleExpenseAmountChange,
-    handleExpenseDateChange,
-    handleExpenseCategoryIdChange,
-    handleEditExpenseAmountChange,
-    handleEditExpenseDateChange,
-    handleEditExpenseCategoryIdChange,
-    isCurrentMonth,
-    missingExpenseDates,
-    navigateToCategoryManagement,
-    navigateToSummary,
-    openExpenseForm,
-    startAddExpenseOnDate,
-    startEditExpense,
-    cancelEditExpense,
-    showExpenseForm,
-    todayExpense,
-  };
-};
+type BudgetPageStateResultArgs = BudgetPageViewState & BudgetPageActions;
+
+export const createBudgetPageViewState = (
+  source: BudgetPageViewState,
+): BudgetPageViewState => ({
+  categories: source.categories,
+  currentDate: source.currentDate,
+  dailyRemainingBudget: source.dailyRemainingBudget,
+  editingExpense: source.editingExpense,
+  expenseDraft: source.expenseDraft,
+  expenseDate: source.expenseDate,
+  expenses: source.expenses,
+  formOpenRequest: source.formOpenRequest,
+  isCurrentMonth: source.isCurrentMonth,
+  missingExpenseDates: source.missingExpenseDates,
+  showExpenseForm: source.showExpenseForm,
+  todayExpense: source.todayExpense,
+});
+
+export const createBudgetPageActions = (
+  source: BudgetPageActions,
+): BudgetPageActions => ({
+  closeExpenseForm: source.closeExpenseForm,
+  goToCurrentMonth: source.goToCurrentMonth,
+  goToNextMonth: source.goToNextMonth,
+  goToPreviousMonth: source.goToPreviousMonth,
+  handleAddExpense: source.handleAddExpense,
+  handleUpdateExpense: source.handleUpdateExpense,
+  handleDeleteExpense: source.handleDeleteExpense,
+  handleExpenseAmountChange: source.handleExpenseAmountChange,
+  handleExpenseDateChange: source.handleExpenseDateChange,
+  handleExpenseCategoryIdChange: source.handleExpenseCategoryIdChange,
+  handleEditExpenseAmountChange: source.handleEditExpenseAmountChange,
+  handleEditExpenseDateChange: source.handleEditExpenseDateChange,
+  handleEditExpenseCategoryIdChange: source.handleEditExpenseCategoryIdChange,
+  navigateToCategoryManagement: source.navigateToCategoryManagement,
+  navigateToSummary: source.navigateToSummary,
+  openExpenseForm: source.openExpenseForm,
+  startAddExpenseOnDate: source.startAddExpenseOnDate,
+  startEditExpense: source.startEditExpense,
+  cancelEditExpense: source.cancelEditExpense,
+});
+
+export const createBudgetPageStateResult = (
+  args: BudgetPageStateResultArgs,
+) => ({
+  view: createBudgetPageViewState(args),
+  actions: createBudgetPageActions(args),
+});

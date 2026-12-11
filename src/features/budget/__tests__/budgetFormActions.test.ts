@@ -21,18 +21,15 @@ describe("budgetFormActions", () => {
 
   it("支出フォーム open/close handler を構築する", () => {
     const setShowExpenseForm = jest.fn();
-    const setExpenseAmount = jest.fn();
-    const setExpenseCategoryId = jest.fn();
+    const patchExpenseDraft = jest.fn();
 
     createExpenseFormCloseHandler({
       setShowExpenseForm,
-      setExpenseAmount,
-      setExpenseCategoryId,
+      patchExpenseDraft,
     })();
     expect(closeExpenseInputForm).toHaveBeenCalledWith({
       setShowExpenseForm,
-      setExpenseAmount,
-      setExpenseCategoryId,
+      patchExpenseDraft,
     });
 
     (createOpenedExpenseFormState as jest.Mock).mockReturnValue({

@@ -20,13 +20,14 @@ export const useBudgetPageFormState = ({
     initialShowExpenseForm: initialState.showExpenseForm,
   });
   const inputState = useBudgetPageInputState({
-    initialExpenseAmount: initialState.expenseAmount,
-    initialExpenseCategoryId: initialState.expenseCategoryId,
+    initialDraft: {
+      amount: initialState.expenseAmount,
+      categoryId: initialState.expenseCategoryId,
+    },
   });
   const { closeExpenseForm, openExpenseForm } = useBudgetPageFormActions({
     setShowExpenseForm: visibilityState.setShowExpenseForm,
-    setExpenseAmount: inputState.setExpenseAmount,
-    setExpenseCategoryId: inputState.setExpenseCategoryId,
+    patchExpenseDraft: inputState.patchExpenseDraft,
   });
 
   return createBudgetPageFormStateResult({

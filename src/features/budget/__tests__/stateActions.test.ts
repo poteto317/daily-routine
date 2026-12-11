@@ -56,20 +56,21 @@ describe("budget stateActions", () => {
     expect(setExpenses).toHaveBeenCalledWith(snapshot.expenses);
   });
 
-  it("支出フォームを閉じると入力をリセットする", () => {
+  it("支出フォームを閉じると amount と categoryId だけを空にする", () => {
     const setShowExpenseForm = jest.fn();
-    const setExpenseAmount = jest.fn();
-    const setExpenseCategoryId = jest.fn();
+    const patchExpenseDraft = jest.fn();
 
     closeExpenseInputForm({
       setShowExpenseForm,
-      setExpenseAmount,
-      setExpenseCategoryId,
+      patchExpenseDraft,
     });
 
     expect(setShowExpenseForm).toHaveBeenCalledWith(false);
-    expect(setExpenseAmount).toHaveBeenCalledWith("");
-    expect(setExpenseCategoryId).toHaveBeenCalledWith("");
+    expect(patchExpenseDraft).toHaveBeenCalledTimes(1);
+    expect(patchExpenseDraft).toHaveBeenCalledWith({
+      amount: "",
+      categoryId: "",
+    });
   });
 
   it("月移動時に日付更新と再同期を行う", () => {
@@ -92,13 +93,12 @@ describe("budget stateActions", () => {
 
     expect(
       addExpenseFromInput({
-        expenseAmount: "2500",
+        draft: { amount: "2500", categoryId: "category-books" },
         expenseDate: "2026-03-05",
-        expenseCategoryId: "category-books",
-        buildPayload: ({ expenseAmount, expenseDate, expenseCategoryId }) => ({
-          amount: Number(expenseAmount),
+        buildPayload: ({ draft, expenseDate }) => ({
+          amount: Number(draft.amount),
           date: expenseDate,
-          categoryId: expenseCategoryId || undefined,
+          categoryId: draft.categoryId || undefined,
         }),
         saveExpense,
         currentDate,
@@ -118,9 +118,8 @@ describe("budget stateActions", () => {
 
     expect(
       addExpenseFromInput({
-        expenseAmount: "",
+        draft: { amount: "", categoryId: "" },
         expenseDate: "2026-03-05",
-        expenseCategoryId: "",
         buildPayload: () => null,
         saveExpense,
         currentDate,
@@ -141,14 +140,16 @@ describe("budget stateActions", () => {
     expect(
       updateExpenseFromInput({
         currentMonth: "2026-03",
-        expenseId: "e1",
-        expenseAmount: "2500",
-        expenseDate: "2026-03-05",
-        expenseCategoryId: "category-books",
-        buildPayload: ({ expenseAmount, expenseDate, expenseCategoryId }) => ({
-          amount: Number(expenseAmount),
+        editingExpense: {
+          id: "e1",
+          amount: "2500",
+          date: "2026-03-05",
+          categoryId: "category-books",
+        },
+        buildPayload: ({ draft, expenseDate }) => ({
+          amount: Number(draft.amount),
           date: expenseDate,
-          categoryId: expenseCategoryId || undefined,
+          categoryId: draft.categoryId || undefined,
         }),
         saveExpense,
         currentDate,
@@ -177,14 +178,16 @@ describe("budget stateActions", () => {
     expect(
       updateExpenseFromInput({
         currentMonth: "2026-03",
-        expenseId: "e1",
-        expenseAmount: "2500",
-        expenseDate: "2026-03-05",
-        expenseCategoryId: "",
-        buildPayload: ({ expenseAmount, expenseDate, expenseCategoryId }) => ({
-          amount: Number(expenseAmount),
+        editingExpense: {
+          id: "e1",
+          amount: "2500",
+          date: "2026-03-05",
+          categoryId: "",
+        },
+        buildPayload: ({ draft, expenseDate }) => ({
+          amount: Number(draft.amount),
           date: expenseDate,
-          categoryId: expenseCategoryId || undefined,
+          categoryId: draft.categoryId || undefined,
         }),
         saveExpense,
         currentDate,
@@ -210,10 +213,12 @@ describe("budget stateActions", () => {
     expect(
       updateExpenseFromInput({
         currentMonth: "2026-03",
-        expenseId: "e1",
-        expenseAmount: "",
-        expenseDate: "2026-03-05",
-        expenseCategoryId: "",
+        editingExpense: {
+          id: "e1",
+          amount: "",
+          date: "2026-03-05",
+          categoryId: "",
+        },
         buildPayload: () => null,
         saveExpense,
         currentDate: new Date("2026-03-07T00:00:00.000Z"),

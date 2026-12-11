@@ -37,10 +37,8 @@ describe("useBudgetPageFormState composition", () => {
       setShowExpenseForm: jest.fn(),
     };
     const inputState = {
-      expenseAmount: "",
-      expenseCategoryId: "",
-      setExpenseAmount: jest.fn(),
-      setExpenseCategoryId: jest.fn(),
+      expenseDraft: { amount: "", categoryId: "" },
+      patchExpenseDraft: jest.fn(),
     };
     (useBudgetPageFormActions as jest.Mock).mockReturnValue(actions);
     (useBudgetPageFormVisibilityState as jest.Mock).mockReturnValue(
@@ -69,13 +67,11 @@ describe("useBudgetPageFormState composition", () => {
       initialShowExpenseForm: false,
     });
     expect(useBudgetPageInputState).toHaveBeenCalledWith({
-      initialExpenseAmount: "",
-      initialExpenseCategoryId: "",
+      initialDraft: { amount: "", categoryId: "" },
     });
     expect(useBudgetPageFormActions).toHaveBeenCalledWith({
       setShowExpenseForm: visibilityState.setShowExpenseForm,
-      setExpenseAmount: inputState.setExpenseAmount,
-      setExpenseCategoryId: inputState.setExpenseCategoryId,
+      patchExpenseDraft: inputState.patchExpenseDraft,
     });
     expect(createBudgetPageFormStateResult).toHaveBeenCalledWith({
       visibilityState,
