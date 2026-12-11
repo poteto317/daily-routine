@@ -8,6 +8,7 @@ import {
   getFirestore,
   type CollectionReference,
   type DocumentData,
+  type DocumentReference,
   type Firestore,
   type QueryDocumentSnapshot,
   type Transaction,
@@ -17,6 +18,7 @@ import { getMessaging, type Message } from "firebase-admin/messaging";
 export type {
   CollectionReference,
   DocumentData,
+  DocumentReference,
   Firestore,
   Message,
   QueryDocumentSnapshot,

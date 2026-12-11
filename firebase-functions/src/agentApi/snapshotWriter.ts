@@ -1,5 +1,6 @@
 import type {
   CollectionReference,
+  DocumentReference,
   QueryDocumentSnapshot,
   Transaction,
 } from "../adminSdk";
@@ -27,21 +28,37 @@ type SaveSnapshotArgs = {
 const isLatestFromApi = (existing: QueryDocumentSnapshot[]): boolean =>
   existing[0]?.data().deviceId === API_DEVICE_ID;
 
-const buildSnapshotDoc = (
-  id: string,
-  { data, lastModified, serverTimestamp }: SaveSnapshotArgs,
-) => ({
-  id,
-  uploadedAt: lastModified,
-  deviceId: API_DEVICE_ID,
-  data: toSnapshotPayload(data),
-  updatedAt: serverTimestamp,
-});
+/** 親はメタのみ、本文は payload/main（クライアントと同じ形） */
+const writeSnapshotMetaAndPayload = (
+  transaction: Transaction,
+  snapshotRef: DocumentReference,
+  snapshotId: string,
+  args: SaveSnapshotArgs,
+): void => {
+  transaction.set(snapshotRef, {
+    id: snapshotId,
+    uploadedAt: args.lastModified,
+    deviceId: API_DEVICE_ID,
+    updatedAt: args.serverTimestamp,
+  });
+  transaction.set(snapshotRef.collection("payload").doc("main"), {
+    data: toSnapshotPayload(args.data),
+  });
+};
+
+/** 親と、クライアントが分離した payload/main があればそれも消す */
+const deleteSnapshotWithPayload = (
+  transaction: Transaction,
+  snapshotRef: DocumentReference,
+): void => {
+  transaction.delete(snapshotRef.collection("payload").doc("main"));
+  transaction.delete(snapshotRef);
+};
 
 /** 最新（API 由来）のスナップショットを、同じ ID のまま上書きする */
 const overwriteLatest = (args: SaveSnapshotArgs): void => {
   const latest = args.existing[0];
-  args.transaction.set(latest.ref, buildSnapshotDoc(latest.id, args));
+  writeSnapshotMetaAndPayload(args.transaction, latest.ref, latest.id, args);
 };
 
 /** 上限を超える古いスナップショットを削除し、新しいスナップショットを作成する */
@@ -49,10 +66,12 @@ const createWithRetention = (args: SaveSnapshotArgs): void => {
   const { transaction, snapshotsRef, existing } = args;
   existing
     .slice(MAX_SYNC_SNAPSHOTS - 1)
-    .forEach((snapshot) => transaction.delete(snapshot.ref));
+    .forEach((snapshot) =>
+      deleteSnapshotWithPayload(transaction, snapshot.ref),
+    );
 
   const snapshotRef = snapshotsRef.doc();
-  transaction.set(snapshotRef, buildSnapshotDoc(snapshotRef.id, args));
+  writeSnapshotMetaAndPayload(transaction, snapshotRef, snapshotRef.id, args);
 };
 
 /**

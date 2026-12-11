@@ -9,22 +9,46 @@ import { API_DEVICE_ID, MAX_SYNC_SNAPSHOTS } from "../syncConstants";
 
 type FakeSnapshotDoc = {
   id: string;
-  ref: { path: string };
+  ref: {
+    path: string;
+    collection: (name: string) => {
+      doc: (docId: string) => { path: string };
+    };
+  };
   data: () => Record<string, unknown>;
 };
 
 const snapshotDoc = (
   id: string,
   deviceId: string | undefined,
-): FakeSnapshotDoc => ({
+): FakeSnapshotDoc => {
+  const path = `users/u1/syncSnapshots/${id}`;
+  return {
+    id,
+    ref: {
+      path,
+      collection: (name: string) => ({
+        doc: (docId: string) => ({ path: `${path}/${name}/${docId}` }),
+      }),
+    },
+    data: () => (deviceId === undefined ? {} : { deviceId }),
+  };
+};
+
+const withPayloadCollection = (path: string, id: string) => ({
   id,
-  ref: { path: `users/u1/syncSnapshots/${id}` },
-  data: () => (deviceId === undefined ? {} : { deviceId }),
+  path,
+  collection: (name: string) => ({
+    doc: (docId: string) => ({ path: `${path}/${name}/${docId}` }),
+  }),
 });
 
 const setup = (existing: FakeSnapshotDoc[]) => {
   const transaction = { set: jest.fn(), delete: jest.fn() };
-  const newRef = { id: "new-id", path: "users/u1/syncSnapshots/new-id" };
+  const newRef = withPayloadCollection(
+    "users/u1/syncSnapshots/new-id",
+    "new-id",
+  );
   const snapshotsRef = { doc: jest.fn(() => newRef) };
   const save = (data: Record<string, unknown> = { budgetCategories: [] }) =>
     saveApiSnapshot({
@@ -67,9 +91,12 @@ describe("saveApiSnapshot", () => {
       id: "new-id",
       uploadedAt: 5000,
       deviceId: API_DEVICE_ID,
-      data: { budgetCategories: [] },
       updatedAt: "SERVER_TS",
     });
+    expect(transaction.set).toHaveBeenCalledWith(
+      newRef.collection("payload").doc("main"),
+      { data: { budgetCategories: [] } },
+    );
   });
 
   it("最新がアプリ由来なら新規作成し、上限を超える古いものを削除する", () => {
@@ -79,9 +106,12 @@ describe("saveApiSnapshot", () => {
     const { transaction, newRef, save } = setup(existing);
     save();
 
-    expect(transaction.delete).toHaveBeenCalledTimes(1);
+    expect(transaction.delete).toHaveBeenCalledTimes(2);
+    expect(transaction.delete).toHaveBeenCalledWith(
+      existing[4].ref.collection("payload").doc("main"),
+    );
     expect(transaction.delete).toHaveBeenCalledWith(existing[4].ref);
-    expect(transaction.set).toHaveBeenCalledTimes(1);
+    expect(transaction.set).toHaveBeenCalledTimes(2);
     expect(transaction.set.mock.calls[0][0]).toBe(newRef);
   });
 
@@ -103,14 +133,17 @@ describe("saveApiSnapshot", () => {
 
     expect(snapshotsRef.doc).not.toHaveBeenCalled();
     expect(transaction.delete).not.toHaveBeenCalled();
-    expect(transaction.set).toHaveBeenCalledTimes(1);
+    expect(transaction.set).toHaveBeenCalledTimes(2);
     expect(transaction.set).toHaveBeenCalledWith(latest.ref, {
       id: "api-latest",
       uploadedAt: 5000,
       deviceId: API_DEVICE_ID,
-      data: { budgetCategories: [{ id: "c1" }] },
       updatedAt: "SERVER_TS",
     });
+    expect(transaction.set).toHaveBeenCalledWith(
+      latest.ref.collection("payload").doc("main"),
+      { data: { budgetCategories: [{ id: "c1" }] } },
+    );
   });
 
   it("API 由来が最新でなければ（2 番目以降が API でも）上書きしない", () => {

@@ -76,12 +76,19 @@ describe("applyChanges", () => {
       uploadedAt: 5000,
       deviceId: API_DEVICE_ID,
       updatedAt: "SERVER_TS",
-      data: { routines: [{ id: "r1" }], budgetCategories: [{ id: "c1" }] },
     });
-    const data = (snapshots[0] as { data: Record<string, unknown> }).data;
-    expect("lastModified" in data).toBe(false);
-    expect("deviceId" in data).toBe(false);
-    expect("updatedAt" in data).toBe(false);
+    expect(snapshots[0]).not.toHaveProperty("data");
+    const snapshotId = (snapshots[0] as { id: string }).id;
+    const payload = fake.get(
+      `users/u1/syncSnapshots/${snapshotId}/payload/main`,
+    ) as { data: Record<string, unknown> };
+    expect(payload.data).toEqual({
+      routines: [{ id: "r1" }],
+      budgetCategories: [{ id: "c1" }],
+    });
+    expect("lastModified" in payload.data).toBe(false);
+    expect("deviceId" in payload.data).toBe(false);
+    expect("updatedAt" in payload.data).toBe(false);
   });
 
   it("スナップショットは最大件数に収め、古いものから削除する", async () => {
@@ -146,8 +153,10 @@ describe("applyChanges", () => {
       id: "api1",
       uploadedAt: 5000,
       deviceId: API_DEVICE_ID,
-      data: { routines: [{ id: "r1" }], budgetCategories: [{ id: "c1" }] },
       updatedAt: "SERVER_TS",
+    });
+    expect(fake.get("users/u1/syncSnapshots/api1/payload/main")).toEqual({
+      data: { routines: [{ id: "r1" }], budgetCategories: [{ id: "c1" }] },
     });
   });
 
