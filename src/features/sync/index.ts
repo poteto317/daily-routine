@@ -10,6 +10,7 @@ export {
   resetStaleSyncingState,
   refreshRemoteSyncStatus,
   refreshSyncStatusFromStoredRemote,
+  scheduleRefreshSyncStatusFromStoredRemote,
   syncLatestData,
 } from "./sync";
 export type {
