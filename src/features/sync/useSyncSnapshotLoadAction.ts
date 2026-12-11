@@ -1,8 +1,8 @@
 import { useCallback } from "react";
-import { getSyncSnapshots, type SyncSnapshot } from "./sync";
+import { getSyncSnapshots, type SyncSnapshotMeta } from "./sync";
 import texts from "./locales/ja.json";
 
-type SetSnapshots = React.Dispatch<React.SetStateAction<SyncSnapshot[]>>;
+type SetSnapshots = React.Dispatch<React.SetStateAction<SyncSnapshotMeta[]>>;
 type SetLoading = React.Dispatch<React.SetStateAction<boolean>>;
 type SetError = React.Dispatch<React.SetStateAction<string | null>>;
 

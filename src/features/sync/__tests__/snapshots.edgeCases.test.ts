@@ -61,10 +61,14 @@ describe("sync snapshots の境界と失敗時の扱い", () => {
 
       await uploadToFirestore();
 
-      expect(deletedPaths()).toEqual([
-        "users/user-1/syncSnapshots/snapshot-5",
-        "users/user-1/syncSnapshots/snapshot-6",
-      ]);
+      expect(deletedPaths().sort()).toEqual(
+        [
+          "users/user-1/syncSnapshots/snapshot-5/payload/main",
+          "users/user-1/syncSnapshots/snapshot-5",
+          "users/user-1/syncSnapshots/snapshot-6/payload/main",
+          "users/user-1/syncSnapshots/snapshot-6",
+        ].sort(),
+      );
     });
   });
 
@@ -84,7 +88,10 @@ describe("sync snapshots の境界と失敗時の扱い", () => {
 
       await deleteSyncSnapshot("snapshot-2");
 
-      expect(deletedPaths()).toEqual(["users/user-1/syncSnapshots/snapshot-2"]);
+      expect(deletedPaths()).toEqual([
+        "users/user-1/syncSnapshots/snapshot-2/payload/main",
+        "users/user-1/syncSnapshots/snapshot-2",
+      ]);
       expect(mockSetDoc).not.toHaveBeenCalled();
     });
 
@@ -94,6 +101,7 @@ describe("sync snapshots の境界と失敗時の扱い", () => {
       await deleteSyncSnapshot("snapshot-1");
 
       expect(deletedPaths()).toEqual([
+        "users/user-1/syncSnapshots/snapshot-1/payload/main",
         "users/user-1/syncSnapshots/snapshot-1",
         "users/user-1",
       ]);
@@ -109,6 +117,7 @@ describe("sync snapshots の境界と失敗時の扱い", () => {
         code: "snapshot-delete-failed",
         message: "データベース unavailable",
       });
+      expect(mockDeleteDoc).toHaveBeenCalledTimes(1);
       expect(getSyncStatus()).toMatchObject({
         isSyncing: false,
         error: "データベース unavailable",

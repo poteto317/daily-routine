@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { SyncManagementPage } from "../SyncManagementPage";
-import { getSyncSnapshots, type SyncSnapshot } from "../sync";
+import { getSyncSnapshots, type SyncSnapshotMeta } from "../sync";
 import { createSyncSnapshotFixture } from "./sync.test.fixtures";
 
 export const defaultSyncSnapshotFixture = createSyncSnapshotFixture();
@@ -12,7 +12,7 @@ export const nextSyncSnapshotFixture = createSyncSnapshotFixture({
 });
 
 export const mockSyncSnapshotsResponse = (
-  snapshots: SyncSnapshot[] = [defaultSyncSnapshotFixture],
+  snapshots: SyncSnapshotMeta[] = [defaultSyncSnapshotFixture],
 ): void => {
   (getSyncSnapshots as jest.Mock).mockResolvedValue(snapshots);
 };

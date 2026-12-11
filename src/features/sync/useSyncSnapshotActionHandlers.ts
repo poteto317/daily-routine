@@ -4,11 +4,11 @@ import { reloadAfterDownload } from "@/hooks/headerSyncReload";
 import {
   applySyncSnapshot,
   deleteSyncSnapshot,
-  type SyncSnapshot,
+  type SyncSnapshotMeta,
 } from "./sync";
 import texts from "./locales/ja.json";
 
-type SetSnapshots = Dispatch<SetStateAction<SyncSnapshot[]>>;
+type SetSnapshots = Dispatch<SetStateAction<SyncSnapshotMeta[]>>;
 
 type UseSyncSnapshotActionHandlersParams = {
   setActiveSnapshotId: Dispatch<SetStateAction<string | null>>;

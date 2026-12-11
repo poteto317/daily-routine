@@ -1,9 +1,9 @@
-import { type SyncSnapshot } from "./sync";
+import { type SyncSnapshotMeta } from "./sync";
 import { createSyncSnapshotActionsResult } from "./syncSnapshotActionsResult";
 import { useSyncSnapshotActionHandlers } from "./useSyncSnapshotActionHandlers";
 import { useSyncSnapshotActiveState } from "./useSyncSnapshotActiveState";
 
-type SetSnapshots = React.Dispatch<React.SetStateAction<SyncSnapshot[]>>;
+type SetSnapshots = React.Dispatch<React.SetStateAction<SyncSnapshotMeta[]>>;
 
 type UseSyncSnapshotActionsParams = {
   setSnapshots: SetSnapshots;

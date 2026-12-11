@@ -1,6 +1,6 @@
-import type { SyncSnapshot } from "./sync";
+import type { SyncSnapshotMeta } from "./sync";
 
-type SetSnapshots = React.Dispatch<React.SetStateAction<SyncSnapshot[]>>;
+type SetSnapshots = React.Dispatch<React.SetStateAction<SyncSnapshotMeta[]>>;
 
 type SyncManagementPageActionBindingsArgs = {
   setSnapshots: SetSnapshots;

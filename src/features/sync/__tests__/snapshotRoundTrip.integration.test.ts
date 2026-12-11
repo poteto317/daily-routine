@@ -55,10 +55,14 @@ jest.mock("firebase/firestore", () => {
       type: "collection",
       path: segments.join("/"),
     }),
-    doc: (parent: CollectionRef | unknown, ...segments: string[]): DocRef => {
+    doc: (
+      parent: CollectionRef | DocRef | unknown,
+      ...segments: string[]
+    ): DocRef => {
+      const parentTyped = parent as CollectionRef | DocRef | undefined;
       const base =
-        (parent as CollectionRef | undefined)?.type === "collection"
-          ? [(parent as CollectionRef).path]
+        parentTyped?.type === "collection" || parentTyped?.type === "doc"
+          ? [parentTyped.path]
           : [];
       const ids = segments.length > 0 ? segments : [`auto-${++autoId}`];
       const path = [...base, ...ids].join("/");
@@ -91,6 +95,26 @@ jest.mock("firebase/firestore", () => {
     },
     deleteDoc: async (ref: DocRef) => {
       mockFirestoreDocs.delete(ref.path);
+    },
+    writeBatch: () => {
+      const sets: Array<[DocRef, MockDocData]> = [];
+      const deletes: DocRef[] = [];
+      return {
+        set: (ref: DocRef, data: MockDocData) => {
+          sets.push([ref, data]);
+        },
+        delete: (ref: DocRef) => {
+          deletes.push(ref);
+        },
+        commit: async () => {
+          for (const [ref, data] of sets) {
+            mockFirestoreDocs.set(ref.path, JSON.parse(JSON.stringify(data)));
+          }
+          for (const ref of deletes) {
+            mockFirestoreDocs.delete(ref.path);
+          }
+        },
+      };
     },
     serverTimestamp: () => "server-timestamp",
     onSnapshot: jest.fn(),
@@ -141,10 +165,16 @@ describe("同期スナップショットの保存→復元の流れ", () => {
 
     const snapshots = await getSyncSnapshots();
     expect(snapshots).toHaveLength(1);
-    expect(snapshots[0]).toMatchObject({
+    expect(snapshots[0]).toEqual({
+      id: expect.any(String),
       uploadedAt: latest!.lastModified,
       deviceId: latest!.deviceId,
-      data: { routines: [routineA] },
+    });
+    const payloadPath = [...mockFirestoreDocs.keys()].find((path) =>
+      path.includes("/payload/main"),
+    );
+    expect(mockFirestoreDocs.get(payloadPath!)?.data).toMatchObject({
+      routines: [routineA],
     });
     expect(getSyncStatus()).toMatchObject({ isSyncing: false, error: null });
   });
@@ -189,10 +219,8 @@ describe("同期スナップショットの保存→復元の流れ", () => {
     await uploadToFirestore();
 
     const snapshots = await getSyncSnapshots();
-    expect(snapshots.map((snapshot) => snapshot.data.routines)).toEqual([
-      [routineB],
-      [routineA],
-    ]);
+    expect(snapshots).toHaveLength(2);
+    expect(snapshots.every((snapshot) => !("data" in snapshot))).toBe(true);
 
     await deleteSyncSnapshot(snapshots[0]!.id);
     expect(mockFirestoreDocs.get(LATEST_PATH)).toMatchObject({
@@ -229,10 +257,12 @@ describe("同期スナップショットの保存→復元の流れ", () => {
     }
 
     const snapshots = await getSyncSnapshots();
-
-    expect(
-      snapshots.map((snapshot) => snapshot.data.routines[0]?.title),
-    ).toEqual(["朝活 6", "朝活 5", "朝活 4", "朝活 3", "朝活 2"]);
+    expect(snapshots).toHaveLength(5);
+    expect(snapshots.every((snapshot) => !("data" in snapshot))).toBe(true);
+    // 本文は payload 経由の復元で確認（一覧はメタのみ）
+    saveRoutines([]);
+    await applySyncSnapshot(snapshots[0]!.id);
+    expect(getRoutines()[0]?.title).toBe("朝活 6");
   });
 
   it("存在しない履歴の復元は snapshot-apply-failed になり、ローカルは変わらない", async () => {

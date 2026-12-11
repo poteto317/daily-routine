@@ -6,7 +6,6 @@ import * as localData from "../sync/localData";
 import { setSyncStatus } from "../sync/statusStore";
 import { refreshSyncStatusFromStoredRemote } from "../sync";
 import {
-  SYNC_STATUS_REFRESH_MAX_WAIT_MS,
   SYNC_STATUS_REFRESH_WAIT_MS,
   cancelScheduledRefreshSyncStatusFromStoredRemote,
   scheduleRefreshSyncStatusFromStoredRemote,

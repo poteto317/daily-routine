@@ -1,12 +1,12 @@
 import type { Dispatch, SetStateAction } from "react";
-import type { SyncSnapshot } from "./sync";
+import type { SyncSnapshotMeta } from "./sync";
 
 type CreateSyncSnapshotDataStateResultArgs = {
   error: string | null;
   isLoading: boolean;
   loadSnapshots: () => Promise<void>;
-  setSnapshots: Dispatch<SetStateAction<SyncSnapshot[]>>;
-  snapshots: SyncSnapshot[];
+  setSnapshots: Dispatch<SetStateAction<SyncSnapshotMeta[]>>;
+  snapshots: SyncSnapshotMeta[];
 };
 
 export const createSyncSnapshotDataStateResult = ({

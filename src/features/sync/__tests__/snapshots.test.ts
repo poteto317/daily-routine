@@ -56,19 +56,29 @@ describe("sync snapshots", () => {
       id: "snapshot-5",
       path: "users/user-1/syncSnapshots/snapshot-5",
     });
-    expect(mockSetDoc).toHaveBeenCalledTimes(2);
-    expect(mockSetDoc).toHaveBeenLastCalledWith(
+    // users/{uid} + 履歴メタ + payload/main
+    expect(mockSetDoc).toHaveBeenCalledTimes(3);
+    expect(mockSetDoc).toHaveBeenCalledWith(
       expect.objectContaining({
         path: "users/user-1/syncSnapshots/generated-snapshot-id",
       }),
       expect.objectContaining({
         id: "generated-snapshot-id",
+        uploadedAt: expect.any(Number),
+        deviceId: expect.any(String),
+      }),
+    );
+    expect(mockSetDoc).toHaveBeenCalledWith(
+      expect.objectContaining({
+        path: "users/user-1/syncSnapshots/generated-snapshot-id/payload/main",
+      }),
+      expect.objectContaining({
         data: expect.objectContaining({ todoLists: [], todoCategories: [] }),
       }),
     );
   });
 
-  it("snapshot 一覧を新しい順で取得する", async () => {
+  it("snapshot 一覧を新しい順でメタのみ取得する", async () => {
     mockGetDocs.mockResolvedValue(
       createSyncSnapshotDocsResultFixture([
         createSyncSnapshotFixture({
@@ -87,14 +97,16 @@ describe("sync snapshots", () => {
     );
 
     await expect(getSyncSnapshots()).resolves.toEqual([
-      expect.objectContaining({
+      {
         id: "snapshot-2",
         uploadedAt: 2,
-        data: expect.objectContaining({
-          todoCategories: [todoCategoryFixture],
-        }),
-      }),
-      expect.objectContaining({ id: "snapshot-1", uploadedAt: 1 }),
+        deviceId: "device-2",
+      },
+      {
+        id: "snapshot-1",
+        uploadedAt: 1,
+        deviceId: expect.any(String),
+      },
     ]);
   });
 
@@ -193,12 +205,37 @@ describe("sync snapshots", () => {
       ]) as never,
     );
 
+    const nextPayload = createSyncPayloadFixture({
+      todoLists: [{ ...todoListFixture, id: "next", title: "next" }],
+      todoCategories: [
+        {
+          ...todoCategoryFixture,
+          id: "todo-cat-next",
+          name: "next-category",
+        },
+      ],
+    });
+    // 削除前の readSnapshot: 親に旧形式 data（payload 無し）
+    mockGetDoc.mockImplementation((ref: { path: string }) => {
+      if (String(ref.path).includes("/payload/")) {
+        return Promise.resolve({
+          exists: () => false,
+          data: () => undefined,
+        }) as never;
+      }
+      return Promise.resolve({
+        exists: () => true,
+        id: "snapshot-next",
+        data: () => ({
+          uploadedAt: 10,
+          deviceId: "device-1",
+          data: nextPayload,
+        }),
+      }) as never;
+    });
+
     await deleteSyncSnapshot("snapshot-latest");
 
-    expect(mockDeleteDoc).toHaveBeenCalledWith({
-      id: "snapshot-latest",
-      path: "users/user-1/syncSnapshots/snapshot-latest",
-    });
     expect(mockSetDoc).toHaveBeenCalledWith(
       { id: "user-1", path: "users/user-1" },
       expect.objectContaining({
@@ -208,5 +245,31 @@ describe("sync snapshots", () => {
         todoCategories: [expect.objectContaining({ id: "todo-cat-next" })],
       }),
     );
+    expect(mockDeleteDoc).toHaveBeenCalledWith({
+      id: "snapshot-latest",
+      path: "users/user-1/syncSnapshots/snapshot-latest",
+    });
+    const setDocOrder = mockSetDoc.mock.invocationCallOrder[0]!;
+    const deleteOrder = mockDeleteDoc.mock.invocationCallOrder[0]!;
+    expect(setDocOrder).toBeLessThan(deleteOrder);
+  });
+
+  it("昇格先の本文が読めないときは削除しない", async () => {
+    mockGetDocs.mockResolvedValue(
+      createSyncSnapshotDocsResultFixture([
+        createSyncSnapshotFixture({ id: "snapshot-latest", uploadedAt: 20 }),
+        createSyncSnapshotFixture({ id: "snapshot-next", uploadedAt: 10 }),
+      ]) as never,
+    );
+    mockGetDoc.mockResolvedValue({
+      exists: () => true,
+      id: "snapshot-next",
+      data: () => ({ uploadedAt: 10, deviceId: "device-1" }),
+    } as never);
+
+    await expect(deleteSyncSnapshot("snapshot-latest")).rejects.toMatchObject({
+      code: "snapshot-delete-failed",
+    });
+    expect(mockDeleteDoc).not.toHaveBeenCalled();
   });
 });
