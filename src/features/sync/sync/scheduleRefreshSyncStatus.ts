@@ -9,7 +9,7 @@ export const SYNC_STATUS_REFRESH_MAX_WAIT_MS = 1000;
 
 let waitTimerId: ReturnType<typeof setTimeout> | null = null;
 let maxWaitTimerId: ReturnType<typeof setTimeout> | null = null;
-/** 窓の最初の通知時点の userId。発火時に違えば refresh しない */
+/** 現在のデバウンス窓の userId。発火時に違えば refresh しない */
 let scheduledUserId: string | null | undefined = undefined;
 
 const clearTimers = (): void => {
@@ -34,9 +34,16 @@ const runScheduledRefresh = (): void => {
 /**
  * LOCAL_DATA_UPDATED 向け。モジュール単一のスケジューラで再計算をまとめる。
  * 待ちと maxWait の早い方で 1 回走り、両タイマーを消して次の通知から数え直す。
+ * userId が窓の途中で変わった再 schedule は、旧窓を捨てて新しい窓を張る。
  */
 export const scheduleRefreshSyncStatusFromStoredRemote = (): void => {
   if (typeof window === "undefined") return;
+
+  const userId = getCurrentUserId();
+  if (maxWaitTimerId !== null && scheduledUserId !== userId) {
+    clearTimers();
+    scheduledUserId = undefined;
+  }
 
   if (waitTimerId !== null) {
     clearTimeout(waitTimerId);
@@ -47,7 +54,7 @@ export const scheduleRefreshSyncStatusFromStoredRemote = (): void => {
     runScheduledRefresh();
   }, SYNC_STATUS_REFRESH_WAIT_MS);
 
-  scheduledUserId = getCurrentUserId();
+  scheduledUserId = userId;
 
   if (maxWaitTimerId === null) {
     maxWaitTimerId = setTimeout(() => {

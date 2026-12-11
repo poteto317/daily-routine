@@ -130,6 +130,24 @@ describe("scheduleRefreshSyncStatusFromStoredRemote", () => {
     expect(jest.getTimerCount()).toBe(0);
   });
 
+  it("窓の途中で userId が変わり再 schedule すると旧 maxWait は捨て新窓で 1 回", () => {
+    scheduleRefreshSyncStatusFromStoredRemote();
+    jest.advanceTimersByTime(500);
+    mockCollectLocalSyncData.mockClear();
+
+    setCurrentUserId("user-2");
+    const fixture2 = buildLargeFixture();
+    mockCollectLocalSyncData.mockReturnValue(fixture2);
+    saveSyncedContentHash(fixture2);
+    scheduleRefreshSyncStatusFromStoredRemote();
+
+    // 新窓の WAIT（300）で 1 回。旧 maxWait が残っていればさらに 200ms 後（元 t=1000）にも走る
+    jest.advanceTimersByTime(SYNC_STATUS_REFRESH_WAIT_MS);
+    expect(mockCollectLocalSyncData).toHaveBeenCalledTimes(1);
+    jest.advanceTimersByTime(200);
+    expect(mockCollectLocalSyncData).toHaveBeenCalledTimes(1);
+  });
+
   it("計測: 即時 N 回は collect N、schedule N 回+静穏は 1（bytes/ms 記録）", () => {
     const fixture = buildLargeFixture();
     const N = 5;
