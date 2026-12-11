@@ -5,6 +5,7 @@ export {
   refreshRemoteSyncStatus,
   refreshSyncStatusFromStoredRemote,
 } from "./sync/remoteStatus";
+export { scheduleRefreshSyncStatusFromStoredRemote } from "./sync/scheduleRefreshSyncStatus";
 export {
   applySyncSnapshot,
   deleteSyncSnapshot,
