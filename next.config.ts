@@ -4,6 +4,13 @@ import path from "path";
 import TerserPlugin from "terser-webpack-plugin";
 import packageJson from "./package.json";
 import { SECURITY_HEADERS } from "./src/lib/securityHeaders";
+import {
+  HOME_ENTRY_NAMES,
+  collectEntryInitialFiles,
+  isHomeShellAsset,
+} from "./src/lib/swPrecacheFilter";
+
+const shellFilesByCompilation = new WeakMap<object, Set<string>>();
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
@@ -40,6 +47,21 @@ const nextConfig: NextConfig = {
             /middleware-.*\.js$/,
             /next-font-manifest\..*$/,
             /server\//,
+          ],
+          // ホームのエントリ初期ファイルだけを事前キャッシュに入れる（カード #61）
+          // 非同期の子を辿ると遅延ページまで入るため、初期チャンク＋auxiliaryFiles のみ
+          include: [
+            ({ asset, compilation }) => {
+              let shell = shellFilesByCompilation.get(compilation);
+              if (!shell) {
+                shell = collectEntryInitialFiles(
+                  compilation.entrypoints,
+                  HOME_ENTRY_NAMES,
+                );
+                shellFilesByCompilation.set(compilation, shell);
+              }
+              return isHomeShellAsset(asset.name, shell);
+            },
           ],
           compileSrc: true,
           // 大きなファイルもキャッシュ対象に含める
