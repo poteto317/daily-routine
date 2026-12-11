@@ -93,6 +93,20 @@ it("notificationSlots は算出時刻（加算・日跨ぎ）をリテラルで�
   );
 });
 
+it("routines が空なら notificationSlots も空配列で上書きする", async () => {
+  const { db, set } = makeDb();
+  await expect(
+    saveNotificationSubscription(db, "owner", token, []),
+  ).resolves.toBe(true);
+  expect(set).toHaveBeenCalledWith(
+    { id: tokenHash },
+    expect.objectContaining({
+      routines: [],
+      notificationSlots: [],
+    }),
+  );
+});
+
 it("同じ端末を2人が登録しても、先に確定した所有者の書き込みだけを通す", async () => {
   const { db, set, subscriptions } = makeDb();
   const register = (uid: string, fcmToken: string) =>
