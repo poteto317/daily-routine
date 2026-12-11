@@ -37,6 +37,7 @@ const record: WorkoutRecord = {
 describe("useWorkoutTrackerDataState", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    // clearAllMocks は実装を消さないため、前のテストの mockImplementation が残らないよう mockReset する。
     mockGetAllWorkoutRecords.mockReset();
   });
 
