@@ -111,8 +111,9 @@ export const deleteSyncSnapshot = (snapshotId: string): Promise<void> =>
         );
         await deleteSnapshot(user.uid, snapshotId);
       } else {
-        await deleteSnapshot(user.uid, snapshotId);
+        // 最新削除を先に。失敗時に履歴だけ消えて再実行不能になるのを防ぐ
         await deleteLatestSyncData(user.uid);
+        await deleteSnapshot(user.uid, snapshotId);
       }
     },
     {

@@ -76,8 +76,8 @@ describe("applyChanges", () => {
       uploadedAt: 5000,
       deviceId: API_DEVICE_ID,
       updatedAt: "SERVER_TS",
+      data: { routines: [{ id: "r1" }], budgetCategories: [{ id: "c1" }] },
     });
-    expect(snapshots[0]).not.toHaveProperty("data");
     const snapshotId = (snapshots[0] as { id: string }).id;
     const payload = fake.get(
       `users/u1/syncSnapshots/${snapshotId}/payload/main`,
@@ -153,6 +153,7 @@ describe("applyChanges", () => {
       id: "api1",
       uploadedAt: 5000,
       deviceId: API_DEVICE_ID,
+      data: { routines: [{ id: "r1" }], budgetCategories: [{ id: "c1" }] },
       updatedAt: "SERVER_TS",
     });
     expect(fake.get("users/u1/syncSnapshots/api1/payload/main")).toEqual({

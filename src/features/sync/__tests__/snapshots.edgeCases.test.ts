@@ -101,9 +101,9 @@ describe("sync snapshots の境界と失敗時の扱い", () => {
       await deleteSyncSnapshot("snapshot-1");
 
       expect(deletedPaths()).toEqual([
+        "users/user-1",
         "users/user-1/syncSnapshots/snapshot-1/payload/main",
         "users/user-1/syncSnapshots/snapshot-1",
-        "users/user-1",
       ]);
       expect(mockSetDoc).not.toHaveBeenCalled();
     });

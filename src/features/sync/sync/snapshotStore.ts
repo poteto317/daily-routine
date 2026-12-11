@@ -103,10 +103,12 @@ export const createSnapshot = async (
   const firestore = getFirestoreInstance();
   const snapshotRef = doc(getSyncSnapshotsCollectionRef(userId));
   const batch = writeBatch(firestore);
+  // 移行中は親にも data を残す（旧クライアントが nextLatest.data で昇格するため）
   batch.set(snapshotRef, {
     id: snapshotRef.id,
     uploadedAt: snapshot.uploadedAt,
     deviceId: snapshot.deviceId,
+    data: snapshot.data,
     updatedAt: serverTimestamp(),
   });
   batch.set(doc(snapshotRef, "payload", "main"), {
