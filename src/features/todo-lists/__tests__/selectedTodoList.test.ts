@@ -39,4 +39,20 @@ describe("selectedTodoList", () => {
       expect(listener).toHaveBeenCalledTimes(1);
     });
   });
+
+  it("選択解除時は未スコープの selected-todo-list-id も消す", async () => {
+    await jest.isolateModulesAsync(async () => {
+      localStorage.setItem("selected-todo-list-id", "stale");
+      const { setCurrentUserId } = await import("@/lib/storage/core");
+      setCurrentUserId("uid-1");
+      const { saveSelectedTodoListId } = await import("../storage");
+
+      saveSelectedTodoListId(null);
+
+      expect(localStorage.getItem("selected-todo-list-id")).toBeNull();
+      expect(
+        localStorage.getItem("user:uid-1:selected-todo-list-id"),
+      ).toBeNull();
+    });
+  });
 });
