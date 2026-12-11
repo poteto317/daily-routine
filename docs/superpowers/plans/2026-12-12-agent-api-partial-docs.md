@@ -4,7 +4,7 @@
 
 **Goal:** #62 — API 1 回の `users/{uid}` 読取バイトと、API 連続書き込み時のスナップショット書き込みバイトを減らす（設計: `docs/superpowers/specs/2026-12-12-agent-api-partial-docs-design.md`）。
 
-**Architecture:** リソース単位フィールド表 → `getAll`/`transaction.getAll` + `fieldMask`（hot）/ 全文 get（cold）。hot は親 `data.<k>` と `payload/main` の `data.<k>` を両方 FieldPath update（L-7530）。payload 欠落時は親 snapshot の既存 `data` を基点にフル二重 set。
+**Architecture:** リソース単位フィールド表 → `getAll`/`transaction.getAll` + `fieldMask`（payload ありの API 最新）/ 全文 get（それ以外）。書き込み mode hot は最新 API。hot は親 `data.<k>` と `payload/main` の `data.<k>` を両方 FieldPath update（L-7530）。payload 欠落時は **users/{uid} の全文 current** を基点にフル二重 set（親の薄い data は使わない）。
 
 **Tech Stack:** firebase-admin Firestore、既存 fakeFirestore、Jest
 
@@ -58,7 +58,7 @@
 
 - `saveApiSnapshot` に `changes`（キー集合）と mode を渡す
 - hot overwrite: 親 `data.<k>` と `payload/main` の `data.<k>` を FieldPath update + メタ
-- payload 欠落フォールバック: **基点は親 snapshot の既存 `data` 全文**（user の partial current は使わない）→ `writeSnapshotMetaAndPayload` 相当の二重 set
+- payload 欠落フォールバック: **基点は users の全文 current**（partial は使わない。親 snapshot の薄い data も使わない）→ 二重 set
 - fake: 点パス / ネスト `data.<k>` update を実装
 - テスト:
   - hot 2 回目で無関係キーが親・payload 両方に残る

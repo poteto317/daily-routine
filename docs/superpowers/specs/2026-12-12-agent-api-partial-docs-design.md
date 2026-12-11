@@ -30,7 +30,8 @@
    - 既存の「最新 API スナップショット上書き」は維持する。  
    - **親ドキュメントの `data.<key>` と `payload/main` の `data.<key>` の両方**を、`outcome.changes` の各キーについて FieldPath `update` する（親をメタだけにして payload だけ本文、は禁止）。  
    - `uploadedAt` / `updatedAt` / `deviceId` も更新する（現行メタと同じ）。  
-   - `payload/main` 欠落時は **フル `set` フォールバック**（`writeSnapshotMetaAndPayload` 相当の二重書き）。方針はこれ1つ。  
+   - `payload/main` 欠落時は **users の全文 current を基点**にフル `set` フォールバック（二重書き）。親 snapshot の薄い `data` は使わない。方針はこれ1つ。  
+
    - fake の `update` が点パス非対応なら、テスト用に点パスまたはネスト更新を足す。
 
 4. **cold は現行どおり全文ペイロードの新規スナップショット + retention。** 差分専用履歴フォーマットは導入しない。
