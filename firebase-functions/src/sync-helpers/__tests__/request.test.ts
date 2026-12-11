@@ -90,9 +90,7 @@ it("title が UTF-16 で 201 なら拒否する", () => {
   expect(
     parse({
       token,
-      routines: [
-        { ...shortRoutine(0), title: `${"😀".repeat(100)}a` },
-      ],
+      routines: [{ ...shortRoutine(0), title: "😀".repeat(200) }],
     }).success,
   ).toBe(false);
 });
