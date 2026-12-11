@@ -139,6 +139,7 @@ describe("useBudgetPageState", () => {
     ]);
     expect(result.current.view.expenseDraft.amount).toBe("");
     expect(result.current.view.expenseDraft.categoryId).toBe("");
+    expect(result.current.view.expenseDate).toBe("2026-03-05");
     expect(result.current.view.showExpenseForm).toBe(false);
   });
 
@@ -472,8 +473,11 @@ describe("useBudgetPageState", () => {
 
     act(() => {
       result.current.actions.openExpenseForm();
+      result.current.actions.handleExpenseAmountChange("888");
+      result.current.actions.handleExpenseCategoryIdChange("category-books");
     });
     expect(result.current.view.showExpenseForm).toBe(true);
+    expect(result.current.view.expenseDraft.amount).toBe("888");
 
     act(() => {
       result.current.actions.startEditExpense({
@@ -486,6 +490,8 @@ describe("useBudgetPageState", () => {
 
     expect(result.current.view.showExpenseForm).toBe(false);
     expect(result.current.view.editingExpense.id).toBe("e-mar");
+    expect(result.current.view.expenseDraft.amount).toBe("");
+    expect(result.current.view.expenseDraft.categoryId).toBe("");
   });
 
   it("支出追加フォームを開くと編集中の行をキャンセルする", () => {
