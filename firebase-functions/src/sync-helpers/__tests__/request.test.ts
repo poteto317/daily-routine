@@ -37,6 +37,8 @@ it.each([
   { token, routines: [{ ...routine, startTime: "25:01" }] },
   { token, routines: [{ ...routine, daysOfWeek: [9] }] },
   { token, routines: [{ ...routine, notificationMinutes: "10" }] },
+  { token, routines: [{ ...routine, notificationMinutes: 15.5 }] },
+  { token, routines: [{ ...routine, notificationMinutes: -1 }] },
 ])("不正な設定を拒否する", (body) => {
   expect(parse(body).success).toBe(false);
 });
