@@ -1,7 +1,6 @@
 import type { BudgetCategory } from "@/types/routine";
 import { getStorageItem, setStorageItem } from "@/lib/storage/core";
-
-const STORAGE_KEY_BUDGET_CATEGORIES = "budget-categories";
+import { STORAGE_KEY_BUDGET_CATEGORIES } from "./storageKeys";
 
 export const getBudgetCategories = (): BudgetCategory[] => {
   return getStorageItem<BudgetCategory[]>(STORAGE_KEY_BUDGET_CATEGORIES, []);

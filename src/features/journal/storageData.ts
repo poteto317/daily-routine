@@ -1,7 +1,6 @@
 import { type JournalEntry, type JournalHistory } from "@/types/routine";
 import { getStorageItem, setStorageItem } from "@/lib/storage/core";
-
-const STORAGE_KEY_JOURNAL = "journal-history";
+import { STORAGE_KEY_JOURNAL } from "./storageKeys";
 const DEFAULT_JOURNAL_HISTORY: JournalHistory = {};
 
 type LegacyJournalHistory = Record<string, JournalEntry | JournalEntry[]>;

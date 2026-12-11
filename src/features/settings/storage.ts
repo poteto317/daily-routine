@@ -3,11 +3,10 @@
  */
 import type { AppSettings } from "@/types/routine";
 import { setStorageItem, getUserScopedKey } from "@/lib/storage/core";
+import { STORAGE_KEY_SETTINGS } from "./storageKeys";
 
 /** saveSettings が呼ばれたときに window で発火する CustomEvent 名 */
 export const SETTINGS_UPDATED_EVENT = "settings-updated";
-
-const STORAGE_KEY_SETTINGS = "app-settings";
 
 const DEFAULT_SETTINGS: AppSettings = {
   defaultNotificationMinutes: 0,

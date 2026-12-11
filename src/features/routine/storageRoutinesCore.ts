@@ -6,8 +6,7 @@ import {
   wasLegacyRoutineStorageCopied,
 } from "@/lib/storage/core";
 import { migrateRoutineRecord } from "./storageMigration";
-
-const STORAGE_KEY_ROUTINES = "daily-routines";
+import { STORAGE_KEY_ROUTINES } from "./storageKeys";
 
 const readRoutines = (data: string | null): Routine[] | null => {
   if (data === null) return null;

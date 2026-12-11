@@ -15,8 +15,7 @@ import {
 } from "./storageVisibility";
 import { findNextAvailableTime, hasTimeConflict } from "./storageTimeConflict";
 import { buildDailyHistoryEntry } from "./storageDailyHistory";
-
-const STORAGE_KEY_PROGRESS = "daily-progress";
+import { STORAGE_KEY_PROGRESS } from "./storageKeys";
 
 export { getRoutines, saveRoutines };
 export {

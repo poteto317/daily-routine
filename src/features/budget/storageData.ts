@@ -1,7 +1,6 @@
 import { type BudgetData } from "@/types/routine";
 import { getStorageItem, setStorageItem } from "@/lib/storage/core";
-
-const STORAGE_KEY_BUDGET = "budget-data";
+import { STORAGE_KEY_BUDGET } from "./storageKeys";
 const DEFAULT_BUDGET_DATA: BudgetData = { expenses: {} };
 
 export const getBudgetData = (): BudgetData => {

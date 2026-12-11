@@ -1,8 +1,5 @@
-export {
-  getWeightHistory,
-  saveWeightHistory,
-  STORAGE_KEY_WEIGHT,
-} from "./storageData";
+export { getWeightHistory, saveWeightHistory } from "./storageData";
+export { STORAGE_KEY_WEIGHT } from "./storageKeys";
 export {
   getWeightRecord,
   getTodayWeightRecord,
