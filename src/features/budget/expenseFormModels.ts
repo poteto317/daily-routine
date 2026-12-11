@@ -58,12 +58,10 @@ export const patchEditingExpense = (
   patch: Partial<EditingExpense>,
 ): EditingExpense => {
   const next: EditingExpense = { ...prev };
-  (Object.keys(patch) as (keyof EditingExpense)[]).forEach((key) => {
-    const value = patch[key];
-    if (value !== undefined) {
-      next[key] = value;
-    }
-  });
+  if (patch.id !== undefined) next.id = patch.id;
+  if (patch.amount !== undefined) next.amount = patch.amount;
+  if (patch.date !== undefined) next.date = patch.date;
+  if (patch.categoryId !== undefined) next.categoryId = patch.categoryId;
   return next;
 };
 
