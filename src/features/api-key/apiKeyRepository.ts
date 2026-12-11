@@ -1,4 +1,5 @@
 import {
+  Timestamp,
   collection,
   doc,
   getDocs,
@@ -8,6 +9,7 @@ import {
   writeBatch,
 } from "firebase/firestore";
 import { getFirestoreInstance } from "@/lib/firebase";
+import { API_KEY_TTL_MS } from "./apiKeyTtl";
 
 const API_KEYS_COLLECTION = "apiKeys";
 
@@ -37,7 +39,11 @@ export const replaceApiKeyHash = async (
   previousHashes: string[],
 ): Promise<void> => {
   const batch = writeBatch(getFirestoreInstance());
-  batch.set(apiKeyRef(newHash), { uid, createdAt: serverTimestamp() });
+  batch.set(apiKeyRef(newHash), {
+    uid,
+    createdAt: serverTimestamp(),
+    expiresAt: Timestamp.fromMillis(Date.now() + API_KEY_TTL_MS),
+  });
   previousHashes.forEach((hash) => batch.delete(apiKeyRef(hash)));
   await batch.commit();
 };
