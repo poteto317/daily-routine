@@ -28,7 +28,11 @@ type SaveSnapshotArgs = {
 const isLatestFromApi = (existing: QueryDocumentSnapshot[]): boolean =>
   existing[0]?.data().deviceId === API_DEVICE_ID;
 
-/** 親はメタのみ、本文は payload/main（クライアントと同じ形） */
+/**
+ * クライアントと同じ保存形。
+ * 移行中は親にも data を残し、本文は payload/main にも書く（旧クライアントの昇格用）。
+ * 旧クライアント退役後に親の data を外す。
+ */
 const writeSnapshotMetaAndPayload = (
   transaction: Transaction,
   snapshotRef: DocumentReference,

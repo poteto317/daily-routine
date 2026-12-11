@@ -9,20 +9,21 @@
 
 ## 決めたこと（推奨案を採用）
 
-1. **(a) 履歴一覧はメタのみ**: Web SDK に query `select` が無いため、本文を `syncSnapshots/{id}/payload/main` に分離する。親ドキュメントは `uploadedAt`・`deviceId` のみ。`listSnapshotsNewestFirst` は親コレクションだけ読む（転送にも本文を含まない）。
-2. **本文が要る経路**: `readSnapshot` は全文。`applySyncSnapshot` と、最新履歴削除後の `users/{uid}` 昇格は **必ず `readSnapshot` で本文を取る**。最新削除では **`deleteSnapshot` の前に** 次候補の `readSnapshot` を完了させる（取得失敗なら削除しない。L-038）。
-3. **型**: `SyncSnapshot.data` を任意（`data?: SyncPayload`）。無い本文で復元／昇格しようとしたら失敗。
-4. **(b) サイズ警告（手動 upload のみ）**: `uploadToFirestore` → `performUploadOperation` 内で、`setDoc` する直前の `syncData`（`updatedAt` なし）を `JSON.stringify` → `TextEncoder` UTF-8 で測る。`SYNC_UPLOAD_WARN_BYTES = 786432` 以上なら `window.confirm`。キャンセルは専用の結果（例: `cancelled: true` を返す／呼び出し側が成功 alert・`"uploaded"` にしない）で伝え、**未アップロードを成功扱いしない**（L-001）。`isSyncing` は解除。`initialSync` / `syncLatestData` は警告しない。
-5. **やらないこと**: ドキュメント分割（#89）。`watchRemote` の変更。二重書き廃止。
+1. **(a) 履歴一覧はアプリにメタのみ**: Web SDK に query `select` が無いため、本文を `syncSnapshots/{id}/payload/main` に分離する。`listSnapshotsNewestFirst` / `getSyncSnapshots` の返り値は `SyncSnapshotMeta`（`id` / `uploadedAt` / `deviceId`）のみ。
+2. **移行中の親 `data` 二重書き**: 旧クライアントが `nextLatest.data` で昇格するため、新規保存は親にも `data` を書く（Functions も同じ）。Firestore 一覧の転送削減は、旧クライアント退役後に親の `data` を外して完了する。
+3. **本文が要る経路**: `readSnapshot` は全文（payload 優先、無ければ親 `data`）。復元と最新削除後の昇格は **必ず `readSnapshot`**。昇格は **最新反映のあと** に削除。唯一件削除は **`users/{uid}` を先に消す**。
+4. **型**: 一覧は `SyncSnapshotMeta`。本文付きは `SyncSnapshot`（`data` 必須）。無い本文で復元／昇格しようとしたら失敗。
+5. **(b) サイズ警告（手動 upload のみ）**: `prepareUploadData` のあと、`isSyncing: true` と `withSyncTimeout` の書き込みより前に `confirmLargeSyncUploadOrThrow`。`SYNC_UPLOAD_WARN_BYTES = 786432` 以上なら `window.confirm`。キャンセルは成功扱いしない（L-001）。`initialSync` / `syncLatestData` は警告しない。
+6. **やらないこと**: ドキュメント分割（#89）。`watchRemote` の変更。
 
 ## 要件
 
 | ID | 要件 |
 | --- | --- |
-| R1 | 新規作成は親（メタ）と `payload/main`（本文）に分ける。`listSnapshotsNewestFirst` は親のみ取得し返り値に `data` 無し。旧形式（親に data）は `readSnapshot` がフォールバック |
-| R2 | `readSnapshot` は全文。復元と最新削除の昇格は `readSnapshot`。昇格用の本文取得は **削除より前** |
+| R1 | 新規作成は `payload/main` に本文。移行中は親にも `data`。アプリ一覧の返り値に `data` 無し。旧形式は `readSnapshot` がフォールバック |
+| R2 | `readSnapshot` は全文。復元と昇格は `readSnapshot`。昇格は最新反映後に削除 |
 | R3 | 一覧 UI は `id` / `uploadedAt` / `deviceId` のみ |
-| R4 | 手動 `uploadToFirestore` のみ: UTF-8 ≥ **786432** で confirm。キャンセルは成功扱いにしない（設定の成功 alert・ヘッダー `"uploaded"` を出さない）。`isSyncing` 解除。OK なら従来どおり |
+| R4 | 手動 `uploadToFirestore` のみ: UTF-8 ≥ **786432** で confirm（書き込み・`isSyncing` の前）。キャンセルは成功扱いにしない |
 | R5 | `FIRESTORE_DOC_MAX_BYTES = 1048576`。警告閾値のテスト期待は **786432** リテラルのみ（式から作らない） |
 | R6 | #89 は本カード外 |
 

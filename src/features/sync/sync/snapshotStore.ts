@@ -21,7 +21,9 @@ import type { SyncPayload, SyncSnapshot, SyncSnapshotMeta } from "./types";
  * - 履歴本文: users/{uid}/syncSnapshots/{snapshotId}/payload/main
  * - 最新の同期データ: users/{uid}
  *
- * 一覧はメタのみ。本文は復元・昇格時だけ読む。
+ * アプリの一覧 API はメタのみ返す。移行中は旧クライアント昇格のため親にも data を書く
+ * （Firestore 一覧転送の削減は、親 data を外したあとに完了する）。
+ * 保存形は agentApi/snapshotWriter と同じ契約。
  */
 
 type SnapshotMetaFields = {
