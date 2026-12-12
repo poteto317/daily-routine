@@ -1,10 +1,10 @@
 import type { ComponentProps } from "react";
 import { render } from "@testing-library/react";
 import { Header } from "../Header";
-
-type HeaderProps = ComponentProps<typeof Header>;
 import { AuthProvider } from "@/features/auth";
 import { downloadFromFirestore, uploadToFirestore } from "@/features/sync";
+
+type HeaderProps = ComponentProps<typeof Header>;
 
 jest.mock("@/hooks/headerSyncReload", () => ({
   reloadAfterDownload: jest.fn(),
