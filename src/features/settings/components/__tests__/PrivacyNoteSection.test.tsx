@@ -16,7 +16,8 @@ describe("PrivacyNoteSection", () => {
   it.each([
     /Firebase（Google）/,
     /reCAPTCHA/,
-    /FCM トークン/,
+    /ルーティンと端末の識別子（FCM トークン）が Firebase に送られ/,
+    /開発者のかんばんに掲載/,
     /Anthropic の Claude/,
     /API キー/,
     /アカウント情報（メールアドレスなど）/,
