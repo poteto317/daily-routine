@@ -16,7 +16,6 @@ jest.mock("../stateActions", () => ({
   syncBudgetMonthData: jest.fn(),
 }));
 
-import { getMonthStateSnapshot } from "../budgetPageStateHelpers";
 import { createBudgetMonthNavigationDate } from "../budgetViewStateActions";
 import { navigateBudgetMonth, syncBudgetMonthData } from "../stateActions";
 

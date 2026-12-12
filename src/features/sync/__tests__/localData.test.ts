@@ -274,7 +274,7 @@ describe("localData", () => {
       let calledInsideBatch = false;
       let saveCountAtMigrate = -1;
 
-      (storageCore.withSyncBatch as jest.Mock).mockImplementationOnce(
+      (storageCore.withSyncBatch as unknown as jest.Mock).mockImplementationOnce(
         (fn: () => void) => {
           insideBatch = true;
           fn();
