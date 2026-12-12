@@ -6,20 +6,13 @@ import {
   useRef,
 } from "react";
 import { type User } from "firebase/auth";
-// runDateKeyMigrationOnce より前に meal / weight を登録する
-import "@/features/sync/sync/dateKeyMigrationRegistration";
 import {
   getCurrentUserId,
   migrateToUserStorage,
   setCurrentUserId,
 } from "@/lib/storage/core";
-import {
-  checkIsAdmin,
-  ensureAccountRecord,
-} from "@/features/account-admin/accountService";
 import { runDateKeyMigrationOnce } from "@/lib/dateKeyMigration";
-import { syncRoutinesToFirebase } from "@/features/routine/helpersSync";
-import { getNotificationBootstrapRoutines } from "@/features/routine/storageRoutinesCore";
+import type { AuthSyncDeps } from "@/hooks/authSyncDeps";
 import { createAuthStateChangedHandler } from "./authSyncHandlers";
 
 export type UseAuthSyncParams = {
@@ -34,7 +27,8 @@ export const useAuthStateChangedHandler = ({
   setIsAdmin,
   setLoading,
   setIsAdminLoading,
-}: UseAuthSyncParams) => {
+  deps,
+}: UseAuthSyncParams & { deps: AuthSyncDeps }) => {
   const mountedRef = useRef(true);
   const isMounted = useCallback(() => mountedRef.current, []);
 
@@ -51,7 +45,7 @@ export const useAuthStateChangedHandler = ({
       const functionsUrl = process.env.NEXT_PUBLIC_FUNCTIONS_URL;
       const routines =
         user && functionsUrl
-          ? getNotificationBootstrapRoutines(user.uid)
+          ? deps.getNotificationBootstrapRoutines(user.uid)
           : null;
 
       createAuthStateChangedHandler({
@@ -63,15 +57,15 @@ export const useAuthStateChangedHandler = ({
         getCurrentUserId,
         migrateToUserStorage,
         runDateKeyMigrationOnce,
-        ensureAccountRecord,
-        checkIsAdmin,
+        ensureAccountRecord: deps.ensureAccountRecord,
+        checkIsAdmin: deps.checkIsAdmin,
         isMounted,
       })(user);
 
-      if (user && routines) {
-        void syncRoutinesToFirebase(routines, functionsUrl, user.uid);
+      if (user && routines && functionsUrl) {
+        void deps.syncRoutinesToFirebase(routines, functionsUrl, user.uid);
       }
     },
-    [isMounted, setIsAdmin, setIsAdminLoading, setLoading, setUser],
+    [deps, isMounted, setIsAdmin, setIsAdminLoading, setLoading, setUser],
   );
 };

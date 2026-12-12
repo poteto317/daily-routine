@@ -7,11 +7,13 @@ import { onAuthStateChanged, type Auth, type User } from "firebase/auth";
 let mockIsFirebaseConfigured = true;
 let mockIsLocalAuthEnabled = false;
 
-jest.mock("@/features/auth/storage", () => ({
-  get isLocalAuthEnabled() {
-    return mockIsLocalAuthEnabled;
-  },
-}));
+const authDeps = () => ({
+  isLocalAuthEnabled: mockIsLocalAuthEnabled,
+  checkIsAdmin: jest.fn(),
+  ensureAccountRecord: jest.fn(),
+  getNotificationBootstrapRoutines: jest.fn(),
+  syncRoutinesToFirebase: jest.fn(),
+});
 
 jest.mock("@/lib/firebase", () => ({
   getAuthInstance: jest.fn(),
@@ -70,6 +72,7 @@ describe("useAuthSyncSubscription", () => {
         handleAuthStateChanged,
         setLoading,
         setIsAdminLoading,
+        deps: authDeps(),
       }),
     );
 
@@ -99,6 +102,7 @@ describe("useAuthSyncSubscription", () => {
         handleAuthStateChanged,
         setLoading,
         setIsAdminLoading,
+        deps: authDeps(),
       }),
     );
 
@@ -124,6 +128,7 @@ describe("useAuthSyncSubscription", () => {
         handleAuthStateChanged,
         setLoading,
         setIsAdminLoading,
+        deps: authDeps(),
       }),
     );
 
@@ -157,11 +162,12 @@ describe("useAuthSyncSubscription", () => {
 
     renderHook(
       () =>
-        useAuthSyncSubscription({
-          handleAuthStateChanged,
-          setLoading,
-          setIsAdminLoading,
-        }),
+      useAuthSyncSubscription({
+        handleAuthStateChanged,
+        setLoading,
+        setIsAdminLoading,
+        deps: authDeps(),
+      }),
       { wrapper: StrictMode },
     );
 
@@ -186,6 +192,7 @@ describe("useAuthSyncSubscription", () => {
         handleAuthStateChanged,
         setLoading,
         setIsAdminLoading,
+        deps: authDeps(),
       }),
     );
 

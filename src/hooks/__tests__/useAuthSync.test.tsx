@@ -1,5 +1,6 @@
 import { renderHook } from "@testing-library/react";
 import type { User } from "firebase/auth";
+import type { AuthSyncDeps } from "@/hooks/authSyncDeps";
 
 const mockHandleAuthStateChanged = jest.fn();
 
@@ -14,6 +15,14 @@ jest.mock("../useAuthSyncSubscription", () => ({
 import { useAuthStateChangedHandler } from "../useAuthStateChangedHandler";
 import { useAuthSyncSubscription } from "../useAuthSyncSubscription";
 import { useAuthSync } from "../useAuthSync";
+
+const deps: AuthSyncDeps = {
+  isLocalAuthEnabled: true,
+  checkIsAdmin: jest.fn(),
+  ensureAccountRecord: jest.fn(),
+  getNotificationBootstrapRoutines: jest.fn(),
+  syncRoutinesToFirebase: jest.fn(),
+};
 
 describe("useAuthSync", () => {
   beforeEach(() => {
@@ -35,19 +44,42 @@ describe("useAuthSync", () => {
     >;
 
     renderHook(() =>
-      useAuthSync({ setUser, setIsAdmin, setLoading, setIsAdminLoading }),
+      useAuthSync({
+        setUser,
+        setIsAdmin,
+        setLoading,
+        setIsAdminLoading,
+        deps,
+      }),
     );
+
+    const handlerArgs = (useAuthStateChangedHandler as jest.Mock).mock
+      .calls[0][0];
+    const subscriptionArgs = (useAuthSyncSubscription as jest.Mock).mock
+      .calls[0][0];
 
     expect(useAuthStateChangedHandler).toHaveBeenCalledWith({
       setUser,
       setIsAdmin,
       setLoading,
       setIsAdminLoading,
+      deps,
     });
+    expect(handlerArgs.deps).toBe(deps);
+    expect(handlerArgs.deps.checkIsAdmin).toBe(deps.checkIsAdmin);
+    expect(handlerArgs.deps.isLocalAuthEnabled).toBe(true);
     expect(useAuthSyncSubscription).toHaveBeenCalledWith({
       handleAuthStateChanged: mockHandleAuthStateChanged,
       setLoading,
       setIsAdminLoading,
+      deps,
     });
+    expect(subscriptionArgs.deps).toBe(deps);
+    expect(subscriptionArgs.deps.ensureAccountRecord).toBe(
+      deps.ensureAccountRecord,
+    );
+    expect(subscriptionArgs.deps.isLocalAuthEnabled).toBe(
+      deps.isLocalAuthEnabled,
+    );
   });
 });
