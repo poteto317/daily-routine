@@ -18,6 +18,7 @@ describe("storageIO compatibility", () => {
       [
         "LOCAL_DATA_UPDATED_AT_EVENT",
         "getLocalDataUpdatedAt",
+        "getRawScopedStorageItem",
         "getRawUnscopedStorageItem",
         "getStorageItem",
         "getUnscopedStorageItem",

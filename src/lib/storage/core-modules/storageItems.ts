@@ -71,6 +71,20 @@ export const getRawUnscopedStorageItem = (key: string): string | null => {
   }
 };
 
+/**
+ * JSON.parseせずに生文字列を返すスコープ付き getter。
+ * JSONエンコードされていない旧形式の後方互換読み取り専用。
+ */
+export const getRawScopedStorageItem = (key: string): string | null => {
+  if (typeof window === "undefined") return null;
+
+  try {
+    return localStorage.getItem(getResolvedStorageKey(key, true));
+  } catch {
+    return null;
+  }
+};
+
 export const setStorageItem = <T>(
   key: string,
   value: T,

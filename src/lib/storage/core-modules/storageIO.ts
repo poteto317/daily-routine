@@ -5,6 +5,7 @@ export {
 } from "./localDataUpdatedAt";
 export { withSyncBatch } from "./storageBatch";
 export {
+  getRawScopedStorageItem,
   getRawUnscopedStorageItem,
   getStorageItem,
   getUnscopedStorageItem,
