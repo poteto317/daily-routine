@@ -1,3 +1,4 @@
+import type { HeaderSyncDeps } from "@/hooks/headerSyncDeps";
 import type { HeaderSyncResult } from "./headerSyncActions";
 import type { HeaderSyncStatus } from "./headerSyncState";
 import { createHeaderSyncResult } from "./headerSyncResult";
@@ -13,10 +14,11 @@ export type UseHeaderSyncResult = {
   handleDownload: () => Promise<HeaderSyncResult>;
 };
 
-export const useHeaderSync = (): UseHeaderSyncResult => {
-  const syncStatus = useHeaderSyncStatus();
+export const useHeaderSync = (deps: HeaderSyncDeps): UseHeaderSyncResult => {
+  const syncStatus = useHeaderSyncStatus(deps);
   const { handleUpload, handleDownload } = useHeaderSyncActions(
     syncStatus.isSyncing,
+    deps,
   );
 
   return createHeaderSyncResult({

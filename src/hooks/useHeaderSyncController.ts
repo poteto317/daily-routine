@@ -1,3 +1,4 @@
+import type { HeaderSyncDeps } from "@/hooks/headerSyncDeps";
 import { useHeaderSync, type HeaderSyncStatus } from "@/hooks/useHeaderSync";
 import { createHeaderSyncControllerResult } from "./headerSyncControllerResult";
 import { useHeaderSyncFeedbackActions } from "./useHeaderSyncFeedbackActions";
@@ -8,8 +9,10 @@ export type UseHeaderSyncControllerResult = {
   handleDownloadClick: () => Promise<void>;
 };
 
-export const useHeaderSyncController = (): UseHeaderSyncControllerResult => {
-  const { syncStatus, handleUpload, handleDownload } = useHeaderSync();
+export const useHeaderSyncController = (
+  deps: HeaderSyncDeps,
+): UseHeaderSyncControllerResult => {
+  const { syncStatus, handleUpload, handleDownload } = useHeaderSync(deps);
   const { handleUploadClick, handleDownloadClick } =
     useHeaderSyncFeedbackActions({
       handleUpload,

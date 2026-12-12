@@ -1,5 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
-import { setupHeaderHooksMocks } from "./header-hooks.test-setup";
+import { setupHeaderHooksMocks, headerSyncDeps } from "./header-hooks.test-setup";
 import { useHeaderSyncController } from "@/hooks/useHeaderSyncController";
 import { getHeaderSyncFeedbackMessage } from "@/hooks/headerSyncMessages";
 
@@ -11,8 +11,13 @@ jest.mock("@/hooks/useHeaderSyncFeedbackActions", () => ({
   useHeaderSyncFeedbackActions: jest.fn(),
 }));
 
+jest.mock("@/hooks/useHeaderSync", () => ({
+  useHeaderSync: jest.fn(),
+}));
+
 import { createHeaderSyncControllerResult } from "@/hooks/headerSyncControllerResult";
 import { useHeaderSyncFeedbackActions } from "@/hooks/useHeaderSyncFeedbackActions";
+import { useHeaderSync } from "@/hooks/useHeaderSync";
 
 describe("useHeaderSyncController", () => {
   beforeEach(() => {
@@ -35,6 +40,8 @@ describe("useHeaderSyncController", () => {
   });
 
   it("sync hook と feedback action hook を compose する", async () => {
+    const handleUpload = jest.fn();
+    const handleDownload = jest.fn();
     const handleUploadClick = jest.fn().mockResolvedValue(undefined);
     const handleDownloadClick = jest.fn().mockResolvedValue(undefined);
     const controllerResult = {
@@ -43,6 +50,19 @@ describe("useHeaderSyncController", () => {
       handleDownloadClick,
     };
 
+    (useHeaderSync as jest.Mock).mockReturnValue({
+      syncStatus: {
+        isSyncing: false,
+        lastSyncTime: null,
+        localLastModified: null,
+        remoteLastModified: null,
+        hasRemoteChanges: false,
+        hasLocalChanges: false,
+        error: null,
+      },
+      handleUpload,
+      handleDownload,
+    });
     (useHeaderSyncFeedbackActions as jest.Mock).mockReturnValue({
       handleUploadClick,
       handleDownloadClick,
@@ -51,11 +71,15 @@ describe("useHeaderSyncController", () => {
       controllerResult,
     );
 
-    const { result } = renderHook(() => useHeaderSyncController());
+    const { result } = renderHook(() => useHeaderSyncController(headerSyncDeps));
 
+    expect((useHeaderSync as jest.Mock).mock.calls[0]?.[0]).toBe(headerSyncDeps);
+    expect(
+      (useHeaderSync as jest.Mock).mock.calls[0]?.[0].uploadToFirestore,
+    ).toBe(headerSyncDeps.uploadToFirestore);
     expect(useHeaderSyncFeedbackActions).toHaveBeenCalledWith({
-      handleUpload: expect.any(Function),
-      handleDownload: expect.any(Function),
+      handleUpload,
+      handleDownload,
     });
     expect(createHeaderSyncControllerResult).toHaveBeenCalledWith({
       syncStatus: expect.objectContaining({

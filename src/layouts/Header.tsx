@@ -1,13 +1,33 @@
 "use client";
 
 import { useAuth } from "@/features/auth";
+import {
+  downloadFromFirestore,
+  getSyncStatus,
+  isSyncUploadCancelledError,
+  resetStaleSyncingState,
+  scheduleRefreshSyncStatusFromStoredRemote,
+  uploadToFirestore,
+  watchRemoteChanges,
+} from "@/features/sync";
 import { menuConfig } from "@/config";
 import { useHeaderSyncController } from "@/hooks/useHeaderSyncController";
 import { useHeaderMenuController } from "@/hooks/useHeaderMenuController";
+import type { HeaderSyncDeps } from "@/hooks/headerSyncDeps";
 import type { PageType } from "@/features/routine/pages/types";
 import { HeaderSyncButton } from "@/layouts/HeaderSyncButton";
 import { HeaderEditModeButton } from "@/layouts/HeaderEditModeButton";
 import { HeaderMenu } from "@/layouts/HeaderMenu";
+
+const headerSyncDeps: HeaderSyncDeps = {
+  getSyncStatus,
+  resetStaleSyncingState,
+  scheduleRefreshSyncStatusFromStoredRemote,
+  watchRemoteChanges,
+  uploadToFirestore,
+  downloadFromFirestore,
+  isSyncUploadCancelledError,
+};
 
 export type HeaderProps = {
   onNavigateAction: (page: PageType) => void;
@@ -23,7 +43,7 @@ export const Header = ({
   onToggleEditModeAction,
 }: HeaderProps) => {
   const { syncStatus, handleUploadClick, handleDownloadClick } =
-    useHeaderSyncController();
+    useHeaderSyncController(headerSyncDeps);
   const { user, signOut, isAdmin } = useAuth();
   const {
     isMenuOpen,

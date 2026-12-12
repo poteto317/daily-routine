@@ -1,4 +1,5 @@
 import {
+  headerSyncDeps,
   mockDownloadFromFirestore,
   mockUploadToFirestore,
   setupHeaderHooksMocks,
@@ -20,6 +21,7 @@ describe("headerSyncActions", () => {
         isSyncing: true,
         run: jest.fn(),
         successResult: "uploaded",
+        isSyncUploadCancelledError: headerSyncDeps.isSyncUploadCancelledError,
       }),
     ).resolves.toBe("skipped");
   });
@@ -27,7 +29,10 @@ describe("headerSyncActions", () => {
   it("アップロード成功時はuploadedを返す", async () => {
     mockUploadToFirestore.mockResolvedValue(undefined);
 
-    await expect(runHeaderUpload(false)).resolves.toBe("uploaded");
+    await expect(runHeaderUpload(false, headerSyncDeps)).resolves.toBe(
+      "uploaded",
+    );
+    expect(headerSyncDeps.uploadToFirestore).toBe(mockUploadToFirestore);
     expect(mockUploadToFirestore).toHaveBeenCalledWith({
       warnOnLargePayload: true,
     });
@@ -38,19 +43,27 @@ describe("headerSyncActions", () => {
       Object.assign(new Error("cancelled"), { code: "upload-cancelled" }),
     );
 
-    await expect(runHeaderUpload(false)).resolves.toBe("cancelled");
+    await expect(runHeaderUpload(false, headerSyncDeps)).resolves.toBe(
+      "cancelled",
+    );
+    expect(headerSyncDeps.isSyncUploadCancelledError).toBe(
+      headerSyncDeps.isSyncUploadCancelledError,
+    );
   });
 
   it("ダウンロード成功時はdownloadedを返す", async () => {
     mockDownloadFromFirestore.mockResolvedValue(undefined);
 
-    await expect(runHeaderDownload(false)).resolves.toBe("downloaded");
+    await expect(runHeaderDownload(false, headerSyncDeps)).resolves.toBe(
+      "downloaded",
+    );
+    expect(headerSyncDeps.downloadFromFirestore).toBe(mockDownloadFromFirestore);
     expect(mockDownloadFromFirestore).toHaveBeenCalledWith({ reload: false });
   });
 
   it("同期処理失敗時はfailedを返す", async () => {
     mockUploadToFirestore.mockRejectedValue(new Error("sync error"));
 
-    await expect(runHeaderUpload(false)).resolves.toBe("failed");
+    await expect(runHeaderUpload(false, headerSyncDeps)).resolves.toBe("failed");
   });
 });

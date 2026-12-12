@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import type { HeaderSyncDeps } from "@/hooks/headerSyncDeps";
 import { createHeaderSyncActionsResult } from "./headerSyncActionsResult";
 import {
   runHeaderDownload,
@@ -13,14 +14,15 @@ export type UseHeaderSyncActionsResult = {
 
 export const useHeaderSyncActions = (
   isSyncing: boolean,
+  deps: HeaderSyncDeps,
 ): UseHeaderSyncActionsResult => {
   const handleUpload = useCallback(async (): Promise<HeaderSyncResult> => {
-    return runHeaderUpload(isSyncing);
-  }, [isSyncing]);
+    return runHeaderUpload(isSyncing, deps);
+  }, [deps, isSyncing]);
 
   const handleDownload = useCallback(async (): Promise<HeaderSyncResult> => {
-    return runHeaderDownload(isSyncing);
-  }, [isSyncing]);
+    return runHeaderDownload(isSyncing, deps);
+  }, [deps, isSyncing]);
 
   return createHeaderSyncActionsResult({
     handleUpload,

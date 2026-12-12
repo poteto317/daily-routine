@@ -1,6 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { createHeaderSyncResult } from "@/hooks/headerSyncResult";
 import { useHeaderSync } from "@/hooks/useHeaderSync";
+import { headerSyncDeps } from "./header-hooks.test-setup";
 
 jest.mock("@/hooks/headerSyncResult", () => ({
   createHeaderSyncResult: jest.fn(),
@@ -52,10 +53,17 @@ describe("useHeaderSync", () => {
     };
     (createHeaderSyncResult as jest.Mock).mockReturnValue(resultShape);
 
-    const { result } = renderHook(() => useHeaderSync());
+    const { result } = renderHook(() => useHeaderSync(headerSyncDeps));
 
-    expect(mockUseHeaderSyncStatus).toHaveBeenCalled();
-    expect(mockUseHeaderSyncActions).toHaveBeenCalledWith(false);
+    expect(mockUseHeaderSyncStatus.mock.calls[0]?.[0]).toBe(headerSyncDeps);
+    expect(mockUseHeaderSyncStatus.mock.calls[0]?.[0].getSyncStatus).toBe(
+      headerSyncDeps.getSyncStatus,
+    );
+    expect(mockUseHeaderSyncActions.mock.calls[0]?.[0]).toBe(false);
+    expect(mockUseHeaderSyncActions.mock.calls[0]?.[1]).toBe(headerSyncDeps);
+    expect(mockUseHeaderSyncActions.mock.calls[0]?.[1].uploadToFirestore).toBe(
+      headerSyncDeps.uploadToFirestore,
+    );
     expect(createHeaderSyncResult).toHaveBeenCalledWith({
       syncStatus: (mockUseHeaderSyncStatus as jest.Mock).mock.results[0].value,
       ...(mockUseHeaderSyncActions as jest.Mock).mock.results[0].value,
