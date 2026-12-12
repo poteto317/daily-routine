@@ -12,6 +12,7 @@ const CONNECT_SRC = [
   "https://*.cloudfunctions.net",
   "wss://*.firebaseio.com",
   "https://api.open-meteo.com",
+  "https://nominatim.openstreetmap.org",
   "https://identitytoolkit.googleapis.com",
   "https://securetoken.googleapis.com",
   "https://firestore.googleapis.com",
