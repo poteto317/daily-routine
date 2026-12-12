@@ -32,8 +32,9 @@
     "test:e2e:ui": "playwright test --ui",
     "typecheck:functions": "tsc --noEmit -p firebase-functions",
     "verify:sw-precache": "node tools/verify-sw-precache.mjs",
-    "verify:fast": "npm run tailwind:scan && npm run lint && npm run typecheck && npm run typecheck:functions && npm test -- --runInBand && npm run test:budget-jst-boundary && node --test tools/__tests__/verify-sw-precache.test.mjs",
-    "verify": "npm run verify:fast && npm run build && npm run verify:sw-precache"
+    "verify:csp-nonce": "node tools/verify-csp-nonce.mjs",
+    "verify:fast": "npm run tailwind:scan && npm run lint && npm run typecheck && npm run typecheck:functions && npm test -- --runInBand && npm run test:budget-jst-boundary && node --test tools/__tests__/verify-sw-precache.test.mjs && node --test tools/__tests__/verify-csp-nonce.test.mjs",
+    "verify": "npm run verify:fast && npm run build && npm run verify:csp-nonce && npm run verify:sw-precache"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
