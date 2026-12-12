@@ -4,7 +4,7 @@ import {
   WEATHER_CACHE_KEY,
 } from "../cache/constants";
 
-export type RawWeatherCache = {
+type RawWeatherCache = {
   latitude?: unknown;
   longitude?: unknown;
   timestamp?: unknown;

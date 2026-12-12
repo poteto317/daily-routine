@@ -1,19 +1,19 @@
 import { WEATHER_CACHE_DURATION } from "../cache/constants";
 
-export const WEATHER_LOCATION_NAME_CACHE_KEY = "weather_location_name_cache";
+const WEATHER_LOCATION_NAME_CACHE_KEY = "weather_location_name_cache";
 
-export type LocationNameCacheEntry = {
+type LocationNameCacheEntry = {
   key: string;
   name: string;
   timestamp: number;
 };
 
-export const locationNameCacheKey = (
+const locationNameCacheKey = (
   latitude: number,
   longitude: number,
 ): string => `${latitude.toFixed(2)},${longitude.toFixed(2)}`;
 
-export const isFreshLocationNameEntry = (
+const isFreshLocationNameEntry = (
   entry: LocationNameCacheEntry,
   expectedKey: string,
   now: number,
