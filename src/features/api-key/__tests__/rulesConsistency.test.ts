@@ -10,7 +10,8 @@ const EXPECTED_API_KEYS_BLOCK = `match /apiKeys/{keyHash} {
         && request.resource.data.expiresAt is timestamp
         && request.resource.data.expiresAt > request.time
         && request.resource.data.expiresAt <= request.time + duration.value(91, 'd')
-        && request.resource.data.keys().hasOnly(["uid", "createdAt", "expiresAt"]);
+        && request.resource.data.keys().hasOnly(["uid", "createdAt", "expiresAt", "scope"])
+        && (!("scope" in request.resource.data) || request.resource.data.scope == "read");
       allow read, delete: if request.auth != null
         && resource.data.uid == request.auth.uid;
       allow update: if false;
