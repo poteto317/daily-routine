@@ -4,7 +4,7 @@ import {
   inMemoryPersistence,
   initializeAuth,
 } from "firebase/auth";
-import { getAuthInstance } from "@/lib/firebase";
+import { getAuthInstance, initializeAppCheckIfBrowser } from "@/lib/firebase";
 
 export const createAuthUser = async (
   email: string,
@@ -16,6 +16,7 @@ export const createAuthUser = async (
     `account-creation-${crypto.randomUUID()}`,
   );
   try {
+    initializeAppCheckIfBrowser(temporaryApp);
     const auth = initializeAuth(temporaryApp, {
       persistence: inMemoryPersistence,
     });
