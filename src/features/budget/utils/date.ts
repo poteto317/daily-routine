@@ -42,17 +42,6 @@ export const daysInMonthByKey = (monthKey: string): number => {
   return daysInMonth(monthKeyToDate(monthKey));
 };
 
-/**
- * 暦 Date の年月日を YYYY-MM-DD にする（端末ローカルの getFullYear/Month/Date）。
- * 「今」の今日キーには使わない（JST は getTodayString / toJstDateKey）。
- */
-export const toDateKey = (date: Date): string => {
-  const yyyy = date.getFullYear();
-  const mm = String(date.getMonth() + 1).padStart(2, "0");
-  const dd = String(date.getDate()).padStart(2, "0");
-  return `${yyyy}-${mm}-${dd}`;
-};
-
 /** "YYYY-MM-DD" が todayKey より前か。固定長なので文字列比較で判定できる */
 export const isBeforeToday = (dateValue: string, todayKey: string): boolean =>
   dateValue < todayKey;
