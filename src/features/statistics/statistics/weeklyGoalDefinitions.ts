@@ -2,7 +2,7 @@ import { isValidWeeklyGoal } from "@/lib/weeklyGoal";
 import type { DailyHistory, Routine, WeeklyGoal } from "@/types/routine";
 import { addDaysToDateKey, getWeekStartKey } from "./weeklyGoalDateKeys";
 
-export type GoalDefinition = {
+type GoalDefinition = {
   goalId: string;
   title: string;
   weeklyGoal: WeeklyGoal;

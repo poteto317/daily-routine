@@ -8,7 +8,7 @@ import { resolveDefinitionsForWeek } from "./weeklyGoalDefinitions";
 import { buildWeekStartKeys, getWeekStartKey } from "./weeklyGoalDateKeys";
 import { calculateStreaks } from "./weeklyGoalStreaks";
 
-export type CalculateWeeklyGoalProgressParams = {
+type CalculateWeeklyGoalProgressParams = {
   selectedDate: Date;
   today: Date;
   routines: Routine[];

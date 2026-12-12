@@ -21,7 +21,7 @@ export const buildMonthlyDailyStats = (
   });
 };
 
-export const accumulateMonthlyTotals = (
+const accumulateMonthlyTotals = (
   days: DailyStats[],
 ): Pick<
   MonthlyStats,
@@ -32,7 +32,7 @@ export const accumulateMonthlyTotals = (
   };
 };
 
-export const findMonthlyAchievementExtremes = (
+const findMonthlyAchievementExtremes = (
   days: DailyStats[],
 ): Pick<MonthlyStats, "bestDay" | "worstDay"> => {
   return days.reduce<Pick<MonthlyStats, "bestDay" | "worstDay">>(

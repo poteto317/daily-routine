@@ -2,16 +2,16 @@ import type { DailyHistory } from "@/types/routine";
 import { calculateRate } from "./helpers";
 import type { CategoryStats, HistoryMap } from "./types";
 
-export type CategoryStatsAccumulator = Record<
+type CategoryStatsAccumulator = Record<
   string,
   { completed: number; total: number }
 >;
 
-export const createCategoryStatsAccumulator = (): CategoryStatsAccumulator => {
+const createCategoryStatsAccumulator = (): CategoryStatsAccumulator => {
   return {};
 };
 
-export const accumulateCategoryHistory = (
+const accumulateCategoryHistory = (
   accumulator: CategoryStatsAccumulator,
   history: DailyHistory,
 ): CategoryStatsAccumulator => {

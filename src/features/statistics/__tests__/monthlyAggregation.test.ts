@@ -1,9 +1,7 @@
 import type { DailyStats } from "../statistics/types";
 import {
-  accumulateMonthlyTotals,
   buildMonthlyDailyStats,
   buildMonthlyStats,
-  findMonthlyAchievementExtremes,
   getDaysInMonth,
 } from "../statistics/monthlyAggregation";
 
@@ -57,7 +55,7 @@ describe("monthlyAggregation", () => {
       },
     ];
 
-    expect(accumulateMonthlyTotals(days)).toEqual({
+    expect(buildMonthlyStats(2024, 1, days)).toMatchObject({
       totalCompleted: 4,
       totalRoutines: 5,
       averageAchievementRate: 80,
@@ -92,7 +90,7 @@ describe("monthlyAggregation", () => {
       },
     ];
 
-    expect(findMonthlyAchievementExtremes(days)).toEqual({
+    expect(buildMonthlyStats(2024, 1, days)).toMatchObject({
       bestDay: days[2],
       worstDay: days[3],
     });
