@@ -5,6 +5,7 @@ import { useHeaderMenuControllerActions } from "@/hooks/useHeaderMenuControllerA
 import { useHeaderMenuNavigationAction } from "@/hooks/useHeaderMenuNavigationAction";
 import { useHeaderMenuState } from "@/hooks/useHeaderMenuState";
 import type { HeaderMenuItem } from "@/hooks/useHeaderMenuItems";
+import type { HeaderMenuDataDeps } from "@/hooks/headerMenuDataDeps";
 
 jest.mock("@/hooks/headerMenuControllerResult", () => ({
   createHeaderMenuControllerResult: jest.fn(),
@@ -70,11 +71,19 @@ describe("useHeaderMenuController", () => {
       controllerResult,
     );
 
+    const menuDataDeps: HeaderMenuDataDeps = {
+      getSettings: jest.fn(),
+      getTodoLists: jest.fn(() => []),
+      getSelectedTodoListId: jest.fn(() => null),
+      setSelectedTodoListId: jest.fn(),
+    };
+
     const { result } = renderHook(() =>
       useHeaderMenuController({
         onNavigateAction: mockOnNavigateAction,
         isAdmin: true,
         signOut: mockSignOut,
+        menuDataDeps,
       }),
     );
 
@@ -87,7 +96,14 @@ describe("useHeaderMenuController", () => {
       true,
       mockSignOut,
       mockCloseMenu,
+      menuDataDeps,
     );
+    expect(mockUseHeaderMenuControllerActions.mock.calls[0]?.[4]).toBe(
+      menuDataDeps,
+    );
+    expect(
+      mockUseHeaderMenuControllerActions.mock.calls[0]?.[4].getSettings,
+    ).toBe(menuDataDeps.getSettings);
     expect(createHeaderMenuControllerResult).toHaveBeenCalledWith({
       isMenuOpen: false,
       setIsMenuOpenAction: mockSetIsMenuOpenAction,

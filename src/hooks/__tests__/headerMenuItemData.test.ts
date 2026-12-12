@@ -1,36 +1,25 @@
 import { getHeaderMenuItemData } from "@/hooks/headerMenuItemData";
-import { getSettings } from "@/features/settings/storage";
-import { getTodoLists } from "@/features/todo-lists/storage";
-import { getSelectedTodoListId } from "@/features/todo-lists/selectedTodoList";
+import type { HeaderMenuDataDeps } from "@/hooks/headerMenuDataDeps";
 
-jest.mock("@/features/settings/storage", () => ({
+const menuDataDeps: HeaderMenuDataDeps = {
   getSettings: jest.fn(),
-}));
-
-jest.mock("@/features/todo-lists/storage", () => ({
   getTodoLists: jest.fn(() => []),
-}));
-
-jest.mock("@/features/todo-lists/selectedTodoList", () => ({
   getSelectedTodoListId: jest.fn(() => null),
   setSelectedTodoListId: jest.fn(),
-}));
+};
 
-const mockGetSettings = getSettings as jest.MockedFunction<typeof getSettings>;
-const mockGetTodoLists = getTodoLists as jest.MockedFunction<
-  typeof getTodoLists
+const mockGetSettings = menuDataDeps.getSettings as jest.MockedFunction<
+  HeaderMenuDataDeps["getSettings"]
 >;
-const mockGetSelectedTodoListId = getSelectedTodoListId as jest.MockedFunction<
-  typeof getSelectedTodoListId
+const mockGetTodoLists = menuDataDeps.getTodoLists as jest.MockedFunction<
+  HeaderMenuDataDeps["getTodoLists"]
 >;
+const mockGetSelectedTodoListId =
+  menuDataDeps.getSelectedTodoListId as jest.MockedFunction<
+    HeaderMenuDataDeps["getSelectedTodoListId"]
+  >;
 
 const baseSettings = {
-  defaultDurationMinutes: 30,
-  defaultNotificationMinutes: 10,
-  theme: "auto" as const,
-  swipeAction: "delete" as const,
-  pomodoroFocusMinutes: 25,
-  pomodoroBreakMinutes: 5,
   visibleFeatures: {
     journal: true,
     weeklyLog: true,
@@ -58,7 +47,7 @@ describe("headerMenuItemData", () => {
   });
 
   it("メニュー未展開時は settings と todo storage を読まない", () => {
-    const result = getHeaderMenuItemData(false);
+    const result = getHeaderMenuItemData(false, menuDataDeps);
 
     expect(mockGetSettings).not.toHaveBeenCalled();
     expect(mockGetTodoLists).not.toHaveBeenCalled();
@@ -66,6 +55,9 @@ describe("headerMenuItemData", () => {
     expect(result.menuOrder).toEqual([]);
     expect(result.todoLists).toEqual([]);
     expect(result.currentSelectedId).toBeNull();
+    expect(result.setSelectedTodoListId).toBe(
+      menuDataDeps.setSelectedTodoListId,
+    );
   });
 
   it("Todo 非表示時は settings だけ読み、Todo storage は読まない", () => {
@@ -78,7 +70,7 @@ describe("headerMenuItemData", () => {
       menuOrder: ["weather"],
     });
 
-    const result = getHeaderMenuItemData(true);
+    const result = getHeaderMenuItemData(true, menuDataDeps);
 
     expect(mockGetSettings).toHaveBeenCalled();
     expect(mockGetTodoLists).not.toHaveBeenCalled();
@@ -97,15 +89,13 @@ describe("headerMenuItemData", () => {
       {
         id: "list-1",
         title: "買い物",
-        items: [],
-        createdAt: "2026-01-01T00:00:00.000Z",
-        updatedAt: "2026-01-01T00:00:00.000Z",
       },
     ]);
     mockGetSelectedTodoListId.mockReturnValue("list-1");
 
-    const result = getHeaderMenuItemData(true);
+    const result = getHeaderMenuItemData(true, menuDataDeps);
 
+    expect(menuDataDeps.getSettings).toBe(mockGetSettings);
     expect(mockGetSettings).toHaveBeenCalled();
     expect(mockGetTodoLists).toHaveBeenCalled();
     expect(mockGetSelectedTodoListId).toHaveBeenCalled();
@@ -115,5 +105,8 @@ describe("headerMenuItemData", () => {
       expect.objectContaining({ id: "list-1", title: "買い物" }),
     ]);
     expect(result.currentSelectedId).toBe("list-1");
+    expect(result.setSelectedTodoListId).toBe(
+      menuDataDeps.setSelectedTodoListId,
+    );
   });
 });

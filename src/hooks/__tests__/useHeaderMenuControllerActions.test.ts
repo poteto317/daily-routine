@@ -3,6 +3,7 @@ import { createHeaderMenuControllerActionsResult } from "@/hooks/headerMenuContr
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 import { useHeaderMenuActionBindings } from "@/hooks/useHeaderMenuActionBindings";
 import { useHeaderMenuControllerActions } from "@/hooks/useHeaderMenuControllerActions";
+import type { HeaderMenuDataDeps } from "@/hooks/headerMenuDataDeps";
 
 jest.mock("@/hooks/headerMenuControllerActionsResult", () => ({
   createHeaderMenuControllerActionsResult: jest.fn(),
@@ -51,8 +52,21 @@ describe("useHeaderMenuControllerActions", () => {
       resultShape,
     );
 
+    const menuDataDeps: HeaderMenuDataDeps = {
+      getSettings: jest.fn(),
+      getTodoLists: jest.fn(() => []),
+      getSelectedTodoListId: jest.fn(() => null),
+      setSelectedTodoListId: jest.fn(),
+    };
+
     const { result } = renderHook(() =>
-      useHeaderMenuControllerActions(true, true, signOut, closeMenu),
+      useHeaderMenuControllerActions(
+        true,
+        true,
+        signOut,
+        closeMenu,
+        menuDataDeps,
+      ),
     );
 
     expect(mockUseHeaderMenuActionBindings).toHaveBeenCalledWith(
@@ -60,6 +74,13 @@ describe("useHeaderMenuControllerActions", () => {
       true,
       signOut,
       closeMenu,
+      menuDataDeps,
+    );
+    expect(mockUseHeaderMenuActionBindings.mock.calls[0]?.[4]).toBe(
+      menuDataDeps,
+    );
+    expect(mockUseHeaderMenuActionBindings.mock.calls[0]?.[4].getSettings).toBe(
+      menuDataDeps.getSettings,
     );
     expect(mockUseBodyScrollLock).toHaveBeenCalledWith(true);
     expect(createHeaderMenuControllerActionsResult).toHaveBeenCalledWith({

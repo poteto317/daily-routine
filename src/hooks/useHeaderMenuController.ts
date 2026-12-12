@@ -1,6 +1,7 @@
 import type { Dispatch, SetStateAction } from "react";
 import { useHeaderMenuState } from "@/hooks/useHeaderMenuState";
 import type { HeaderMenuItem } from "@/hooks/useHeaderMenuItems";
+import type { HeaderMenuDataDeps } from "@/hooks/headerMenuDataDeps";
 import type { PageType } from "@/types/pageType";
 import { createHeaderMenuControllerResult } from "@/hooks/headerMenuControllerResult";
 import { useHeaderMenuControllerActions } from "@/hooks/useHeaderMenuControllerActions";
@@ -10,6 +11,7 @@ export type UseHeaderMenuControllerParams = {
   onNavigateAction: (page: PageType) => void;
   isAdmin: boolean;
   signOut: () => Promise<void>;
+  menuDataDeps: HeaderMenuDataDeps;
 };
 
 export type UseHeaderMenuControllerResult = {
@@ -24,6 +26,7 @@ export const useHeaderMenuController = ({
   onNavigateAction: onNavigateRootAction,
   isAdmin,
   signOut,
+  menuDataDeps,
 }: UseHeaderMenuControllerParams): UseHeaderMenuControllerResult => {
   const { closeMenu, isMenuOpen, setIsMenuOpenAction } = useHeaderMenuState();
   const onNavigateAction = useHeaderMenuNavigationAction(
@@ -35,6 +38,7 @@ export const useHeaderMenuController = ({
     isAdmin,
     signOut,
     closeMenu,
+    menuDataDeps,
   );
 
   return createHeaderMenuControllerResult({

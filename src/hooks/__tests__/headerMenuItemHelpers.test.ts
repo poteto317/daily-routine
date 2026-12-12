@@ -55,16 +55,10 @@ describe("headerMenuItemHelpers", () => {
         {
           id: "list-1",
           title: "買い物",
-          items: [],
-          createdAt: "2026-01-01T00:00:00.000Z",
-          updatedAt: "2026-01-01T00:00:00.000Z",
         },
         {
           id: "list-2",
           title: "非表示",
-          items: [],
-          createdAt: "2026-01-02T00:00:00.000Z",
-          updatedAt: "2026-01-02T00:00:00.000Z",
           isHidden: true,
         },
       ],

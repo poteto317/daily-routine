@@ -1,6 +1,7 @@
 import { useHeaderMenuItems } from "@/hooks/useHeaderMenuItems";
 import { getHeaderMenuItemData } from "@/hooks/headerMenuItemData";
 import { createHeaderMenuItems } from "@/hooks/headerMenuItemsBuilder";
+import type { HeaderMenuDataDeps } from "@/hooks/headerMenuDataDeps";
 
 jest.mock("@/hooks/headerMenuItemData", () => ({
   getHeaderMenuItemData: jest.fn(),
@@ -17,6 +18,13 @@ const mockCreateHeaderMenuItems = createHeaderMenuItems as jest.MockedFunction<
   typeof createHeaderMenuItems
 >;
 
+const menuDataDeps: HeaderMenuDataDeps = {
+  getSettings: jest.fn(),
+  getTodoLists: jest.fn(() => []),
+  getSelectedTodoListId: jest.fn(() => null),
+  setSelectedTodoListId: jest.fn(),
+};
+
 describe("useHeaderMenuItems", () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -32,9 +40,13 @@ describe("useHeaderMenuItems", () => {
   });
 
   it("menu data 取得と pure builder を compose する", () => {
-    const items = useHeaderMenuItems(true, false);
+    const items = useHeaderMenuItems(true, false, menuDataDeps);
 
-    expect(mockGetHeaderMenuItemData).toHaveBeenCalledWith(true);
+    expect(mockGetHeaderMenuItemData).toHaveBeenCalledWith(true, menuDataDeps);
+    expect(mockGetHeaderMenuItemData.mock.calls[0]?.[1]).toBe(menuDataDeps);
+    expect(mockGetHeaderMenuItemData.mock.calls[0]?.[1].getSettings).toBe(
+      menuDataDeps.getSettings,
+    );
     expect(mockCreateHeaderMenuItems).toHaveBeenCalledWith({
       isAdmin: false,
       isMenuOpen: true,
