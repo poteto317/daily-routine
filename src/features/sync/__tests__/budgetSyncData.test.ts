@@ -1,9 +1,5 @@
-import {
-  collectBudgetSyncData,
-  hasBudgetSyncData,
-  normalizeBudgetSyncData,
-  saveBudgetSyncData,
-} from "../sync/budgetSyncData";
+import { budgetSyncFeature } from "../sync/budgetSyncData";
+import type { SyncPayload } from "../sync/types";
 import {
   budgetCategoryFixture,
   budgetExpenseItemFixture,
@@ -60,7 +56,7 @@ describe("budgetSyncData", () => {
       budgetExpenseItemFixture,
     ]);
 
-    expect(collectBudgetSyncData()).toEqual({
+    expect(budgetSyncFeature.collect()).toEqual({
       budgetData: budgetDataFixture,
       budgetCategories: [budgetCategoryFixture],
       budgetIncomeItems: [budgetIncomeItemFixture],
@@ -69,7 +65,12 @@ describe("budgetSyncData", () => {
   });
 
   it("予算データをまとめて保存する", () => {
-    saveBudgetSyncData({
+    budgetSyncFeature.save({
+      budgetData: budgetDataFixture,
+      budgetCategories: [budgetCategoryFixture],
+      budgetIncomeItems: [budgetIncomeItemFixture],
+      budgetExpenseItems: [budgetExpenseItemFixture],
+    }, {
       budgetData: budgetDataFixture,
       budgetCategories: [budgetCategoryFixture],
       budgetIncomeItems: [budgetIncomeItemFixture],
@@ -99,7 +100,7 @@ describe("budgetSyncData", () => {
       localCategories,
     );
 
-    expect(normalizeBudgetSyncData({})).toEqual({
+    expect(budgetSyncFeature.normalize({})).toEqual({
       budgetData: budgetDataFixture,
       budgetCategories: localCategories,
       budgetIncomeItems: [],
@@ -116,7 +117,7 @@ describe("budgetSyncData", () => {
     ]);
 
     expect(
-      normalizeBudgetSyncData({
+      budgetSyncFeature.normalize({
         budgetData: { expenses: {} },
         budgetCategories: [],
         budgetIncomeItems: [],
@@ -132,50 +133,50 @@ describe("budgetSyncData", () => {
 
   it("支出記録がある場合は同期対象ありと判定する", () => {
     expect(
-      hasBudgetSyncData({
+      budgetSyncFeature.hasLocal({
         budgetData: budgetDataFixture,
         budgetCategories: [],
         budgetIncomeItems: [],
         budgetExpenseItems: [],
-      }),
+      } as unknown as SyncPayload),
     ).toBe(true);
   });
 
   it("カテゴリ・収入項目・支出項目のいずれかがある場合は同期対象ありと判定する", () => {
     expect(
-      hasBudgetSyncData({
+      budgetSyncFeature.hasLocal({
         budgetData: { expenses: {} },
         budgetCategories: [budgetCategoryFixture],
         budgetIncomeItems: [],
         budgetExpenseItems: [],
-      }),
+      } as unknown as SyncPayload),
     ).toBe(true);
     expect(
-      hasBudgetSyncData({
+      budgetSyncFeature.hasLocal({
         budgetData: { expenses: {} },
         budgetCategories: [],
         budgetIncomeItems: [budgetIncomeItemFixture],
         budgetExpenseItems: [],
-      }),
+      } as unknown as SyncPayload),
     ).toBe(true);
     expect(
-      hasBudgetSyncData({
+      budgetSyncFeature.hasLocal({
         budgetData: { expenses: {} },
         budgetCategories: [],
         budgetIncomeItems: [],
         budgetExpenseItems: [budgetExpenseItemFixture],
-      }),
+      } as unknown as SyncPayload),
     ).toBe(true);
   });
 
   it("予算データが全て空の場合は同期対象なしと判定する", () => {
     expect(
-      hasBudgetSyncData({
-        budgetData: {},
+      budgetSyncFeature.hasLocal({
+        budgetData: { expenses: {} },
         budgetCategories: [],
         budgetIncomeItems: [],
         budgetExpenseItems: [],
-      }),
+      } as unknown as SyncPayload),
     ).toBe(false);
   });
 });

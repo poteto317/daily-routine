@@ -22,7 +22,7 @@ import { workoutSyncFeature } from "./workoutSyncData";
  * 同期の collect / normalize / save / hasLocal が読む唯一の一覧。
  * 保存順は以前の saveSyncDataToLocal に合わせてある。
  */
-export const SYNC_FEATURES: readonly SyncFeatureEntry[] = [
+const SYNC_FEATURES: readonly SyncFeatureEntry[] = [
   routinesSyncFeature,
   dailyProgressSyncFeature,
   dailyHistorySyncFeature,
