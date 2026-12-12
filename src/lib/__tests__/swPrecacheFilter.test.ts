@@ -1,8 +1,14 @@
 import {
   collectEntryInitialFiles,
   isHomeShellAsset,
-  type ChunkGroupLike,
 } from "../swPrecacheFilter";
+
+type ChunkGroupLike = Parameters<typeof collectEntryInitialFiles>[0] extends ReadonlyMap<
+  string,
+  infer Group
+>
+  ? Group
+  : never;
 
 const group = (
   files: string[],

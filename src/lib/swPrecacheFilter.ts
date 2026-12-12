@@ -8,13 +8,13 @@ export const HOME_ENTRY_NAMES: readonly string[] = [
   "app/page",
 ];
 
-export type ChunkLike = {
+type ChunkLike = {
   files: Iterable<string>;
   auxiliaryFiles: Iterable<string>;
 };
 
 /** エントリの初期チャンク集合（非同期の子は持たない想定） */
-export type ChunkGroupLike = {
+type ChunkGroupLike = {
   chunks: ChunkLike[];
 };
 

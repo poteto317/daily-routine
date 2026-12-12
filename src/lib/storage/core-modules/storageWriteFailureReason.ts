@@ -11,7 +11,7 @@ export type StorageWriteFailureReason = "quota-exceeded" | "unknown";
  * DOMException であることを先に確かめるのは、同じ名前を持つだけの
  * 普通の Error を上限超過と誤認しないため。
  */
-export const isQuotaExceededError = (error: unknown): boolean => {
+const isQuotaExceededError = (error: unknown): boolean => {
   if (!(error instanceof DOMException)) return false;
 
   return (

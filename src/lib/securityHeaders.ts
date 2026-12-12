@@ -18,7 +18,7 @@ const CONNECT_SRC = [
   "https://fcmregistrations.googleapis.com",
 ].join(" ");
 
-export const CONTENT_SECURITY_POLICY = [
+const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "base-uri 'self'",
   "object-src 'none'",
