@@ -4,7 +4,7 @@ import {
   inMemoryPersistence,
   initializeAuth,
 } from "firebase/auth";
-import { getAuthInstance } from "@/lib/firebase";
+import { getAuthInstance, initializeAppCheckIfBrowser } from "@/lib/firebase";
 import { createAuthUser } from "../accountService";
 
 jest.mock("firebase/app", () => ({
@@ -16,7 +16,10 @@ jest.mock("firebase/auth", () => ({
   inMemoryPersistence: Symbol("memory persistence"),
   initializeAuth: jest.fn(),
 }));
-jest.mock("@/lib/firebase", () => ({ getAuthInstance: jest.fn() }));
+jest.mock("@/lib/firebase", () => ({
+  getAuthInstance: jest.fn(),
+  initializeAppCheckIfBrowser: jest.fn(),
+}));
 
 const options = { projectId: "demo-daily-routine" };
 const primaryAuth = { app: { options }, currentUser: { uid: "admin" } };
@@ -42,6 +45,10 @@ it("管理者の Auth とは別のアプリでユーザーを作成する", asyn
     uid: "created",
   });
   expect(initializeApp).toHaveBeenCalledWith(options, expect.any(String));
+  expect(initializeAppCheckIfBrowser).toHaveBeenCalledWith(temporaryApp);
+  expect(
+    jest.mocked(initializeAppCheckIfBrowser).mock.invocationCallOrder[0],
+  ).toBeLessThan(jest.mocked(initializeAuth).mock.invocationCallOrder[0]);
   expect(initializeAuth).toHaveBeenCalledWith(temporaryApp, {
     persistence: inMemoryPersistence,
   });
