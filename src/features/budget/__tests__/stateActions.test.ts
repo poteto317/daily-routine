@@ -1,7 +1,6 @@
 import type { MonthStateSnapshot } from "../budgetPageStateHelpers";
 import {
   addExpenseFromInput,
-  applyMonthSnapshot,
   closeExpenseInputForm,
   deleteExpenseAndRefresh,
   navigateBudgetMonth,
@@ -27,8 +26,9 @@ describe("budget stateActions", () => {
     const setExpenses = jest.fn();
     const setExpenseDate = jest.fn();
 
-    applyMonthSnapshot({
-      snapshot,
+    syncBudgetMonthData({
+      date: new Date("2026-03-07T00:00:00.000Z"),
+      getSnapshot: () => snapshot,
       setExpenses,
       setExpenseDate,
     });

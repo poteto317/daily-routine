@@ -1,8 +1,4 @@
-import {
-  createBudgetPageActions,
-  createBudgetPageStateResult,
-  createBudgetPageViewState,
-} from "../budgetPageStateResult";
+import { createBudgetPageStateResult } from "../budgetPageStateResult";
 
 describe("budgetPageStateResult", () => {
   it("budget page の公開 state を組み立てる", () => {
@@ -120,8 +116,6 @@ describe("budgetPageStateResult", () => {
       cancelEditExpense,
     };
 
-    expect(createBudgetPageViewState(view)).toEqual(view);
-    expect(createBudgetPageActions(actions)).toEqual(actions);
     expect(result.view).toEqual(view);
     expect(result.view).not.toHaveProperty("expenseAmount");
     expect(result.view).not.toHaveProperty("expenseCategoryId");

@@ -1,6 +1,6 @@
 import type { BudgetExpenseItem } from "@/types/routine";
 
-export type BudgetExpenseItemKindGroups = {
+type BudgetExpenseItemKindGroups = {
   fixedItems: BudgetExpenseItem[];
   variableItems: BudgetExpenseItem[];
 };

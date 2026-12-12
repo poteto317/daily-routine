@@ -14,7 +14,7 @@ const DEFAULT_FALLBACK_TIME = "00:00";
  * 扱うため（`??` は `null`/`undefined` にしか反応せず、空文字列を
  * そのまま返してしまうと不正な日時文字列になり並び替えが壊れる）。
  */
-export const resolveExpenseUsedTime = (expense: Expense): string => {
+const resolveExpenseUsedTime = (expense: Expense): string => {
   if (expense.usedTime) {
     return expense.usedTime;
   }

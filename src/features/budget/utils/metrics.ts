@@ -3,7 +3,7 @@ import { daysInMonth, isCurrentMonthDate } from "./date";
 import { calculateExpenseTotals } from "./expenseTotals";
 import { calculateUnenteredMonthDays } from "./unenteredMonthDays";
 
-export type BudgetMetrics = {
+type BudgetMetrics = {
   dailyBudget: number;
   dailyRemainingBudget: number;
   /**

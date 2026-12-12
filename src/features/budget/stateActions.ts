@@ -10,7 +10,7 @@ import type { ExpensePayload } from "./budgetPageStateLogic";
 
 type SetValue<T> = (value: T) => void;
 
-export const applyMonthSnapshot = (params: {
+const applyMonthSnapshot = (params: {
   snapshot: MonthStateSnapshot;
   setExpenses: SetValue<Expense[]>;
   setExpenseDate: SetValue<string>;

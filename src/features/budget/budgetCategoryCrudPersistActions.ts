@@ -6,7 +6,7 @@ import {
 } from "./budgetCategoryMutations";
 import { normalizeCategoryName } from "@/lib/normalizeCategoryName";
 
-export type PersistBudgetCategories = (categories: BudgetCategory[]) => void;
+type PersistBudgetCategories = (categories: BudgetCategory[]) => void;
 export type ConfirmDelete = (message: string) => boolean;
 
 export const createBudgetCategoryAndPersist = (params: {
