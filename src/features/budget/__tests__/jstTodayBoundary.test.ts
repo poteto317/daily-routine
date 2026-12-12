@@ -14,9 +14,15 @@ import {
   isBeforeToday,
   isCurrentMonthDate,
   jstTodayKeyToMonthDate,
-  toDateKey,
   toMonthKey,
 } from "../utils/date";
+
+const localDateKey = (date: Date): string => {
+  const yyyy = date.getFullYear();
+  const mm = String(date.getMonth() + 1).padStart(2, "0");
+  const dd = String(date.getDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`;
+};
 import { isExpenseAmountAllowedOnDate } from "../utils/expenseAmountRule";
 import { calculateBudgetMetrics } from "../utils/metrics";
 
@@ -63,7 +69,7 @@ describe("予算の今日判定は TZ=UTC でも JST（getTodayString）に揃�
 
     const jstToday = getTodayString();
     expect(jstToday).toBe("2026-03-08");
-    expect(toDateKey(new Date())).toBe("2026-03-07");
+    expect(localDateKey(new Date())).toBe("2026-03-07");
 
     expect(isBeforeToday("2026-03-07", jstToday)).toBe(true);
     expect(isExpenseAmountAllowedOnDate(0, "2026-03-07", jstToday)).toBe(true);
@@ -138,7 +144,7 @@ describe("予算の今日判定は TZ=UTC でも JST（getTodayString）に揃�
 
     const jstToday = getTodayString();
     expect(jstToday).toBe("2026-04-01");
-    expect(toDateKey(new Date())).toBe("2026-03-31");
+    expect(localDateKey(new Date())).toBe("2026-03-31");
     expect(toMonthKey(new Date())).toBe("2026-03");
 
     const monthDate = createBudgetMonthNavigationDate({

@@ -20,7 +20,6 @@ import {
   isCurrentMonthDate,
   monthKeyToDate,
   shiftMonthToFirstDay,
-  toDateKey,
   toMonthKey,
 } from "../utils/date";
 import { formatCurrency } from "../utils/format";
@@ -122,7 +121,6 @@ describe("budget helpers and utils", () => {
     const date = new Date("2026-03-15T00:00:00+09:00");
 
     expect(toMonthKey(date)).toBe("2026-03");
-    expect(toDateKey(date)).toBe("2026-03-15");
     expect(shiftMonthToFirstDay(date, 1).getMonth()).toBe(3);
     expect(shiftMonthToFirstDay(date, 1).getDate()).toBe(1);
     expect(
