@@ -22,7 +22,7 @@ export const MEAL_HEADER_TEXT = {
 // Today section
 export const MEAL_TODAY_TITLE_LABEL = mealTexts.todaySection.titleLabel;
 export const MEAL_TODAY_ADD_LABEL = mealTexts.todaySection.addLabel;
-export const MEAL_TODAY_NOTES_PREFIX = mealTexts.todaySection.notesPrefix;
+const MEAL_TODAY_NOTES_PREFIX = mealTexts.todaySection.notesPrefix;
 export const MEAL_TODAY_DELETE_LABEL = mealTexts.todaySection.deleteLabel;
 export const MEAL_TODAY_EMPTY_LABEL = mealTexts.todaySection.emptyLabel;
 
@@ -54,7 +54,7 @@ export const MEAL_RECENT_TITLE = mealTexts.recentSection.title;
 export const MEAL_RECENT_EMPTY_LABEL = mealTexts.recentSection.emptyLabel;
 export const MEAL_RECENT_TODAY_BADGE = mealTexts.recentSection.todayBadge;
 export const MEAL_RECENT_DELETE_LABEL = mealTexts.recentSection.deleteLabel;
-export const MEAL_RECENT_MEMO_PREFIX = mealTexts.recentSection.memoPrefix;
+const MEAL_RECENT_MEMO_PREFIX = mealTexts.recentSection.memoPrefix;
 
 export const getMealRecentItemClassName = (isToday: boolean): string => {
   return `p-4 border rounded-lg hover:shadow-md transition-shadow ${
