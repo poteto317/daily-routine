@@ -34,7 +34,7 @@
 4. `helpersNotificationMessages.ts` のトップレベル import は `./locales/ja.json` のみ。
 5. `sendBrowserNotification` のテストは `helpersNotificationMessages` を sentinel で `jest.mock` し、`Notification` が `sentinel.title` と `objectContaining({ body: sentinelBody, tag: routine.id })` で呼ばれることを断言する。既存の回数だけのテストでは文言モジュール経由を固定しない。
 6. `helpers` から再エクスポートした `ROUTINE_NOTIFICATION_MESSAGES` / `getRoutineNotificationBody` が `helpersNotificationMessages` の同一参照であること。`index.ts` にはこの 2 名を足さない。
-7. `pages/__tests__/DraggableRoutineList.test.tsx` の `jest.mock("@/features/routine")` を、`SortableRoutineItem` の新しい import specifier（相対パス）へ差し替える。
+7. `pages/__tests__/DraggableRoutineList.test.tsx` の `jest.mock("@/features/routine")` を `@/features/routine/components/SortableRoutineItem` へ差し替える（テストファイル基準の相対 mock は使わない）。
 8. 既存の helpers / notification 関連テストと、触ったページ・`index` スモークが緑。
 
 ## 5. テスト観点

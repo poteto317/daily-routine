@@ -76,7 +76,7 @@ rg -n "^import " src/features/routine/helpersNotificationMessages.ts
 # helpers.ts が ./helpersNotificationMessages から再エクスポートし、index.ts に当該2名が無いこと
 rg -n "helpersNotificationMessages|ROUTINE_NOTIFICATION_MESSAGES|getRoutineNotificationBody" src/features/routine/helpers.ts src/features/routine/index.ts
 
-npm test -- src/features/routine/__tests__/helpers src/features/routine/__tests__/routineHelpers.browserNotification.test.ts src/features/routine/__tests__/routineHelpers.notificationFilter.test.ts src/features/routine/__tests__/routineHelpers.sync.test.ts src/features/routine/__tests__/index.test.ts src/features/routine/pages/__tests__/DraggableRoutineList.test.tsx src/features/routine/pages/__tests__/RoutineList.test.tsx --no-coverage
+npm test -- src/features/routine/__tests__/helpers src/features/routine/__tests__/routineHelpers.browserNotification.test.ts src/features/routine/__tests__/routineHelpers.notificationMessages.test.ts src/features/routine/__tests__/helpers.notificationMessages.identity.test.ts src/features/routine/__tests__/routineHelpers.notificationFilter.test.ts src/features/routine/__tests__/routineHelpers.sync.test.ts src/features/routine/__tests__/index.test.ts src/features/routine/pages/__tests__/DraggableRoutineList.test.tsx src/features/routine/pages/__tests__/RoutineList.test.tsx --no-coverage
 ```
 
 Jest 30 では `--testPathPattern` を使わない（CLI が拒否する）。`npm test -- <ファイルパス>` で対象を渡す。
