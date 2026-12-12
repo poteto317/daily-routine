@@ -112,6 +112,7 @@ service cloud.firestore {
     // AI エージェント向け API キー: ドキュメント ID はキーの SHA-256 ハッシュ。
     // 自分の uid のキーのみ作成・読み取り・削除できる。更新は禁止（再発行は削除+作成）。
     // API 側（Cloud Functions / Admin SDK）はルールの対象外。
+    // `scope` は読み取り専用キーだけ "read"。
     match /apiKeys/{keyHash} {
       allow create: if request.auth != null
         && keyHash.matches('^[0-9a-f]{64}$')
@@ -120,7 +121,8 @@ service cloud.firestore {
         && request.resource.data.expiresAt is timestamp
         && request.resource.data.expiresAt > request.time
         && request.resource.data.expiresAt <= request.time + duration.value(91, 'd')
-        && request.resource.data.keys().hasOnly(["uid", "createdAt", "expiresAt"]);
+        && request.resource.data.keys().hasOnly(["uid", "createdAt", "expiresAt", "scope"])
+        && (!("scope" in request.resource.data) || request.resource.data.scope == "read");
       allow read, delete: if request.auth != null
         && resource.data.uid == request.auth.uid;
       allow update: if false;
