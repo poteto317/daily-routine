@@ -146,6 +146,7 @@ describe("selectedTodoList", () => {
       localStorage.setItem(scoped, JSON.stringify("keep"));
       localStorage.setItem(STORAGE_KEY_SELECTED_TODO_LIST_ID, "stale");
 
+      const before = storageCore.getLocalDataUpdatedAt();
       const { saveSelectedTodoListId } = await import("../storage");
       saveSelectedTodoListId(null);
 
@@ -153,6 +154,7 @@ describe("selectedTodoList", () => {
       expect(
         localStorage.getItem(STORAGE_KEY_SELECTED_TODO_LIST_ID),
       ).toBeNull();
+      expect(storageCore.getLocalDataUpdatedAt()).toBe(before);
     });
   });
 
@@ -231,11 +233,15 @@ describe("selectedTodoList", () => {
       const updated = jest.fn();
       window.addEventListener(storageCore.LOCAL_DATA_UPDATED_AT_EVENT, updated);
 
+      const setItemSpy = jest.spyOn(Storage.prototype, "setItem");
+      const callsBefore = setItemSpy.mock.calls.length;
       expect(getStoredSelectedTodoListId()).toBe("list-json");
       await new Promise((resolve) => setTimeout(resolve, 0));
 
       expect(updated).not.toHaveBeenCalled();
       expect(storageCore.getLocalDataUpdatedAt()).toBe(before);
+      expect(setItemSpy.mock.calls.length).toBe(callsBefore);
+      setItemSpy.mockRestore();
       window.removeEventListener(
         storageCore.LOCAL_DATA_UPDATED_AT_EVENT,
         updated,
