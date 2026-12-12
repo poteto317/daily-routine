@@ -1,15 +1,42 @@
 import { setupSyncTestEnvironment } from "./sync.test.utils";
 import { setCurrentUserId } from "@/lib/storage/core";
 import { saveSyncedContentHash } from "../sync/syncedContentHash";
+import type { setSyncStatus } from "../sync/statusStore";
 import * as syncedContentHash from "../sync/syncedContentHash";
 import * as localData from "../sync/localData";
-import { setSyncStatus } from "../sync/statusStore";
 import { refreshSyncStatusFromStoredRemote } from "../sync";
-import {
-  SYNC_STATUS_REFRESH_WAIT_MS,
-  cancelScheduledRefreshSyncStatusFromStoredRemote,
-  scheduleRefreshSyncStatusFromStoredRemote,
-} from "../sync/scheduleRefreshSyncStatus";
+const WAIT_MS = 300;
+
+let saveSyncedContentHashIsolated = saveSyncedContentHash;
+let setSyncStatusIsolated: typeof setSyncStatus = () => {
+  throw new Error("status store not loaded");
+};
+let setCurrentUserIdIsolated = setCurrentUserId;
+let refreshSyncStatusFromStoredRemoteIsolated =
+  refreshSyncStatusFromStoredRemote;
+
+const loadSchedule = async () => {
+  let scheduleRefreshSyncStatusFromStoredRemote: () => void = () => {
+    throw new Error("schedule not loaded");
+  };
+  await jest.isolateModulesAsync(async () => {
+    const local = await import("../sync/localData");
+    mockCollectLocalSyncData = local.collectLocalSyncData as jest.Mock;
+    (local.getLocalLastModified as jest.Mock).mockReturnValue(T_LOCAL_NEWER);
+    saveSyncedContentHashIsolated = (await import("../sync/syncedContentHash"))
+      .saveSyncedContentHash;
+    setSyncStatusIsolated = (await import("../sync/statusStore")).setSyncStatus;
+    setCurrentUserIdIsolated = (await import("@/lib/storage/core"))
+      .setCurrentUserId;
+    refreshSyncStatusFromStoredRemoteIsolated = (
+      await import("../sync/remoteStatus")
+    ).refreshSyncStatusFromStoredRemote;
+    scheduleRefreshSyncStatusFromStoredRemote = (
+      await import("../sync/scheduleRefreshSyncStatus")
+    ).scheduleRefreshSyncStatusFromStoredRemote;
+  });
+  return scheduleRefreshSyncStatusFromStoredRemote;
+};
 
 jest.mock("../sync/localData", () => ({
   collectLocalSyncData: jest.fn(),
@@ -18,7 +45,7 @@ jest.mock("../sync/localData", () => ({
   hasLocalData: jest.fn(),
 }));
 
-const mockCollectLocalSyncData = localData.collectLocalSyncData as jest.Mock;
+let mockCollectLocalSyncData = localData.collectLocalSyncData as jest.Mock;
 const mockGetLocalLastModified = localData.getLocalLastModified as jest.Mock;
 
 const T_REMOTE = 1_000_000;
@@ -37,19 +64,21 @@ const buildLargeFixture = () => {
 };
 
 describe("scheduleRefreshSyncStatusFromStoredRemote", () => {
-  beforeEach(() => {
+  let scheduleRefreshSyncStatusFromStoredRemote: () => void;
+
+  beforeEach(async () => {
     setupSyncTestEnvironment();
-    setCurrentUserId("user-1");
     jest.clearAllMocks();
     localStorage.clear();
-    cancelScheduledRefreshSyncStatusFromStoredRemote();
     jest.useFakeTimers();
+    scheduleRefreshSyncStatusFromStoredRemote = await loadSchedule();
+    setCurrentUserIdIsolated("user-1");
 
     const fixture = buildLargeFixture();
     mockGetLocalLastModified.mockReturnValue(T_LOCAL_NEWER);
     mockCollectLocalSyncData.mockReturnValue(fixture);
-    saveSyncedContentHash(fixture);
-    setSyncStatus({
+    saveSyncedContentHashIsolated(fixture);
+    setSyncStatusIsolated({
       remoteLastModified: T_REMOTE,
       localLastModified: T_LOCAL_NEWER,
       hasLocalChanges: true,
@@ -57,7 +86,7 @@ describe("scheduleRefreshSyncStatusFromStoredRemote", () => {
   });
 
   afterEach(() => {
-    cancelScheduledRefreshSyncStatusFromStoredRemote();
+    jest.clearAllTimers();
     jest.useRealTimers();
   });
 
@@ -68,7 +97,7 @@ describe("scheduleRefreshSyncStatusFromStoredRemote", () => {
     }
 
     mockCollectLocalSyncData.mockClear();
-    jest.advanceTimersByTime(SYNC_STATUS_REFRESH_WAIT_MS - 1);
+    jest.advanceTimersByTime(WAIT_MS - 1);
     expect(mockCollectLocalSyncData).toHaveBeenCalledTimes(0);
     jest.advanceTimersByTime(1);
     expect(mockCollectLocalSyncData).toHaveBeenCalledTimes(1);
@@ -107,14 +136,10 @@ describe("scheduleRefreshSyncStatusFromStoredRemote", () => {
     expect(mockCollectLocalSyncData).not.toHaveBeenCalled();
   });
 
-  it("cancel 後はタイマー 0、再 schedule すると 299/300 で 0/1（L-108）", () => {
-    scheduleRefreshSyncStatusFromStoredRemote();
-    cancelScheduledRefreshSyncStatusFromStoredRemote();
-    expect(jest.getTimerCount()).toBe(0);
-
+  it("再 schedule すると 299/300 で 0/1（L-108）", () => {
     scheduleRefreshSyncStatusFromStoredRemote();
     mockCollectLocalSyncData.mockClear();
-    jest.advanceTimersByTime(SYNC_STATUS_REFRESH_WAIT_MS - 1);
+    jest.advanceTimersByTime(WAIT_MS - 1);
     expect(mockCollectLocalSyncData).toHaveBeenCalledTimes(0);
     jest.advanceTimersByTime(1);
     expect(mockCollectLocalSyncData).toHaveBeenCalledTimes(1);
@@ -123,8 +148,8 @@ describe("scheduleRefreshSyncStatusFromStoredRemote", () => {
   it("発火前に userId が変わると refresh しない", () => {
     scheduleRefreshSyncStatusFromStoredRemote();
     mockCollectLocalSyncData.mockClear();
-    setCurrentUserId(null);
-    jest.advanceTimersByTime(SYNC_STATUS_REFRESH_WAIT_MS);
+    setCurrentUserIdIsolated(null);
+    jest.advanceTimersByTime(WAIT_MS);
     expect(mockCollectLocalSyncData).not.toHaveBeenCalled();
     expect(jest.getTimerCount()).toBe(0);
   });
@@ -134,26 +159,26 @@ describe("scheduleRefreshSyncStatusFromStoredRemote", () => {
     jest.advanceTimersByTime(500);
     mockCollectLocalSyncData.mockClear();
 
-    setCurrentUserId("user-2");
+    setCurrentUserIdIsolated("user-2");
     const fixture2 = buildLargeFixture();
     mockCollectLocalSyncData.mockReturnValue(fixture2);
-    saveSyncedContentHash(fixture2);
+    saveSyncedContentHashIsolated(fixture2);
     scheduleRefreshSyncStatusFromStoredRemote();
 
     // 新窓の WAIT（300）で 1 回。旧 maxWait が残っていればさらに 200ms 後（元 t=1000）にも走る
-    jest.advanceTimersByTime(SYNC_STATUS_REFRESH_WAIT_MS);
+    jest.advanceTimersByTime(WAIT_MS);
     expect(mockCollectLocalSyncData).toHaveBeenCalledTimes(1);
     jest.advanceTimersByTime(200);
     expect(mockCollectLocalSyncData).toHaveBeenCalledTimes(1);
   });
 
-  it("計測: 即時 N 回は collect N、schedule N 回+静穏は 1（bytes/ms 記録）", () => {
+  it("計測: 即時 N 回は collect N、schedule N 回+静穏は 1（bytes/ms 記録）", async () => {
     const fixture = buildLargeFixture();
     const N = 5;
 
     mockCollectLocalSyncData.mockClear();
     for (let i = 0; i < N; i++) {
-      refreshSyncStatusFromStoredRemote();
+      refreshSyncStatusFromStoredRemoteIsolated();
     }
     expect(mockCollectLocalSyncData).toHaveBeenCalledTimes(N);
 
@@ -164,13 +189,21 @@ describe("scheduleRefreshSyncStatusFromStoredRemote", () => {
     const bytes = JSON.stringify(fixture).length;
     jest.useFakeTimers();
 
-    cancelScheduledRefreshSyncStatusFromStoredRemote();
+    scheduleRefreshSyncStatusFromStoredRemote = await loadSchedule();
+    setCurrentUserIdIsolated("user-1");
+    mockCollectLocalSyncData.mockReturnValue(fixture);
+    saveSyncedContentHashIsolated(fixture);
+    setSyncStatusIsolated({
+      remoteLastModified: T_REMOTE,
+      localLastModified: T_LOCAL_NEWER,
+      hasLocalChanges: true,
+    });
     mockCollectLocalSyncData.mockClear();
     for (let i = 0; i < N; i++) {
       scheduleRefreshSyncStatusFromStoredRemote();
       if (i < N - 1) jest.advanceTimersByTime(50);
     }
-    jest.advanceTimersByTime(SYNC_STATUS_REFRESH_WAIT_MS);
+    jest.advanceTimersByTime(WAIT_MS);
     expect(mockCollectLocalSyncData).toHaveBeenCalledTimes(1);
 
     expect(bytes).toBeGreaterThan(1000);

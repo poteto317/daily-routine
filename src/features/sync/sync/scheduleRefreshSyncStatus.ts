@@ -63,11 +63,3 @@ export const scheduleRefreshSyncStatusFromStoredRemote = (): void => {
     }, SYNC_STATUS_REFRESH_MAX_WAIT_MS);
   }
 };
-
-/**
- * テストと明示破棄専用。Header / CloudSync の購読解除からは呼ばない。
- */
-export const cancelScheduledRefreshSyncStatusFromStoredRemote = (): void => {
-  clearTimers();
-  scheduledUserId = undefined;
-};
