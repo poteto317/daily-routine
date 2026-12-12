@@ -174,9 +174,13 @@ jobs:
 ```yaml
 - name: Checkout repository
   uses: actions/checkout@<コミット SHA> # vX.Y.Z
+  with:
+    persist-credentials: false
 ```
 
 リポジトリのコードを Runner にダウンロードする。GitHub 公式アクション。これがないとコードにアクセスできない。
+
+`persist-credentials: false` で、`GITHUB_TOKEN` を作業コピーの git 設定に残さない（後続の依存のスクリプトから読ませない）。
 
 ---
 
@@ -320,6 +324,8 @@ e2e:
   runs-on: ubuntu-latest
   steps:
     - uses: actions/checkout@<コミット SHA> # vX.Y.Z
+      with:
+        persist-credentials: false
     - uses: actions/setup-node@<コミット SHA> # vX.Y.Z
       with:
         node-version: "24.x"
