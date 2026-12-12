@@ -18,6 +18,7 @@ import {
 type DbLike = {
   collection(name: string): {
     doc(id: string): {
+      path?: string;
       get(): Promise<{ exists: boolean; data(): unknown }>;
       // Promise<unknown> にして firebase-admin の Promise<WriteResult> も受け入れる
       update(fields: Record<string, unknown>): Promise<unknown>;

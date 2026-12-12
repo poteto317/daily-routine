@@ -1,7 +1,5 @@
 import {
   getLocalDataUpdatedAt,
-  getUserScopedKey,
-  LOCAL_DATA_UPDATED_AT_EVENT,
   setCurrentUserId,
   STORAGE_WRITE_FAILED_EVENT,
 } from "@/lib/storage/core";

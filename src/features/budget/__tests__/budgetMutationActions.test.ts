@@ -24,7 +24,6 @@ jest.mock("../storage", () => ({
   updateExpense: jest.fn(),
 }));
 
-import { getMonthStateSnapshot } from "../budgetPageStateHelpers";
 import { buildExpensePayload } from "../budgetPageStateLogic";
 import {
   addExpenseFromInput,
