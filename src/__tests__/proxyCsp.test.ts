@@ -1,13 +1,9 @@
 /**
  * @jest-environment node
  */
-import fs from "fs";
-import path from "path";
 import { NextRequest } from "next/server";
 import { buildContentSecurityPolicy } from "../lib/securityHeaders";
 import { config, proxy } from "../proxy";
-
-const proxyPath = path.resolve(__dirname, "../proxy.ts");
 
 const scriptSrcOf = (csp: string): string => {
   const part = csp
@@ -103,25 +99,17 @@ describe("proxy の CSP（#78）", () => {
     ]);
   });
 
-  it("proxy が組み立て関数を使い、リクエストと応答の両方へ CSP と x-nonce を載せる", () => {
-    const source = fs.readFileSync(proxyPath, "utf8");
-    expect(source).toMatch(
-      /import\s*\{\s*buildContentSecurityPolicy\s*\}\s*from\s*["']\.\/lib\/securityHeaders["']/,
+  it("リクエストと応答の両方へ CSP と x-nonce を載せる", () => {
+    const response = proxy(new NextRequest("http://localhost/"));
+    const csp = response.headers.get("Content-Security-Policy")!;
+    const nonce = nonceOf(csp);
+    const overridden = response.headers.get("x-middleware-override-headers")!;
+    expect(overridden.split(",")).toEqual(
+      expect.arrayContaining(["x-nonce", "content-security-policy"]),
     );
-    expect(source).toMatch(/buildContentSecurityPolicy\s*\(/);
-    expect(source).not.toMatch(/default-src/);
-    expect(source).not.toMatch(/script-src/);
-    expect(source).toMatch(
-      /requestHeaders\.set\(\s*["']x-nonce["']\s*,\s*nonce\s*\)/,
-    );
-    expect(source).toMatch(
-      /requestHeaders\.set\(\s*["']Content-Security-Policy["']\s*,\s*csp\s*\)/,
-    );
-    expect(source).toMatch(
-      /NextResponse\.next\(\s*\{\s*request:\s*\{\s*headers:\s*requestHeaders\s*,?\s*\}\s*,?\s*\}\s*\)/,
-    );
-    expect(source).toMatch(
-      /response\.headers\.set\(\s*["']Content-Security-Policy["']\s*,\s*csp\s*\)/,
-    );
+    expect(response.headers.get("x-middleware-request-x-nonce")).toBe(nonce);
+    expect(
+      response.headers.get("x-middleware-request-content-security-policy"),
+    ).toBe(csp);
   });
 });
