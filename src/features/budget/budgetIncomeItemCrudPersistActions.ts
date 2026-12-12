@@ -4,7 +4,7 @@ import {
   removeBudgetIncomeItem,
   updateBudgetIncomeItem,
 } from "./budgetIncomeItemMutations";
-import { normalizeCategoryName } from "./budgetCategoryNameNormalization";
+import { normalizeCategoryName } from "@/lib/normalizeCategoryName";
 
 export type PersistBudgetIncomeItems = (items: BudgetIncomeItem[]) => void;
 export type ConfirmDelete = (message: string) => boolean;

@@ -2,7 +2,7 @@
 
 import { isImeComposingKeyDown } from "@/lib/isImeComposingKeyDown";
 import { useDismissKeyboardOnSubmit } from "@/hooks/useDismissKeyboardOnSubmit";
-import { normalizeCategoryName } from "../budgetCategoryNameNormalization";
+import { normalizeCategoryName } from "@/lib/normalizeCategoryName";
 import texts from "../locales/ja.json";
 
 type Props = {
