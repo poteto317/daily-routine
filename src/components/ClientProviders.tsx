@@ -1,17 +1,22 @@
 "use client";
 
 import type { ReactNode } from "react";
+import type { RoutineNotificationDeps } from "@/hooks/routineNotificationDeps";
 import { usePWAInstaller } from "@/hooks/usePWAInstaller";
 import { useThemeEffect } from "@/hooks/useThemeEffect";
 import { StorageWriteFailureNotifier } from "./StorageWriteFailureNotifier";
 
 type ClientProvidersProps = {
   children: ReactNode;
+  notificationDeps: RoutineNotificationDeps;
 };
 
-export const ClientProviders = ({ children }: ClientProvidersProps) => {
+export const ClientProviders = ({
+  children,
+  notificationDeps,
+}: ClientProvidersProps) => {
   useThemeEffect();
-  usePWAInstaller();
+  usePWAInstaller(notificationDeps);
 
   return (
     <>

@@ -1,22 +1,17 @@
 import { scheduleRoutineNotificationsIfPermitted } from "../routineNotificationScheduling";
-import {
-  createNotificationSchedules,
-  hasNotificationPermission,
-  scheduleNotifications,
-} from "@/features/notification";
-import { getRoutines } from "@/lib/storage";
+import type { RoutineNotificationDeps } from "@/hooks/routineNotificationDeps";
 
-jest.mock("@/features/notification", () => ({
-  createNotificationSchedules: jest.fn(),
+const deps: RoutineNotificationDeps = {
   hasNotificationPermission: jest.fn(),
+  getRoutines: jest.fn(() => []),
+  createNotificationSchedules: jest.fn(() => []),
   scheduleNotifications: jest.fn(),
-}));
-jest.mock("@/lib/storage", () => ({ getRoutines: jest.fn() }));
+};
 
-const mockHasPermission = hasNotificationPermission as jest.Mock;
-const mockCreate = createNotificationSchedules as jest.Mock;
-const mockSchedule = scheduleNotifications as jest.Mock;
-const mockGetRoutines = getRoutines as jest.Mock;
+const mockHasPermission = deps.hasNotificationPermission as jest.Mock;
+const mockCreate = deps.createNotificationSchedules as jest.Mock;
+const mockSchedule = deps.scheduleNotifications as jest.Mock;
+const mockGetRoutines = deps.getRoutines as jest.Mock;
 
 describe("scheduleRoutineNotificationsIfPermitted", () => {
   beforeEach(() => {
@@ -28,7 +23,7 @@ describe("scheduleRoutineNotificationsIfPermitted", () => {
   it("許可が無ければ何もしない", () => {
     mockHasPermission.mockReturnValue(false);
 
-    return scheduleRoutineNotificationsIfPermitted().then(() => {
+    return scheduleRoutineNotificationsIfPermitted(deps).then(() => {
       expect(mockGetRoutines).not.toHaveBeenCalled();
       expect(mockCreate).not.toHaveBeenCalled();
       expect(mockSchedule).not.toHaveBeenCalled();
@@ -40,8 +35,9 @@ describe("scheduleRoutineNotificationsIfPermitted", () => {
     mockGetRoutines.mockReturnValue([{ id: "r1" }]);
     mockCreate.mockReturnValue([{ id: "s1" }]);
 
-    await scheduleRoutineNotificationsIfPermitted();
+    await scheduleRoutineNotificationsIfPermitted(deps);
 
+    expect(deps.createNotificationSchedules).toBe(mockCreate);
     expect(mockCreate).toHaveBeenCalledWith([{ id: "r1" }]);
     expect(mockSchedule).toHaveBeenCalledWith([{ id: "s1" }]);
   });
@@ -51,7 +47,7 @@ describe("scheduleRoutineNotificationsIfPermitted", () => {
     mockHasPermission.mockReturnValue(true);
     mockCreate.mockReturnValue([]);
 
-    await scheduleRoutineNotificationsIfPermitted();
+    await scheduleRoutineNotificationsIfPermitted(deps);
 
     expect(mockSchedule).not.toHaveBeenCalled();
   });

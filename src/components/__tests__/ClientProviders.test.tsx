@@ -7,6 +7,8 @@ import {
   type StorageWriteFailureDetail,
 } from "@/lib/storage/core";
 import { ClientProviders } from "../ClientProviders";
+import { usePWAInstaller } from "@/hooks/usePWAInstaller";
+import type { RoutineNotificationDeps } from "@/hooks/routineNotificationDeps";
 
 jest.mock("@/hooks/useThemeEffect", () => ({
   useThemeEffect: jest.fn(),
@@ -14,6 +16,13 @@ jest.mock("@/hooks/useThemeEffect", () => ({
 jest.mock("@/hooks/usePWAInstaller", () => ({
   usePWAInstaller: jest.fn(),
 }));
+
+const notificationDeps: RoutineNotificationDeps = {
+  hasNotificationPermission: jest.fn(),
+  getRoutines: jest.fn(),
+  createNotificationSchedules: jest.fn(),
+  scheduleNotifications: jest.fn(),
+};
 
 /** 書き込み失敗イベントを発火する */
 const emitFailure = (detail: StorageWriteFailureDetail) => {
@@ -34,10 +43,36 @@ const ChildWritingOnMount = () => {
   return <p>本文</p>;
 };
 
+const renderProviders = (children: React.ReactNode) =>
+  render(
+    <ClientProviders notificationDeps={notificationDeps}>
+      {children}
+    </ClientProviders>,
+  );
+
 describe("ClientProviders", () => {
   afterEach(() => {
     jest.restoreAllMocks();
     replayLastStorageWriteFailure();
+  });
+
+  it("受け取った通知依存を usePWAInstaller へ渡す", () => {
+    renderProviders(<p>本文</p>);
+
+    expect(usePWAInstaller).toHaveBeenCalledWith(notificationDeps);
+    const passed = (usePWAInstaller as jest.Mock).mock
+      .calls[0][0] as RoutineNotificationDeps;
+    expect(passed).toBe(notificationDeps);
+    expect(passed.hasNotificationPermission).toBe(
+      notificationDeps.hasNotificationPermission,
+    );
+    expect(passed.getRoutines).toBe(notificationDeps.getRoutines);
+    expect(passed.createNotificationSchedules).toBe(
+      notificationDeps.createNotificationSchedules,
+    );
+    expect(passed.scheduleNotifications).toBe(
+      notificationDeps.scheduleNotifications,
+    );
   });
 
   it("子のマウント処理で保存に失敗してもバナーを出す", () => {
@@ -48,11 +83,7 @@ describe("ClientProviders", () => {
       throw new DOMException("full", "QuotaExceededError");
     });
 
-    render(
-      <ClientProviders>
-        <ChildWritingOnMount />
-      </ClientProviders>,
-    );
+    renderProviders(<ChildWritingOnMount />);
 
     expect(
       screen.getByText(/保存できる容量の上限に達したため/),
@@ -60,29 +91,17 @@ describe("ClientProviders", () => {
   });
 
   it("子要素を描画する", () => {
-    render(
-      <ClientProviders>
-        <p>本文</p>
-      </ClientProviders>,
-    );
+    renderProviders(<p>本文</p>);
     expect(screen.getByText("本文")).toBeInTheDocument();
   });
 
   it("書き込み失敗が起きるまでバナーを出さない", () => {
-    render(
-      <ClientProviders>
-        <p>本文</p>
-      </ClientProviders>,
-    );
+    renderProviders(<p>本文</p>);
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("書き込み失敗を受け取るとバナーを出す", () => {
-    render(
-      <ClientProviders>
-        <p>本文</p>
-      </ClientProviders>,
-    );
+    renderProviders(<p>本文</p>);
 
     emitFailure({ key: "todo-lists", reason: "quota-exceeded" });
 
@@ -94,11 +113,7 @@ describe("ClientProviders", () => {
 
   it("バナーを出しても子要素は描画したままにする", () => {
     // 保存に失敗しても操作自体は続けられる必要がある
-    render(
-      <ClientProviders>
-        <p>本文</p>
-      </ClientProviders>,
-    );
+    renderProviders(<p>本文</p>);
 
     emitFailure({ key: "todo-lists", reason: "quota-exceeded" });
 
