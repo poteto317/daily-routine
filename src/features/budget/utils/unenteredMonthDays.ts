@@ -4,7 +4,6 @@ import {
   getMonthKeyFromDateValue,
   isBeforeToday,
   isCurrentMonthDate,
-  toDateKey,
   toMonthKey,
 } from "./date";
 
@@ -20,14 +19,13 @@ import {
 export const calculateUnenteredMonthDays = (
   currentDate: Date,
   expenses: readonly Expense[],
-  now: Date = new Date(),
+  todayKey: string,
 ): number => {
-  if (!isCurrentMonthDate(currentDate, now)) {
+  if (!isCurrentMonthDate(currentDate, todayKey)) {
     return 0;
   }
   const currentMonthDays = daysInMonth(currentDate);
   const currentMonthKey = toMonthKey(currentDate);
-  const todayKey = toDateKey(now);
 
   const expenseDatesExcludingToday = new Set<string>();
   for (const expense of expenses) {
@@ -35,7 +33,7 @@ export const calculateUnenteredMonthDays = (
       getMonthKeyFromDateValue(expense.date) === currentMonthKey &&
       expense.date !== todayKey &&
       // 0 円だけは、今日より前の日付のものに限る（0 円以外は、従来どおり数える）
-      (expense.amount !== 0 || isBeforeToday(expense.date, now))
+      (expense.amount !== 0 || isBeforeToday(expense.date, todayKey))
     ) {
       expenseDatesExcludingToday.add(expense.date);
     }

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { Expense } from "@/types/routine";
-import { useLocalTodayKey } from "@/hooks/useToday";
+import { useJstTodayKey } from "@/hooks/useToday";
 import { calculateBudgetMetrics } from "./utils/metrics";
 
 type UseBudgetPageMetricsStateParams = {
@@ -14,16 +14,11 @@ export const useBudgetPageMetricsState = ({
   monthBudget,
   expenses,
 }: UseBudgetPageMetricsStateParams) => {
-  const todayKey = useLocalTodayKey();
+  const todayKey = useJstTodayKey();
 
   return useMemo(
     () =>
-      calculateBudgetMetrics(
-        currentDate,
-        monthBudget,
-        expenses,
-        new Date(`${todayKey}T00:00:00`),
-      ),
+      calculateBudgetMetrics(currentDate, monthBudget, expenses, todayKey),
     [currentDate, expenses, monthBudget, todayKey],
   );
 };

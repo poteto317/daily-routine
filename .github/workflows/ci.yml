@@ -137,6 +137,9 @@ jobs:
       - name: Run tests
         run: npm test -- --runInBand
 
+      - name: Run budget JST boundary tests (TZ=UTC)
+        run: npm run test:budget-jst-boundary
+
       # ──────────────────────────────────────────────────────
       # 11. Next.js プロダクションビルド
       #    - ビルドが通ることを検証

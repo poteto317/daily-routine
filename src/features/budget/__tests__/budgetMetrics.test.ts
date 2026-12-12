@@ -19,7 +19,7 @@ describe("calculateBudgetMetrics", () => {
     const currentDate = new Date("2026-03-01T00:00:00+09:00");
     const monthBudget = 31000;
 
-    const metrics = calculateBudgetMetrics(currentDate, monthBudget, expenses);
+    const metrics = calculateBudgetMetrics(currentDate, monthBudget, expenses, "2026-03-07");
 
     // 支出合計: 1000 + 500 + 800 = 2300
     // 今日の支出: 800
@@ -45,7 +45,7 @@ describe("calculateBudgetMetrics", () => {
     const futureDate = new Date("2026-04-01T00:00:00+09:00");
     const monthBudget = 30000;
 
-    const metrics = calculateBudgetMetrics(futureDate, monthBudget, expenses);
+    const metrics = calculateBudgetMetrics(futureDate, monthBudget, expenses, "2026-03-07");
 
     expect(metrics).toEqual({
       dailyBudget: 1000,
@@ -60,36 +60,31 @@ describe("calculateBudgetMetrics", () => {
 
   it("monthBudget が 0 の場合は dailyBudget と dailyRemainingBudget を 0 にする", () => {
     const currentDate = new Date("2026-03-01T00:00:00+09:00");
-    const metrics = calculateBudgetMetrics(currentDate, 0, []);
+    const metrics = calculateBudgetMetrics(currentDate, 0, [], "2026-03-07");
 
     expect(metrics.dailyBudget).toBe(0);
     expect(metrics.dailyRemainingBudget).toBe(0);
     expect(metrics.remaining).toBe(0);
   });
 
-  it("todayKeyとunenteredDaysの算出で同一のnowを共有し、Dateを複数回生成しない", () => {
-    const RealDate = global.Date;
-    const dateSpy = jest
-      .spyOn(global, "Date")
-      .mockImplementation(
-        (...args: unknown[]) =>
-          new (RealDate as new (...args: unknown[]) => Date)(...args),
-      );
+  it("todayKey を渡したとき時計を読まずメトリクスを算出する", () => {
+    const currentDate = new Date("2026-03-01T00:00:00+09:00");
+    const metrics = calculateBudgetMetrics(
+      currentDate,
+      31000,
+      [
+        {
+          id: "e1",
+          date: "2026-03-07",
+          amount: 1000,
+          createdAt: "2026-03-07T00:00:00.000Z",
+        },
+      ],
+      "2026-03-07"
+    );
 
-    calculateBudgetMetrics(new RealDate("2026-03-01T00:00:00+09:00"), 31000, [
-      {
-        id: "e1",
-        date: "2026-03-07",
-        amount: 1000,
-        createdAt: "2026-03-07T00:00:00.000Z",
-      },
-    ]);
-
-    const allCalls = dateSpy.mock.calls as unknown[][];
-    const nowCalls = allCalls.filter((args) => args.length === 0);
-    expect(nowCalls).toHaveLength(1);
-
-    dateSpy.mockRestore();
+    expect(metrics.isCurrentMonth).toBe(true);
+    expect(metrics.todayExpense).toBe(1000);
   });
 
   it("支出合計が予算を超過した場合（予算オーバー）、dailyRemainingBudget は負の値を返し NaN にならない", () => {
@@ -99,7 +94,7 @@ describe("calculateBudgetMetrics", () => {
       { id: "e1", date: "2026-03-01", amount: 15000, createdAt: "" },
     ];
 
-    const metrics = calculateBudgetMetrics(currentDate, monthBudget, expenses);
+    const metrics = calculateBudgetMetrics(currentDate, monthBudget, expenses, "2026-03-07");
 
     // 残り予算: 10000 - 15000 = -5000
     // 未入力日数: 31 - 1 = 30
@@ -109,9 +104,9 @@ describe("calculateBudgetMetrics", () => {
     expect(Number.isNaN(metrics.dailyRemainingBudget)).toBe(false);
   });
 
-  it("明示的に now 引数を渡した場合、その日時基準でメトリクスが算出される", () => {
+  it("明示的に todayKey を渡した場合、その日基準でメトリクスが算出される", () => {
     const currentDate = new Date("2026-04-01T00:00:00+09:00");
-    const customNow = new Date("2026-04-15T10:00:00+09:00");
+    const customTodayKey = "2026-04-15";
     const monthBudget = 30000;
     const expenses: Expense[] = [
       { id: "e1", date: "2026-04-01", amount: 3000, createdAt: "" },
@@ -122,7 +117,7 @@ describe("calculateBudgetMetrics", () => {
       currentDate,
       monthBudget,
       expenses,
-      customNow,
+      customTodayKey
     );
 
     // 4月は30日
@@ -139,9 +134,9 @@ describe("calculateBudgetMetrics", () => {
   it("月初日で支出が0件の場合、unenteredDaysは当月総日数となり dailyRemainingBudget は dailyBudget と一致する", () => {
     const currentDate = new Date("2026-05-01T00:00:00+09:00");
     const monthBudget = 31000;
-    const now = new Date("2026-05-01T08:00:00+09:00");
+    const todayKey = "2026-05-01";
 
-    const metrics = calculateBudgetMetrics(currentDate, monthBudget, [], now);
+    const metrics = calculateBudgetMetrics(currentDate, monthBudget, [], todayKey);
 
     // 5月は31日
     expect(metrics.unenteredDays).toBe(31);
@@ -153,7 +148,7 @@ describe("calculateBudgetMetrics", () => {
 
   it("月末日（例: 3月31日）で今日以外の30日すべてに入力がある場合、今日例外ルールにより unenteredDays は 1 になり、dailyRemainingBudget は残り全額となる", () => {
     const currentDate = new Date("2026-03-01T00:00:00+09:00");
-    const lastDayNow = new Date("2026-03-31T20:00:00+09:00");
+    const lastDayKey = "2026-03-31";
     const monthBudget = 31000;
 
     // 03-01 から 03-30 までの30日分入力を作成
@@ -171,7 +166,7 @@ describe("calculateBudgetMetrics", () => {
       currentDate,
       monthBudget,
       expenses,
-      lastDayNow,
+      lastDayKey
     );
 
     // 支出合計: 30 * 500 = 15000
@@ -183,7 +178,6 @@ describe("calculateBudgetMetrics", () => {
   });
 
   it("unenteredDays が 0 の場合、dailyRemainingBudget は 0 になり Infinity にならない", () => {
-    const currentDate = new Date("2026-03-01T00:00:00+09:00");
     const pastDate = new Date("2026-02-01T00:00:00+09:00"); // 過去月（isCurrentMonth === false）
     const monthBudget = 30000;
 
@@ -191,7 +185,7 @@ describe("calculateBudgetMetrics", () => {
       pastDate,
       monthBudget,
       [],
-      currentDate,
+      "2026-03-01"
     );
 
     expect(metrics.unenteredDays).toBe(0);
@@ -201,11 +195,11 @@ describe("calculateBudgetMetrics", () => {
 
   it("今日より前の 0 円の入力は、残り日数に含めず、1日あたり使える金額が増える", () => {
     const currentDate = new Date("2026-03-01T00:00:00+09:00");
-    const withoutZero = calculateBudgetMetrics(currentDate, 31000, []);
+    const withoutZero = calculateBudgetMetrics(currentDate, 31000, [], "2026-03-07");
     const withZero = calculateBudgetMetrics(currentDate, 31000, [
       { id: "z1", date: "2026-03-03", amount: 0, createdAt: "" },
       { id: "z2", date: "2026-03-04", amount: 0, createdAt: "" },
-    ]);
+    ], "2026-03-07");
 
     // 0 円は支出合計に影響せず、未入力日数だけが 31 -> 29 に減る
     expect(withZero.totalExpense).toBe(0);
@@ -221,7 +215,7 @@ describe("calculateBudgetMetrics", () => {
     const currentDate = new Date("2026-03-01T00:00:00+09:00");
     const metrics = calculateBudgetMetrics(currentDate, 31000, [
       { id: "z1", date: "2026-03-07", amount: 0, createdAt: "" },
-    ]);
+    ], "2026-03-07");
 
     expect(metrics.unenteredDays).toBe(31);
     expect(metrics.dailyRemainingBudget).toBe(1000);

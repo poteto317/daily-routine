@@ -1,4 +1,6 @@
 import { renderHook } from "@testing-library/react";
+import { getTodayString } from "@/lib/storage/core";
+import { jstTodayKeyToMonthDate } from "../utils/date";
 
 jest.mock("../budgetPageStateHelpers", () => ({
   getMonthStateSnapshot: jest.fn(() => ({ monthBudget: 32000 })),
@@ -15,15 +17,29 @@ import { createInitialBudgetViewState } from "../budgetViewStateActions";
 import { useBudgetPageInitialState } from "../useBudgetPageInitialState";
 
 describe("useBudgetPageInitialState", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   it("初期日付から snapshot と initial state を一度だけ組み立てる", () => {
+    jest.useFakeTimers().setSystemTime(new Date("2026-03-07T12:00:00+09:00"));
+    const expectedDate = jstTodayKeyToMonthDate(getTodayString());
+
     const { result, rerender } = renderHook(() => useBudgetPageInitialState());
 
     expect(getMonthStateSnapshot).toHaveBeenCalledTimes(1);
-    expect(createInitialBudgetViewState).toHaveBeenCalledTimes(1);
-    expect(createInitialBudgetViewState).toHaveBeenCalledWith(
-      expect.any(Date),
-      { monthBudget: 32000 },
+    expect(getMonthStateSnapshot).toHaveBeenCalledWith(
+      expectedDate,
+      "2026-03-07",
     );
+    expect(createInitialBudgetViewState).toHaveBeenCalledTimes(1);
+    expect(createInitialBudgetViewState).toHaveBeenCalledWith(expectedDate, {
+      monthBudget: 32000,
+    });
 
     rerender();
 
@@ -33,4 +49,5 @@ describe("useBudgetPageInitialState", () => {
       (createInitialBudgetViewState as jest.Mock).mock.results[0].value,
     );
   });
+
 });

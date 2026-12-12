@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { getTodayString } from "@/lib/storage/core";
 import type { Expense } from "@/types/routine";
 import { createBudgetPageInputHandlers } from "./budgetPageInputHandlers";
 import { createBudgetPageStateResult } from "./budgetPageStateResult";
@@ -61,7 +62,9 @@ export const useBudgetPageState = ({ navigate }: UseBudgetPageStateParams) => {
   };
   // 「➕」は直前の日付を引き継がず既定の日付へ戻す。今日はハンドラ内で取る（描画時だと固定される）
   const startAddExpenseOnDefaultDate = () => {
-    monthState.setExpenseDate(getDefaultExpenseDate(monthState.currentDate));
+    monthState.setExpenseDate(
+      getDefaultExpenseDate(monthState.currentDate, getTodayString()),
+    );
     startAddExpense();
     setFormOpenRequest((n) => n + 1);
   };

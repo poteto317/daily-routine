@@ -95,6 +95,7 @@ describe("budget stateActions", () => {
       addExpenseFromInput({
         draft: { amount: "2500", categoryId: "category-books" },
         expenseDate: "2026-03-05",
+        todayKey: "2026-03-07",
         buildPayload: ({ draft, expenseDate }) => ({
           amount: Number(draft.amount),
           date: expenseDate,
@@ -120,6 +121,7 @@ describe("budget stateActions", () => {
       addExpenseFromInput({
         draft: { amount: "", categoryId: "" },
         expenseDate: "2026-03-05",
+        todayKey: "2026-03-07",
         buildPayload: () => null,
         saveExpense,
         currentDate,
@@ -146,6 +148,7 @@ describe("budget stateActions", () => {
           date: "2026-03-05",
           categoryId: "category-books",
         },
+        todayKey: "2026-03-07",
         buildPayload: ({ draft, expenseDate }) => ({
           amount: Number(draft.amount),
           date: expenseDate,
@@ -184,6 +187,7 @@ describe("budget stateActions", () => {
           date: "2026-03-05",
           categoryId: "",
         },
+        todayKey: "2026-03-07",
         buildPayload: ({ draft, expenseDate }) => ({
           amount: Number(draft.amount),
           date: expenseDate,
@@ -219,6 +223,7 @@ describe("budget stateActions", () => {
           date: "2026-03-05",
           categoryId: "",
         },
+        todayKey: "2026-03-07",
         buildPayload: () => null,
         saveExpense,
         currentDate: new Date("2026-03-07T00:00:00.000Z"),

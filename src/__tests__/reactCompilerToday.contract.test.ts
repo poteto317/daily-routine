@@ -39,7 +39,6 @@ type UseNoMemoTarget = {
 const USE_NO_MEMO_TARGETS: UseNoMemoTarget[] = [
   { file: "src/hooks/useToday.ts", name: "useJstTodayKey" },
   { file: "src/hooks/useToday.ts", name: "useJstDay" },
-  { file: "src/hooks/useToday.ts", name: "useLocalTodayKey" },
   {
     file: "src/features/routine/hooks/useHomeViewDateState.ts",
     name: "useHomeViewDateState",
@@ -90,18 +89,23 @@ const TODAY_TARGETS: TodayTarget[] = [
   },
   {
     file: "src/features/budget/useBudgetPageMetricsState.ts",
-    hookCall: "useLocalTodayKey(",
+    hookCall: "useJstTodayKey(",
     dependencies: ["todayKey"],
   },
   {
     // 0 円の通知の判定（金額・日付・今日のキーが変わったときだけ計算し直す）
     file: "src/features/budget/components/BudgetExpenseForm.tsx",
-    hookCall: "useLocalTodayKey(",
+    hookCall: "useJstTodayKey(",
     dependencies: ["todayKey"],
   },
   {
     file: "src/features/budget/components/BudgetExpenseEditForm.tsx",
-    hookCall: "useLocalTodayKey(",
+    hookCall: "useJstTodayKey(",
+    dependencies: ["todayKey"],
+  },
+  {
+    file: "src/features/budget/useBudgetMissingExpenseDates.ts",
+    hookCall: "useJstTodayKey(",
     dependencies: ["todayKey"],
   },
   {

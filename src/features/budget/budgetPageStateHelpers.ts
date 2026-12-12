@@ -13,13 +13,16 @@ export type MonthStateSnapshot = {
 // 唯一の情報源は useBudgetAllowanceState であり、月移動のたびに
 // 再計算・再同期すると、リアルタイム同期でストレージが更新された際に
 // 画面上の金額表示が食い違う可能性があるため（useBudgetPageState.ts参照）。
-export const getMonthStateSnapshot = (date: Date): MonthStateSnapshot => {
+export const getMonthStateSnapshot = (
+  date: Date,
+  todayKey: string,
+): MonthStateSnapshot => {
   const monthKey = toMonthKey(date);
 
   return {
     monthKey,
     expenses: getMonthlyExpenses(monthKey),
-    defaultExpenseDate: getDefaultExpenseDate(date),
+    defaultExpenseDate: getDefaultExpenseDate(date, todayKey),
   };
 };
 

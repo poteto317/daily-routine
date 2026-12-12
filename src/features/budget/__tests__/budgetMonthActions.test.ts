@@ -37,7 +37,7 @@ describe("budgetMonthActions", () => {
 
     expect(syncBudgetMonthData).toHaveBeenCalledWith({
       date,
-      getSnapshot: getMonthStateSnapshot,
+      getSnapshot: expect.any(Function),
       setExpenses,
       setExpenseDate,
     });
@@ -61,11 +61,12 @@ describe("budgetMonthActions", () => {
     expect(createBudgetMonthNavigationDate).toHaveBeenCalledWith({
       direction: "next",
       currentDate,
+      todayKey: expect.any(String),
     });
     expect(navigateBudgetMonth).toHaveBeenCalledWith({
       nextDate,
       setCurrentDate,
-      syncMonthData,
+      syncMonthData: expect.any(Function),
     });
   });
 });

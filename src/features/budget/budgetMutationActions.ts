@@ -1,3 +1,4 @@
+import { getTodayString } from "@/lib/storage/core";
 import type { Expense } from "@/types/routine";
 import type { EditingExpense, ExpenseFormDraft } from "./expenseFormModels";
 import { getMonthStateSnapshot } from "./budgetPageStateHelpers";
@@ -27,13 +28,15 @@ export const createExpenseAddHandler = (params: {
   } = params;
 
   return () => {
+    const todayKey = getTodayString();
     addExpenseFromInput({
       draft: expenseDraft,
       expenseDate,
+      todayKey,
       buildPayload: buildExpensePayload,
       saveExpense: addExpense,
       currentDate,
-      getSnapshot: getMonthStateSnapshot,
+      getSnapshot: (date) => getMonthStateSnapshot(date, todayKey),
       setExpenses,
       closeExpenseForm,
     });
@@ -60,13 +63,15 @@ export const createExpenseUpdateHandler = (params: {
       return;
     }
 
+    const todayKey = getTodayString();
     updateExpenseFromInput({
       currentMonth,
       editingExpense,
+      todayKey,
       buildPayload: buildExpensePayload,
       saveExpense: updateExpense,
       currentDate,
-      getSnapshot: getMonthStateSnapshot,
+      getSnapshot: (date) => getMonthStateSnapshot(date, todayKey),
       setExpenses,
       closeExpenseEdit,
     });
@@ -81,12 +86,13 @@ export const createExpenseDeleteHandler = (params: {
   const { currentMonth, currentDate, setExpenses } = params;
 
   return (expenseId: string) => {
+    const todayKey = getTodayString();
     deleteExpenseAndRefresh({
       currentMonth,
       expenseId,
       deleteExpense,
       currentDate,
-      getSnapshot: getMonthStateSnapshot,
+      getSnapshot: (date) => getMonthStateSnapshot(date, todayKey),
       setExpenses,
     });
   };

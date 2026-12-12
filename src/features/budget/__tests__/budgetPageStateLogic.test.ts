@@ -1,11 +1,14 @@
 import { buildExpensePayload } from "../budgetPageStateLogic";
 
 describe("budgetPageStateLogic", () => {
+  const todayKey = "2026-03-07";
+
   it("有効な支出入力からpayloadを作る", () => {
     expect(
       buildExpensePayload({
         draft: { amount: "1500", categoryId: "category-lunch" },
         expenseDate: "2026-03-07",
+        todayKey,
       }),
     ).toEqual({
       amount: 1500,
@@ -19,6 +22,7 @@ describe("budgetPageStateLogic", () => {
       buildExpensePayload({
         draft: { amount: "1500", categoryId: "" },
         expenseDate: "2026-03-07",
+        todayKey,
       }),
     ).toEqual({
       amount: 1500,
@@ -32,23 +36,25 @@ describe("budgetPageStateLogic", () => {
       buildExpensePayload({
         draft: { amount: "", categoryId: "" },
         expenseDate: "2026-03-07",
+        todayKey,
       }),
     ).toBeNull();
     expect(
       buildExpensePayload({
         draft: { amount: "1500", categoryId: "" },
         expenseDate: "",
+        todayKey,
       }),
     ).toBeNull();
   });
 
   describe("0 円の支出（今日より前の日付のみ）", () => {
-    const now = new Date("2026-03-07T12:00:00+09:00");
+    const todayKey = "2026-03-07";
     const build = (amount: string, expenseDate: string) =>
       buildExpensePayload({
         draft: { amount, categoryId: "" },
         expenseDate,
-        now,
+        todayKey,
       });
 
     it("今日より前の日付なら、0 円の payload を作る", () => {
@@ -80,24 +86,5 @@ describe("budgetPageStateLogic", () => {
       expect(build("", "2026-03-06")).toBeNull();
     });
 
-    it("now を省略したときは、現在の日付で判定する", () => {
-      jest.useFakeTimers().setSystemTime(new Date("2026-03-07T12:00:00+09:00"));
-      try {
-        expect(
-          buildExpensePayload({
-            draft: { amount: "0", categoryId: "" },
-            expenseDate: "2026-03-06",
-          }),
-        ).toMatchObject({ amount: 0 });
-        expect(
-          buildExpensePayload({
-            draft: { amount: "0", categoryId: "" },
-            expenseDate: "2026-03-07",
-          }),
-        ).toBeNull();
-      } finally {
-        jest.useRealTimers();
-      }
-    });
   });
 });

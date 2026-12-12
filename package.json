@@ -23,6 +23,7 @@
     "tailwind:fix": "node tools/tailwind/check-shorthand.mjs --fix",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json",
     "test": "cross-env TZ=Asia/Tokyo jest --forceExit",
+    "test:budget-jst-boundary": "cross-env TZ=UTC jest --forceExit src/features/budget/__tests__/jstTodayBoundary.test.ts",
     "test:watch": "cross-env TZ=Asia/Tokyo jest --watch",
     "test:ci": "cross-env TZ=Asia/Tokyo jest --ci --coverage --forceExit",
     "storybook": "storybook dev -p 6006",
@@ -31,7 +32,7 @@
     "test:e2e:ui": "playwright test --ui",
     "typecheck:functions": "tsc --noEmit -p firebase-functions",
     "verify:sw-precache": "node tools/verify-sw-precache.mjs",
-    "verify:fast": "npm run tailwind:scan && npm run lint && npm run typecheck && npm run typecheck:functions && npm test -- --runInBand && node --test tools/__tests__/verify-sw-precache.test.mjs",
+    "verify:fast": "npm run tailwind:scan && npm run lint && npm run typecheck && npm run typecheck:functions && npm test -- --runInBand && npm run test:budget-jst-boundary && node --test tools/__tests__/verify-sw-precache.test.mjs",
     "verify": "npm run verify:fast && npm run build && npm run verify:sw-precache"
   },
   "dependencies": {

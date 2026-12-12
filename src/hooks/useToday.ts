@@ -7,7 +7,7 @@ import { getTodayString, toJstDay } from "@/lib/storage/core";
 // 戻り値（文字列・数値）を依存として扱うので、日をまたいだ後の再描画で新しい今日が届く。
 // 対象の一覧と確認方法は src/__tests__/reactCompilerToday.contract.test.ts を参照。
 
-/** JST の今日（YYYY-MM-DD）。体重・食事・カレンダーの基準 */
+/** JST の今日（YYYY-MM-DD）。体重・食事・カレンダー・家計簿の基準 */
 export const useJstTodayKey = (): string => {
   "use no memo";
   return getTodayString();
@@ -17,16 +17,4 @@ export const useJstTodayKey = (): string => {
 export const useJstDay = (): number => {
   "use no memo";
   return toJstDay(new Date());
-};
-
-/**
- * 端末ローカルの今日（YYYY-MM-DD）。家計簿の基準。
- * hooks は features を参照できないため、家計簿の toDateKey と同じ組み立てをここで行う。
- */
-export const useLocalTodayKey = (): string => {
-  "use no memo";
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${now.getFullYear()}-${month}-${day}`;
 };
