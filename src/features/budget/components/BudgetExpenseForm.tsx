@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from "react";
-import { useLocalTodayKey } from "@/hooks/useToday";
+import { useJstTodayKey } from "@/hooks/useToday";
 import type { BudgetCategory } from "@/types/routine";
 import type { ExpenseFormDraft } from "../expenseFormModels";
 import { isZeroAmountOnUnavailableDate } from "../utils/expenseAmountRule";
@@ -34,13 +34,13 @@ export const BudgetExpenseForm = ({
   const formRef = useRef<HTMLDivElement>(null);
   const amountHintId = useId();
   const zeroNoticeId = useId();
-  // 判定は日付の部分しか使わないので、今日（端末ローカル）の 0 時の Date で足りる。
-  // 共通フックから取り、日をまたいだ後の再描画で新しい今日で判定する（React Compiler の固定を避ける）
-  const todayKey = useLocalTodayKey();
+  // JST の今日キーで 0 円可否を判定する。共通フックから取り、日をまたいだ後の
+  // 再描画で新しい今日で判定する（React Compiler の固定を避ける）
+  const todayKey = useJstTodayKey();
   const isZeroRejected = isZeroAmountOnUnavailableDate(
     draft.amount,
     date,
-    new Date(`${todayKey}T00:00:00`),
+    todayKey,
   );
 
   // マウント時と開く操作（scrollRequestKey が変わったとき）に、画面外なら見える位置へ。
