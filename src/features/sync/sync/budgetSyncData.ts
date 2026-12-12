@@ -17,12 +17,12 @@ import {
 import type { SyncFeatureEntry } from "./syncFeature";
 import type { SyncPayload } from "./types";
 
-export type BudgetSyncData = Pick<
+type BudgetSyncData = Pick<
   SyncPayload,
   "budgetData" | "budgetCategories" | "budgetIncomeItems" | "budgetExpenseItems"
 >;
 
-export type BudgetSyncDataSummary = {
+type BudgetSyncDataSummary = {
   budgetData?: {
     expenses?: Record<string, unknown>;
   };
@@ -31,7 +31,7 @@ export type BudgetSyncDataSummary = {
   budgetExpenseItems: unknown[];
 };
 
-export const collectBudgetSyncData = (): BudgetSyncData => ({
+const collectBudgetSyncData = (): BudgetSyncData => ({
   budgetData: getBudgetData(),
   budgetCategories: getBudgetCategories(),
   budgetIncomeItems: getBudgetIncomeItems(),
@@ -44,7 +44,7 @@ export const collectBudgetSyncData = (): BudgetSyncData => ({
  * データを消してしまうため、欠損時はローカルの値を維持する。
  * （明示的な空配列/空オブジェクトはユーザーが全削除した結果としてそのまま尊重する）
  */
-export const normalizeBudgetSyncData = (
+const normalizeBudgetSyncData = (
   data: Partial<BudgetSyncData>,
 ): BudgetSyncData => ({
   budgetData: data.budgetData ?? getBudgetData(),
@@ -53,14 +53,14 @@ export const normalizeBudgetSyncData = (
   budgetExpenseItems: data.budgetExpenseItems ?? getBudgetExpenseItems(),
 });
 
-export const saveBudgetSyncData = (data: BudgetSyncData): void => {
+const saveBudgetSyncData = (data: BudgetSyncData): void => {
   saveBudgetData(data.budgetData);
   saveBudgetCategories(data.budgetCategories);
   saveBudgetIncomeItems(data.budgetIncomeItems);
   saveBudgetExpenseItems(data.budgetExpenseItems);
 };
 
-export const hasBudgetSyncData = (data: BudgetSyncDataSummary): boolean =>
+const hasBudgetSyncData = (data: BudgetSyncDataSummary): boolean =>
   Object.keys(data.budgetData?.expenses ?? {}).length > 0 ||
   data.budgetCategories.length > 0 ||
   data.budgetIncomeItems.length > 0 ||

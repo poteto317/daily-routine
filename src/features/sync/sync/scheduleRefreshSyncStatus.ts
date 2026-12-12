@@ -2,10 +2,10 @@ import { getCurrentUserId } from "@/lib/storage/core";
 import { refreshSyncStatusFromStoredRemote } from "./remoteStatus";
 
 /** LOCAL_DATA_UPDATED 経路の trailing 待ち（ms） */
-export const SYNC_STATUS_REFRESH_WAIT_MS = 300;
+const SYNC_STATUS_REFRESH_WAIT_MS = 300;
 
 /** 最初の未処理通知からの上限（ms）。L-399 */
-export const SYNC_STATUS_REFRESH_MAX_WAIT_MS = 1000;
+const SYNC_STATUS_REFRESH_MAX_WAIT_MS = 1000;
 
 let waitTimerId: ReturnType<typeof setTimeout> | null = null;
 let maxWaitTimerId: ReturnType<typeof setTimeout> | null = null;

@@ -7,7 +7,7 @@ import {
 } from "firebase/firestore";
 import { getFirestoreInstance, getOrCreateUser } from "@/lib/firebase";
 
-export type UserDocListener = {
+type UserDocListener = {
   onData: (snapshot: DocumentSnapshot) => void;
   onError: (error: FirestoreError) => void;
 };

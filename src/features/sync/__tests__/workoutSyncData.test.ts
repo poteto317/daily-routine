@@ -1,10 +1,5 @@
-import {
-  collectWorkoutSyncData,
-  normalizeWorkoutSyncData,
-  saveWorkoutSyncData,
-  hasWorkoutSyncData,
-  type WorkoutSyncData,
-} from "../sync/workoutSyncData";
+import { workoutSyncFeature } from "../sync/workoutSyncData";
+import type { SyncPayload } from "../sync/types";
 import {
   getWorkoutExercises,
   getWorkoutRecordHistory,
@@ -17,12 +12,12 @@ jest.mock("@/features/workout-tracker/storage", () => ({
   saveWorkoutExercises: jest.fn(),
   saveWorkoutRecordHistory: jest.fn(),
 }));
-const local: WorkoutSyncData = {
+const local = {
   workoutExercises: [
     {
       id: "one",
       name: "ベンチ",
-      label: "strength",
+      label: "strength" as const,
       createdAt: "old",
       updatedAt: "old",
     },
@@ -37,20 +32,20 @@ beforeEach(() => {
     .mockReturnValue(local.workoutRecordHistory);
 });
 it("種目と記録を収集する", () => {
-  expect(collectWorkoutSyncData()).toEqual(local);
+  expect(workoutSyncFeature.collect()).toEqual(local);
 });
 it.each([
   {},
   { workoutExercises: undefined, workoutRecordHistory: undefined },
   { workoutExercises: null, workoutRecordHistory: null },
 ])("欠損とnullはローカルを保持する", (input) => {
-  expect(normalizeWorkoutSyncData(input as Partial<WorkoutSyncData>)).toEqual(
-    local,
-  );
+  expect(
+    workoutSyncFeature.normalize(input as Partial<SyncPayload>),
+  ).toEqual(local);
 });
 it("明示された空はローカルで埋めない", () => {
   expect(
-    normalizeWorkoutSyncData({
+    workoutSyncFeature.normalize({
       workoutExercises: [],
       workoutRecordHistory: {},
     }),
@@ -59,13 +54,20 @@ it("明示された空はローカルで埋めない", () => {
   expect(getWorkoutRecordHistory).not.toHaveBeenCalled();
 });
 it("片方だけ欠損している場合も独立して補完する", () => {
-  expect(normalizeWorkoutSyncData({ workoutExercises: [] })).toEqual({
+  expect(
+    workoutSyncFeature.normalize({
+      workoutExercises: [],
+    } as Partial<SyncPayload>),
+  ).toEqual({
     ...local,
     workoutExercises: [],
   });
 });
 it("両方を保存し保存失敗を呼び出し元に伝える", () => {
-  saveWorkoutSyncData(local);
+  workoutSyncFeature.save(
+    local as Partial<SyncPayload>,
+    local as Partial<SyncPayload>,
+  );
   expect(saveWorkoutRecordHistory).toHaveBeenCalledWith(
     local.workoutRecordHistory,
   );
@@ -73,19 +75,42 @@ it("両方を保存し保存失敗を呼び出し元に伝える", () => {
   jest.mocked(saveWorkoutExercises).mockImplementation(() => {
     throw new Error("full");
   });
-  expect(() => saveWorkoutSyncData(local)).toThrow("full");
+  expect(() =>
+    workoutSyncFeature.save(
+      local as Partial<SyncPayload>,
+      local as Partial<SyncPayload>,
+    ),
+  ).toThrow("full");
 });
 it("記録保存の失敗後に種目を保存しない", () => {
   jest.mocked(saveWorkoutRecordHistory).mockImplementation(() => {
     throw new Error("full");
   });
-  expect(() => saveWorkoutSyncData(local)).toThrow("full");
+  expect(() =>
+    workoutSyncFeature.save(
+      local as Partial<SyncPayload>,
+      local as Partial<SyncPayload>,
+    ),
+  ).toThrow("full");
   expect(saveWorkoutExercises).not.toHaveBeenCalled();
 });
 it("種目だけ・記録だけでも同期データとして扱う", () => {
-  expect(hasWorkoutSyncData({ ...local, workoutRecordHistory: {} })).toBe(true);
-  expect(hasWorkoutSyncData({ ...local, workoutExercises: [] })).toBe(true);
   expect(
-    hasWorkoutSyncData({ workoutRecordHistory: {}, workoutExercises: [] }),
+    workoutSyncFeature.hasLocal({
+      ...local,
+      workoutRecordHistory: {},
+    } as unknown as SyncPayload),
+  ).toBe(true);
+  expect(
+    workoutSyncFeature.hasLocal({
+      ...local,
+      workoutExercises: [],
+    } as unknown as SyncPayload),
+  ).toBe(true);
+  expect(
+    workoutSyncFeature.hasLocal({
+      workoutRecordHistory: {},
+      workoutExercises: [],
+    } as unknown as SyncPayload),
   ).toBe(false);
 });

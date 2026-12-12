@@ -1,9 +1,7 @@
 import { SYNC_UPLOAD_WARN_BYTES } from "../sync/constants";
 import {
   confirmLargeSyncUploadOrThrow,
-  measureSyncUploadBytes,
-  shouldWarnLargeSyncUpload,
-  SyncUploadCancelledError,
+  isSyncUploadCancelledError,
 } from "../sync/uploadSize";
 import type { SyncData } from "../sync/types";
 
@@ -18,40 +16,57 @@ const largeSyncData = {
   pad: "x".repeat(SYNC_UPLOAD_WARN_BYTES),
 } as unknown as SyncData;
 
+/** `{"pad":"..."}` の UTF-8 バイト数がちょうど指定値になるペイロード */
+const payloadOfBytes = (bytes: number): SyncData => {
+  const wrapperBytes = Buffer.byteLength('{"pad":""}', "utf8");
+  return { pad: "x".repeat(bytes - wrapperBytes) } as unknown as SyncData;
+};
+
 describe("uploadSize", () => {
   it("閾値定数は 786432 リテラル（上限の 75%）", () => {
     expect(SYNC_UPLOAD_WARN_BYTES).toBe(786432);
   });
 
-  it("shouldWarnLargeSyncUpload は 786432 以上で true", () => {
-    expect(shouldWarnLargeSyncUpload(786431)).toBe(false);
-    expect(shouldWarnLargeSyncUpload(786432)).toBe(true);
-  });
-
-  it("measureSyncUploadBytes は JSON UTF-8 バイト数", () => {
-    const bytes = measureSyncUploadBytes(baseSyncData);
-    const expected = Buffer.byteLength(JSON.stringify(baseSyncData), "utf8");
-    expect(bytes).toBe(expected);
-  });
-
-  it("SyncUploadCancelledError は code を持つ", () => {
-    const error = new SyncUploadCancelledError();
-    expect(error).toBeInstanceOf(Error);
-    expect(error.code).toBe("upload-cancelled");
-  });
-
-  it("confirmLargeSyncUploadOrThrow は閾値未満なら何もしない", () => {
+  it("閾値未満なら confirm しない", () => {
     const confirm = jest.spyOn(window, "confirm").mockReturnValue(false);
     expect(() => confirmLargeSyncUploadOrThrow(baseSyncData)).not.toThrow();
     expect(confirm).not.toHaveBeenCalled();
     confirm.mockRestore();
   });
 
-  it("confirmLargeSyncUploadOrThrow は拒否で upload-cancelled", () => {
-    const confirm = jest.spyOn(window, "confirm").mockReturnValue(false);
-    expect(() => confirmLargeSyncUploadOrThrow(largeSyncData)).toThrow(
-      SyncUploadCancelledError,
+  it("786431 バイトでは confirm せず、786432 バイトでは拒否するとキャンセルする", () => {
+    const below = payloadOfBytes(SYNC_UPLOAD_WARN_BYTES - 1);
+    const atLimit = payloadOfBytes(SYNC_UPLOAD_WARN_BYTES);
+    expect(Buffer.byteLength(JSON.stringify(below), "utf8")).toBe(
+      SYNC_UPLOAD_WARN_BYTES - 1,
     );
+    expect(Buffer.byteLength(JSON.stringify(atLimit), "utf8")).toBe(
+      SYNC_UPLOAD_WARN_BYTES,
+    );
+
+    const confirm = jest.spyOn(window, "confirm").mockReturnValue(false);
+    expect(() => confirmLargeSyncUploadOrThrow(below)).not.toThrow();
+    expect(confirm).not.toHaveBeenCalled();
+
+    try {
+      confirmLargeSyncUploadOrThrow(atLimit);
+      throw new Error("expected cancel");
+    } catch (error) {
+      expect(isSyncUploadCancelledError(error)).toBe(true);
+    }
+    expect(confirm).toHaveBeenCalledTimes(1);
+    confirm.mockRestore();
+  });
+
+  it("閾値以上で拒否すると upload-cancelled", () => {
+    const confirm = jest.spyOn(window, "confirm").mockReturnValue(false);
+    try {
+      confirmLargeSyncUploadOrThrow(largeSyncData);
+      throw new Error("expected cancel");
+    } catch (error) {
+      expect(isSyncUploadCancelledError(error)).toBe(true);
+      expect((error as { code: string }).code).toBe("upload-cancelled");
+    }
     confirm.mockRestore();
   });
 

@@ -1,9 +1,5 @@
-import {
-  collectTodoListSyncData,
-  hasTodoListSyncData,
-  normalizeTodoListSyncData,
-  saveTodoListSyncData,
-} from "../sync/todoListSyncData";
+import { todoListSyncFeature } from "../sync/todoListSyncData";
+import type { SyncPayload } from "../sync/types";
 import { todoCategoryFixture, todoListFixture } from "./sync.test.fixtures";
 import * as todoListsStorage from "@/features/todo-lists/storage";
 
@@ -29,14 +25,17 @@ describe("todoListSyncData", () => {
       todoCategoryFixture,
     ]);
 
-    expect(collectTodoListSyncData()).toEqual({
+    expect(todoListSyncFeature.collect()).toEqual({
       todoLists: [todoListFixture],
       todoCategories: [todoCategoryFixture],
     });
   });
 
   it("Todoリストとカテゴリをまとめて保存する", () => {
-    saveTodoListSyncData({
+    todoListSyncFeature.save({
+      todoLists: [todoListFixture],
+      todoCategories: [todoCategoryFixture],
+    }, {
       todoLists: [todoListFixture],
       todoCategories: [todoCategoryFixture],
     });
@@ -54,7 +53,7 @@ describe("todoListSyncData", () => {
       todoCategoryFixture,
     ]);
 
-    expect(normalizeTodoListSyncData({ todoLists: [todoListFixture] })).toEqual(
+    expect(todoListSyncFeature.normalize({ todoLists: [todoListFixture] })).toEqual(
       {
         todoLists: [todoListFixture],
         todoCategories: [todoCategoryFixture],
@@ -68,7 +67,7 @@ describe("todoListSyncData", () => {
     ]);
 
     expect(
-      normalizeTodoListSyncData({
+      todoListSyncFeature.normalize({
         todoLists: [todoListFixture],
         todoCategories: [],
       }),
@@ -84,7 +83,7 @@ describe("todoListSyncData", () => {
     ]);
 
     expect(
-      normalizeTodoListSyncData({ todoCategories: [todoCategoryFixture] }),
+      todoListSyncFeature.normalize({ todoCategories: [todoCategoryFixture] }),
     ).toEqual({
       todoLists: [todoListFixture],
       todoCategories: [todoCategoryFixture],
@@ -97,7 +96,7 @@ describe("todoListSyncData", () => {
     ]);
 
     expect(
-      normalizeTodoListSyncData({
+      todoListSyncFeature.normalize({
         todoLists: [],
         todoCategories: [todoCategoryFixture],
       }),
@@ -109,28 +108,28 @@ describe("todoListSyncData", () => {
 
   it("Todoリストだけがある場合は同期対象ありと判定する", () => {
     expect(
-      hasTodoListSyncData({
+      todoListSyncFeature.hasLocal({
         todoLists: [todoListFixture],
         todoCategories: [],
-      }),
+      } as unknown as SyncPayload),
     ).toBe(true);
   });
 
   it("Todoカテゴリだけがある場合は同期対象ありと判定する", () => {
     expect(
-      hasTodoListSyncData({
+      todoListSyncFeature.hasLocal({
         todoLists: [],
         todoCategories: [todoCategoryFixture],
-      }),
+      } as unknown as SyncPayload),
     ).toBe(true);
   });
 
   it("Todoリストとカテゴリがどちらも空の場合は同期対象なしと判定する", () => {
     expect(
-      hasTodoListSyncData({
+      todoListSyncFeature.hasLocal({
         todoLists: [],
         todoCategories: [],
-      }),
+      } as unknown as SyncPayload),
     ).toBe(false);
   });
 });

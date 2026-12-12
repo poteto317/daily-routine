@@ -2,7 +2,7 @@ import { SYNC_UPLOAD_WARN_BYTES } from "./constants";
 import type { SyncData } from "./types";
 import texts from "../locales/ja.json";
 
-export class SyncUploadCancelledError extends Error {
+class SyncUploadCancelledError extends Error {
   readonly code = "upload-cancelled";
 
   constructor(message = texts.syncError.uploadCancelled) {
@@ -25,12 +25,12 @@ const utf8ByteLength = (text: string): number => {
   return Buffer.byteLength(text, "utf8");
 };
 
-export const measureSyncUploadBytes = (syncData: SyncData): number => {
+const measureSyncUploadBytes = (syncData: SyncData): number => {
   const json = JSON.stringify(syncData);
   return utf8ByteLength(json);
 };
 
-export const shouldWarnLargeSyncUpload = (byteLength: number): boolean =>
+const shouldWarnLargeSyncUpload = (byteLength: number): boolean =>
   byteLength >= SYNC_UPLOAD_WARN_BYTES;
 
 /**

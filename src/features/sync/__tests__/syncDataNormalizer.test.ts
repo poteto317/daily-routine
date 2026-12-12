@@ -1,5 +1,7 @@
-import { SYNC_FEATURES } from "../sync/featureRegistry";
-import type { SyncFeatureEntry } from "../sync/syncFeature";
+import {
+  collectRegisteredSyncData,
+  saveRegisteredSyncData,
+} from "../sync/featureRegistry";
 import type { SyncPayload } from "../sync/types";
 import { routineFixture } from "./sync.test.fixtures";
 import * as budgetStorage from "@/features/budget/storage";
@@ -48,17 +50,6 @@ const LOCAL = {
   todoLists: [{ id: "local-tl1" }],
   todoCategories: [{ id: "local-tc1" }],
 } satisfies Record<keyof SyncPayload, unknown>;
-
-const entryFor = (key: keyof SyncPayload): SyncFeatureEntry => {
-  const entry = SYNC_FEATURES.find((item) => item.payloadKeys.includes(key));
-  if (!entry) {
-    throw new Error(`missing registry entry: ${key}`);
-  }
-  return entry;
-};
-
-const localSlice = (entry: SyncFeatureEntry): Record<string, unknown> =>
-  Object.fromEntries(entry.payloadKeys.map((key) => [key, LOCAL[key]]));
 
 const mockLocalStorageValues = (): void => {
   (routineStorage.getRoutines as jest.Mock).mockReturnValue(LOCAL.routines);
@@ -111,88 +102,130 @@ const mockLocalStorageValues = (): void => {
   );
 };
 
-describe("SYNC_FEATURES normalize", () => {
+describe("登録済み同期データの正規化", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockLocalStorageValues();
   });
 
+  it("収集したキー集合が SyncPayload のキーと一致する", () => {
+    expect(Object.keys(collectRegisteredSyncData()).sort()).toEqual(
+      Object.keys(LOCAL).sort(),
+    );
+  });
+
   it("各エントリは欠損フィールドをローカルの値にする", () => {
     // リモートに項目が存在しないのは、その機能を知らない古いバージョンの端末が
     // アップロードした場合がある。空で上書きするとローカルデータが消えてしまう。
-    for (const entry of SYNC_FEATURES) {
-      expect(entry.normalize({})).toEqual(localSlice(entry));
-    }
+    saveRegisteredSyncData({});
+
+    expect(routineStorage.saveRoutines).toHaveBeenCalledWith(LOCAL.routines);
+    expect(routineStorage.saveMonthlyHistory).toHaveBeenCalledWith(
+      LOCAL.dailyHistory,
+    );
+    expect(settingsStorage.saveSettings).toHaveBeenCalledWith(LOCAL.settings);
+    expect(pomodoroStorage.savePomodoroHistory).toHaveBeenCalledWith(
+      LOCAL.pomodoroHistory,
+    );
+    expect(workTrackerStorage.saveWorkSessionHistory).toHaveBeenCalledWith(
+      LOCAL.workSessionHistory,
+    );
+    expect(workTrackerStorage.saveWorkTemplates).toHaveBeenCalledWith(
+      LOCAL.workTemplates,
+    );
+    expect(weightTrackerStorage.saveWeightHistory).toHaveBeenCalledWith(
+      LOCAL.weightHistory,
+    );
+    expect(
+      workoutTrackerStorage.saveWorkoutRecordHistory,
+    ).toHaveBeenCalledWith(LOCAL.workoutRecordHistory);
+    expect(workoutTrackerStorage.saveWorkoutExercises).toHaveBeenCalledWith(
+      LOCAL.workoutExercises,
+    );
+    expect(journalStorage.saveJournalHistory).toHaveBeenCalledWith(
+      LOCAL.journalHistory,
+    );
+    expect(journalStorage.saveWeeklyLogHistory).toHaveBeenCalledWith(
+      LOCAL.weeklyLogHistory,
+    );
+    expect(budgetStorage.saveBudgetData).toHaveBeenCalledWith(LOCAL.budgetData);
+    expect(budgetStorage.saveBudgetCategories).toHaveBeenCalledWith(
+      LOCAL.budgetCategories,
+    );
+    expect(budgetStorage.saveBudgetIncomeItems).toHaveBeenCalledWith(
+      LOCAL.budgetIncomeItems,
+    );
+    expect(budgetStorage.saveBudgetExpenseItems).toHaveBeenCalledWith(
+      LOCAL.budgetExpenseItems,
+    );
+    expect(mealStorage.saveMealHistory).toHaveBeenCalledWith(LOCAL.mealHistory);
+    expect(presetStorage.savePresets).toHaveBeenCalledWith(LOCAL.presets);
+    expect(todoStorage.saveTodoLists).toHaveBeenCalledWith(LOCAL.todoLists);
+    expect(todoStorage.saveTodoCategories).toHaveBeenCalledWith(
+      LOCAL.todoCategories,
+    );
+    // dailyProgress は欠損も null も保存しない
+    expect(routineStorage.saveDailyProgressForSync).not.toHaveBeenCalled();
   });
 
   it("リモートに値があればその値を採用し、別エントリの欠損はローカルを維持する", () => {
     const remoteRoutines = [routineFixture];
 
-    expect(
-      entryFor("routines").normalize({ routines: remoteRoutines }),
-    ).toEqual({ routines: remoteRoutines });
-    expect(
-      entryFor("journalHistory").normalize({ routines: remoteRoutines }),
-    ).toEqual({ journalHistory: LOCAL.journalHistory });
-    expect(
-      entryFor("weeklyLogHistory").normalize({ routines: remoteRoutines }),
-    ).toEqual({ weeklyLogHistory: LOCAL.weeklyLogHistory });
-    expect(entryFor("presets").normalize({ routines: remoteRoutines })).toEqual(
-      {
-        presets: LOCAL.presets,
-      },
+    saveRegisteredSyncData({ routines: remoteRoutines });
+
+    expect(routineStorage.saveRoutines).toHaveBeenCalledWith(remoteRoutines);
+    expect(journalStorage.saveJournalHistory).toHaveBeenCalledWith(
+      LOCAL.journalHistory,
     );
+    expect(journalStorage.saveWeeklyLogHistory).toHaveBeenCalledWith(
+      LOCAL.weeklyLogHistory,
+    );
+    expect(presetStorage.savePresets).toHaveBeenCalledWith(LOCAL.presets);
   });
 
   it("リモートの weeklyLogHistory が null ならローカルの値を維持する", () => {
-    expect(
-      entryFor("weeklyLogHistory").normalize({
-        weeklyLogHistory: null as unknown as undefined,
-      }),
-    ).toEqual({ weeklyLogHistory: LOCAL.weeklyLogHistory });
+    saveRegisteredSyncData({
+      weeklyLogHistory: null as unknown as undefined,
+    });
+
+    expect(journalStorage.saveWeeklyLogHistory).toHaveBeenCalledWith(
+      LOCAL.weeklyLogHistory,
+    );
   });
 
   it("明示的な空配列/空オブジェクトはそのまま採用する（ユーザーが全削除した結果を尊重する）", () => {
-    expect(entryFor("routines").normalize({ routines: [] })).toEqual({
+    saveRegisteredSyncData({
       routines: [],
-    });
-    expect(entryFor("presets").normalize({ presets: [] })).toEqual({
       presets: [],
-    });
-    expect(
-      entryFor("journalHistory").normalize({ journalHistory: {} }),
-    ).toEqual({
       journalHistory: {},
-    });
-    expect(
-      entryFor("weeklyLogHistory").normalize({ weeklyLogHistory: {} }),
-    ).toEqual({ weeklyLogHistory: {} });
-    expect(
-      entryFor("workoutRecordHistory").normalize({ workoutRecordHistory: {} }),
-    ).toEqual({
+      weeklyLogHistory: {},
       workoutRecordHistory: {},
-      workoutExercises: LOCAL.workoutExercises,
     });
+
+    expect(routineStorage.saveRoutines).toHaveBeenCalledWith([]);
+    expect(presetStorage.savePresets).toHaveBeenCalledWith([]);
+    expect(journalStorage.saveJournalHistory).toHaveBeenCalledWith({});
+    expect(journalStorage.saveWeeklyLogHistory).toHaveBeenCalledWith({});
+    expect(
+      workoutTrackerStorage.saveWorkoutRecordHistory,
+    ).toHaveBeenCalledWith({});
+    expect(workoutTrackerStorage.saveWorkoutExercises).toHaveBeenCalledWith(
+      LOCAL.workoutExercises,
+    );
   });
 
   describe("settings", () => {
-    // settingsは単一オブジェクトの中に独立した設定項目が時期をずらして
-    // 追加されていくため、丸ごと置き換えると古いバージョンが送ったsettingsで
-    // 新しい設定項目のユーザー値が失われる。
     it("リモートに存在しない設定項目はローカルの値を維持する", () => {
       (settingsStorage.getSettings as jest.Mock).mockReturnValue({
         theme: "dark",
         backgroundRefreshIntervalMinutes: 60,
       });
 
-      const settings = entryFor("settings").normalize({
+      saveRegisteredSyncData({
         settings: { theme: "light" } as never,
-      }).settings;
-      if (!settings) {
-        throw new Error("settings missing");
-      }
+      });
 
-      expect(settings).toEqual({
+      expect(settingsStorage.saveSettings).toHaveBeenCalledWith({
         theme: "light",
         backgroundRefreshIntervalMinutes: 60,
       });
@@ -204,48 +237,40 @@ describe("SYNC_FEATURES normalize", () => {
         defaultDurationMinutes: 30,
       });
 
-      const settings = entryFor("settings").normalize({
+      saveRegisteredSyncData({
         settings: { theme: "light", defaultDurationMinutes: 45 } as never,
-      }).settings;
-      if (!settings) {
-        throw new Error("settings missing");
-      }
+      });
 
-      expect(settings).toEqual({
+      expect(settingsStorage.saveSettings).toHaveBeenCalledWith({
         theme: "light",
         defaultDurationMinutes: 45,
       });
     });
 
     it("settings自体が欠損していればローカルの値を維持する", () => {
-      expect(entryFor("settings").normalize({}).settings).toEqual(
-        LOCAL.settings,
-      );
+      saveRegisteredSyncData({});
+
+      expect(settingsStorage.saveSettings).toHaveBeenCalledWith(LOCAL.settings);
     });
 
     it("visibleFeaturesはキー単位でマージし、リモートに無いキーのローカル値を消さない", () => {
-      // visibleFeaturesはネストしたオブジェクトの中に機能フラグが時期をずらして
-      // 追加されていく。トップレベルのシャローマージだけだと、リモートが一部
-      // キーのみ持つ場合にネスト全体が置き換わり、ローカル側の未知キーが消える。
       (settingsStorage.getSettings as jest.Mock).mockReturnValue({
         theme: "dark",
         visibleFeatures: { journal: true, budget: false },
       });
 
-      const settings = entryFor("settings").normalize({
+      saveRegisteredSyncData({
         settings: {
           theme: "light",
           visibleFeatures: { journal: false },
         } as never,
-      }).settings;
-      if (!settings) {
-        throw new Error("settings missing");
-      }
-
-      expect(settings.visibleFeatures).toEqual({
-        journal: false,
-        budget: false,
       });
+
+      expect(settingsStorage.saveSettings).toHaveBeenCalledWith(
+        expect.objectContaining({
+          visibleFeatures: { journal: false, budget: false },
+        }),
+      );
     });
 
     it("trainDelayはキー単位でマージし、リモートに無いキーのローカル値を消さない", () => {
@@ -254,17 +279,18 @@ describe("SYNC_FEATURES normalize", () => {
         trainDelay: { enabled: true, monitoredLines: [{ lineId: "l1" }] },
       });
 
-      const settings = entryFor("settings").normalize({
+      saveRegisteredSyncData({
         settings: { theme: "light", trainDelay: { enabled: false } } as never,
-      }).settings;
-      if (!settings) {
-        throw new Error("settings missing");
-      }
-
-      expect(settings.trainDelay).toEqual({
-        enabled: false,
-        monitoredLines: [{ lineId: "l1" }],
       });
+
+      expect(settingsStorage.saveSettings).toHaveBeenCalledWith(
+        expect.objectContaining({
+          trainDelay: {
+            enabled: false,
+            monitoredLines: [{ lineId: "l1" }],
+          },
+        }),
+      );
     });
 
     it("visibleFeatures/trainDelayがリモートに存在しなければローカルの値を維持する", () => {
@@ -274,30 +300,16 @@ describe("SYNC_FEATURES normalize", () => {
         trainDelay: { enabled: true, monitoredLines: [] },
       });
 
-      const settings = entryFor("settings").normalize({
+      saveRegisteredSyncData({
         settings: { theme: "light" } as never,
-      }).settings;
-      if (!settings) {
-        throw new Error("settings missing");
-      }
-
-      expect(settings.visibleFeatures).toEqual({ journal: true });
-      expect(settings.trainDelay).toEqual({
-        enabled: true,
-        monitoredLines: [],
       });
+
+      expect(settingsStorage.saveSettings).toHaveBeenCalledWith(
+        expect.objectContaining({
+          visibleFeatures: { journal: true },
+          trainDelay: { enabled: true, monitoredLines: [] },
+        }),
+      );
     });
-  });
-
-  it("ストレージへの書き込みは行わない（正規化のみを担う）", () => {
-    for (const entry of SYNC_FEATURES) {
-      entry.normalize({});
-    }
-
-    expect(routineStorage.saveRoutines).not.toHaveBeenCalled();
-    expect(presetStorage.savePresets).not.toHaveBeenCalled();
-    expect(journalStorage.saveJournalHistory).not.toHaveBeenCalled();
-    expect(budgetStorage.saveBudgetData).not.toHaveBeenCalled();
-    expect(todoStorage.saveTodoLists).not.toHaveBeenCalled();
   });
 });
