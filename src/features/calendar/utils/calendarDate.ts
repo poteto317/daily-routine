@@ -17,11 +17,3 @@ export const buildDateString = (
 ): string => {
   return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 };
-
-export const shiftMonth = (
-  year: number,
-  month: number,
-  offset: number,
-): Date => {
-  return new Date(year, month - 1 + offset, 1);
-};
