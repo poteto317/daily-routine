@@ -24,6 +24,7 @@
    - 定期更新の PR は項目ごとに 5 件が開いていると新しく作られない（セキュリティ更新は別枠）。取り込まないものは閉じる。
    - 定期更新は直接の依存が対象。推移的な依存と `overrides` で固定した版は、`npm audit` と Dependabot の警告で気付く。
    - `npm audit` は月次の更新 PR を扱うときに実行する。
+   - `npm ci` などは依存のコードを手元で実行するため、先にロックファイルの差分で、増えた依存とインストールスクリプトを持つ依存の変化を確かめる。
    - 取り込み前に、PR のブランチで `npm ci`、`npm ci --prefix firebase-functions`、`npm run verify`、`npm run verify:icons`、`npm run test:e2e` を実行する。
    - 組の依存（react と react-dom、next と eslint-config-next など）の major は 1 つの PR に揃え、`--legacy-peer-deps` を足して通さない。`firebase-functions/.npmrc` は `legacy-peer-deps=true` のため、版の整合は別に確かめる。
 

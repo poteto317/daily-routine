@@ -93,6 +93,7 @@ uses: actions/checkout@<コミット SHA> # vX.Y.Z
 - 定期更新の PR は、項目ごとに 5 件が開いていると新しく作られない（セキュリティ更新は別枠）。取り込まないものは閉じる。
 - 定期更新の対象は直接の依存。推移的な依存と `overrides` で固定した版は、`npm audit`（2 つのディレクトリ）と Dependabot の警告で気付く（セキュリティ更新の PR が作られないことがある）。
 - `npm audit` は、月次の更新 PR を扱うときに実行する。
+- 取り込み前の `npm ci` は依存の `preinstall` / `postinstall` などを手元で実行し、続く `npm run verify` などは依存のコードも実行する。実行する前に、PR のブランチで `git diff -U6 origin/main...HEAD -- package-lock.json firebase-functions/package-lock.json` を見て、新しく増えた依存と、`"hasInstallScript": true` の付いた依存の追加や版の変更を確かめる。心当たりのないものがあれば実行せず、公開元と変更内容を調べる。
 - GitHub Actions が無効な間は CI が走らない。取り込む前に、PR のブランチで `npm ci`、`npm ci --prefix firebase-functions`、`npm run verify`、`npm run verify:icons`、`npm run test:e2e` を実行する。Node は `.nvmrc` の版を使う。Playwright を更新する PR では `npx playwright install chromium` も実行する。
 - 組の依存（react と react-dom、next と eslint-config-next など）の major は依存ごとに別の PR で作られるため、1 つのブランチにまとめて 1 つの PR にしてから取り込み、`--legacy-peer-deps` を足して通さない。`firebase-functions/.npmrc` は `legacy-peer-deps=true` のため、版の整合は別に確かめる。
 
