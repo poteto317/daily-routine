@@ -24,10 +24,7 @@ const baseMenuData = {
   todoLists: [] as Array<{
     id: string;
     title: string;
-    items: [];
     isHidden?: boolean;
-    createdAt: string;
-    updatedAt: string;
   }>,
   currentSelectedId: null as string | null,
   setSelectedTodoListId: jest.fn(),
@@ -101,16 +98,10 @@ describe("headerMenuItemsBuilder", () => {
           {
             id: "list-1",
             title: "買い物",
-            items: [],
-            createdAt: "2026-01-01T00:00:00.000Z",
-            updatedAt: "2026-01-01T00:00:00.000Z",
           },
           {
             id: "list-2",
             title: "仕事",
-            items: [],
-            createdAt: "2026-01-02T00:00:00.000Z",
-            updatedAt: "2026-01-02T00:00:00.000Z",
           },
         ],
       },

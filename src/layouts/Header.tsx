@@ -10,10 +10,17 @@ import {
   uploadToFirestore,
   watchRemoteChanges,
 } from "@/features/sync";
+import { getSettings } from "@/features/settings/storage";
+import { getTodoLists } from "@/features/todo-lists/storage";
+import {
+  getSelectedTodoListId,
+  setSelectedTodoListId,
+} from "@/features/todo-lists/selectedTodoList";
 import { menuConfig } from "@/config";
 import { useHeaderSyncController } from "@/hooks/useHeaderSyncController";
 import { useHeaderMenuController } from "@/hooks/useHeaderMenuController";
 import type { HeaderSyncDeps } from "@/hooks/headerSyncDeps";
+import type { HeaderMenuDataDeps } from "@/hooks/headerMenuDataDeps";
 import type { PageType } from "@/features/routine/pages/types";
 import { HeaderSyncButton } from "@/layouts/HeaderSyncButton";
 import { HeaderEditModeButton } from "@/layouts/HeaderEditModeButton";
@@ -27,6 +34,13 @@ const headerSyncDeps: HeaderSyncDeps = {
   uploadToFirestore,
   downloadFromFirestore,
   isSyncUploadCancelledError,
+};
+
+const headerMenuDataDeps: HeaderMenuDataDeps = {
+  getSettings,
+  getTodoLists,
+  getSelectedTodoListId,
+  setSelectedTodoListId,
 };
 
 export type HeaderProps = {
@@ -55,6 +69,7 @@ export const Header = ({
     onNavigateAction,
     isAdmin,
     signOut,
+    menuDataDeps: headerMenuDataDeps,
   });
 
   return (

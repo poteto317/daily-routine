@@ -1,23 +1,20 @@
-import { getSettings } from "@/features/settings/storage";
-import { getTodoLists } from "@/features/todo-lists/storage";
-import {
-  getSelectedTodoListId,
-  setSelectedTodoListId,
-} from "@/features/todo-lists/selectedTodoList";
+import type { HeaderMenuDataDeps } from "@/hooks/headerMenuDataDeps";
+import type { HeaderTodoList } from "@/hooks/headerTodoList";
 
 type HeaderMenuItemData = {
   visibleFeatures:
-    | ReturnType<typeof getSettings>["visibleFeatures"]
+    | ReturnType<HeaderMenuDataDeps["getSettings"]>["visibleFeatures"]
     | undefined;
   menuOrder: string[];
   todoListsVisible: boolean;
-  todoLists: ReturnType<typeof getTodoLists>;
-  currentSelectedId: ReturnType<typeof getSelectedTodoListId>;
-  setSelectedTodoListId: typeof setSelectedTodoListId;
+  todoLists: HeaderTodoList[];
+  currentSelectedId: string | null;
+  setSelectedTodoListId: HeaderMenuDataDeps["setSelectedTodoListId"];
 };
 
 export const getHeaderMenuItemData = (
   isMenuOpen: boolean,
+  deps: HeaderMenuDataDeps,
 ): HeaderMenuItemData => {
   if (!isMenuOpen) {
     return {
@@ -26,11 +23,11 @@ export const getHeaderMenuItemData = (
       todoListsVisible: true,
       todoLists: [],
       currentSelectedId: null,
-      setSelectedTodoListId,
+      setSelectedTodoListId: deps.setSelectedTodoListId,
     };
   }
 
-  const settings = getSettings();
+  const settings = deps.getSettings();
   const visibleFeatures = settings.visibleFeatures;
   const todoListsVisible = visibleFeatures?.todoLists !== false;
 
@@ -38,9 +35,9 @@ export const getHeaderMenuItemData = (
     visibleFeatures,
     menuOrder: settings.menuOrder ?? [],
     todoListsVisible,
-    todoLists: todoListsVisible ? getTodoLists() : [],
-    currentSelectedId: todoListsVisible ? getSelectedTodoListId() : null,
-    setSelectedTodoListId,
+    todoLists: todoListsVisible ? deps.getTodoLists() : [],
+    currentSelectedId: todoListsVisible ? deps.getSelectedTodoListId() : null,
+    setSelectedTodoListId: deps.setSelectedTodoListId,
   };
 };
 

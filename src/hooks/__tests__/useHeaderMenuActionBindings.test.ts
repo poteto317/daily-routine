@@ -3,6 +3,7 @@ import { createHeaderMenuActionBindingsResult } from "@/hooks/headerMenuActionBi
 import { useHeaderLogout } from "@/hooks/useHeaderLogout";
 import { useHeaderMenuActionBindings } from "@/hooks/useHeaderMenuActionBindings";
 import { useHeaderMenuItems } from "@/hooks/useHeaderMenuItems";
+import type { HeaderMenuDataDeps } from "@/hooks/headerMenuDataDeps";
 
 jest.mock("@/hooks/headerMenuActionBindingsResult", () => ({
   createHeaderMenuActionBindingsResult: jest.fn(),
@@ -48,11 +49,26 @@ describe("useHeaderMenuActionBindings", () => {
       resultShape,
     );
 
+    const menuDataDeps: HeaderMenuDataDeps = {
+      getSettings: jest.fn(),
+      getTodoLists: jest.fn(() => []),
+      getSelectedTodoListId: jest.fn(() => null),
+      setSelectedTodoListId: jest.fn(),
+    };
+
     const { result } = renderHook(() =>
-      useHeaderMenuActionBindings(true, true, signOut, closeMenu),
+      useHeaderMenuActionBindings(true, true, signOut, closeMenu, menuDataDeps),
     );
 
-    expect(mockUseHeaderMenuItems).toHaveBeenCalledWith(true, true);
+    expect(mockUseHeaderMenuItems).toHaveBeenCalledWith(
+      true,
+      true,
+      menuDataDeps,
+    );
+    expect(mockUseHeaderMenuItems.mock.calls[0]?.[2]).toBe(menuDataDeps);
+    expect(mockUseHeaderMenuItems.mock.calls[0]?.[2].getTodoLists).toBe(
+      menuDataDeps.getTodoLists,
+    );
     expect(mockUseHeaderLogout).toHaveBeenCalledWith({ signOut, closeMenu });
     expect(createHeaderMenuActionBindingsResult).toHaveBeenCalledWith({
       filteredMenuItems,

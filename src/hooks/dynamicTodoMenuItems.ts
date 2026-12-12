@@ -1,4 +1,4 @@
-import type { TodoList } from "@/features/todo-lists/types";
+import type { HeaderTodoList } from "@/hooks/headerTodoList";
 import type { HeaderMenuItem } from "@/hooks/headerMenuItemTypes";
 
 export const TODO_LIST_MENU_ID_PREFIX = "todo-list-";
@@ -10,7 +10,7 @@ export const toTodoListMenuItemId = (listId: string): string =>
 type BuildDynamicTodoMenuItemsParams = {
   isMenuOpen: boolean;
   todoListsVisible: boolean;
-  todoLists: TodoList[];
+  todoLists: HeaderTodoList[];
   currentSelectedId: string | null;
   setSelectedTodoListId: (id: string) => void;
 };
