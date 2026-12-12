@@ -4,7 +4,7 @@ import { useState } from "react";
 
 export type BugReportSubmitStatus = "idle" | "submitting" | "success" | "error";
 
-export interface BugReportSubmitStatusState {
+interface BugReportSubmitStatusState {
   status: BugReportSubmitStatus;
   errorMessage: string;
   setStatus: (status: BugReportSubmitStatus) => void;
