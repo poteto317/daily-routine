@@ -10,7 +10,7 @@ import {
   type WorkoutRecordFormValues,
 } from "../workoutRecordFormValidation";
 
-export type ConfirmDeleteWorkoutRecord = (message: string) => boolean;
+type ConfirmDeleteWorkoutRecord = (message: string) => boolean;
 
 type CreateAddWorkoutRecordHandlerParams = {
   resetForm: () => void;
