@@ -1,14 +1,11 @@
 import type { WeatherData } from "../api";
 import { WEATHER_STATUS_MESSAGES } from "../texts";
 import {
-  getInitialLocationStatus,
   getWeatherErrorMessage,
   loadCurrentLocationWeather,
   loadInitialWeatherState,
   loadWeatherByCoordinates,
   resetPreferredLocationAndLoad,
-  resolveInitialWeatherCoordinates,
-  TOKYO_COORDINATES,
 } from "../page/pageStateActions";
 
 describe("weather pageStateActions", () => {
@@ -18,15 +15,6 @@ describe("weather pageStateActions", () => {
     forecasts: [],
     hourly: [],
   };
-
-  it("初期座標を解決する", () => {
-    expect(resolveInitialWeatherCoordinates(null)).toEqual(TOKYO_COORDINATES);
-    expect(
-      resolveInitialWeatherCoordinates({ latitude: 34, longitude: 135 }),
-    ).toEqual({ latitude: 34, longitude: 135 });
-    expect(getInitialLocationStatus(true)).toBe("現在地の天気を表示中");
-    expect(getInitialLocationStatus(false)).toBe("東京の天気を表示中");
-  });
 
   it("fetch 後にキャッシュする", async () => {
     const fetchWeatherData = jest.fn().mockResolvedValue(weatherData);
@@ -80,6 +68,24 @@ describe("weather pageStateActions", () => {
       fromCache: false,
     });
     expect(loadWeather).toHaveBeenCalledWith(34, 135);
+  });
+
+  it("希望地点がなければ東京の座標で取得する", async () => {
+    const loadWeather = jest.fn().mockResolvedValue(weatherData);
+
+    await expect(
+      loadInitialWeatherState({
+        preferredLocation: null,
+        getCachedWeatherData: jest.fn(() => null),
+        loadWeatherByCoordinates: loadWeather,
+      }),
+    ).resolves.toEqual({
+      weatherData,
+      hasPreferredLocation: false,
+      locationStatus: "東京の天気を表示中",
+      fromCache: false,
+    });
+    expect(loadWeather).toHaveBeenCalledWith(35.6762, 139.6503);
   });
 
   it("現在地使用で保存して取得する", async () => {

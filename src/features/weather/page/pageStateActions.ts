@@ -1,7 +1,7 @@
 import type { WeatherData } from "../api";
 import { WEATHER_STATUS_MESSAGES } from "../texts";
 
-export type WeatherCoordinates = {
+type WeatherCoordinates = {
   latitude: number;
   longitude: number;
 };
@@ -76,7 +76,7 @@ type ResetPreferredLocationResult = {
   locationStatus: string;
 };
 
-export const TOKYO_COORDINATES: WeatherCoordinates = {
+const TOKYO_COORDINATES: WeatherCoordinates = {
   latitude: 35.6762,
   longitude: 139.6503,
 };
@@ -87,13 +87,13 @@ export const getWeatherErrorMessage = (error: unknown): string => {
     : WEATHER_STATUS_MESSAGES.fetchError;
 };
 
-export const resolveInitialWeatherCoordinates = (
+const resolveInitialWeatherCoordinates = (
   preferredLocation: WeatherCoordinates | null,
 ): WeatherCoordinates => {
   return preferredLocation ?? TOKYO_COORDINATES;
 };
 
-export const getInitialLocationStatus = (
+const getInitialLocationStatus = (
   hasPreferredLocation: boolean,
 ): string => {
   return hasPreferredLocation

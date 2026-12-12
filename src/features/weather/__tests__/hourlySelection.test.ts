@@ -1,32 +1,20 @@
 import {
-  getDefaultSelectedForecastDate,
   getHourlyForecastsForDate,
-  getHourlyForecastsForSelectedDate,
-  getUpcomingHourlyForecasts,
-  isTodayForecastDate,
   resolveSelectedForecastDate,
 } from "../page/hourlySelection";
 
 describe("hourlySelection", () => {
-  it("isTodayForecastDate は今日かどうかを判定する", () => {
+  it("選んだ日が無ければ hourly を返さない", () => {
     expect(
-      isTodayForecastDate("2026-02-10", new Date("2026-02-10T10:00:00.000Z")),
-    ).toBe(true);
-    expect(
-      isTodayForecastDate("2026-02-11", new Date("2026-02-10T10:00:00.000Z")),
-    ).toBe(false);
-  });
-
-  it("isTodayForecastDate は選んだ日が無ければ false", () => {
-    expect(
-      isTodayForecastDate(null, new Date("2026-02-10T10:00:00.000Z")),
-    ).toBe(false);
+      getHourlyForecastsForDate([], null, new Date("2026-02-10T10:00:00.000Z")),
+    ).toEqual([]);
   });
 
   it("today が含まれていればそれを初期選択する", () => {
     expect(
-      getDefaultSelectedForecastDate(
+      resolveSelectedForecastDate(
         ["2026-02-09", "2026-02-10"],
+        null,
         "2026-02-10",
       ),
     ).toBe("2026-02-10");
@@ -34,15 +22,16 @@ describe("hourlySelection", () => {
 
   it("today がなければ先頭日付を返す", () => {
     expect(
-      getDefaultSelectedForecastDate(
+      resolveSelectedForecastDate(
         ["2026-02-09", "2026-02-10"],
+        null,
         "2026-02-08",
       ),
     ).toBe("2026-02-09");
   });
 
-  it("getDefaultSelectedForecastDate は日付が無ければ null", () => {
-    expect(getDefaultSelectedForecastDate([], "2026-02-10")).toBeNull();
+  it("日付が無ければ初期選択は null", () => {
+    expect(resolveSelectedForecastDate([], null, "2026-02-10")).toBeNull();
   });
 
   it("resolveSelectedForecastDate は有効な選択日付を優先する", () => {
@@ -65,9 +54,9 @@ describe("hourlySelection", () => {
     ).toBe("2026-02-09");
   });
 
-  it("選択日付の hourly だけを返す", () => {
+  it("今日以外を選んだ場合は選択日付の hourly だけを返す", () => {
     expect(
-      getHourlyForecastsForSelectedDate(
+      getHourlyForecastsForDate(
         [
           {
             time: "2026-02-09T00:00:00.000Z",
@@ -86,16 +75,17 @@ describe("hourlySelection", () => {
             windSpeed: 3,
           },
         ],
-        "2026-02-10",
+        "2026-02-09",
+        new Date("2026-02-10T10:00:00.000Z"),
       ),
     ).toEqual([
       {
-        time: "2026-02-10T00:00:00.000Z",
-        weather: "cloudy",
-        temperature: 8,
-        precipitation: 20,
-        humidity: 50,
-        windSpeed: 3,
+        time: "2026-02-09T00:00:00.000Z",
+        weather: "sunny",
+        temperature: 10,
+        precipitation: 0,
+        humidity: 40,
+        windSpeed: 2,
       },
     ]);
   });
@@ -112,8 +102,9 @@ describe("hourlySelection", () => {
       windSpeed: 2,
     }));
 
-    const result = getUpcomingHourlyForecasts(
+    const result = getHourlyForecastsForDate(
       hourly,
+      "2026-02-10",
       new Date("2026-02-10T10:00:00.000Z"),
     );
 

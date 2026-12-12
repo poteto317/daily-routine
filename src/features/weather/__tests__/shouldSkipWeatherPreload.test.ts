@@ -6,8 +6,9 @@ import {
 import {
   readRawWeatherCache,
   shouldSkipWeatherPreload,
-  type RawWeatherCache,
 } from "../preload/shouldSkipWeatherPreload";
+
+type RawWeatherCache = NonNullable<ReturnType<typeof readRawWeatherCache>>;
 
 const base = (over: Partial<RawWeatherCache> = {}): RawWeatherCache => ({
   latitude: 35.6762,
