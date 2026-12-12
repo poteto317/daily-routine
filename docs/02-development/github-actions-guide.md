@@ -52,7 +52,7 @@ PR 上に CI の結果（Pass / Fail）が表示されるので、レビュア�
 .github/
 ├── workflows/
 │   └── ci.yml          ← 今回作成した CI ワークフロー
-├── dependabot.yml      ← Action の更新 PR を作る設定
+├── dependabot.yml      ← Action と npm の依存の更新 PR を作る設定
 ├── ISSUE_TEMPLATE/     ← 既存（Issue テンプレート）
 │   ├── fix---バグ.md
 │   ├── feature---機能.md
@@ -66,7 +66,7 @@ PR 上に CI の結果（Pass / Fail）が表示されるので、レビュア�
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `.github/workflows/ci.yml` | CI ワークフローの定義ファイル。push / PR 時に lint・型チェック・テスト・ビルドを自動実行する。                              |
 | `.github/workflows/`       | GitHub Actions が認識するワークフロー置き場。このディレクトリにある `.yml` ファイルが自動的にワークフローとして登録される。 |
-| `.github/dependabot.yml`   | Dependabot の設定ファイル。CI で使う Action の更新を月次で確認し、PR を作る。                                               |
+| `.github/dependabot.yml`   | Dependabot の設定ファイル。CI で使う Action と npm の依存の更新を月次で確認し、PR を作る。                                  |
 
 ---
 
@@ -83,6 +83,18 @@ uses: actions/checkout@<コミット SHA> # vX.Y.Z
 更新は Dependabot が作る PR で行う（`.github/dependabot.yml`、月次）。メジャー版の更新も PR として提案されるため、取り込むかは PR ごとに判断する。
 
 **注意**: GitHub Actions が無効な間も Dependabot の更新 PR は作られる見込みだが、CI は走らない。取り込む前に手元で確かめる。
+
+---
+
+## 依存の定期確認
+
+`.github/dependabot.yml` により、ルートと `firebase-functions/` の npm の依存は月に 1 回確認され、更新の PR が作られる。minor と patch はディレクトリごとに 1 つの PR にまとまる。脆弱性のセキュリティ更新は、リポジトリ設定により個別の PR で随時作られる。
+
+- 定期更新の PR は、項目ごとに 5 件が開いていると新しく作られない（セキュリティ更新は別枠）。取り込まないものは閉じる。
+- 定期更新の対象は直接の依存。推移的な依存と `overrides` で固定した版は、`npm audit`（2 つのディレクトリ）と Dependabot の警告で気付く（セキュリティ更新の PR が作られないことがある）。
+- `npm audit` は、月次の更新 PR を扱うときに実行する。
+- GitHub Actions が無効な間は CI が走らない。取り込む前に、PR のブランチで `npm ci`、`npm ci --prefix firebase-functions`、`npm run verify`、`npm run verify:icons`、`npm run test:e2e` を実行する。Node は `.nvmrc` の版を使う。Playwright を更新する PR では `npx playwright install chromium` も実行する。
+- 組の依存（react と react-dom、next と eslint-config-next など）の major は依存ごとに別の PR で作られるため、1 つのブランチにまとめて 1 つの PR にしてから取り込み、`--legacy-peer-deps` を足して通さない。`firebase-functions/.npmrc` は `legacy-peer-deps=true` のため、版の整合は別に確かめる。
 
 ---
 
@@ -428,4 +440,3 @@ A: 実行される内容はほぼ同じ。違いは以下:
 | **Vercel 自動デプロイ** | main マージ時に Vercel へ自動デプロイ（Vercel の GitHub 連携で対応可能） |
 | **カバレッジレポート**  | テストカバレッジの結果を PR にコメントとして投稿                         |
 | **Lighthouse CI**       | パフォーマンス・アクセシビリティの自動チェック                           |
-| **依存パッケージ更新**  | Dependabot による npm の依存更新の PR 作成                               |
