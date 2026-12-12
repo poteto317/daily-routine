@@ -1,6 +1,6 @@
 "use client";
 
-export type TodoListUndoRedoControlsProps = {
+type TodoListUndoRedoControlsProps = {
   onUndoAction?: () => void;
   onRedoAction?: () => void;
   canUndo?: boolean;

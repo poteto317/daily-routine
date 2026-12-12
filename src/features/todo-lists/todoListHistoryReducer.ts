@@ -1,14 +1,14 @@
 import type { TodoList } from "./types";
 
-export const MAX_HISTORY = 50;
+const MAX_HISTORY = 50;
 
-export type HistoryState = {
+type HistoryState = {
   past: TodoList[][];
   present: TodoList[];
   future: TodoList[][];
 };
 
-export type HistoryAction =
+type HistoryAction =
   | { type: "PERSIST"; payload: TodoList[] }
   | { type: "UNDO" }
   | { type: "REDO" };

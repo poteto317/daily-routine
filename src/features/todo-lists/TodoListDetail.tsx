@@ -7,7 +7,7 @@ import { TodoListUndoRedoControls } from "./TodoListUndoRedoControls";
 import { useTodoListDetailState } from "./useTodoListDetailState";
 import { useTodoListUndoRedoKeyboard } from "./useTodoListUndoRedoKeyboard";
 
-export type TodoListDetailProps = {
+type TodoListDetailProps = {
   listId: string;
   categories: TodoCategory[];
   clipboardItems: TodoListItem[];

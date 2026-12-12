@@ -1,6 +1,5 @@
 import {
   cutItemsFromList,
-  normalizeItemIndents,
   pasteItemsToList,
 } from "../todoListCutPasteHelpers";
 import type { TodoList, TodoListItem } from "../types";
@@ -191,54 +190,54 @@ describe("pasteItemsToList", () => {
   });
 });
 
-describe("normalizeItemIndents", () => {
+describe("pasteItemsToList のインデント正規化", () => {
   it("最小インデントを 0 に揃え、相対差を維持する", () => {
-    const items = [
+    const lists = [createList()];
+    const toPaste = [
       createItem({ id: "a", indent: 2 }),
       createItem({ id: "b", indent: 3 }),
       createItem({ id: "c", indent: 4 }),
     ];
 
-    const result = normalizeItemIndents(items);
+    const result = pasteItemsToList(lists, "list-1", toPaste);
 
-    expect(result[0].indent).toBe(0);
-    expect(result[1].indent).toBe(1);
-    expect(result[2].indent).toBe(2);
+    expect(result[0].items[0].indent).toBe(0);
+    expect(result[0].items[1].indent).toBe(1);
+    expect(result[0].items[2].indent).toBe(2);
   });
 
-  it("最小インデントが 0 の場合は参照同一の配列を返す", () => {
-    const items = [
+  it("最小インデントが 0 の場合はインデントを変えない", () => {
+    const lists = [createList()];
+    const toPaste = [
       createItem({ id: "a", indent: 0 }),
       createItem({ id: "b", indent: 1 }),
     ];
 
-    const result = normalizeItemIndents(items);
+    const result = pasteItemsToList(lists, "list-1", toPaste);
 
-    expect(result).toBe(items);
-  });
-
-  it("空配列はそのまま返す", () => {
-    const result = normalizeItemIndents([]);
-
-    expect(result).toEqual([]);
+    expect(result[0].items[0].indent).toBe(0);
+    expect(result[0].items[1].indent).toBe(1);
   });
 
   it("indent が undefined のアイテムは 0 として扱う", () => {
-    const items = [
+    const lists = [createList()];
+    const toPaste = [
       createItem({ id: "a", indent: undefined }),
       createItem({ id: "b", indent: undefined }),
     ];
 
-    const result = normalizeItemIndents(items);
+    const result = pasteItemsToList(lists, "list-1", toPaste);
 
-    expect(result).toBe(items);
+    expect(result[0].items[0].indent).toBeUndefined();
+    expect(result[0].items[1].indent).toBeUndefined();
   });
 
   it("単一アイテムで indent が 3 の場合は 0 に正規化される", () => {
-    const items = [createItem({ id: "a", indent: 3 })];
+    const lists = [createList()];
+    const toPaste = [createItem({ id: "a", indent: 3 })];
 
-    const result = normalizeItemIndents(items);
+    const result = pasteItemsToList(lists, "list-1", toPaste);
 
-    expect(result[0].indent).toBe(0);
+    expect(result[0].items[0].indent).toBe(0);
   });
 });

@@ -4,7 +4,7 @@ import { reorderTodoItemsIfSameSection } from "./todoListItemReorderAction";
 import { useTodoListInlineInsert } from "./useTodoListInlineInsert";
 import { useTodoListDragAndDrop } from "./useTodoListDragAndDrop";
 
-export type UseTodoListInteractionModeParams = {
+type UseTodoListInteractionModeParams = {
   listId: string;
   items: TodoListItem[];
   categoryLookup: Map<string, TodoCategory>;

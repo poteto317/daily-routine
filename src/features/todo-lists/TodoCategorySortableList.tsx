@@ -20,7 +20,7 @@ import { restrictToSortableListBounds } from "./restrictToSortableListBounds";
 // 参照を安定させるため、モジュールの外に定数として置く
 const MODIFIERS = [restrictToSortableListBounds];
 
-export type TodoCategorySortableListProps = {
+type TodoCategorySortableListProps = {
   categories: TodoCategory[];
   sensors: SensorDescriptor<SensorOptions>[];
   onDragStartAction: (event: DragStartEvent) => void;

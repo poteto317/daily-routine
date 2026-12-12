@@ -1,5 +1,6 @@
 import { getActionBarMode } from "../todoListActionStatusBarMode";
-import type { ActionBarMode } from "../todoListActionStatusBarMode";
+
+type ActionBarMode = ReturnType<typeof getActionBarMode>;
 
 describe("getActionBarMode", () => {
   describe("hasSelection=true のとき", () => {

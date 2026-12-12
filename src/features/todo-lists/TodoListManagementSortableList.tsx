@@ -18,7 +18,7 @@ import { restrictToSortableListBounds } from "./restrictToSortableListBounds";
 /** 行の中心を一覧の枠の中に制限する（参照を安定させるためモジュールの外に置く） */
 const MODIFIERS = [restrictToSortableListBounds];
 
-export type TodoListManagementSortableListProps = {
+type TodoListManagementSortableListProps = {
   /** 表示順（menuOrder で並べた順）のリスト。非表示のリストも含む */
   lists: TodoList[];
   sensors: SensorDescriptor<SensorOptions>[];
