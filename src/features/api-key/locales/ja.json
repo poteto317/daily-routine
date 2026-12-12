@@ -1,6 +1,6 @@
 {
   "title": "🔑 API キー",
-  "description": "AI エージェントから家計簿・ジャーナルを操作する API 用のキーを発行します。API で更新した後は、アプリで同期（ダウンロード）してください。",
+  "description": "AI エージェントから家計簿・ジャーナル・Todo・運動記録を扱う API 用のキーを発行します。API で更新した後は、アプリで同期（ダウンロード）してください。",
   "statusLabel": "状態",
   "statusLoading": "確認中…",
   "statusIssued": "発行済み",
