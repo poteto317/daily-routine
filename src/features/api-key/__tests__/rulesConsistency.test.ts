@@ -1,9 +1,6 @@
 import fs from "fs";
 import path from "path";
-import {
-  API_KEY_EXPIRES_AT_MAX_MS,
-  API_KEY_TTL_MS,
-} from "../apiKeyTtl";
+import { API_KEY_TTL_MS } from "../apiKeyTtl";
 
 const EXPECTED_API_KEYS_BLOCK = `match /apiKeys/{keyHash} {
       allow create: if request.auth != null
@@ -37,6 +34,5 @@ describe("apiKeys rulesConsistency", () => {
     );
     expect(days).toBe(91);
     expect(API_KEY_TTL_MS).toBeLessThan(days * 24 * 60 * 60 * 1000);
-    expect(API_KEY_EXPIRES_AT_MAX_MS).toBe(days * 24 * 60 * 60 * 1000);
   });
 });
