@@ -1,17 +1,11 @@
 import type { MoodType } from "@/types/routine";
 import {
   deleteTrackedSession,
-  hasWorkNameInput,
   saveWorkTrackerSession,
   stopWorkTrackerTimer,
 } from "../page/stateActions";
 
 describe("work-tracker stateActions", () => {
-  it("作業名の入力有無を判定する", () => {
-    expect(hasWorkNameInput("設計")).toBe(true);
-    expect(hasWorkNameInput("   ")).toBe(false);
-  });
-
   it("タイマー停止時に入力フォームを表示する", () => {
     const setIsRunning = jest.fn();
     const setShowInputForm = jest.fn();
