@@ -1,6 +1,6 @@
 import type { Routine } from "@/types/routine";
 
-export type RoutineSubmitPlan =
+type RoutineSubmitPlan =
   | { type: "add-new" }
   | { type: "update-single"; routineId: string };
 

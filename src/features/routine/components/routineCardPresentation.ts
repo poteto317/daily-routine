@@ -1,7 +1,7 @@
 import type { Routine } from "@/types/routine";
 import texts from "../locales/ja.json";
 
-export const ROUTINE_CARD_CONTENT_TEXT = texts.routineCard;
+const ROUTINE_CARD_CONTENT_TEXT = texts.routineCard;
 
 export const getDurationLabel = (minutes: number): string =>
   `${ROUTINE_CARD_CONTENT_TEXT.durationEmoji} ${minutes}${ROUTINE_CARD_CONTENT_TEXT.durationUnit}`;

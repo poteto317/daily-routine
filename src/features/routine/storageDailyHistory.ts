@@ -7,11 +7,11 @@ import {
 
 type RoutineSnapshot = DailyHistory["routineSnapshots"][number];
 
-export const resolveHistoryDayValue = (date: Date): number => {
+const resolveHistoryDayValue = (date: Date): number => {
   return isHoliday(date) ? HOLIDAY_DAY_VALUE : date.getDay();
 };
 
-export const selectRoutinesForHistory = (
+const selectRoutinesForHistory = (
   routines: Routine[],
   date: Date,
 ): Routine[] => {
@@ -21,7 +21,7 @@ export const selectRoutinesForHistory = (
   );
 };
 
-export const createRoutineSnapshots = (
+const createRoutineSnapshots = (
   routines: Routine[],
 ): RoutineSnapshot[] => {
   return routines.map((routine) => ({

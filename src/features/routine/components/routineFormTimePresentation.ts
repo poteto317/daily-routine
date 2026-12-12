@@ -10,7 +10,7 @@ export const ROUTINE_FORM_DURATION_HINT_PREFIX =
   texts.routineFormTime.durationHintPrefix;
 export const ROUTINE_FORM_DURATION_HINT_SUFFIX =
   texts.routineFormTime.durationHintSuffix;
-export const ROUTINE_DAY_NAMES = texts.routineFormTime.dayNames;
+const ROUTINE_DAY_NAMES = texts.routineFormTime.dayNames;
 
 const getRoutineInputClassName = (hasConflict: boolean): string =>
   `w-full px-3 py-2 border rounded-lg focus:ring-2 dark:text-gray-900 transition-all ${
@@ -30,7 +30,7 @@ export const getRoutineDurationPlaceholder = (
   defaultDurationMinutes: number,
 ): string => `デフォルト: ${defaultDurationMinutes}分`;
 
-export const getRoutineDayNameLabel = (
+const getRoutineDayNameLabel = (
   dayIndex: number,
   dayNames: string[],
 ): string => dayNames[dayIndex] ?? "";

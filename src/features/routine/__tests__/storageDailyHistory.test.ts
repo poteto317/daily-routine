@@ -1,11 +1,6 @@
 import { isHoliday } from "@/lib/holidays";
 import { HOLIDAY_DAY_VALUE, type Routine } from "@/types/routine";
-import {
-  buildDailyHistoryEntry,
-  createRoutineSnapshots,
-  resolveHistoryDayValue,
-  selectRoutinesForHistory,
-} from "../storageDailyHistory";
+import { buildDailyHistoryEntry } from "../storageDailyHistory";
 
 jest.mock("@/lib/holidays", () => ({
   isHoliday: jest.fn(),
@@ -33,18 +28,35 @@ describe("storageDailyHistory", () => {
     mockIsHoliday.mockReturnValue(false);
   });
 
-  it("平日は曜日番号を返す", () => {
-    expect(resolveHistoryDayValue(new Date("2026-03-02T00:00:00.000Z"))).toBe(
-      1,
-    );
+  it("平日は曜日番号のルーティンだけを履歴にする", () => {
+    const mondayRoutine = createRoutine({ id: "monday", daysOfWeek: [1] });
+    const holidayRoutine = createRoutine({
+      id: "holiday",
+      daysOfWeek: [HOLIDAY_DAY_VALUE],
+    });
+
+    expect(
+      buildDailyHistoryEntry("2026-03-02", [], [
+        mondayRoutine,
+        holidayRoutine,
+      ]).routineSnapshots.map((snapshot) => snapshot.id),
+    ).toEqual(["monday"]);
   });
 
-  it("祝日は祝日用の曜日値を返す", () => {
+  it("祝日は祝日用の曜日値のルーティンだけを履歴にする", () => {
     mockIsHoliday.mockReturnValue(true);
+    const mondayRoutine = createRoutine({ id: "monday", daysOfWeek: [1] });
+    const holidayRoutine = createRoutine({
+      id: "holiday",
+      daysOfWeek: [HOLIDAY_DAY_VALUE],
+    });
 
-    expect(resolveHistoryDayValue(new Date("2026-01-01T00:00:00.000Z"))).toBe(
-      HOLIDAY_DAY_VALUE,
-    );
+    expect(
+      buildDailyHistoryEntry("2026-01-01", [], [
+        mondayRoutine,
+        holidayRoutine,
+      ]).routineSnapshots.map((snapshot) => snapshot.id),
+    ).toEqual(["holiday"]);
   });
 
   it("対象日のルーティンだけを履歴対象として抽出する", () => {
@@ -55,11 +67,18 @@ describe("storageDailyHistory", () => {
     });
 
     expect(
-      selectRoutinesForHistory(
-        [mondayRoutine, holidayRoutine],
-        new Date("2026-03-02T00:00:00.000Z"),
-      ),
-    ).toEqual([mondayRoutine]);
+      buildDailyHistoryEntry("2026-03-02", [], [
+        mondayRoutine,
+        holidayRoutine,
+      ]).routineSnapshots,
+    ).toEqual([
+      {
+        id: "monday",
+        title: "Morning Run",
+        category: "health",
+        startTime: "07:00",
+      },
+    ]);
   });
 
   it("祝日は祝日ルーティンを履歴対象として抽出する", () => {
@@ -71,11 +90,11 @@ describe("storageDailyHistory", () => {
     });
 
     expect(
-      selectRoutinesForHistory(
-        [mondayRoutine, holidayRoutine],
-        new Date("2026-01-01T00:00:00.000Z"),
-      ),
-    ).toEqual([holidayRoutine]);
+      buildDailyHistoryEntry("2026-01-01", [], [
+        mondayRoutine,
+        holidayRoutine,
+      ]).routineSnapshots.map((snapshot) => snapshot.id),
+    ).toEqual(["holiday"]);
   });
 
   it("履歴用のスナップショットに必要な項目だけを含める", () => {
@@ -86,7 +105,9 @@ describe("storageDailyHistory", () => {
       startTime: "09:30",
     });
 
-    expect(createRoutineSnapshots([routine])).toEqual([
+    expect(
+      buildDailyHistoryEntry("2026-03-02", [], [routine]).routineSnapshots,
+    ).toEqual([
       {
         id: "routine-42",
         title: "Deep Work",
@@ -106,7 +127,9 @@ describe("storageDailyHistory", () => {
       },
     });
 
-    expect(createRoutineSnapshots([routine])).toEqual([
+    expect(
+      buildDailyHistoryEntry("2026-03-02", [], [routine]).routineSnapshots,
+    ).toEqual([
       {
         id: "monday",
         title: "Morning Run",

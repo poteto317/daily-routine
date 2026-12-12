@@ -3,7 +3,7 @@ import type { Routine } from "@/types/routine";
 
 export type SetRoutines = Dispatch<SetStateAction<Routine[]>>;
 export type SaveAndSyncAction = (updated: Routine[]) => void;
-export type RoutineMutation = (previous: Routine[]) => Routine[];
+type RoutineMutation = (previous: Routine[]) => Routine[];
 export type RunAndSync = (mutate: RoutineMutation) => void;
 
 /**

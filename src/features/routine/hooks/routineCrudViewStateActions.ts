@@ -8,7 +8,7 @@ type SetRoutine = Dispatch<SetStateAction<Routine | undefined>>;
 
 type HistoryLike = Pick<History, "pushState" | "back">;
 
-export const saveRoutineCrudScrollPosition = (
+const saveRoutineCrudScrollPosition = (
   scrollRef: MutableRefObject<number>,
   scrollTop: number,
 ): void => {

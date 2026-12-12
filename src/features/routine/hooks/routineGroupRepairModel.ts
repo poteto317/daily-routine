@@ -11,7 +11,7 @@ type RoutinesByGroup = {
 };
 
 /** ルーティンを groupId ごとにまとめる（グループの順番は最初に現れた順） */
-export const groupRoutinesByGroupId = (
+const groupRoutinesByGroupId = (
   routines: Routine[],
 ): RoutinesByGroup => {
   const groups = new Map<string, Routine[]>();

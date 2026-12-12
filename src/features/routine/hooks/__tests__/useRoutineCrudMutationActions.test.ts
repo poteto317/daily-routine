@@ -1,5 +1,7 @@
 import { renderHook } from "@testing-library/react";
-import type { RoutineMutation } from "../routineMutationCoordinator";
+import type { RunAndSync } from "../routineMutationCoordinator";
+
+type RoutineMutation = Parameters<RunAndSync>[0];
 import type { RoutineBatchCreateInput } from "../routineStateModel";
 import { makeRoutine } from "./routineGroup.test-utils";
 
