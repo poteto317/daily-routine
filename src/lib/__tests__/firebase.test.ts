@@ -64,6 +64,15 @@ function mockFirebaseSdk(
     getAuth: jest.fn(),
     signInAnonymously: jest.fn(),
   }));
+  jest.doMock("firebase/app-check", () => ({
+    initializeAppCheck: jest.fn(),
+    ReCaptchaV3Provider: class {
+      readonly siteKey: string;
+      constructor(siteKey: string) {
+        this.siteKey = siteKey;
+      }
+    },
+  }));
 }
 
 describe("lib/firebase", () => {
@@ -197,5 +206,67 @@ describe("initializeFirebaseIfConfigured の分岐", () => {
     expect(() => initializeFirebaseIfConfigured()).not.toThrow();
     expect(mockInitializeApp).toHaveBeenCalledTimes(1); // 追加で呼ばれない
     expect(mockGetApp).toHaveBeenCalledTimes(1);
+  });
+
+  it("サイトキーがあるとき App Check を Auth・Firestore・Storage より先に初期化する", async () => {
+    const previousSiteKey = process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY;
+    process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY = "test-site-key";
+    const mockInitializeApp = jest.fn(() => ({ name: "[DEFAULT]" }));
+    mockFirebaseSdk({
+      initializeApp: mockInitializeApp,
+      getApps: jest.fn(() => []),
+      getApp: jest.fn(),
+    });
+
+    try {
+      await import("../firebase");
+      const { initializeAppCheck } = await import("firebase/app-check");
+      const { getAuth } = await import("firebase/auth");
+      const { getFirestore } = await import("firebase/firestore");
+      const { getStorage } = await import("firebase/storage");
+
+      expect(initializeAppCheck).toHaveBeenCalledTimes(1);
+      const appCheckOrder = (initializeAppCheck as jest.Mock).mock
+        .invocationCallOrder[0];
+      expect(appCheckOrder).toBeLessThan(
+        (getAuth as jest.Mock).mock.invocationCallOrder[0],
+      );
+      expect(appCheckOrder).toBeLessThan(
+        (getFirestore as jest.Mock).mock.invocationCallOrder[0],
+      );
+      expect(appCheckOrder).toBeLessThan(
+        (getStorage as jest.Mock).mock.invocationCallOrder[0],
+      );
+    } finally {
+      if (previousSiteKey === undefined) {
+        delete process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY;
+      } else {
+        process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY = previousSiteKey;
+      }
+    }
+  });
+
+  it("サイトキーが無いときは App Check を初期化せず、Firebase 初期化は例外にならない", async () => {
+    const previousSiteKey = process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY;
+    delete process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY;
+    mockFirebaseSdk({
+      initializeApp: jest.fn(() => ({ name: "[DEFAULT]" })),
+      getApps: jest.fn(() => []),
+      getApp: jest.fn(),
+    });
+
+    try {
+      await expect(import("../firebase")).resolves.toBeDefined();
+      const { initializeAppCheck } = await import("firebase/app-check");
+      const { isAppCheckReady } = await import("../firebase");
+      expect(initializeAppCheck).not.toHaveBeenCalled();
+      expect(isAppCheckReady()).toBe(false);
+    } finally {
+      if (previousSiteKey === undefined) {
+        delete process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY;
+      } else {
+        process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY = previousSiteKey;
+      }
+    }
   });
 });

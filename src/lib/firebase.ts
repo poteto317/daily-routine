@@ -10,6 +10,10 @@ import {
 import { getOrCreateUser, getAuthInstance } from "./firebase-modules/auth";
 import { getFirestoreInstance } from "./firebase-modules/firestore";
 import { getStorageInstance } from "./firebase-modules/storage";
+import {
+  initializeAppCheckIfBrowser,
+  isAppCheckReady,
+} from "./firebase-modules/appCheck";
 
 initializeFirebaseIfConfigured();
 
@@ -23,6 +27,8 @@ export {
   getFirestoreInstance,
   getStorageInstance,
   getAuthInstance,
+  isAppCheckReady,
+  initializeAppCheckIfBrowser,
 };
 
 export const app = getFirebaseState().app;

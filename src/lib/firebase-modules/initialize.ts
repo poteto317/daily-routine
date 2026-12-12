@@ -3,6 +3,7 @@ import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 import { getMessaging, isSupported } from "firebase/messaging";
 import { getStorage } from "firebase/storage";
+import { initializeAppCheckIfBrowser } from "./appCheck";
 import { firebaseConfig, isFirebaseConfigured } from "./config";
 import { getFirebaseState, setFirebaseState } from "./state";
 
@@ -19,6 +20,8 @@ export const initializeFirebaseIfConfigured = () => {
   setFirebaseState({ app });
 
   if (typeof window === "undefined") return;
+
+  initializeAppCheckIfBrowser(app);
 
   setFirebaseState({
     firestore: getFirestore(app),
