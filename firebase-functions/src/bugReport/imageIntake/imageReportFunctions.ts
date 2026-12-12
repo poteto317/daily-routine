@@ -18,7 +18,13 @@ const region = "asia-northeast1";
 
 export const submitBugReportWithImages = (db: Firestore) =>
   onCall(
-    { region, timeoutSeconds: 180, concurrency: 2, memory: "512MiB" },
+    {
+      region,
+      timeoutSeconds: 180,
+      concurrency: 2,
+      memory: "512MiB",
+      enforceAppCheck: true,
+    },
     async ({ auth, data }) => {
       if (!auth) throw new HttpsError("unauthenticated", "Sign-in required");
       const signInProvider = (

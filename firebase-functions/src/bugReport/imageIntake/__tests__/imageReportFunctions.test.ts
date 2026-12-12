@@ -148,6 +148,7 @@ describe("submitBugReportWithImages", () => {
       timeoutSeconds: 180,
       concurrency: 2,
       memory: "512MiB",
+      enforceAppCheck: true,
     });
   });
 
