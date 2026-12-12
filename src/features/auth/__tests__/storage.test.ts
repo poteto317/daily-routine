@@ -4,11 +4,11 @@ import {
   subscribeLocalAuthSnapshot,
   writeLocalAuthSnapshot,
 } from "../storage";
+import { getLocalDataUpdatedAt, setCurrentUserId } from "@/lib/storage/core";
 
 type LocalAuthSnapshot = NonNullable<
   Parameters<typeof writeLocalAuthSnapshot>[0]
 >;
-import { getLocalDataUpdatedAt, setCurrentUserId } from "@/lib/storage/core";
 
 describe("auth storage", () => {
   beforeEach(() => {
