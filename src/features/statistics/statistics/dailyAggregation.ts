@@ -2,7 +2,7 @@ import { calculateDailyStats } from "./daily";
 import { calculateRate, formatDate } from "./helpers";
 import type { DailyStats, HistoryMap } from "./types";
 
-export interface DailyStatsTotals {
+interface DailyStatsTotals {
   totalCompleted: number;
   totalRoutines: number;
   averageAchievementRate: number;

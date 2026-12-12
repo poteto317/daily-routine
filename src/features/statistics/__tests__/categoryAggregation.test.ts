@@ -1,20 +1,18 @@
 import { createHistory } from "./statisticsTestUtils";
 import {
-  accumulateCategoryHistory,
   aggregateCategoryHistory,
   buildCategoryStats,
-  createCategoryStatsAccumulator,
 } from "../statistics/categoryAggregation";
 
 describe("categoryAggregation", () => {
-  it("カテゴリ集計用の空アキュムレータを作る", () => {
-    expect(createCategoryStatsAccumulator()).toEqual({});
+  it("履歴がなければ空の集計を返す", () => {
+    expect(aggregateCategoryHistory({})).toEqual({});
   });
 
   it("1日分の履歴をカテゴリ単位で加算する", () => {
-    const result = accumulateCategoryHistory(
-      createCategoryStatsAccumulator(),
-      createHistory({
+    const result = aggregateCategoryHistory({
+      "2024-01-10": createHistory({
+        date: "2024-01-10",
         completedRoutineIds: ["1", "3"],
         routineSnapshots: [
           { id: "1", title: "朝活", category: "health", startTime: "07:00" },
@@ -22,7 +20,7 @@ describe("categoryAggregation", () => {
           { id: "3", title: "読書", category: "study", startTime: "20:00" },
         ],
       }),
-    );
+    });
 
     expect(result).toEqual({
       health: { completed: 1, total: 2 },
