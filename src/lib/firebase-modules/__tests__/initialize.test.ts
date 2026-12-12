@@ -27,6 +27,15 @@ jest.mock("firebase/messaging", () => ({
   getMessaging: jest.fn(() => ({ id: "messaging" })),
   isSupported: jest.fn(),
 }));
+jest.mock("firebase/app-check", () => ({
+  initializeAppCheck: jest.fn(),
+  ReCaptchaV3Provider: class {
+    readonly siteKey: string;
+    constructor(siteKey: string) {
+      this.siteKey = siteKey;
+    }
+  },
+}));
 jest.mock("../config", () => ({
   firebaseConfig: { apiKey: "k", projectId: "p", appId: "a" },
   get isFirebaseConfigured() {
@@ -95,6 +104,26 @@ describe("initializeFirebaseIfConfigured", () => {
 
     expect(getMessaging).not.toHaveBeenCalled();
     expect(getFirebaseState().messaging).toBeNull();
+  });
+
+  it("サイトキーがあっても Auth の初期化まで進み例外にならない", async () => {
+    const previous = process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY;
+    process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY = "test-site-key";
+    mockIsSupported.mockResolvedValue(false);
+    const { initializeAppCheck } = await import("firebase/app-check");
+
+    try {
+      expect(() => initializeFirebaseIfConfigured()).not.toThrow();
+      expect(initializeAppCheck).toHaveBeenCalled();
+      expect(getAuth).toHaveBeenCalledWith(mockApp);
+      expect(getFirebaseState().auth).toEqual({ id: "auth" });
+    } finally {
+      if (previous === undefined) {
+        delete process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY;
+      } else {
+        process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY = previous;
+      }
+    }
   });
 
   it("対応判定の間に App が消えていれば Messaging を初期化しない", async () => {
