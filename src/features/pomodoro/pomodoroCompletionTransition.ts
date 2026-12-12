@@ -1,6 +1,6 @@
 import type { TimerState } from "./pomodoroDisplay";
 
-export type TimerCompletionResult = {
+type TimerCompletionResult = {
   nextState: TimerState;
   nextTimeLeft: number;
   shouldIncrementPomodoros: boolean;
