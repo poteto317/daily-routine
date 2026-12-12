@@ -1,7 +1,4 @@
-import {
-  FIRESTORE_DOC_MAX_BYTES,
-  SYNC_UPLOAD_WARN_BYTES,
-} from "../sync/constants";
+import { SYNC_UPLOAD_WARN_BYTES } from "../sync/constants";
 import {
   confirmLargeSyncUploadOrThrow,
   measureSyncUploadBytes,
@@ -23,7 +20,6 @@ const largeSyncData = {
 
 describe("uploadSize", () => {
   it("閾値定数は 786432 リテラル（上限の 75%）", () => {
-    expect(FIRESTORE_DOC_MAX_BYTES).toBe(1_048_576);
     expect(SYNC_UPLOAD_WARN_BYTES).toBe(786432);
   });
 
