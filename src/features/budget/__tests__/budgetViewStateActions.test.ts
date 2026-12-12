@@ -32,21 +32,30 @@ describe("budgetViewStateActions", () => {
 
   it("月移動先の日付を作る", () => {
     const currentDate = new Date("2026-03-07T12:00:00+09:00");
+    const todayKey = "2026-03-10";
 
     expect(
       createBudgetMonthNavigationDate({
         direction: "current",
         currentDate,
-        today: new Date("2026-03-10T12:00:00+09:00"),
+        todayKey,
       }),
-    ).toEqual(new Date("2026-03-10T12:00:00+09:00"));
+    ).toEqual(new Date(2026, 2, 1));
     // next/previous は shiftMonthToFirstDay を経由するため、日は保持されず常に
     // 移動先の月の1日になる（shiftMonthToFirstDayのオーバーフロー対策と仕様が揃っている）。
     expect(
-      createBudgetMonthNavigationDate({ direction: "next", currentDate }),
+      createBudgetMonthNavigationDate({
+        direction: "next",
+        currentDate,
+        todayKey,
+      }),
     ).toEqual(new Date("2026-04-01T00:00:00+09:00"));
     expect(
-      createBudgetMonthNavigationDate({ direction: "previous", currentDate }),
+      createBudgetMonthNavigationDate({
+        direction: "previous",
+        currentDate,
+        todayKey,
+      }),
     ).toEqual(new Date("2026-02-01T00:00:00+09:00"));
   });
 
@@ -55,17 +64,20 @@ describe("budgetViewStateActions", () => {
     // 素朴な setMonth の日オーバーフローで月がさらに1つ先に進んでしまう
     // ことがないことを確認する。
     const endOfMonth = new Date("2026-03-31T12:00:00+09:00");
+    const todayKey = "2026-03-31";
 
     expect(
       createBudgetMonthNavigationDate({
         direction: "next",
         currentDate: endOfMonth,
+        todayKey,
       }),
     ).toEqual(new Date("2026-04-01T00:00:00+09:00"));
     expect(
       createBudgetMonthNavigationDate({
         direction: "previous",
         currentDate: endOfMonth,
+        todayKey,
       }),
     ).toEqual(new Date("2026-02-01T00:00:00+09:00"));
   });

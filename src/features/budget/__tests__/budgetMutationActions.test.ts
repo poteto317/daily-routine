@@ -56,10 +56,11 @@ describe("budgetMutationActions", () => {
     expect(addExpenseFromInput).toHaveBeenCalledWith({
       draft: expenseDraft,
       expenseDate: "2026-03-05",
+      todayKey: expect.any(String),
       buildPayload: buildExpensePayload,
       saveExpense: addExpense,
       currentDate,
-      getSnapshot: getMonthStateSnapshot,
+      getSnapshot: expect.any(Function),
       setExpenses,
       closeExpenseForm,
     });
@@ -88,10 +89,11 @@ describe("budgetMutationActions", () => {
     expect(updateExpenseFromInput).toHaveBeenCalledWith({
       currentMonth: "2026-03",
       editingExpense,
+      todayKey: expect.any(String),
       buildPayload: buildExpensePayload,
       saveExpense: updateExpense,
       currentDate,
-      getSnapshot: getMonthStateSnapshot,
+      getSnapshot: expect.any(Function),
       setExpenses,
       closeExpenseEdit,
     });
@@ -129,7 +131,7 @@ describe("budgetMutationActions", () => {
       expenseId: "e-mar",
       deleteExpense,
       currentDate,
-      getSnapshot: getMonthStateSnapshot,
+      getSnapshot: expect.any(Function),
       setExpenses,
     });
   });

@@ -243,7 +243,8 @@ describe("useBudgetPageState", () => {
     });
 
     expect(result.current.view.currentDate.getMonth()).toBe(2);
-    expect(result.current.view.currentDate.getDate()).toBe(7);
+    // 「今月」ナビは JST 今日キーの月初（日は 1）
+    expect(result.current.view.currentDate.getDate()).toBe(1);
   });
 
   it("支出の編集を開始・入力変更・保存できる", () => {
