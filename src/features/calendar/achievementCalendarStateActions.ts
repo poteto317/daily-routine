@@ -25,7 +25,7 @@ type BuildCalendarDataArgs = {
   getPomodoroHistory: () => PomodoroHistory;
 };
 
-export const createEmptyAchievementCalendarSelection =
+const createEmptyAchievementCalendarSelection =
   (): AchievementCalendarSelection => {
     return {
       selectedDate: null,

@@ -3,7 +3,6 @@ import {
   buildAchievementCalendarData,
   createAchievementCalendarMonthNavigation,
   createAchievementCalendarTodayNavigation,
-  createEmptyAchievementCalendarSelection,
   selectAchievementCalendarDate,
 } from "../achievementCalendarStateActions";
 
@@ -22,13 +21,6 @@ describe("achievementCalendarStateActions", () => {
       completedPomodoros: 3,
     },
   };
-
-  it("空の選択状態を返す", () => {
-    expect(createEmptyAchievementCalendarSelection()).toEqual({
-      selectedDate: null,
-      selectedHistory: null,
-    });
-  });
 
   it("月移動状態を作る", () => {
     const result = createAchievementCalendarMonthNavigation(2024, 6, 1);
