@@ -1,22 +1,10 @@
-import { syncRoutinesToFirebase } from "@/features/routine/helpersSync";
-import { getNotificationBootstrapRoutines } from "@/features/routine/storageRoutinesCore";
 import { renderHook } from "@testing-library/react";
-import {
-  checkIsAdmin,
-  ensureAccountRecord,
-} from "@/features/account-admin/accountService";
+import type { AuthSyncDeps } from "@/hooks/authSyncDeps";
 import {
   getCurrentUserId,
   migrateToUserStorage,
   setCurrentUserId,
 } from "@/lib/storage/core";
-
-jest.mock("@/features/routine/helpersSync", () => ({
-  syncRoutinesToFirebase: jest.fn().mockResolvedValue(true),
-}));
-jest.mock("@/features/routine/storageRoutinesCore", () => ({
-  getNotificationBootstrapRoutines: jest.fn(),
-}));
 
 const mockAuthStateChangedHandler = jest.fn();
 
@@ -26,17 +14,20 @@ jest.mock("@/lib/storage/core", () => ({
   setCurrentUserId: jest.fn(),
 }));
 
-jest.mock("@/features/account-admin/accountService", () => ({
-  checkIsAdmin: jest.fn(),
-  ensureAccountRecord: jest.fn(),
-}));
-
 jest.mock("../authSyncHandlers", () => ({
   createAuthStateChangedHandler: jest.fn(() => mockAuthStateChangedHandler),
 }));
 
 import { createAuthStateChangedHandler } from "../authSyncHandlers";
 import { useAuthStateChangedHandler } from "../useAuthStateChangedHandler";
+
+const deps: AuthSyncDeps = {
+  isLocalAuthEnabled: false,
+  checkIsAdmin: jest.fn(),
+  ensureAccountRecord: jest.fn(),
+  getNotificationBootstrapRoutines: jest.fn(),
+  syncRoutinesToFirebase: jest.fn().mockResolvedValue(true),
+};
 
 describe("useAuthStateChangedHandler", () => {
   it("認証状態変更 handler を組み立てて unmount 時の mounted 状態も反映する", () => {
@@ -52,6 +43,7 @@ describe("useAuthStateChangedHandler", () => {
         setIsAdmin,
         setLoading,
         setIsAdminLoading,
+        deps,
       }),
     );
 
@@ -67,11 +59,18 @@ describe("useAuthStateChangedHandler", () => {
         setCurrentUserId,
         getCurrentUserId,
         migrateToUserStorage,
-        ensureAccountRecord,
-        checkIsAdmin,
+        ensureAccountRecord: deps.ensureAccountRecord,
+        checkIsAdmin: deps.checkIsAdmin,
         isMounted: expect.any(Function),
       }),
     );
+    expect(
+      (createAuthStateChangedHandler as jest.Mock).mock.calls[0][0]
+        .ensureAccountRecord,
+    ).toBe(deps.ensureAccountRecord);
+    expect(
+      (createAuthStateChangedHandler as jest.Mock).mock.calls[0][0].checkIsAdmin,
+    ).toBe(deps.checkIsAdmin);
     expect(mockAuthStateChangedHandler).toHaveBeenCalledWith(user);
 
     const isMounted = (createAuthStateChangedHandler as jest.Mock).mock
@@ -91,7 +90,7 @@ describe("useAuthStateChangedHandler", () => {
     try {
       jest.clearAllMocks();
       jest
-        .mocked(getNotificationBootstrapRoutines)
+        .mocked(deps.getNotificationBootstrapRoutines)
         .mockReturnValueOnce([])
         .mockReturnValueOnce(null);
       const { result } = renderHook(() =>
@@ -100,23 +99,24 @@ describe("useAuthStateChangedHandler", () => {
           setIsAdmin: jest.fn(),
           setLoading: jest.fn(),
           setIsAdminLoading: jest.fn(),
+          deps,
         }),
       );
       result.current({ uid: "owner" } as never);
       result.current({ uid: "other" } as never);
-      expect(getNotificationBootstrapRoutines).toHaveBeenNthCalledWith(
+      expect(deps.getNotificationBootstrapRoutines).toHaveBeenNthCalledWith(
         1,
         "owner",
       );
-      const [readOrder] = jest.mocked(getNotificationBootstrapRoutines).mock
-        .invocationCallOrder;
+      const [readOrder] = jest.mocked(deps.getNotificationBootstrapRoutines)
+        .mock.invocationCallOrder;
       const [authOrder] = mockAuthStateChangedHandler.mock.invocationCallOrder;
-      const [sendOrder] = jest.mocked(syncRoutinesToFirebase).mock
+      const [sendOrder] = jest.mocked(deps.syncRoutinesToFirebase).mock
         .invocationCallOrder;
       expect(readOrder).toBeLessThan(authOrder);
       expect(authOrder).toBeLessThan(sendOrder);
-      expect(syncRoutinesToFirebase).toHaveBeenCalledTimes(1);
-      expect(syncRoutinesToFirebase).toHaveBeenCalledWith(
+      expect(deps.syncRoutinesToFirebase).toHaveBeenCalledTimes(1);
+      expect(deps.syncRoutinesToFirebase).toHaveBeenCalledWith(
         [],
         endpoint,
         "owner",
