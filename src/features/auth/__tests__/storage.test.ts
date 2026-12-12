@@ -1,11 +1,13 @@
 import {
   buildLocalAuthUser,
-  isLocalDevHostname,
   readLocalAuthSnapshot,
   subscribeLocalAuthSnapshot,
   writeLocalAuthSnapshot,
-  type LocalAuthSnapshot,
 } from "../storage";
+
+type LocalAuthSnapshot = NonNullable<
+  Parameters<typeof writeLocalAuthSnapshot>[0]
+>;
 import { getLocalDataUpdatedAt, setCurrentUserId } from "@/lib/storage/core";
 
 describe("auth storage", () => {
@@ -199,7 +201,22 @@ describe("buildLocalAuthUser", () => {
   });
 });
 
-describe("isLocalDevHostname", () => {
+describe("isLocalAuthEnabled の hostname", () => {
+  const locationImpl = (
+    window.location as unknown as Record<symbol, { _url: { host: string } }>
+  )[
+    Object.getOwnPropertySymbols(window.location).find(
+      (symbol) => String(symbol) === "Symbol(impl)",
+    ) as symbol
+  ];
+  const originalHost = locationImpl._url.host;
+
+  afterEach(() => {
+    locationImpl._url.host = originalHost;
+    jest.resetModules();
+    delete process.env.NEXT_PUBLIC_ENABLE_LOCAL_AUTH;
+  });
+
   it.each([
     ["localhost", true],
     ["127.0.0.1", true],
@@ -207,8 +224,16 @@ describe("isLocalDevHostname", () => {
     ["example.com", false],
     ["malicious-localhost.com", false],
     ["", false],
-  ])("hostname=%s のとき %s を返す", (hostname, expected) => {
-    expect(isLocalDevHostname(hostname)).toBe(expected);
+  ])("hostname=%s のとき %s を返す", async (host, expected) => {
+    process.env.NEXT_PUBLIC_ENABLE_LOCAL_AUTH = "true";
+    // jsdom の location.hostname は再定義できないので、URL の host を差し替える
+    locationImpl._url.host = host;
+
+    let enabled = false;
+    await jest.isolateModulesAsync(async () => {
+      enabled = (await import("../storage")).isLocalAuthEnabled;
+    });
+    expect(enabled).toBe(expected);
   });
 });
 

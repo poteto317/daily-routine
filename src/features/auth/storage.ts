@@ -8,7 +8,7 @@ import {
 const LOCAL_AUTH_STORAGE_KEY = "local-dev-auth-user";
 const LOCAL_AUTH_CHANGED_EVENT = "local-dev-auth-changed";
 
-export type LocalAuthSnapshot = {
+type LocalAuthSnapshot = {
   uid: string;
   email: string | null;
   isAnonymous: boolean;
@@ -22,7 +22,7 @@ export type LocalAuthSnapshot = {
  * 意図しない認証バイパスが発生しないよう防御している。
  * SSR（サーバーサイド）では window が存在しないため常に false を返す。
  */
-export const isLocalDevHostname = (hostname: string): boolean =>
+const isLocalDevHostname = (hostname: string): boolean =>
   hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1";
 
 export const isLocalAuthEnabled =
