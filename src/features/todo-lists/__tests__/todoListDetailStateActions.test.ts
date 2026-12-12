@@ -4,17 +4,8 @@ import {
   createDeleteTodoItemHandler,
   createIndentTodoItemHandler,
   createOutdentTodoItemHandler,
-  createPersistTodoListsAction,
   createToggleTodoItemHandler,
 } from "../todoListDetailStateActions";
-
-jest.mock("../todoListPersistence", () => ({
-  persistTodoLists: jest.fn(),
-}));
-
-jest.mock("../sync", () => ({
-  saveTodoListsToLocal: jest.fn(),
-}));
 
 jest.mock("../pageStateActions", () => ({
   addTodoItemAndPersist: jest.fn(),
@@ -27,8 +18,6 @@ jest.mock("../todoListDeletePersistActions", () => ({
   deleteTodoItemAndPersist: jest.fn(),
 }));
 
-import { persistTodoLists } from "../todoListPersistence";
-import { saveTodoListsToLocal } from "../sync";
 import {
   addTodoItemAndPersist,
   indentTodoItemAndPersist,
@@ -55,18 +44,6 @@ const baseList: TodoList = {
 describe("todoListDetailStateActions", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-  });
-
-  it("persist action が state と storage 保存を委譲する", () => {
-    const setLists = jest.fn();
-
-    createPersistTodoListsAction({ setLists })([baseList]);
-
-    expect(persistTodoLists).toHaveBeenCalledWith({
-      nextLists: [baseList],
-      setLists,
-      saveLists: saveTodoListsToLocal,
-    });
   });
 
   it("各 item/list handler が pageState action を組み立てる", () => {
