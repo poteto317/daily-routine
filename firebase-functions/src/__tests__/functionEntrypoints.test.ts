@@ -1,5 +1,5 @@
-import type { Firestore } from "../adminSdk";
 /** @jest-environment node */
+import type { Firestore } from "../adminSdk";
 // onSchedule / onRequest は、渡された設定と処理本体をそのまま返すモックにする
 jest.mock("firebase-functions/v2/scheduler", () => ({
   onSchedule: jest.fn((options: unknown, handler: unknown) => ({
@@ -26,6 +26,8 @@ jest.mock("../notification-helpers", () => ({
 jest.mock("../cleanup-helpers", () => ({
   getCleanupThresholdDate: jest.fn(),
   deleteOldNotifications: jest.fn(),
+  getSubscriptionThresholdDate: jest.fn(),
+  deleteStaleSubscriptions: jest.fn(),
 }));
 jest.mock("../sync-helpers", () => ({
   handleSyncRoutinesRequest: jest.fn().mockResolvedValue(undefined),
@@ -34,7 +36,9 @@ jest.mock("../sync-helpers", () => ({
 import * as logger from "firebase-functions/logger";
 import {
   deleteOldNotifications,
+  deleteStaleSubscriptions,
   getCleanupThresholdDate,
+  getSubscriptionThresholdDate,
 } from "../cleanup-helpers";
 import { getCurrentNotificationContext } from "../date-utils";
 import type { NotificationContext } from "../date-utils";
@@ -100,11 +104,16 @@ describe("Cloud Functions のエントリーポイント", () => {
   describe("cleanupNotifications", () => {
     const fn = capture(cleanupNotifications(db));
 
+    beforeEach(() => {
+      jest.mocked(deleteStaleSubscriptions).mockResolvedValue(0);
+    });
+
     it("毎日 0 時（JST）に東京リージョンで起動する", () => {
       expect(fn.options).toEqual({
         schedule: "0 0 * * *",
         timeZone: "Asia/Tokyo",
         region: "asia-northeast1",
+        timeoutSeconds: 300,
       });
     });
 
@@ -127,7 +136,55 @@ describe("Cloud Functions のエントリーポイント", () => {
         .mockRejectedValue(new Error("commit failed"));
 
       await expect(fn.handler()).rejects.toThrow("commit failed");
-      expect(logger.info).not.toHaveBeenCalled();
+      expect(logger.info).not.toHaveBeenCalledWith(
+        expect.stringContaining("old notifications"),
+      );
+    });
+
+    it("購読の閾値を渡して削除し、件数を出す。制限時間は 300 秒", async () => {
+      const threshold = new Date("2026-03-18T00:00:00+09:00");
+      jest.mocked(getSubscriptionThresholdDate).mockReturnValue(threshold);
+      jest.mocked(deleteOldNotifications).mockResolvedValue(0);
+      jest.mocked(deleteStaleSubscriptions).mockResolvedValue(3);
+      const fn = capture(cleanupNotifications(db));
+
+      await fn.handler();
+
+      expect(fn.options).toMatchObject({ timeoutSeconds: 300 });
+      expect(deleteStaleSubscriptions).toHaveBeenCalledWith(db, threshold);
+      expect(logger.info).toHaveBeenCalledWith("Deleted 3 stale subscriptions");
+    });
+
+    it("履歴の削除が失敗しても、購読の削除の完了を待ってから失敗にする", async () => {
+      let finish: (count: number) => void = () => {};
+      jest
+        .mocked(deleteStaleSubscriptions)
+        .mockReturnValue(new Promise<number>((resolve) => (finish = resolve)));
+      jest
+        .mocked(deleteOldNotifications)
+        .mockRejectedValue(new Error("history"));
+      let settled = false;
+      const run = capture(cleanupNotifications(db)).handler();
+      const observed = run.finally(() => (settled = true));
+      observed.catch(() => {});
+
+      await new Promise((resolve) => setImmediate(resolve));
+      expect(settled).toBe(false);
+      finish(1);
+      await expect(observed).rejects.toThrow("history");
+      expect(logger.error).toHaveBeenCalled();
+    });
+
+    it("購読の削除が失敗しても履歴の削除は実行し、失敗にする", async () => {
+      jest.mocked(deleteOldNotifications).mockResolvedValue(2);
+      jest
+        .mocked(deleteStaleSubscriptions)
+        .mockRejectedValue(new Error("subs"));
+
+      await expect(capture(cleanupNotifications(db)).handler()).rejects.toThrow(
+        "subs",
+      );
+      expect(logger.info).toHaveBeenCalledWith("Deleted 2 old notifications");
     });
   });
 
