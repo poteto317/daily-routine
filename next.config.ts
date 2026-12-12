@@ -3,7 +3,10 @@ import { InjectManifest } from "workbox-webpack-plugin";
 import path from "path";
 import TerserPlugin from "terser-webpack-plugin";
 import packageJson from "./package.json";
-import { SECURITY_HEADERS } from "./src/lib/securityHeaders";
+import {
+  SECURITY_HEADERS,
+  WORKER_CONTENT_SECURITY_POLICY,
+} from "./src/lib/securityHeaders";
 import {
   HOME_ENTRY_NAMES,
   collectEntryInitialFiles,
@@ -27,6 +30,15 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: SECURITY_HEADERS,
       },
+      ...["/sw.js", "/firebase-messaging-sw.js"].map((source) => ({
+        source,
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: WORKER_CONTENT_SECURITY_POLICY,
+          },
+        ],
+      })),
     ];
   },
   webpack: (config, { isServer, dev }) => {

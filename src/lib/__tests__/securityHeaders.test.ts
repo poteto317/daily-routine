@@ -1,34 +1,45 @@
-import { SECURITY_HEADERS } from "../securityHeaders";
+import {
+  SECURITY_HEADERS,
+  WORKER_CONTENT_SECURITY_POLICY,
+  buildContentSecurityPolicy,
+} from "../securityHeaders";
 
-const contentSecurityPolicy = (): string => {
-  const header = SECURITY_HEADERS.find(
-    (item) => item.key === "Content-Security-Policy",
-  );
-  if (!header) {
-    throw new Error("Content-Security-Policy が無い");
-  }
-  return header.value;
-};
+const CONNECT_SRC =
+  "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.cloudfunctions.net wss://*.firebaseio.com https://api.open-meteo.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com";
 
-/** 設計「決めたこと」3・4 の期待リテラル（被テストモジュールを正本にしない） */
-const EXPECTED_CSP = [
+const SHARED_DIRECTIVES = [
   "default-src 'self'",
   "base-uri 'self'",
   "object-src 'none'",
   "frame-ancestors 'none'",
   "frame-src 'self' https://*.firebaseapp.com https://*.google.com https://apis.google.com",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.gstatic.com https://www.googleapis.com https://apis.google.com",
+];
+
+const TAIL_DIRECTIVES = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.cloudfunctions.net wss://*.firebaseio.com https://api.open-meteo.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com",
+  CONNECT_SRC,
   "worker-src 'self' blob:",
   "form-action 'self'",
+];
+
+/** 設計の期待リテラル（被テストモジュールを正本にしない） */
+const expectedDocumentCsp = (nonce: string, allowUnsafeEval: boolean): string => {
+  const scriptSrc = allowUnsafeEval
+    ? `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'unsafe-eval'`
+    : `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`;
+  return [...SHARED_DIRECTIVES, scriptSrc, ...TAIL_DIRECTIVES].join("; ");
+};
+
+const EXPECTED_WORKER_CSP = [
+  ...SHARED_DIRECTIVES,
+  "script-src 'self' https://www.gstatic.com",
+  ...TAIL_DIRECTIVES,
 ].join("; ");
 
 const EXPECTED_HEADERS: { key: string; value: string }[] = [
   { key: "X-Frame-Options", value: "DENY" },
-  { key: "Content-Security-Policy", value: EXPECTED_CSP },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   {
@@ -65,41 +76,97 @@ function parseCsp(csp: string): Map<string, string> {
   return map;
 }
 
-describe("securityHeaders（R1〜R5・R7）", () => {
-  it("SECURITY_HEADERS が設計の期待リテラルと全件一致する", () => {
-    expect(SECURITY_HEADERS).toEqual(EXPECTED_HEADERS);
-    expect(contentSecurityPolicy()).toBe(EXPECTED_CSP);
+describe("securityHeaders（#78）", () => {
+  it("文書用 CSP が nonce 付きの期待リテラルと完全一致する", () => {
+    expect(
+      buildContentSecurityPolicy("TESTNONCE", { allowUnsafeEval: false }),
+    ).toBe(expectedDocumentCsp("TESTNONCE", false));
   });
 
-  it("CSP のディレクティブ集合と各値が閉じた一覧と一致する（R7）", () => {
-    const actual = parseCsp(contentSecurityPolicy());
-    const expected = parseCsp(EXPECTED_CSP);
-    expect([...actual.keys()].sort()).toEqual([...expected.keys()].sort());
-    expect([...actual.keys()].sort()).toEqual(
-      [...REQUIRED_CSP_DIRECTIVES].sort(),
+  it("allowUnsafeEval のときだけ script-src の末尾に unsafe-eval が付く", () => {
+    expect(
+      buildContentSecurityPolicy("TESTNONCE", { allowUnsafeEval: true }),
+    ).toBe(expectedDocumentCsp("TESTNONCE", true));
+  });
+
+  it("ワーカー用 CSP が期待リテラルと完全一致する", () => {
+    expect(WORKER_CONTENT_SECURITY_POLICY).toBe(EXPECTED_WORKER_CSP);
+  });
+
+  it("文書用とワーカー用のディレクティブ集合と各値が閉じた一覧と一致する", () => {
+    for (const csp of [
+      expectedDocumentCsp("TESTNONCE", false),
+      EXPECTED_WORKER_CSP,
+    ]) {
+      const actual = parseCsp(csp);
+      expect([...actual.keys()].sort()).toEqual(
+        [...REQUIRED_CSP_DIRECTIVES].sort(),
+      );
+    }
+    const documentPolicy = parseCsp(
+      buildContentSecurityPolicy("TESTNONCE", { allowUnsafeEval: false }),
     );
-    for (const [dir, value] of expected) {
-      expect(actual.get(dir)).toBe(value);
+    const expectedDocument = parseCsp(expectedDocumentCsp("TESTNONCE", false));
+    for (const [dir, value] of expectedDocument) {
+      expect(documentPolicy.get(dir)).toBe(value);
+    }
+    const workerPolicy = parseCsp(WORKER_CONTENT_SECURITY_POLICY);
+    const expectedWorker = parseCsp(EXPECTED_WORKER_CSP);
+    for (const [dir, value] of expectedWorker) {
+      expect(workerPolicy.get(dir)).toBe(value);
     }
   });
 
-  it("クリックジャッキング防止トークンを含む（R1・R2）", () => {
-    const xfo = SECURITY_HEADERS.find((h) => h.key === "X-Frame-Options");
-    const csp = SECURITY_HEADERS.find(
-      (h) => h.key === "Content-Security-Policy",
+  it("script-src の unsafe とホストを、style-src と分けて固定する", () => {
+    const documentScript = parseCsp(
+      buildContentSecurityPolicy("TESTNONCE", { allowUnsafeEval: false }),
+    ).get("script-src");
+    const workerScript = parseCsp(WORKER_CONTENT_SECURITY_POLICY).get(
+      "script-src",
     );
-    expect(xfo?.value).toBe("DENY");
-    expect(csp?.value).toContain("frame-ancestors 'none'");
+    expect(documentScript).toBe("'self' 'nonce-TESTNONCE' 'strict-dynamic'");
+    expect(documentScript).not.toContain("unsafe-inline");
+    expect(documentScript).not.toContain("unsafe-eval");
+    expect(documentScript).not.toContain("gstatic");
+    expect(workerScript).toBe("'self' https://www.gstatic.com");
+    expect(workerScript).not.toContain("unsafe-inline");
+    expect(workerScript).not.toContain("unsafe-eval");
+    expect(workerScript).not.toContain("nonce-");
+    expect(
+      parseCsp(
+        buildContentSecurityPolicy("TESTNONCE", { allowUnsafeEval: false }),
+      ).get("style-src"),
+    ).toBe("'self' 'unsafe-inline'");
+    expect(parseCsp(WORKER_CONTENT_SECURITY_POLICY).get("style-src")).toBe(
+      "'self' 'unsafe-inline'",
+    );
   });
 
-  it("Referrer / XCTO / Permissions-Policy が設計どおり（R4）", () => {
-    const map = Object.fromEntries(
-      SECURITY_HEADERS.map((h) => [h.key, h.value]),
+  it("nonce を変えると script-src の nonce だけが変わる", () => {
+    const first = parseCsp(
+      buildContentSecurityPolicy("TESTNONCE", { allowUnsafeEval: false }),
     );
-    expect(map["Referrer-Policy"]).toBe("strict-origin-when-cross-origin");
-    expect(map["X-Content-Type-Options"]).toBe("nosniff");
-    expect(map["Permissions-Policy"]).toBe(
-      "geolocation=(self), camera=(), microphone=(), payment=()",
+    const second = parseCsp(
+      buildContentSecurityPolicy("OTHER", { allowUnsafeEval: false }),
     );
+    expect(second.get("script-src")).toBe("'self' 'nonce-OTHER' 'strict-dynamic'");
+    for (const dir of REQUIRED_CSP_DIRECTIVES) {
+      if (dir === "script-src") continue;
+      expect(second.get(dir)).toBe(first.get(dir));
+    }
+  });
+
+  it("SECURITY_HEADERS は CSP を含まず、残る 4 ヘッダーと全件一致する", () => {
+    expect(SECURITY_HEADERS).toEqual(EXPECTED_HEADERS);
+    expect(
+      SECURITY_HEADERS.some((header) => header.key === "Content-Security-Policy"),
+    ).toBe(false);
+    expect(SECURITY_HEADERS.find((header) => header.key === "X-Frame-Options")?.value).toBe(
+      "DENY",
+    );
+    expect(
+      buildContentSecurityPolicy("TESTNONCE", { allowUnsafeEval: false }),
+    ).toContain("frame-ancestors 'none'");
+    expect(WORKER_CONTENT_SECURITY_POLICY).toContain("frame-ancestors 'none'");
   });
 });
