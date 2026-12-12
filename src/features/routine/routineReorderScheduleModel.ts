@@ -3,7 +3,7 @@ import { minutesToTime, timeToMinutes } from "@/lib/storage/core";
 
 const MINUTES_PER_DAY = 24 * 60;
 
-export type RoutineReorderRange = {
+type RoutineReorderRange = {
   start: number;
   end: number;
 };

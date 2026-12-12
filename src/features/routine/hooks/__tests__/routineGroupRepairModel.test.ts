@@ -1,7 +1,4 @@
-import {
-  groupRoutinesByGroupId,
-  repairCorruptedGroupRoutines,
-} from "../routineGroupRepairModel";
+import { repairCorruptedGroupRoutines } from "../routineGroupRepairModel";
 import {
   CREATED_AT,
   FIXED_NOW,
@@ -13,36 +10,24 @@ import {
 describe("routineGroupRepairModel", () => {
   const { randomUuidSpy } = setupFixedClockAndSequentialUuid();
 
-  describe("groupRoutinesByGroupId", () => {
-    it("groupId ごとに最初に現れた順でまとめ、groupId が無い（空文字を含む）ものは別に分ける", () => {
-      const a1 = makeRoutine({ id: "a1", groupId: "a" });
-      const b1 = makeRoutine({ id: "b1", groupId: "b" });
-      const a2 = makeRoutine({ id: "a2", groupId: "a" });
-      const free = makeRoutine({ id: "free" });
-      const emptyGroup = makeRoutine({ id: "empty", groupId: "" });
-
-      const { groups, nonGrouped } = groupRoutinesByGroupId([
-        a1,
-        free,
-        b1,
-        a2,
-        emptyGroup,
-      ]);
-
-      expect([...groups.keys()]).toEqual(["a", "b"]);
-      expect(groups.get("a")).toEqual([a1, a2]);
-      expect(groups.get("b")).toEqual([b1]);
-      expect(nonGrouped).toEqual([free, emptyGroup]);
-    });
-
-    it("空配列なら空の結果を返す", () => {
-      const { groups, nonGrouped } = groupRoutinesByGroupId([]);
-      expect(groups.size).toBe(0);
-      expect(nonGrouped).toEqual([]);
-    });
-  });
-
   describe("repairCorruptedGroupRoutines", () => {
+    it("空配列なら同じ配列の参照を返す", () => {
+      const routines: ReturnType<typeof makeRoutine>[] = [];
+      expect(repairCorruptedGroupRoutines(routines)).toBe(routines);
+    });
+
+    it("groupId が空でも、汚染がなければ同じ配列の参照を返す", () => {
+      const routines = [
+        makeRoutine({ id: "a1", groupId: "a", daysOfWeek: [1] }),
+        makeRoutine({ id: "free" }),
+        makeRoutine({ id: "b1", groupId: "b", daysOfWeek: [2] }),
+        makeRoutine({ id: "a2", groupId: "a", daysOfWeek: [2] }),
+        makeRoutine({ id: "empty", groupId: "", daysOfWeek: [1] }),
+      ];
+
+      expect(repairCorruptedGroupRoutines(routines)).toBe(routines);
+    });
+
     it("汚染がなければ同じ配列の参照を返す", () => {
       const routines = [
         makeRoutine({ id: "a", groupId: "g", daysOfWeek: [1] }),
@@ -60,6 +45,26 @@ describe("routineGroupRepairModel", () => {
       ];
 
       expect(repairCorruptedGroupRoutines(routines)).toBe(routines);
+    });
+
+    it("修復が走っても groupId が空文字の複数曜日ルーティンは分割しない", () => {
+      const routines = [
+        makeRoutine({
+          id: "empty",
+          groupId: "",
+          daysOfWeek: [1, 2],
+          sortOrder: 0,
+        }),
+        makeRoutine({ id: "a1", groupId: "g", daysOfWeek: [1], sortOrder: 1 }),
+        makeRoutine({ id: "a2", groupId: "g", daysOfWeek: [1], sortOrder: 2 }),
+      ];
+
+      const repaired = repairCorruptedGroupRoutines(routines);
+
+      expect(pick(repaired, ["id", "groupId", "daysOfWeek"])).toEqual([
+        { id: "empty", groupId: "", daysOfWeek: [1, 2] },
+        { id: "a1", groupId: "g", daysOfWeek: [1] },
+      ]);
     });
 
     it("同じ曜日の重複は先頭のメンバーを残し、グループ外のルーティンも保持して sortOrder を振り直す", () => {

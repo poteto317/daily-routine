@@ -13,7 +13,6 @@ import {
   finishRoutineCrudFormAction,
   openRoutineCrudFormState,
   restoreRoutineCrudScrollPosition,
-  saveRoutineCrudScrollPosition,
 } from "../routineCrudViewStateActions";
 
 describe("routineCrudViewStateActions", () => {
@@ -54,7 +53,15 @@ describe("routineCrudViewStateActions", () => {
       return 0;
     });
 
-    saveRoutineCrudScrollPosition(scrollRef, 240);
+    openRoutineCrudFormState({
+      isEditMode: true,
+      routine,
+      scrollTop: 240,
+      scrollRef,
+      setEditingRoutine: jest.fn(),
+      setShowForm: jest.fn(),
+      history: { pushState: jest.fn(), back: jest.fn() },
+    });
     expect(scrollRef.current).toBe(240);
 
     restoreRoutineCrudScrollPosition({ scrollRef, scrollTo, schedule });

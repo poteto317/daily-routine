@@ -33,7 +33,7 @@ export type HomeDisplaySummary = {
   progressPercentage: number;
 };
 
-export type HomeDisplayState = HomeDisplaySummary & {
+type HomeDisplayState = HomeDisplaySummary & {
   sortedRoutines: Routine[];
   displayRoutines: Routine[];
 };
@@ -80,7 +80,7 @@ export type HomeRoutineFormProps = {
   currentDayOfWeek?: number;
 };
 
-export type HomeCrudState = {
+type HomeCrudState = {
   addRoutineAction: () => void;
   editRoutineAction: (routine: Routine) => void;
   deleteRoutineAction: (id: string) => void;
@@ -90,7 +90,7 @@ export type HomeCrudState = {
   showForm: boolean;
 };
 
-export type HomeRoutineOps = {
+type HomeRoutineOps = {
   routines: Routine[];
   toggleComplete: (id: string) => void;
   reorderRoutines: (
@@ -108,7 +108,7 @@ export type HomeContentSource = {
   routineOps: HomeRoutineOps;
 };
 
-export type HomePageNavigationState = {
+type HomePageNavigationState = {
   currentPage: PageType;
   isHydrated: boolean;
   onPageChangeAction: (page: PageType) => void;
