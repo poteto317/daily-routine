@@ -6,10 +6,11 @@ import {
   getPrevState,
   getNextState,
   isNoOpPersist,
-  MAX_HISTORY,
-  type HistoryState,
 } from "../todoListHistoryReducer";
 import type { TodoList } from "../types";
+
+type HistoryState = ReturnType<typeof createInitialHistoryState>;
+const MAX_HISTORY = 50;
 
 const makeList = (id: string): TodoList => ({
   id,

@@ -3,7 +3,7 @@
 import type { TodoItemBgColorValue } from "./todoItemBgColor";
 import { TODO_ITEM_BG_COLORS } from "./todoItemBgColor";
 
-export type TodoItemColorSwatchesProps = {
+type TodoItemColorSwatchesProps = {
   /** 現在選択中の色。undefined = デフォルト、null = 混在（どれも選択中にしない） */
   selectedColor: TodoItemBgColorValue | undefined | null;
   /** 色が選択されたときのコールバック */

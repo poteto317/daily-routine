@@ -1,5 +1,8 @@
 import { mapTodoListDetailViewSections } from "../mapTodoListDetailViewSections";
-import type { TodoListDetailComposition } from "../mapTodoListDetailViewSections";
+
+type TodoListDetailComposition = Parameters<
+  typeof mapTodoListDetailViewSections
+>[0];
 import type { TodoListDetailViewProps } from "../TodoListDetailView";
 
 const list = {

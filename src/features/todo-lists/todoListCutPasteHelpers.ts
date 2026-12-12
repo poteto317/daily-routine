@@ -35,7 +35,7 @@ export const cutItemsFromList = (
 /**
  * アイテムのインデントを正規化する（最小インデントを0に合わせ、相対差を維持）
  */
-export const normalizeItemIndents = (items: TodoListItem[]): TodoListItem[] => {
+const normalizeItemIndents = (items: TodoListItem[]): TodoListItem[] => {
   if (items.length === 0) return items;
   const minIndent = items.reduce(
     (min, item) => Math.min(min, item.indent ?? 0),

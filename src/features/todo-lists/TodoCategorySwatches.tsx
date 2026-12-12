@@ -4,7 +4,7 @@ import type { TodoCategory } from "./types";
 import { getTodoItemBgClass } from "./todoItemBgColor";
 import texts from "./locales/ja.json";
 
-export type TodoCategorySwatchesProps = {
+type TodoCategorySwatchesProps = {
   categories: TodoCategory[];
   /** 現在選択中のカテゴリID。undefined = 未分類 */
   selectedCategoryId: string | undefined;

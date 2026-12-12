@@ -1,4 +1,4 @@
-export type ActionBarMode = "selection" | "clipboard" | "none";
+type ActionBarMode = "selection" | "clipboard" | "none";
 
 export const getActionBarMode = (
   hasSelection: boolean,

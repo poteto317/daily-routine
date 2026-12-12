@@ -1,6 +1,6 @@
 import type { TodoItemBgColorValue, TodoList } from "./types";
 
-export type ToolbarState = {
+type ToolbarState = {
   hasCompletedItems: boolean;
   handleUpdateAllItemsBgColor: (
     bgColor: TodoItemBgColorValue | undefined,

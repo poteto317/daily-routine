@@ -8,7 +8,7 @@ import type { HTMLAttributes } from "react";
  * - onDark: ダークモードで暗い背景の上（Todo アイテム。dark:bg-gray-700・dark:bg-<色>-900 など）
  * - onLight: ダークモードでも明るい背景の上（管理画面の行。dark:bg-gray-200）
  */
-export type TodoItemDragHandleTone = "onDark" | "onLight";
+type TodoItemDragHandleTone = "onDark" | "onLight";
 
 const TONE_CLASS_NAMES: Record<TodoItemDragHandleTone, string> = {
   onDark:

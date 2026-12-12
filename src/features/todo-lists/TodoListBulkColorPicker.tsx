@@ -3,7 +3,7 @@
 import type { TodoItemBgColorValue, TodoListItem } from "./types";
 import { TodoItemColorSwatches } from "./TodoItemColorSwatches";
 
-export type TodoListBulkColorPickerProps = {
+type TodoListBulkColorPickerProps = {
   items: TodoListItem[];
   showBulkColorPicker: boolean;
   onToggleAction: () => void;

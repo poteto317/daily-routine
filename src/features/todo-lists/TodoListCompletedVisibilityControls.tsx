@@ -2,7 +2,7 @@
 
 import texts from "./locales/ja.json";
 
-export type TodoListCompletedVisibilityControlsProps = {
+type TodoListCompletedVisibilityControlsProps = {
   hasCompletedItems: boolean;
   hideCompleted: boolean;
   onToggleHideCompletedAction: () => void;

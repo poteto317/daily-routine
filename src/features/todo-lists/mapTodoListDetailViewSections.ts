@@ -8,7 +8,7 @@ import type { TodoListAddFormProps } from "./TodoListAddForm";
 import type { useTodoListDetailViewComposition } from "./useTodoListDetailViewComposition";
 
 /** composition フックの戻り値。mapper は実行時にフックを import しない。 */
-export type TodoListDetailComposition = ReturnType<
+type TodoListDetailComposition = ReturnType<
   typeof useTodoListDetailViewComposition
 >;
 
@@ -25,7 +25,7 @@ export type TodoListDetailBodyProps = {
 };
 
 /** composition と view props から、Chrome 各子へ渡す props を組み立てる。 */
-export const mapTodoListDetailChromeProps = (
+const mapTodoListDetailChromeProps = (
   composition: TodoListDetailComposition,
   props: TodoListDetailViewProps,
 ): TodoListDetailChromeProps => {
@@ -129,7 +129,7 @@ const mapSortableItemActionProps = (
 };
 
 /** composition と view props から TodoListSortableItems の props を組み立てる。 */
-export const mapTodoListDetailSortableItemsProps = (
+const mapTodoListDetailSortableItemsProps = (
   composition: TodoListDetailComposition,
   props: TodoListDetailViewProps,
 ): TodoListSortableItemsProps => ({
@@ -138,7 +138,7 @@ export const mapTodoListDetailSortableItemsProps = (
 });
 
 /** viewState から追加フォームの props を組み立てる。 */
-export const mapTodoListDetailAddFormProps = (
+const mapTodoListDetailAddFormProps = (
   composition: TodoListDetailComposition,
 ): TodoListAddFormProps => ({
   inputRef: composition.viewState.inputRef,
@@ -148,7 +148,7 @@ export const mapTodoListDetailAddFormProps = (
 });
 
 /** Body の sortableItems と addForm の props をまとめる。 */
-export const mapTodoListDetailBodyProps = (
+const mapTodoListDetailBodyProps = (
   composition: TodoListDetailComposition,
   props: TodoListDetailViewProps,
 ): TodoListDetailBodyProps => ({

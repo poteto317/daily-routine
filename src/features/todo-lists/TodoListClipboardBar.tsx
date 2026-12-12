@@ -2,7 +2,7 @@
 
 import texts from "./locales/ja.json";
 
-export type TodoListClipboardBarProps = {
+type TodoListClipboardBarProps = {
   clipboardCount: number;
   onPasteAction: () => void;
   onClearClipboardAction: () => void;

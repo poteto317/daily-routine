@@ -2,7 +2,7 @@
 
 import texts from "./locales/ja.json";
 
-export type TodoListSelectionBarProps = {
+type TodoListSelectionBarProps = {
   selectedCount: number;
   onCutAction: () => void;
   onClearSelectionAction: () => void;
