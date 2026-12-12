@@ -193,6 +193,26 @@ describe("TodoListDetailView", () => {
     expect(screen.getByTestId("add-form")).toBeInTheDocument();
   });
 
+  it("セクションを list-header → progress-bar → toolbar → action-status-bar → sortable-items → add-form の順に出す", () => {
+    render(<TodoListDetailView {...defaultProps} />);
+
+    const ids = [
+      "list-header",
+      "progress-bar",
+      "toolbar",
+      "action-status-bar",
+      "sortable-items",
+      "add-form",
+    ] as const;
+    const nodes = ids.map((id) => screen.getByTestId(id));
+    for (let index = 1; index < nodes.length; index += 1) {
+      expect(
+        nodes[index - 1].compareDocumentPosition(nodes[index]) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    }
+  });
+
   it("historyControls を TodoListToolbar に渡す", () => {
     const historyControls = <span data-testid="history-slot">↩↪</span>;
     render(
