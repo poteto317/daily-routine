@@ -2,7 +2,7 @@
 
 import { isImeComposingKeyDown } from "@/lib/isImeComposingKeyDown";
 import { useDismissKeyboardOnSubmit } from "@/hooks/useDismissKeyboardOnSubmit";
-import { normalizeCategoryName } from "./todoCategoryNameNormalization";
+import { normalizeCategoryName } from "@/lib/normalizeCategoryName";
 import type { TodoItemBgColorValue } from "./todoItemBgColor";
 import { TodoItemColorSwatches } from "./TodoItemColorSwatches";
 import texts from "./locales/ja.json";

@@ -2,7 +2,7 @@ import { arrayMove } from "@dnd-kit/sortable";
 import type { TodoCategory } from "./types";
 import type { TodoItemBgColorValue } from "./todoItemBgColor";
 import { createTodoCategory } from "./todoCategoryFactory";
-import { normalizeCategoryName } from "./todoCategoryNameNormalization";
+import { normalizeCategoryName } from "@/lib/normalizeCategoryName";
 
 /**
  * カテゴリを追加する。名前が空白のみの場合は追加せず同じ配列を返す。
