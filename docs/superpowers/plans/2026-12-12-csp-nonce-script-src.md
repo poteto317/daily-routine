@@ -30,7 +30,7 @@ Next.js 16 App Router（`proxy.ts`、`connection`）、Jest、Node の確認ス�
 
 ## File map
 
-- 新規: `src/proxy.ts`、`src/lib/__tests__/proxyCsp.test.ts`、`tools/verify-csp-nonce.mjs`、`tools/__tests__/verify-csp-nonce.test.mjs`
+- 新規: `src/proxy.ts`、`src/__tests__/proxyCsp.test.ts`、`tools/verify-csp-nonce.mjs`、`tools/__tests__/verify-csp-nonce.test.mjs`
 - 変更: `src/lib/securityHeaders.ts`、`src/lib/__tests__/securityHeaders.test.ts`、`next.config.ts`、`src/lib/__tests__/nextConfigSecurityHeaders.test.ts`、`src/app/layout.tsx`、`package.json`
 
 ## Interfaces
@@ -84,7 +84,7 @@ default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; 
 
 ## Task 3: proxy
 
-**Files:** `src/proxy.ts`、`src/lib/__tests__/proxyCsp.test.ts`
+**Files:** `src/proxy.ts`、`src/__tests__/proxyCsp.test.ts`
 
 - [ ] **Step 1:** テストを先に書く。`proxy` と `config` を `src/proxy.ts` から import する。リクエストは `new NextRequest("http://localhost/")`。
   - 応答の `Content-Security-Policy` が、応答から取り出した nonce で `buildContentSecurityPolicy(nonce, { allowUnsafeEval: false })` と一致する。Jest の `NODE_ENV` は `test` なので eval は付かない。
@@ -93,7 +93,7 @@ default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; 
   - `config.matcher` の source が `_next/static`、`_next/image`、`favicon.ico`、`sw.js`、`firebase-messaging-sw.js` を除外し、prefetch 用の `missing` ヘッダーを持つ。
   - `NODE_ENV` を一時的に `development` にしたときだけ script-src に `unsafe-eval` が付く。`production`、`test`、`staging`、`Development`、および `NODE_ENV` を delete した未設定では付かない。テストのあと `NODE_ENV` を元に戻す（L-462）。
   - 2 回呼ぶと nonce が異なる。
-- [ ] **Step 2:** `npm test -- src/lib/__tests__/proxyCsp.test.ts` を実行し、失敗することを確認する。
+- [ ] **Step 2:** `npm test -- src/__tests__/proxyCsp.test.ts` を実行し、失敗することを確認する。
 - [ ] **Step 3:** `src/proxy.ts` を実装する。`crypto.randomUUID()` を base64 にし、`allowUnsafeEval` は `process.env.NODE_ENV === "development"` だけ。
 - [ ] **Step 4:** 同じテストを再実行し、通ることを確認する。
 
