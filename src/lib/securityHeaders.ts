@@ -1,7 +1,8 @@
 /**
- * 本番／デモ（Vercel）向けのベースラインセキュリティヘッダー正本。
- * next.config.ts の headers() がこの配列を /:path* に載せる。
- * nonce／hash の script-src 厳格化はかんばん #78。
+ * 本番／デモ（Vercel）向けのセキュリティヘッダー正本。
+ * next.config.ts の headers() は CSP 以外を /:path* に載せ、ワーカー用 CSP を
+ * /sw.js と /firebase-messaging-sw.js に載せる。
+ * 文書の CSP は src/proxy.ts がリクエストごとに nonce を付けて返す。
  */
 
 const CONNECT_SRC = [
@@ -18,24 +19,45 @@ const CONNECT_SRC = [
   "https://fcmregistrations.googleapis.com",
 ].join(" ");
 
-const CONTENT_SECURITY_POLICY = [
+const SHARED_CSP_PREFIX = [
   "default-src 'self'",
   "base-uri 'self'",
   "object-src 'none'",
   "frame-ancestors 'none'",
   "frame-src 'self' https://*.firebaseapp.com https://*.google.com https://apis.google.com",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.gstatic.com https://www.googleapis.com https://apis.google.com",
+];
+
+const SHARED_CSP_SUFFIX = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
   `connect-src ${CONNECT_SRC}`,
   "worker-src 'self' blob:",
   "form-action 'self'",
+];
+
+/**
+ * nonce を script-src に入れた文書用 CSP を返す。
+ * 'unsafe-eval' を足すかは引数どおり。development のときだけ真にするのは呼び出し側。
+ */
+export const buildContentSecurityPolicy = (
+  nonce: string,
+  options: { allowUnsafeEval: boolean },
+): string => {
+  const scriptSrc = options.allowUnsafeEval
+    ? `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'unsafe-eval'`
+    : `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`;
+  return [...SHARED_CSP_PREFIX, scriptSrc, ...SHARED_CSP_SUFFIX].join("; ");
+};
+
+export const WORKER_CONTENT_SECURITY_POLICY = [
+  ...SHARED_CSP_PREFIX,
+  "script-src 'self' https://www.gstatic.com",
+  ...SHARED_CSP_SUFFIX,
 ].join("; ");
 
 export const SECURITY_HEADERS: { key: string; value: string }[] = [
   { key: "X-Frame-Options", value: "DENY" },
-  { key: "Content-Security-Policy", value: CONTENT_SECURITY_POLICY },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   {
