@@ -79,7 +79,7 @@ export const getDeniedNotificationResult = (
   };
 };
 
-export const getMissingTokenResult = (): NotificationTestResult => {
+const getMissingTokenResult = (): NotificationTestResult => {
   return {
     status: "error",
     debugMessage: "エラー: FCMトークンの取得に失敗しました",
@@ -88,7 +88,7 @@ export const getMissingTokenResult = (): NotificationTestResult => {
   };
 };
 
-export const getNotificationSuccessResult = (): NotificationTestResult => {
+const getNotificationSuccessResult = (): NotificationTestResult => {
   return {
     status: "success",
     debugMessage: "✓ テスト通知送信完了 - 通知が正常に動作しています",
@@ -97,7 +97,7 @@ export const getNotificationSuccessResult = (): NotificationTestResult => {
   };
 };
 
-export const getNotificationRuntimeErrorResult = (): NotificationTestResult => {
+const getNotificationRuntimeErrorResult = (): NotificationTestResult => {
   return {
     status: "error",
     debugMessage:

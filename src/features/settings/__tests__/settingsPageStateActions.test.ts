@@ -2,8 +2,6 @@ import type { AppSettings } from "@/types/routine";
 import type { VisibleFeaturesState } from "../state/featureVisibility";
 import {
   buildUpdatedSettings,
-  parseSettingNumber,
-  parseSettingsNumbers,
   persistUpdatedSettings,
 } from "../state/settingsPageStateActions";
 
@@ -36,17 +34,35 @@ describe("settingsPageStateActions", () => {
     accountAdmin: true,
   };
 
-  it("数値設定を範囲内でパースする", () => {
-    expect(parseSettingNumber("45", 1, 1440)).toBe(45);
+  const buildArgs = {
+    settings: baseSettings,
+    durationInput: "45",
+    notificationInput: "10",
+    pomodoroFocusInput: "30",
+    pomodoroBreakInput: "5",
+    backgroundRefreshIntervalInput: "30",
+    trainDelayEnabled: false,
+    monitoredLines: [] as Parameters<
+      typeof buildUpdatedSettings
+    >[0]["monitoredLines"],
+    visibleFeatures,
+  };
+
+  it("数値設定を範囲内なら settings に入れる", () => {
+    expect(buildUpdatedSettings(buildArgs)?.defaultDurationMinutes).toBe(45);
   });
 
-  it("不正な数値設定は null を返す", () => {
-    expect(parseSettingNumber("0", 1, 1440)).toBeNull();
-    expect(parseSettingNumber("abc", 1, 1440)).toBeNull();
+  it("不正な数値設定は settings を組み立てない", () => {
+    expect(
+      buildUpdatedSettings({ ...buildArgs, durationInput: "0" }),
+    ).toBeNull();
+    expect(
+      buildUpdatedSettings({ ...buildArgs, durationInput: "abc" }),
+    ).toBeNull();
   });
 
-  it("5項目の設定値をまとめてパースする", () => {
-    expect(parseSettingsNumbers("45", "10", "30", "5", "30")).toEqual({
+  it("5項目の設定値をまとめて組み立てる", () => {
+    expect(buildUpdatedSettings(buildArgs)).toMatchObject({
       defaultDurationMinutes: 45,
       defaultNotificationMinutes: 10,
       pomodoroFocusMinutes: 30,
@@ -56,7 +72,9 @@ describe("settingsPageStateActions", () => {
   });
 
   it("いずれかが不正ならまとめて null を返す", () => {
-    expect(parseSettingsNumbers("45", "200", "30", "5", "30")).toBeNull();
+    expect(
+      buildUpdatedSettings({ ...buildArgs, notificationInput: "200" }),
+    ).toBeNull();
   });
 
   it("保存用settingsを組み立てる", () => {

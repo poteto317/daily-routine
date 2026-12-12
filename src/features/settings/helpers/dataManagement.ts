@@ -12,7 +12,7 @@ type DataOptionItem = {
   label: string;
 };
 
-export const hasSelectedOption = (options: TransferOptions): boolean => {
+const hasSelectedOption = (options: TransferOptions): boolean => {
   return Object.values(options).some((value) => value);
 };
 

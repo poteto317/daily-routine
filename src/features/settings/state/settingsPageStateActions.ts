@@ -29,7 +29,7 @@ type PersistUpdatedSettingsArgs = {
   applyTheme: (theme: AppSettings["theme"]) => void;
 };
 
-export const parseSettingNumber = (
+const parseSettingNumber = (
   value: string,
   min: number,
   max: number,
@@ -41,7 +41,7 @@ export const parseSettingNumber = (
   return parsed;
 };
 
-export const parseSettingsNumbers = (
+const parseSettingsNumbers = (
   durationInput: string,
   notificationInput: string,
   pomodoroFocusInput: string,
