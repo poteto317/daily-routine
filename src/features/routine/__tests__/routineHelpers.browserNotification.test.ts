@@ -25,6 +25,10 @@ describe("routine helpers browser notification", () => {
     expect(sendBrowserNotification(baseRoutine, "2024-01-01")).toBe(false);
     expect(sendBrowserNotification(baseRoutine, "2024-01-02")).toBe(true);
     expect(NotificationMock).toHaveBeenCalledTimes(2);
+    expect(NotificationMock).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({ tag: baseRoutine.id }),
+    );
   });
 
   it("権限がない場合送信しない", () => {
