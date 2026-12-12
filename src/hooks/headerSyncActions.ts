@@ -17,7 +17,7 @@ type RunSyncActionArgs = {
   isSyncUploadCancelledError: HeaderSyncDeps["isSyncUploadCancelledError"];
 };
 
-export const runHeaderSyncAction = async ({
+const runHeaderSyncAction = async ({
   isSyncing,
   run,
   successResult,

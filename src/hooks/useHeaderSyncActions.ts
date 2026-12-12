@@ -7,7 +7,7 @@ import {
   type HeaderSyncResult,
 } from "./headerSyncActions";
 
-export type UseHeaderSyncActionsResult = {
+type UseHeaderSyncActionsResult = {
   handleUpload: () => Promise<HeaderSyncResult>;
   handleDownload: () => Promise<HeaderSyncResult>;
 };

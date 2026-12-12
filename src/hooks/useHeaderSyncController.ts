@@ -3,7 +3,7 @@ import { useHeaderSync, type HeaderSyncStatus } from "@/hooks/useHeaderSync";
 import { createHeaderSyncControllerResult } from "./headerSyncControllerResult";
 import { useHeaderSyncFeedbackActions } from "./useHeaderSyncFeedbackActions";
 
-export type UseHeaderSyncControllerResult = {
+type UseHeaderSyncControllerResult = {
   syncStatus: HeaderSyncStatus;
   handleUploadClick: () => Promise<void>;
   handleDownloadClick: () => Promise<void>;

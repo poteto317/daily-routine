@@ -8,7 +8,7 @@ import { useHeaderSyncStatus } from "./useHeaderSyncStatus";
 export type { HeaderSyncResult } from "./headerSyncActions";
 export type { HeaderSyncStatus } from "./headerSyncState";
 
-export type UseHeaderSyncResult = {
+type UseHeaderSyncResult = {
   syncStatus: HeaderSyncStatus;
   handleUpload: () => Promise<HeaderSyncResult>;
   handleDownload: () => Promise<HeaderSyncResult>;

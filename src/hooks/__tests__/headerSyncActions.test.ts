@@ -6,7 +6,6 @@ import {
 } from "./header-hooks.test-setup";
 import {
   runHeaderDownload,
-  runHeaderSyncAction,
   runHeaderUpload,
 } from "@/hooks/headerSyncActions";
 
@@ -15,15 +14,13 @@ describe("headerSyncActions", () => {
     setupHeaderHooksMocks();
   });
 
-  it("sync中は共通アクションがskippedを返す", async () => {
-    await expect(
-      runHeaderSyncAction({
-        isSyncing: true,
-        run: jest.fn(),
-        successResult: "uploaded",
-        isSyncUploadCancelledError: headerSyncDeps.isSyncUploadCancelledError,
-      }),
-    ).resolves.toBe("skipped");
+  it("sync中はアップロードもダウンロードも skipped を返す", async () => {
+    await expect(runHeaderUpload(true, headerSyncDeps)).resolves.toBe("skipped");
+    await expect(runHeaderDownload(true, headerSyncDeps)).resolves.toBe(
+      "skipped",
+    );
+    expect(mockUploadToFirestore).not.toHaveBeenCalled();
+    expect(mockDownloadFromFirestore).not.toHaveBeenCalled();
   });
 
   it("アップロード成功時はuploadedを返す", async () => {
