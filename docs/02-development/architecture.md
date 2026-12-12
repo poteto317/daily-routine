@@ -108,9 +108,9 @@ LocalStorage の容量制限（QuotaExceededError）やブラウザのプライ�
 習慣管理・日次記録において日付のズレは重大なデータ不整合となるため、以下の原則を徹底しています。
 
 - **日本標準時（JST / Asia/Tokyo）への統一**:
-  クライアントの履歴キー（`daily-history`, `weight-history`, `meal-history` 等）および Cloud Functions（毎分通知・午前0時クリーンアップ）はすべて JST 基準で一貫して算出・判定されます。
+  クライアントの履歴キー（`daily-history`, `weight-history`, `meal-history` 等）および Cloud Functions（毎分通知・午前0時クリーンアップ）はすべて JST 基準で一貫して算出・判定されます。家計簿の「今日」判定・新規保存の日付キー・0 円ルールも JST（`getTodayString` / `useJstTodayKey`）に揃えます。既存の `Expense.date` の一括 remap は行わず、非 JST 端末で過去に書いたキーが 1 日ずれる可能性は既知とします（厳密移行は別対応）。
 - **マイグレーション基盤 (`runOncePerUser`)**:
-  過去のバージョンで UTC 基準で保存されていた日付キーを JST へ自動補正する処理（`migrateDateKeys`）を、ユーザーごとに初回ログイン時のみ安全に 1 度だけ実行するマーカー管理を実装しています。
+  過去のバージョンで UTC 基準で保存されていた日付キーを JST へ自動補正する処理（`migrateDateKeys`）を、ユーザーごとに初回ログイン時のみ安全に 1 度だけ実行するマーカー管理を実装しています（対象は weight / meal 等。家計簿の支出日付は上記のとおり remap しません）。
 
 ---
 
