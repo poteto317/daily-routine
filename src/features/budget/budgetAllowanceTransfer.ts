@@ -8,7 +8,7 @@ const FILE_VERSION = 1 as const;
 /** インポートで受け付けるファイルの上限 */
 export const BUDGET_ALLOWANCE_IMPORT_MAX_BYTES = 1024 * 1024;
 
-export type BudgetAllowanceExportFile = {
+type BudgetAllowanceExportFile = {
   type: typeof FILE_TYPE;
   version: typeof FILE_VERSION;
   exportDate: string;
@@ -16,9 +16,9 @@ export type BudgetAllowanceExportFile = {
   expenseItems: BudgetExpenseItem[];
 };
 
-export type BudgetAllowanceImportFailure = "invalidFormat" | "empty";
+type BudgetAllowanceImportFailure = "invalidFormat" | "empty";
 
-export type BudgetAllowanceImportResult =
+type BudgetAllowanceImportResult =
   | {
       ok: true;
       incomeItems: BudgetIncomeItem[];

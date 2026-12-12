@@ -11,7 +11,7 @@ import {
  * - `failed`: どちらも元のまま
  * - `rollbackFailed`: 収入だけが新しい値のまま残った
  */
-export type BudgetAllowanceSaveResult = "saved" | "failed" | "rollbackFailed";
+type BudgetAllowanceSaveResult = "saved" | "failed" | "rollbackFailed";
 
 const replaceAllowanceItems = (
   incomeItems: BudgetIncomeItem[],

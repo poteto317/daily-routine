@@ -1,6 +1,6 @@
 import type { Expense } from "@/types/routine";
 
-export type ExpenseTotals = {
+type ExpenseTotals = {
   todayExpense: number;
   totalExpense: number;
 };

@@ -7,7 +7,7 @@ import {
 } from "./budgetExpenseItemMutations";
 import { normalizeCategoryName } from "@/lib/normalizeCategoryName";
 
-export type PersistBudgetExpenseItems = (items: BudgetExpenseItem[]) => void;
+type PersistBudgetExpenseItems = (items: BudgetExpenseItem[]) => void;
 export type ConfirmDelete = (message: string) => boolean;
 
 export const createBudgetExpenseItemAndPersist = (params: {

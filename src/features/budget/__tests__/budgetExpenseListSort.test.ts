@@ -1,7 +1,4 @@
-import {
-  resolveExpenseUsedTime,
-  sortExpensesByDateDesc,
-} from "../budgetExpenseListSort";
+import { sortExpensesByDateDesc } from "../budgetExpenseListSort";
 
 describe("budgetExpenseListSort", () => {
   beforeEach(() => {
@@ -34,44 +31,70 @@ describe("budgetExpenseListSort", () => {
     ]);
   });
 
-  describe("追加時刻(resolveExpenseUsedTime)と一覧の並び順(sortExpensesByDateDesc)", () => {
-    it("resolveExpenseUsedTimeはusedTimeが設定済みならその値をそのまま返す", () => {
+  describe("追加時刻と一覧の並び順(sortExpensesByDateDesc)", () => {
+    it("usedTimeが設定済みならcreatedAtよりusedTimeを並びの時刻に使う", () => {
+      const usedLater = {
+        id: "used-later",
+        date: "2026-03-03",
+        amount: 100,
+        createdAt: "2026-03-03T00:00:00.000Z",
+        usedTime: "18:30",
+      };
+      const createdOnly = {
+        id: "created-only",
+        date: "2026-03-03",
+        amount: 100,
+        createdAt: "2026-03-03T00:00:00.000Z",
+      };
+
       expect(
-        resolveExpenseUsedTime({
-          id: "e1",
-          date: "2026-03-03",
-          amount: 100,
-          createdAt: "2026-03-03T00:00:00.000Z",
-          usedTime: "18:30",
-        }),
-      ).toBe("18:30");
+        sortExpensesByDateDesc([createdOnly, usedLater]).map((e) => e.id),
+      ).toEqual(["used-later", "created-only"]);
     });
 
-    it("resolveExpenseUsedTimeはusedTime未設定ならcreatedAtの時刻部分（ローカル）にフォールバックする", () => {
+    it("usedTime未設定ならcreatedAtの時刻部分（ローカル）で並べる", () => {
       // "2026-03-03T00:00:00.000Z" はJST（UTC+9）で09:00になる。
+      const fallbackNine = {
+        id: "fallback-nine",
+        date: "2026-03-03",
+        amount: 100,
+        createdAt: "2026-03-03T00:00:00.000Z",
+      };
+      const earlier = {
+        id: "earlier",
+        date: "2026-03-03",
+        amount: 100,
+        createdAt: "2026-03-03T00:00:00.000Z",
+        usedTime: "08:00",
+      };
+
       expect(
-        resolveExpenseUsedTime({
-          id: "e1",
-          date: "2026-03-03",
-          amount: 100,
-          createdAt: "2026-03-03T00:00:00.000Z",
-        }),
-      ).toBe("09:00");
+        sortExpensesByDateDesc([earlier, fallbackNine]).map((e) => e.id),
+      ).toEqual(["fallback-nine", "earlier"]);
     });
 
-    it("resolveExpenseUsedTimeはusedTimeが空文字列（以前の編集画面で時刻をクリアして保存されたデータ等）でもcreatedAtへフォールバックする", () => {
+    it("usedTimeが空文字列でもcreatedAtへフォールバックして並べる", () => {
       // usedTime: "" は null/undefined ではないため `??` では素通りしてしまう
       // （回帰: `new Date("2026-03-03T")` は Invalid Date になり並び替えが壊れる）。
       // "2026-03-03T00:00:00.000Z" はJST（UTC+9）で09:00になる。
+      const cleared = {
+        id: "cleared",
+        date: "2026-03-03",
+        amount: 100,
+        createdAt: "2026-03-03T00:00:00.000Z",
+        usedTime: "",
+      };
+      const earlier = {
+        id: "earlier",
+        date: "2026-03-03",
+        amount: 100,
+        createdAt: "2026-03-03T00:00:00.000Z",
+        usedTime: "08:00",
+      };
+
       expect(
-        resolveExpenseUsedTime({
-          id: "e1",
-          date: "2026-03-03",
-          amount: 100,
-          createdAt: "2026-03-03T00:00:00.000Z",
-          usedTime: "",
-        }),
-      ).toBe("09:00");
+        sortExpensesByDateDesc([earlier, cleared]).map((e) => e.id),
+      ).toEqual(["cleared", "earlier"]);
     });
 
     it("同じ日付の支出はusedTimeが新しい順（追加時刻が遅い順）に並ぶ", () => {
@@ -196,24 +219,34 @@ describe("budgetExpenseListSort", () => {
       expect(result.map((e) => e.id)).toEqual(["cleared", "explicit"]);
     });
 
-    it("resolveExpenseUsedTimeはusedTimeが未設定・空文字でcreatedAtが不正な日時文字列の場合に'00:00'へフォールバックする", () => {
+    it("usedTimeが未設定・空文字でcreatedAtが不正なら00:00として並べる", () => {
+      const invalidUnset = {
+        id: "invalid-unset",
+        date: "2026-03-03",
+        amount: 100,
+        createdAt: "invalid-date",
+      };
+      const invalidEmpty = {
+        id: "invalid-empty",
+        date: "2026-03-03",
+        amount: 100,
+        createdAt: "",
+        usedTime: "",
+      };
+      const oneMinute = {
+        id: "one-minute",
+        date: "2026-03-03",
+        amount: 100,
+        createdAt: "2026-03-03T00:00:00.000Z",
+        usedTime: "00:01",
+      };
+
       expect(
-        resolveExpenseUsedTime({
-          id: "invalid-unset",
-          date: "2026-03-03",
-          amount: 100,
-          createdAt: "invalid-date",
-        }),
-      ).toBe("00:00");
+        sortExpensesByDateDesc([invalidUnset, oneMinute]).map((e) => e.id),
+      ).toEqual(["one-minute", "invalid-unset"]);
       expect(
-        resolveExpenseUsedTime({
-          id: "invalid-empty",
-          date: "2026-03-03",
-          amount: 100,
-          createdAt: "",
-          usedTime: "",
-        }),
-      ).toBe("00:00");
+        sortExpensesByDateDesc([invalidEmpty, oneMinute]).map((e) => e.id),
+      ).toEqual(["one-minute", "invalid-empty"]);
     });
 
     it("同日でusedTimeが異なる場合は、createdAtの前後に関わらずusedTimeが優先される", () => {

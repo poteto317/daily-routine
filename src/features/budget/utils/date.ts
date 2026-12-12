@@ -17,7 +17,7 @@ export const shiftMonthToFirstDay = (date: Date, offset: number): Date => {
 };
 
 /** 閲覧月キーと今日キー（YYYY-MM-DD）が同じ YYYY-MM か。 */
-export const isSameMonthKey = (monthKey: string, todayKey: string): boolean =>
+const isSameMonthKey = (monthKey: string, todayKey: string): boolean =>
   monthKey === todayKey.slice(0, 7);
 
 /**
