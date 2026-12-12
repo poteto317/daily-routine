@@ -1,12 +1,12 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { TodoListManagementSortableList } from "../TodoListManagementSortableList";
+import { restrictToSortableListBounds } from "../restrictToSortableListBounds";
+import type { TodoList } from "../types";
 
 type TodoListManagementSortableListProps = ComponentProps<
   typeof TodoListManagementSortableList
 >;
-import { restrictToSortableListBounds } from "../restrictToSortableListBounds";
-import type { TodoList } from "../types";
 
 // ---------- dnd-kit モック（TodoCategorySortableList.test.tsx と同じ方針。渡した props を控える） ----------
 let mockDndContextProps: {
