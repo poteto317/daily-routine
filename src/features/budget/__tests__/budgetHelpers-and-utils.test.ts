@@ -125,19 +125,19 @@ describe("budget helpers and utils", () => {
     expect(toDateKey(date)).toBe("2026-03-15");
     expect(shiftMonthToFirstDay(date, 1).getMonth()).toBe(3);
     expect(shiftMonthToFirstDay(date, 1).getDate()).toBe(1);
-    expect(isCurrentMonthDate(new Date("2026-03-01T00:00:00+09:00"))).toBe(
-      true,
-    );
+    expect(
+      isCurrentMonthDate(new Date("2026-03-01T00:00:00+09:00"), "2026-03-07"),
+    ).toBe(true);
     expect(
       isCurrentMonthDate(
         new Date("2026-04-01T00:00:00+09:00"),
-        new Date("2026-03-07T12:00:00+09:00"),
+        "2026-03-07",
       ),
     ).toBe(false);
     expect(
       isCurrentMonthDate(
         new Date("2026-03-01T00:00:00+09:00"),
-        new Date("2026-03-07T12:00:00+09:00"),
+        "2026-03-07",
       ),
     ).toBe(true);
     expect(daysInMonth(date)).toBe(31);
@@ -145,10 +145,10 @@ describe("budget helpers and utils", () => {
     expect(daysInMonthByKey("2026-04")).toBe(30);
     expect(daysInMonthByKey("2026-02")).toBe(28);
     expect(daysInMonthByKey("2024-02")).toBe(29);
-    expect(getDefaultExpenseDate(date)).toBe("2026-03-07");
-    expect(getDefaultExpenseDate(new Date("2026-04-01T00:00:00+09:00"))).toBe(
-      "2026-04-01",
-    );
+    expect(getDefaultExpenseDate(date, "2026-03-07")).toBe("2026-03-07");
+    expect(
+      getDefaultExpenseDate(new Date("2026-04-01T00:00:00+09:00"), "2026-03-07"),
+    ).toBe("2026-04-01");
     expect(formatExpenseDate("2026-03-08")).toBe("3月8日");
   });
 
@@ -238,7 +238,7 @@ describe("budget helpers and utils", () => {
     ] as never);
 
     expect(
-      getMonthStateSnapshot(new Date("2026-03-03T00:00:00+09:00")),
+      getMonthStateSnapshot(new Date("2026-03-03T00:00:00+09:00"), "2026-03-07"),
     ).toEqual({
       monthKey: "2026-03",
       expenses: [expect.objectContaining({ id: "e1", amount: 800 })],
@@ -257,12 +257,12 @@ describe("budget helpers and utils", () => {
     expect(parseNonNegativeAmount("")).toBeNull();
   });
 
-  it("isBeforeToday は、今日（ローカル）より前の日付だけを true にする", () => {
-    const now = new Date("2026-03-07T12:00:00+09:00");
-    expect(isBeforeToday("2026-03-06", now)).toBe(true);
-    expect(isBeforeToday("2026-02-28", now)).toBe(true);
-    expect(isBeforeToday("2026-03-07", now)).toBe(false);
-    expect(isBeforeToday("2026-03-08", now)).toBe(false);
-    expect(isBeforeToday("2027-01-01", now)).toBe(false);
+  it("isBeforeToday は、todayKey より前の日付だけを true にする", () => {
+    const todayKey = "2026-03-07";
+    expect(isBeforeToday("2026-03-06", todayKey)).toBe(true);
+    expect(isBeforeToday("2026-02-28", todayKey)).toBe(true);
+    expect(isBeforeToday("2026-03-07", todayKey)).toBe(false);
+    expect(isBeforeToday("2026-03-08", todayKey)).toBe(false);
+    expect(isBeforeToday("2027-01-01", todayKey)).toBe(false);
   });
 });

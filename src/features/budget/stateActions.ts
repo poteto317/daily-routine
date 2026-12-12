@@ -63,9 +63,11 @@ export const navigateBudgetMonth = (params: {
 export const addExpenseFromInput = (params: {
   draft: ExpenseFormDraft;
   expenseDate: string;
+  todayKey: string;
   buildPayload: (params: {
     draft: ExpenseFormDraft;
     expenseDate: string;
+    todayKey: string;
   }) => ExpensePayload | null;
   saveExpense: (date: string, amount: number, categoryId?: string) => void;
   currentDate: Date;
@@ -76,6 +78,7 @@ export const addExpenseFromInput = (params: {
   const {
     draft,
     expenseDate,
+    todayKey,
     buildPayload,
     saveExpense,
     currentDate,
@@ -86,6 +89,7 @@ export const addExpenseFromInput = (params: {
   const payload = buildPayload({
     draft,
     expenseDate,
+    todayKey,
   });
 
   if (!payload) {
@@ -101,9 +105,11 @@ export const addExpenseFromInput = (params: {
 export const updateExpenseFromInput = (params: {
   currentMonth: string;
   editingExpense: EditingExpense;
+  todayKey: string;
   buildPayload: (params: {
     draft: ExpenseFormDraft;
     expenseDate: string;
+    todayKey: string;
   }) => ExpensePayload | null;
   saveExpense: (
     monthKey: string,
@@ -122,6 +128,7 @@ export const updateExpenseFromInput = (params: {
   const {
     currentMonth,
     editingExpense,
+    todayKey,
     buildPayload,
     saveExpense,
     currentDate,
@@ -135,6 +142,7 @@ export const updateExpenseFromInput = (params: {
   const payload = buildPayload({
     draft: expenseDraftFromEditing(editingExpense),
     expenseDate: editingExpense.date,
+    todayKey,
   });
 
   if (!payload) {

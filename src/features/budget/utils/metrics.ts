@@ -1,5 +1,5 @@
 import type { Expense } from "@/types/routine";
-import { daysInMonth, isCurrentMonthDate, toDateKey } from "./date";
+import { daysInMonth, isCurrentMonthDate } from "./date";
 import { calculateExpenseTotals } from "./expenseTotals";
 import { calculateUnenteredMonthDays } from "./unenteredMonthDays";
 
@@ -25,10 +25,9 @@ export const calculateBudgetMetrics = (
   currentDate: Date,
   monthBudget: number,
   expenses: readonly Expense[],
-  now: Date = new Date(),
+  todayKey: string,
 ): BudgetMetrics => {
-  const todayKey = toDateKey(now);
-  const isCurrentMonth = isCurrentMonthDate(currentDate, now);
+  const isCurrentMonth = isCurrentMonthDate(currentDate, todayKey);
   const currentMonthDays = daysInMonth(currentDate);
 
   const { totalExpense, todayExpense } = calculateExpenseTotals(
@@ -37,7 +36,11 @@ export const calculateBudgetMetrics = (
   );
   const remaining = monthBudget - totalExpense;
   const dailyBudget = monthBudget > 0 ? monthBudget / currentMonthDays : 0;
-  const unenteredDays = calculateUnenteredMonthDays(currentDate, expenses, now);
+  const unenteredDays = calculateUnenteredMonthDays(
+    currentDate,
+    expenses,
+    todayKey,
+  );
   const dailyRemainingBudget =
     unenteredDays > 0 ? remaining / unenteredDays : 0;
 

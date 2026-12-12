@@ -16,15 +16,16 @@ export const shiftMonthToFirstDay = (date: Date, offset: number): Date => {
   return new Date(date.getFullYear(), date.getMonth() + offset, 1);
 };
 
-export const isCurrentMonthDate = (
-  date: Date,
-  now: Date = new Date(),
-): boolean => {
-  return (
-    date.getFullYear() === now.getFullYear() &&
-    date.getMonth() === now.getMonth()
-  );
-};
+/** 閲覧月キーと今日キー（YYYY-MM-DD）が同じ YYYY-MM か。 */
+export const isSameMonthKey = (monthKey: string, todayKey: string): boolean =>
+  monthKey === todayKey.slice(0, 7);
+
+/**
+ * 閲覧中の Date（暦の年月）が、todayKey（JST の今日）と同じ月か。
+ * todayKey は YYYY-MM-DD。暦 Date を JST シフトしない。
+ */
+export const isCurrentMonthDate = (date: Date, todayKey: string): boolean =>
+  isSameMonthKey(toMonthKey(date), todayKey);
 
 export const daysInMonth = (date: Date): number => {
   return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
@@ -41,6 +42,10 @@ export const daysInMonthByKey = (monthKey: string): number => {
   return daysInMonth(monthKeyToDate(monthKey));
 };
 
+/**
+ * 暦 Date の年月日を YYYY-MM-DD にする（端末ローカルの getFullYear/Month/Date）。
+ * 「今」の今日キーには使わない（JST は getTodayString / toJstDateKey）。
+ */
 export const toDateKey = (date: Date): string => {
   const yyyy = date.getFullYear();
   const mm = String(date.getMonth() + 1).padStart(2, "0");
@@ -48,16 +53,19 @@ export const toDateKey = (date: Date): string => {
   return `${yyyy}-${mm}-${dd}`;
 };
 
-/** "YYYY-MM-DD" の日付が、now の日付（ローカル）より前かどうか。固定長なので文字列比較で判定できる */
-export const isBeforeToday = (dateValue: string, now: Date): boolean =>
-  dateValue < toDateKey(now);
+/** "YYYY-MM-DD" が todayKey より前か。固定長なので文字列比較で判定できる */
+export const isBeforeToday = (dateValue: string, todayKey: string): boolean =>
+  dateValue < todayKey;
 
-export const getDefaultExpenseDate = (targetMonth: Date): string => {
-  const now = new Date();
-  if (isCurrentMonthDate(targetMonth, now)) {
-    return toDateKey(now);
+export const getDefaultExpenseDate = (
+  targetMonth: Date,
+  todayKey: string,
+): string => {
+  const monthKey = toMonthKey(targetMonth);
+  if (isSameMonthKey(monthKey, todayKey)) {
+    return todayKey;
   }
-  return `${toMonthKey(targetMonth)}-01`;
+  return `${monthKey}-01`;
 };
 
 export const formatExpenseDate = (date: string): string => {
@@ -77,6 +85,10 @@ export const formatTimeOfDay = (date: Date): string => {
 /** "YYYY-MM-DD" 形式の日付文字列から先頭7文字（"YYYY-MM"）の月キーを取り出す。 */
 export const getMonthKeyFromDateValue = (value: string): string =>
   value.slice(0, 7);
+
+/** JST 今日キー（YYYY-MM-DD）から、その月の 1 日の暦 Date を作る。戻り値を toJstDateKey に渡さない。 */
+export const jstTodayKeyToMonthDate = (todayKey: string): Date =>
+  monthKeyToDate(getMonthKeyFromDateValue(todayKey));
 
 /** "YYYY-MM-DD" 形式の日付文字列から日部分を数値で取り出す。 */
 export const getDayFromDateValue = (value: string): number =>

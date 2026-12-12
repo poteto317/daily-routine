@@ -9,10 +9,10 @@ import { isBeforeToday } from "./date";
 export const isExpenseAmountAllowedOnDate = (
   amount: number,
   date: string,
-  now: Date,
+  todayKey: string,
 ): boolean => {
   if (amount > 0) return true;
-  if (amount === 0) return isBeforeToday(date, now);
+  if (amount === 0) return isBeforeToday(date, todayKey);
   return false;
 };
 
@@ -23,5 +23,6 @@ export const isExpenseAmountAllowedOnDate = (
 export const isZeroAmountOnUnavailableDate = (
   amountText: string,
   date: string,
-  now: Date,
-): boolean => Number.parseFloat(amountText) === 0 && !isBeforeToday(date, now);
+  todayKey: string,
+): boolean =>
+  Number.parseFloat(amountText) === 0 && !isBeforeToday(date, todayKey);
