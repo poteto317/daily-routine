@@ -410,6 +410,7 @@
 - データソース: Open-Meteo API
 - 位置情報: Geolocation API
 - データ保存: LocalStorage（キャッシュ用）
+- 地名は OpenStreetMap Nominatim に丸めた座標を送って取得し、端末に 30 日（最大 10 地点）保存する。
 
 ---
 
@@ -1011,6 +1012,7 @@ Progressive Web App (PWA) 技術と Workbox による Service Worker を活用�
 | `app-settings`                  | アプリ共通設定（表示機能、テーマ、ポモドーロ時間等） | 設定             |
 | `weather_cache`                 | 天気予報 API レスポンスキャッシュ（有効期限30分）    | 天気予報         |
 | `weather_preferred_location`    | 天気予報のユーザー選択位置情報                       | 天気予報         |
+| `weather_location_name_cache` | 丸めた座標ごとの地名キャッシュ（30日、最大10地点） | 天気予報 |
 | `test-matrix-data`              | テストマトリクス動作確認結果                         | テストマトリクス |
 | `test-matrix-detail-data`       | 詳細テストケース結果データ                           | テストマトリクス |
 | `local-dev-auth-user`           | ローカル開発用の擬似ログインユーザー情報             | 認証             |
