@@ -1,5 +1,5 @@
 ﻿import { HomePage } from "@/features/routine/pages/HomePage";
-import { AuthGuard } from "@/components/AuthGuard";
+import { AuthenticatedPage } from "@/features/auth/AuthenticatedPage";
 
 /**
  * Next.jsアプリケーションのルートページ
@@ -8,8 +8,8 @@ import { AuthGuard } from "@/components/AuthGuard";
  */
 export default function Home() {
   return (
-    <AuthGuard>
+    <AuthenticatedPage>
       <HomePage />
-    </AuthGuard>
+    </AuthenticatedPage>
   );
 }

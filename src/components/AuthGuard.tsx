@@ -1,10 +1,19 @@
 "use client";
 
-import { Fragment } from "react";
-import { useAuth } from "@/features/auth";
-import { LoginPage } from "@/features/auth";
+import { Fragment, type ComponentType, type ReactNode } from "react";
 import { FullScreenLoading } from "./FullScreenLoading";
 import texts from "./locales/ja.json";
+
+type AuthGuardUser = {
+  uid: string;
+};
+
+type AuthGuardProps = {
+  children: ReactNode;
+  user: AuthGuardUser | null;
+  loading: boolean;
+  LoginPage: ComponentType;
+};
 
 /**
  * 認証保護コンポーネント
@@ -16,15 +25,16 @@ import texts from "./locales/ja.json";
  * @param {React.ReactNode} props.children - 保護されたコンテンツ（ログイン後に表示される）
  * @returns {JSX.Element} 認証状態に応じたコンポーネント
  * @example
- * <AuthGuard>
+ * <AuthGuard user={user} loading={loading} LoginPage={LoginPage}>
  *   <ProtectedPage />
  * </AuthGuard>
  */
-export const AuthGuard: React.FC<{ children: React.ReactNode }> = ({
+export const AuthGuard = ({
   children,
-}) => {
-  const { user, loading } = useAuth();
-
+  user,
+  loading,
+  LoginPage,
+}: AuthGuardProps) => {
   if (loading) return <FullScreenLoading message={texts.authGuard.loading} />;
 
   if (!user) return <LoginPage />;
