@@ -1,7 +1,14 @@
-import {
-  CONTENT_SECURITY_POLICY,
-  SECURITY_HEADERS,
-} from "../securityHeaders";
+import { SECURITY_HEADERS } from "../securityHeaders";
+
+const contentSecurityPolicy = (): string => {
+  const header = SECURITY_HEADERS.find(
+    (item) => item.key === "Content-Security-Policy",
+  );
+  if (!header) {
+    throw new Error("Content-Security-Policy が無い");
+  }
+  return header.value;
+};
 
 /** 設計「決めたこと」3・4 の期待リテラル（被テストモジュールを正本にしない） */
 const EXPECTED_CSP = [
@@ -61,11 +68,11 @@ function parseCsp(csp: string): Map<string, string> {
 describe("securityHeaders（R1〜R5・R7）", () => {
   it("SECURITY_HEADERS が設計の期待リテラルと全件一致する", () => {
     expect(SECURITY_HEADERS).toEqual(EXPECTED_HEADERS);
-    expect(CONTENT_SECURITY_POLICY).toBe(EXPECTED_CSP);
+    expect(contentSecurityPolicy()).toBe(EXPECTED_CSP);
   });
 
   it("CSP のディレクティブ集合と各値が閉じた一覧と一致する（R7）", () => {
-    const actual = parseCsp(CONTENT_SECURITY_POLICY);
+    const actual = parseCsp(contentSecurityPolicy());
     const expected = parseCsp(EXPECTED_CSP);
     expect([...actual.keys()].sort()).toEqual([...expected.keys()].sort());
     expect([...actual.keys()].sort()).toEqual(

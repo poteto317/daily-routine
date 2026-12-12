@@ -7,7 +7,7 @@
  *
  * defaultValueがnullやプリミティブの場合は期待する形が定まらないため検証しない。
  */
-export const matchesDefaultShape = (
+const matchesDefaultShape = (
   value: unknown,
   defaultValue: unknown,
 ): boolean => {
