@@ -4,7 +4,7 @@
 
 ## Task 1: 注記の書き換え
 
-- [ ] Step 1: `src/features/settings/components/__tests__/PrivacyNoteSection.test.tsx` を新規作成し、11 件すべて失敗することを確認する（`npx jest src/features/settings/components/__tests__/PrivacyNoteSection`）。
+- [ ] Step 1: `src/features/settings/components/__tests__/PrivacyNoteSection.test.tsx` を新規作成し、12 件すべて失敗することを確認する（`npx jest src/features/settings/components/__tests__/PrivacyNoteSection`）。
 
 ```tsx
 import { render, screen } from "@testing-library/react";
@@ -25,7 +25,8 @@ describe("PrivacyNoteSection", () => {
   it.each([
     /Firebase（Google）/,
     /reCAPTCHA/,
-    /FCM トークン/,
+    /ルーティンと端末の識別子（FCM トークン）が Firebase に送られ/,
+    /開発者のかんばんに掲載/,
     /Anthropic の Claude/,
     /API キー/,
     /アカウント情報（メールアドレスなど）/,
@@ -46,6 +47,6 @@ describe("PrivacyNoteSection", () => {
 });
 ```
 
-- [ ] Step 2: `src/features/settings/locales/ja.json` の `privacyNote.items` を、設計書の「決めたこと」1 の 8 項目に、その順で置き換える。`title` と `hint` とコンポーネントは変えない。置き換え後、Step 1 のコマンドで 11 件すべて成功することを確かめる。
+- [ ] Step 2: `src/features/settings/locales/ja.json` の `privacyNote.items` を、設計書の「決めたこと」1 の 8 項目に、その順で置き換える。`title` と `hint` とコンポーネントは変えない。置き換え後、Step 1 のコマンドで 12 件すべて成功することを確かめる。
 - [ ] Step 3: `docs/04-reference/features.md` の「匿名認証とデータ保存に関する説明」を「データの保存先と外部への送信先に関する説明」に置き換える（`prettier --write` は掛けない）。
 - [ ] Step 4: `npm test && npm run lint && npm run typecheck && npm run build` を通す。
