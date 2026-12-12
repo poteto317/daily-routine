@@ -3,7 +3,7 @@ import type { HeaderSyncDeps, HeaderSyncStatus } from "@/hooks/headerSyncDeps";
 
 export type { HeaderSyncStatus };
 
-export const INITIAL_HEADER_SYNC_STATUS: HeaderSyncStatus = {
+const INITIAL_HEADER_SYNC_STATUS: HeaderSyncStatus = {
   isSyncing: false,
   lastSyncTime: null,
   localLastModified: null,

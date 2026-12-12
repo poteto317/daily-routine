@@ -5,7 +5,7 @@ import { createHeaderMenuItems } from "@/hooks/headerMenuItemsBuilder";
 
 export type { HeaderMenuItem } from "@/hooks/headerMenuItemTypes";
 
-export type UseHeaderMenuItemsResult = HeaderMenuItem[];
+type UseHeaderMenuItemsResult = HeaderMenuItem[];
 
 export const useHeaderMenuItems = (
   isMenuOpen: boolean,

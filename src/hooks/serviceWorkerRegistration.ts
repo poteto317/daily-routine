@@ -7,10 +7,10 @@
  */
 
 /** アプリ本体（オフライン用のキャッシュと通知スケジューラ）の Service Worker */
-export const APP_SHELL_SW_PATH = "/sw.js";
+const APP_SHELL_SW_PATH = "/sw.js";
 
 /** FCM の受信専用 Service Worker */
-export const FCM_SW_PATH = "/firebase-messaging-sw.js";
+const FCM_SW_PATH = "/firebase-messaging-sw.js";
 
 /**
  * アプリ本体の SW と併せて登録するときに、FCM の SW を置くスコープ。
@@ -19,7 +19,7 @@ export const FCM_SW_PATH = "/firebase-messaging-sw.js";
  * 画面を制御するのはアプリ本体の SW にしたいので、FCM は Firebase の既定と
  * 同じ専用スコープへ寄せる。プッシュの受信はスコープに依らず動く。
  */
-export const FCM_SW_SCOPE = "/firebase-cloud-messaging-push-scope";
+const FCM_SW_SCOPE = "/firebase-cloud-messaging-push-scope";
 
 type RegisterOptions = {
   /** アプリ本体の SW を登録するか。開発中は生成されないため false にする */
@@ -47,7 +47,7 @@ export const isServiceWorkerSupported = (): boolean =>
  * Service Worker 非対応の環境では何もしない。呼び出し側のガードが漏れても
  * ここで落とさないため。取得側と同じ扱いにそろえる。
  */
-export const registerServiceWorkers = async ({
+const registerServiceWorkers = async ({
   enableAppShell,
 }: RegisterOptions): Promise<void> => {
   if (!isServiceWorkerSupported()) return;

@@ -1,9 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
-import {
-  getCurrentMinute,
-  notifyCurrentMinute,
-  useCurrentMinute,
-} from "../useCurrentMinute";
+import { notifyCurrentMinute, useCurrentMinute } from "../useCurrentMinute";
 
 describe("useCurrentMinute", () => {
   beforeEach(() => {
@@ -15,19 +11,17 @@ describe("useCurrentMinute", () => {
     jest.useRealTimers();
   });
 
-  it("getCurrentMinute はいまの分の開始時刻（秒とミリ秒を切り捨てた値）を返す", () => {
-    expect(getCurrentMinute()).toBe(Date.parse("2026-11-12T08:59:00+09:00"));
+  it("最初の描画はいまの分の開始時刻（秒とミリ秒を切り捨てた値）を返す", () => {
+    const { result } = renderHook(() => useCurrentMinute());
+    expect(result.current).toBe(Date.parse("2026-11-12T08:59:00+09:00"));
   });
 
   it("同じ分のあいだは、時刻が進んでも同じ値を返す", () => {
-    const first = getCurrentMinute();
+    const { result, rerender } = renderHook(() => useCurrentMinute());
+    const first = result.current;
     jest.setSystemTime(new Date("2026-11-12T08:59:59.999+09:00"));
-    expect(getCurrentMinute()).toBe(first);
-  });
-
-  it("最初の描画で、いまの分を返す", () => {
-    const { result } = renderHook(() => useCurrentMinute());
-    expect(result.current).toBe(Date.parse("2026-11-12T08:59:00+09:00"));
+    rerender();
+    expect(result.current).toBe(first);
   });
 
   it("時計とタイマーが進んでも、通知が無ければ値は変わらない（毎分のタイマーを持たない）", () => {
@@ -36,7 +30,6 @@ describe("useCurrentMinute", () => {
     act(() => {
       jest.advanceTimersByTime(2 * 60_000);
     });
-    expect(getCurrentMinute()).toBe(Date.parse("2026-11-12T09:01:00+09:00"));
     expect(result.current).toBe(Date.parse("2026-11-12T08:59:00+09:00"));
   });
 

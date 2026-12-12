@@ -5,7 +5,7 @@ import {
 } from "./useAuthStateChangedHandler";
 import { useAuthSyncSubscription } from "./useAuthSyncSubscription";
 
-export type UseAuthSyncArgs = UseAuthSyncParams & {
+type UseAuthSyncArgs = UseAuthSyncParams & {
   deps: AuthSyncDeps;
 };
 

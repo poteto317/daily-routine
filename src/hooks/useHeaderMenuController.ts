@@ -7,14 +7,14 @@ import { createHeaderMenuControllerResult } from "@/hooks/headerMenuControllerRe
 import { useHeaderMenuControllerActions } from "@/hooks/useHeaderMenuControllerActions";
 import { useHeaderMenuNavigationAction } from "@/hooks/useHeaderMenuNavigationAction";
 
-export type UseHeaderMenuControllerParams = {
+type UseHeaderMenuControllerParams = {
   onNavigateAction: (page: PageType) => void;
   isAdmin: boolean;
   signOut: () => Promise<void>;
   menuDataDeps: HeaderMenuDataDeps;
 };
 
-export type UseHeaderMenuControllerResult = {
+type UseHeaderMenuControllerResult = {
   isMenuOpen: boolean;
   setIsMenuOpenAction: Dispatch<SetStateAction<boolean>>;
   filteredMenuItems: HeaderMenuItem[];

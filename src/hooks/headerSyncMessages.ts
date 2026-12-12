@@ -4,7 +4,7 @@
 
 import type { HeaderSyncResult } from "./useHeaderSync";
 
-export const HEADER_SYNC_MESSAGES = {
+const HEADER_SYNC_MESSAGES = {
   uploaded: "現在のローカルデータをクラウドへアップロードしました。",
   downloaded:
     "最後にアップロードされたクラウドデータをダウンロードして反映します。",

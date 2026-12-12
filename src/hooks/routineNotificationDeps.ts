@@ -1,7 +1,7 @@
 import type { Routine } from "@/types/routine";
 
 /** 通知予約が読む予定の形。features の NotificationSchedule と同じフィールド */
-export type RoutineNotificationSchedule = {
+type RoutineNotificationSchedule = {
   id: string;
   title: string;
   body: string;

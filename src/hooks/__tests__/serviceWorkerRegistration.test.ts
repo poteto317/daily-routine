@@ -61,97 +61,28 @@ const withNodeEnv = async (value: string, run: () => Promise<void>) => {
   }
 };
 
-describe("registerServiceWorkers", () => {
-  beforeEach(() => {
-    jest.resetModules();
-    jest.clearAllMocks();
-  });
-
-  it("アプリ本体のSWとFCMのSWを別々のスコープで登録する", async () => {
-    await jest.isolateModulesAsync(async () => {
-      const { calls } = setupServiceWorker();
-      const {
-        APP_SHELL_SW_PATH,
-        FCM_SW_PATH,
-        FCM_SW_SCOPE,
-        registerServiceWorkers,
-      } = await importFresh();
-
-      await registerServiceWorkers({ enableAppShell: true });
-
-      // 同じスコープに2つ登録すると後勝ちで片方が消えるため、スコープを分ける
-      expect(calls).toEqual([
-        { script: APP_SHELL_SW_PATH, scope: "/" },
-        { script: FCM_SW_PATH, scope: FCM_SW_SCOPE },
-      ]);
-    });
-  });
-
-  it("アプリ本体のSWを無効にするとFCMのSWをスコープ / に登録する", async () => {
-    // 競合する相手がいないので専用スコープへ寄せる必要がない。
-    // スコープ / に置かないと画面を制御する SW が無くなり、
-    // navigator.serviceWorker.ready が解決しないまま残る
-    await jest.isolateModulesAsync(async () => {
-      const { calls } = setupServiceWorker();
-      const { FCM_SW_PATH, registerServiceWorkers } = await importFresh();
-
-      await registerServiceWorkers({ enableAppShell: false });
-
-      expect(calls).toEqual([{ script: FCM_SW_PATH, scope: "/" }]);
-    });
-  });
-
-  it("Service Worker 非対応の環境では何も登録せず落ちない", async () => {
-    // 呼び出し側のガードが漏れても、ここで例外にしない。
-    // 取得側（getFcmServiceWorkerRegistration）と同じ扱いにそろえる
-    await jest.isolateModulesAsync(async () => {
-      deleteServiceWorker();
-      const { registerServiceWorkers } = await importFresh();
-
-      await expect(
-        registerServiceWorkers({ enableAppShell: true }),
-      ).resolves.toBeUndefined();
-    });
-  });
-
-  it("呼び出しごとに渡した options を必ず使う", async () => {
-    // 前の呼び出しの結果を使い回すと、2回目に渡した指定が黙って無視される
-    await jest.isolateModulesAsync(async () => {
-      const { calls } = setupServiceWorker();
-      const { APP_SHELL_SW_PATH, FCM_SW_PATH, registerServiceWorkers } =
-        await importFresh();
-
-      await registerServiceWorkers({ enableAppShell: false });
-      await registerServiceWorkers({ enableAppShell: true });
-
-      expect(calls.map((c) => c.script)).toEqual([
-        FCM_SW_PATH,
-        APP_SHELL_SW_PATH,
-        FCM_SW_PATH,
-      ]);
-    });
-  });
-});
-
 describe("registerAppServiceWorkers", () => {
   beforeEach(() => {
     jest.resetModules();
     jest.clearAllMocks();
   });
 
-  it("本番ではアプリ本体のSWも登録する", async () => {
+  it("本番ではアプリ本体のSWとFCMのSWを別々のスコープで登録する", async () => {
     await jest.isolateModulesAsync(async () => {
       const { calls } = setupServiceWorker();
-      const { APP_SHELL_SW_PATH, FCM_SW_PATH, registerAppServiceWorkers } =
-        await importFresh();
+      const { registerAppServiceWorkers } = await importFresh();
 
       await withNodeEnv("production", async () => {
         await registerAppServiceWorkers();
       });
 
-      expect(calls.map((c) => c.script)).toEqual([
-        APP_SHELL_SW_PATH,
-        FCM_SW_PATH,
+      // 同じスコープに2つ登録すると後勝ちで片方が消えるため、スコープを分ける
+      expect(calls).toEqual([
+        { script: "/sw.js", scope: "/" },
+        {
+          script: "/firebase-messaging-sw.js",
+          scope: "/firebase-cloud-messaging-push-scope",
+        },
       ]);
     });
   });
@@ -205,13 +136,18 @@ describe("registerAppServiceWorkers", () => {
     // 古い sw.js を登録すると存在しないチャンクを先読みしてしまう
     await jest.isolateModulesAsync(async () => {
       const { calls } = setupServiceWorker();
-      const { FCM_SW_PATH, registerAppServiceWorkers } = await importFresh();
+      const { registerAppServiceWorkers } = await importFresh();
 
       await withNodeEnv("development", async () => {
         await registerAppServiceWorkers();
       });
 
-      expect(calls).toEqual([{ script: FCM_SW_PATH, scope: "/" }]);
+      // 競合する相手がいないので専用スコープへ寄せる必要がない。
+      // スコープ / に置かないと画面を制御する SW が無くなり、
+      // navigator.serviceWorker.ready が解決しないまま残る
+      expect(calls).toEqual([
+        { script: "/firebase-messaging-sw.js", scope: "/" },
+      ]);
     });
   });
 });

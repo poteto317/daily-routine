@@ -11,7 +11,7 @@ const subscribe = (listener: () => void): (() => void) => {
 };
 
 /** いまの「分」の開始時刻（epoch ミリ秒）。同じ分のあいだは同じ値を返す */
-export const getCurrentMinute = (): number =>
+const getCurrentMinute = (): number =>
   Math.floor(Date.now() / MINUTE_MS) * MINUTE_MS;
 
 /** 表示に使う現在時刻を読み直させる（アプリがバックグラウンドから戻ったときなどに呼ぶ） */
