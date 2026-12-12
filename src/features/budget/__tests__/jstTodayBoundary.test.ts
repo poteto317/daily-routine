@@ -16,13 +16,6 @@ import {
   jstTodayKeyToMonthDate,
   toMonthKey,
 } from "../utils/date";
-
-const localDateKey = (date: Date): string => {
-  const yyyy = date.getFullYear();
-  const mm = String(date.getMonth() + 1).padStart(2, "0");
-  const dd = String(date.getDate()).padStart(2, "0");
-  return `${yyyy}-${mm}-${dd}`;
-};
 import { isExpenseAmountAllowedOnDate } from "../utils/expenseAmountRule";
 import { calculateBudgetMetrics } from "../utils/metrics";
 
@@ -42,6 +35,13 @@ jest.mock("../budgetPageStateHelpers", () => ({
 }));
 
 import { addExpense, updateExpense } from "../storage";
+
+const localDateKey = (date: Date): string => {
+  const yyyy = date.getFullYear();
+  const mm = String(date.getMonth() + 1).padStart(2, "0");
+  const dd = String(date.getDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`;
+};
 
 describe("予算の今日判定は TZ=UTC でも JST（getTodayString）に揃う", () => {
   afterEach(() => {
