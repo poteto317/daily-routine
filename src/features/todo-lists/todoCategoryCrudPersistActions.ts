@@ -7,7 +7,7 @@ import {
   reorderTodoCategories,
   updateTodoCategoryColor,
 } from "./todoCategoryMutations";
-import { normalizeCategoryName } from "./todoCategoryNameNormalization";
+import { normalizeCategoryName } from "@/lib/normalizeCategoryName";
 
 export type ConfirmDelete = (message: string) => boolean;
 
