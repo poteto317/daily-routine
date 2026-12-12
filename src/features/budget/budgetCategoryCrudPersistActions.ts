@@ -4,7 +4,7 @@ import {
   removeBudgetCategory,
   renameBudgetCategory,
 } from "./budgetCategoryMutations";
-import { normalizeCategoryName } from "./budgetCategoryNameNormalization";
+import { normalizeCategoryName } from "@/lib/normalizeCategoryName";
 
 export type PersistBudgetCategories = (categories: BudgetCategory[]) => void;
 export type ConfirmDelete = (message: string) => boolean;

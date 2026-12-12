@@ -1,5 +1,5 @@
 import type { BudgetExpenseItem, BudgetIncomeItem } from "@/types/routine";
-import { normalizeCategoryName } from "./budgetCategoryNameNormalization";
+import { normalizeCategoryName } from "@/lib/normalizeCategoryName";
 import { createBudgetExpenseItem } from "./budgetExpenseItemFactory";
 import { createBudgetIncomeItem } from "./budgetIncomeItemFactory";
 

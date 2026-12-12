@@ -4,7 +4,7 @@ import { useBudgetExpenseItemManagementDataState } from "./useBudgetExpenseItemM
 import { useBudgetItemEditState } from "./useBudgetItemEditState";
 import { groupBudgetExpenseItemsByKind } from "./budgetExpenseItemKindGroups";
 import { parsePositiveAmount } from "./budgetPageStateHelpers";
-import { normalizeCategoryName } from "./budgetCategoryNameNormalization";
+import { normalizeCategoryName } from "@/lib/normalizeCategoryName";
 
 export const useBudgetExpenseItemManagementPageState = () => {
   const {

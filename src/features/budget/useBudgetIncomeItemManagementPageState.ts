@@ -3,7 +3,7 @@ import { useFormOpenAutoFocus } from "@/hooks/useFormOpenAutoFocus";
 import { useBudgetIncomeItemManagementDataState } from "./useBudgetIncomeItemManagementDataState";
 import { useBudgetItemEditState } from "./useBudgetItemEditState";
 import { parsePositiveAmount } from "./budgetPageStateHelpers";
-import { normalizeCategoryName } from "./budgetCategoryNameNormalization";
+import { normalizeCategoryName } from "@/lib/normalizeCategoryName";
 
 export const useBudgetIncomeItemManagementPageState = () => {
   const {

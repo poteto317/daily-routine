@@ -1,6 +1,6 @@
 import type { BudgetIncomeItem } from "@/types/routine";
 import { createBudgetIncomeItem } from "./budgetIncomeItemFactory";
-import { normalizeCategoryName } from "./budgetCategoryNameNormalization";
+import { normalizeCategoryName } from "@/lib/normalizeCategoryName";
 
 /**
  * 収入項目を追加する。名前が空白のみの場合は追加せず同じ配列を返す。
