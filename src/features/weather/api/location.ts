@@ -1,6 +1,7 @@
 import { WEATHER_CONSOLE_MESSAGES } from "../texts";
 import { buildNominatimReverseUrl } from "./nominatimUrl";
 import {
+  locationNameCacheKey,
   readCachedLocationName,
   writeCachedLocationName,
 } from "./locationNameCache";
@@ -23,19 +24,12 @@ const pickAddressName = (address: Record<string, unknown> | undefined): string |
   return null;
 };
 
-export const getLocationName = async (
+const requestLocationName = async (
   latitude: number,
   longitude: number,
 ): Promise<string> => {
-  const cached = readCachedLocationName(latitude, longitude, Date.now());
-  if (cached !== null) return cached;
-
   try {
-    const response = await fetch(buildNominatimReverseUrl(latitude, longitude), {
-      headers: {
-        "User-Agent": "DailyRoutineApp/1.0",
-      },
-    });
+    const response = await fetch(buildNominatimReverseUrl(latitude, longitude));
 
     if (!response.ok) return getFallbackLocation(latitude, longitude);
 
@@ -51,4 +45,29 @@ export const getLocationName = async (
     console.error(WEATHER_CONSOLE_MESSAGES.locationFetchFailed, error);
     return getFallbackLocation(latitude, longitude);
   }
+};
+
+/** 取得中の地名。同じ丸め座標への呼び出しを 1 本にまとめる */
+const pendingNames = new Map<string, Promise<string>>();
+
+export const resetPendingLocationNamesForTests = (): void => {
+  pendingNames.clear();
+};
+
+export const getLocationName = (
+  latitude: number,
+  longitude: number,
+): Promise<string> => {
+  const cached = readCachedLocationName(latitude, longitude, Date.now());
+  if (cached !== null) return Promise.resolve(cached);
+
+  const key = locationNameCacheKey(latitude, longitude);
+  const pending = pendingNames.get(key);
+  if (pending) return pending;
+
+  const request = requestLocationName(latitude, longitude).finally(() => {
+    pendingNames.delete(key);
+  });
+  pendingNames.set(key, request);
+  return request;
 };
