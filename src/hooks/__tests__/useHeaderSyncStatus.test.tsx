@@ -1,5 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import {
+  headerSyncDeps,
   mockGetSyncStatus,
   mockWatchRemoteChanges,
   setupHeaderHooksMocks,
@@ -16,12 +17,41 @@ describe("useHeaderSyncStatus", () => {
     const unsubscribe = jest.fn();
     mockWatchRemoteChanges.mockReturnValue(unsubscribe);
 
-    const { result, unmount } = renderHook(() => useHeaderSyncStatus());
+    const initializeSpy = jest.spyOn(
+      headerSyncState,
+      "initializeHeaderSyncState",
+    );
+    const registerSpy = jest.spyOn(
+      headerSyncState,
+      "registerHeaderSyncListeners",
+    );
+
+    const { result, unmount } = renderHook(() =>
+      useHeaderSyncStatus(headerSyncDeps),
+    );
 
     expect(result.current).toEqual(mockGetSyncStatus.mock.results[0]?.value);
+    expect(initializeSpy.mock.calls[0]?.[0].getSyncStatus).toBe(
+      headerSyncDeps.getSyncStatus,
+    );
+    expect(initializeSpy.mock.calls[0]?.[0].resetStaleSyncingState).toBe(
+      headerSyncDeps.resetStaleSyncingState,
+    );
+    expect(registerSpy.mock.calls[0]?.[0].deps.getSyncStatus).toBe(
+      headerSyncDeps.getSyncStatus,
+    );
+    expect(
+      registerSpy.mock.calls[0]?.[0].deps
+        .scheduleRefreshSyncStatusFromStoredRemote,
+    ).toBe(headerSyncDeps.scheduleRefreshSyncStatusFromStoredRemote);
+    expect(headerSyncDeps.watchRemoteChanges).toBe(mockWatchRemoteChanges);
     expect(mockWatchRemoteChanges).toHaveBeenCalledTimes(1);
+    expect(typeof mockWatchRemoteChanges.mock.calls[0]?.[0]).toBe("function");
     unmount();
     expect(unsubscribe).toHaveBeenCalledTimes(1);
+
+    initializeSpy.mockRestore();
+    registerSpy.mockRestore();
   });
 
   it("mount 時に initializeHeaderSyncState を呼び出して残留 isSyncing をリセットする", async () => {
@@ -29,17 +59,18 @@ describe("useHeaderSyncStatus", () => {
       .spyOn(headerSyncState, "initializeHeaderSyncState")
       .mockImplementation(() => {});
 
-    renderHook(() => useHeaderSyncStatus());
+    renderHook(() => useHeaderSyncStatus(headerSyncDeps));
 
     await act(async () => {});
 
     expect(initializeSpy).toHaveBeenCalledTimes(1);
+    expect(initializeSpy.mock.calls[0]?.[0]).toBe(headerSyncDeps);
 
     initializeSpy.mockRestore();
   });
 
   it("sync-status-changed イベントで状態を更新する", () => {
-    const { result } = renderHook(() => useHeaderSyncStatus());
+    const { result } = renderHook(() => useHeaderSyncStatus(headerSyncDeps));
 
     act(() => {
       window.dispatchEvent(
@@ -62,7 +93,7 @@ describe("useHeaderSyncStatus", () => {
   });
 
   it("ローカル更新イベントに反応できる", () => {
-    renderHook(() => useHeaderSyncStatus());
+    renderHook(() => useHeaderSyncStatus(headerSyncDeps));
 
     act(() => {
       window.dispatchEvent(

@@ -1,8 +1,4 @@
-import {
-  downloadFromFirestore,
-  uploadToFirestore,
-  isSyncUploadCancelledError,
-} from "@/features/sync";
+import type { HeaderSyncDeps } from "@/hooks/headerSyncDeps";
 
 export type HeaderSyncResult =
   | "uploaded"
@@ -18,12 +14,14 @@ type RunSyncActionArgs = {
     HeaderSyncResult,
     "failed" | "skipped" | "cancelled"
   >;
+  isSyncUploadCancelledError: HeaderSyncDeps["isSyncUploadCancelledError"];
 };
 
 export const runHeaderSyncAction = async ({
   isSyncing,
   run,
   successResult,
+  isSyncUploadCancelledError,
 }: RunSyncActionArgs): Promise<HeaderSyncResult> => {
   if (isSyncing) {
     return "skipped";
@@ -42,20 +40,24 @@ export const runHeaderSyncAction = async ({
 
 export const runHeaderUpload = async (
   isSyncing: boolean,
+  deps: HeaderSyncDeps,
 ): Promise<HeaderSyncResult> => {
   return runHeaderSyncAction({
     isSyncing,
-    run: () => uploadToFirestore({ warnOnLargePayload: true }),
+    run: () => deps.uploadToFirestore({ warnOnLargePayload: true }),
     successResult: "uploaded",
+    isSyncUploadCancelledError: deps.isSyncUploadCancelledError,
   });
 };
 
 export const runHeaderDownload = async (
   isSyncing: boolean,
+  deps: HeaderSyncDeps,
 ): Promise<HeaderSyncResult> => {
   return runHeaderSyncAction({
     isSyncing,
-    run: () => downloadFromFirestore({ reload: false }),
+    run: () => deps.downloadFromFirestore({ reload: false }),
     successResult: "downloaded",
+    isSyncUploadCancelledError: deps.isSyncUploadCancelledError,
   });
 };

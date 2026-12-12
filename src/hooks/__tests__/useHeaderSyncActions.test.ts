@@ -1,11 +1,13 @@
 import { act, renderHook } from "@testing-library/react";
 import { createHeaderSyncActionsResult } from "@/hooks/headerSyncActionsResult";
 import {
+  headerSyncDeps,
   mockDownloadFromFirestore,
   mockUploadToFirestore,
   setupHeaderHooksMocks,
 } from "./header-hooks.test-setup";
 import { useHeaderSyncActions } from "@/hooks/useHeaderSyncActions";
+import * as headerSyncActions from "@/hooks/headerSyncActions";
 
 jest.mock("@/hooks/headerSyncActionsResult", () => ({
   createHeaderSyncActionsResult: jest.fn(),
@@ -26,13 +28,12 @@ describe("useHeaderSyncActions", () => {
       composed: true,
     };
     (createHeaderSyncActionsResult as jest.Mock).mockReturnValue(resultShape);
-    const { result } = renderHook(() => useHeaderSyncActions(true));
+    const uploadSpy = jest.spyOn(headerSyncActions, "runHeaderUpload");
+    const { result } = renderHook(() =>
+      useHeaderSyncActions(true, headerSyncDeps),
+    );
 
     expect(result.current).toBe(resultShape);
-    expect(createHeaderSyncActionsResult).toHaveBeenCalledWith({
-      handleUpload: expect.any(Function),
-      handleDownload: expect.any(Function),
-    });
 
     const builtActions = (createHeaderSyncActionsResult as jest.Mock).mock
       .calls[0][0] as {
@@ -52,13 +53,19 @@ describe("useHeaderSyncActions", () => {
     });
 
     expect(syncResult).toBe("skipped");
+    expect(uploadSpy.mock.calls[0]?.[1]).toBe(headerSyncDeps);
+    expect(uploadSpy.mock.calls[0]?.[1].uploadToFirestore).toBe(
+      headerSyncDeps.uploadToFirestore,
+    );
     expect(mockUploadToFirestore).not.toHaveBeenCalled();
     expect(mockDownloadFromFirestore).not.toHaveBeenCalled();
+    uploadSpy.mockRestore();
   });
 
   it("アップロード成功時はuploadedを返す", async () => {
     mockUploadToFirestore.mockResolvedValue(undefined);
-    renderHook(() => useHeaderSyncActions(false));
+    const uploadSpy = jest.spyOn(headerSyncActions, "runHeaderUpload");
+    renderHook(() => useHeaderSyncActions(false, headerSyncDeps));
 
     const builtActions = (createHeaderSyncActionsResult as jest.Mock).mock
       .calls[0][0] as {
@@ -78,12 +85,17 @@ describe("useHeaderSyncActions", () => {
     });
 
     expect(syncResult).toBe("uploaded");
+    expect(uploadSpy.mock.calls[0]?.[1].uploadToFirestore).toBe(
+      mockUploadToFirestore,
+    );
     expect(mockUploadToFirestore).toHaveBeenCalledTimes(1);
+    uploadSpy.mockRestore();
   });
 
   it("ダウンロード成功時はdownloadedを返す", async () => {
     mockDownloadFromFirestore.mockResolvedValue(undefined);
-    renderHook(() => useHeaderSyncActions(false));
+    const downloadSpy = jest.spyOn(headerSyncActions, "runHeaderDownload");
+    renderHook(() => useHeaderSyncActions(false, headerSyncDeps));
 
     const builtActions = (createHeaderSyncActionsResult as jest.Mock).mock
       .calls[0][0] as {
@@ -103,12 +115,20 @@ describe("useHeaderSyncActions", () => {
     });
 
     expect(syncResult).toBe("downloaded");
+    expect(downloadSpy.mock.calls[0]?.[1]).toBe(headerSyncDeps);
+    expect(downloadSpy.mock.calls[0]?.[1].downloadFromFirestore).toBe(
+      mockDownloadFromFirestore,
+    );
+    expect(downloadSpy.mock.calls[0]?.[1].isSyncUploadCancelledError).toBe(
+      headerSyncDeps.isSyncUploadCancelledError,
+    );
     expect(mockDownloadFromFirestore).toHaveBeenCalledWith({ reload: false });
+    downloadSpy.mockRestore();
   });
 
   it("同期API失敗時はfailedを返す", async () => {
     mockUploadToFirestore.mockRejectedValue(new Error("sync error"));
-    renderHook(() => useHeaderSyncActions(false));
+    renderHook(() => useHeaderSyncActions(false, headerSyncDeps));
 
     const builtActions = (createHeaderSyncActionsResult as jest.Mock).mock
       .calls[0][0] as {

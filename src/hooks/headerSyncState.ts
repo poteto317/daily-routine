@@ -1,12 +1,7 @@
 import { LOCAL_DATA_UPDATED_AT_EVENT } from "@/lib/storage/core";
-import {
-  getSyncStatus,
-  resetStaleSyncingState,
-  scheduleRefreshSyncStatusFromStoredRemote,
-  type SyncStatus,
-} from "@/features/sync";
+import type { HeaderSyncDeps, HeaderSyncStatus } from "@/hooks/headerSyncDeps";
 
-export type HeaderSyncStatus = SyncStatus;
+export type { HeaderSyncStatus };
 
 export const INITIAL_HEADER_SYNC_STATUS: HeaderSyncStatus = {
   isSyncing: false,
@@ -23,12 +18,12 @@ export const INITIAL_HEADER_SYNC_STATUS: HeaderSyncStatus = {
  * リスナーに現在の同期状態を通知する。
  * 純粋な状態取得（getInitialHeaderSyncStatus）とは分離された単一責任の関数。
  */
-export const initializeHeaderSyncState = (): void => {
+export const initializeHeaderSyncState = (deps: HeaderSyncDeps): void => {
   if (typeof window === "undefined") return;
-  resetStaleSyncingState();
-  const status = getSyncStatus();
+  deps.resetStaleSyncingState();
+  const status = deps.getSyncStatus();
   window.dispatchEvent(
-    new CustomEvent<SyncStatus>("sync-status-changed", { detail: status }),
+    new CustomEvent<HeaderSyncStatus>("sync-status-changed", { detail: status }),
   );
 };
 
@@ -36,24 +31,28 @@ export const initializeHeaderSyncState = (): void => {
  * 現在の localStorage から HeaderSyncStatus を取得して返す。
  * 副作用を含まない純粋な取得関数。
  */
-export const getInitialHeaderSyncStatus = (): HeaderSyncStatus => {
+export const getInitialHeaderSyncStatus = (
+  deps: HeaderSyncDeps,
+): HeaderSyncStatus => {
   if (typeof window === "undefined") return INITIAL_HEADER_SYNC_STATUS;
-  return getSyncStatus();
+  return deps.getSyncStatus();
 };
 
 type RegisterHeaderSyncListenersArgs = {
   setSyncStatus: (status: HeaderSyncStatus) => void;
+  deps: HeaderSyncDeps;
 };
 
 export const registerHeaderSyncListeners = ({
   setSyncStatus,
+  deps,
 }: RegisterHeaderSyncListenersArgs): (() => void) => {
   const handleSyncStatusChanged = (event: CustomEvent<HeaderSyncStatus>) => {
     setSyncStatus(event.detail);
   };
 
   const handleLocalDataUpdated = () => {
-    scheduleRefreshSyncStatusFromStoredRemote();
+    deps.scheduleRefreshSyncStatusFromStoredRemote();
   };
 
   window.addEventListener("sync-status-changed", handleSyncStatusChanged);
