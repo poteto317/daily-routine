@@ -10,7 +10,7 @@ type PersistWorkSessionParams = {
   startTime: Date | null;
 };
 
-export const hasWorkNameInput = (workName: string): boolean => {
+const hasWorkNameInput = (workName: string): boolean => {
   return workName.trim().length > 0;
 };
 
