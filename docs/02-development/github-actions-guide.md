@@ -41,7 +41,7 @@ PR 上に CI の結果（Pass / Fail）が表示されるので、レビュア�
 | **Event（イベント）**        | ワークフローを起動するトリガー。例: `push`, `pull_request`。  |
 | **Job（ジョブ）**            | ワークフロー内の処理の単位。1つの仮想マシン上で実行される。   |
 | **Step（ステップ）**         | ジョブ内の個々の処理。コマンド実行やアクションの呼び出し。    |
-| **Action（アクション）**     | 再利用可能な処理の部品。`actions/checkout@v4` など。          |
+| **Action（アクション）**     | 再利用可能な処理の部品。`actions/checkout` など。             |
 | **Runner（ランナー）**       | ワークフローが実行されるサーバー。GitHub が無料で提供。       |
 
 ---
@@ -52,6 +52,7 @@ PR 上に CI の結果（Pass / Fail）が表示されるので、レビュア�
 .github/
 ├── workflows/
 │   └── ci.yml          ← 今回作成した CI ワークフロー
+├── dependabot.yml      ← Action の更新 PR を作る設定
 ├── ISSUE_TEMPLATE/     ← 既存（Issue テンプレート）
 │   ├── fix---バグ.md
 │   ├── feature---機能.md
@@ -65,6 +66,23 @@ PR 上に CI の結果（Pass / Fail）が表示されるので、レビュア�
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `.github/workflows/ci.yml` | CI ワークフローの定義ファイル。push / PR 時に lint・型チェック・テスト・ビルドを自動実行する。                              |
 | `.github/workflows/`       | GitHub Actions が認識するワークフロー置き場。このディレクトリにある `.yml` ファイルが自動的にワークフローとして登録される。 |
+| `.github/dependabot.yml`   | Dependabot の設定ファイル。CI で使う Action の更新を月次で確認し、PR を作る。                                               |
+
+---
+
+## 外部 Action のコミット SHA 固定
+
+`ci.yml` の外部 Action は、タグ（`@v4` など）ではなくフルコミット SHA（40 桁）で参照する。タグは付け替えられるため、同じ指定のままでも実行されるコードが後から変わり得る。どの版かが分かるように、同じ行に版の注記を書く。
+
+```yaml
+uses: actions/checkout@<コミット SHA> # vX.Y.Z
+```
+
+以降のコード例の `<コミット SHA>` と `vX.Y.Z` は書き方を示すもので、実際の値は `.github/workflows/ci.yml` を見る。この形は `src/__tests__/ciActionsPinned.contract.test.ts` が検査する（`./` で始まるリポジトリ内の参照は対象外）。
+
+更新は Dependabot が作る PR で行う（`.github/dependabot.yml`、月次）。メジャー版の更新も PR として提案されるため、取り込むかは PR ごとに判断する。
+
+**注意**: GitHub Actions が無効な間も Dependabot の更新 PR は作られる見込みだが、CI は走らない。取り込む前に手元で確かめる。
 
 ---
 
@@ -142,7 +160,7 @@ jobs:
 
 ```yaml
 - name: Checkout repository
-  uses: actions/checkout@v4
+  uses: actions/checkout@<コミット SHA> # vX.Y.Z
 ```
 
 リポジトリのコードを Runner にダウンロードする。GitHub 公式アクション。これがないとコードにアクセスできない。
@@ -153,7 +171,7 @@ jobs:
 
 ```yaml
 - name: Setup Node.js
-  uses: actions/setup-node@v4
+  uses: actions/setup-node@<コミット SHA> # vX.Y.Z
   with:
     node-version: ${{ matrix.node-version }}
     cache: npm
@@ -288,14 +306,14 @@ e2e:
   name: E2E Tests (Playwright)
   runs-on: ubuntu-latest
   steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-node@v4
+    - uses: actions/checkout@<コミット SHA> # vX.Y.Z
+    - uses: actions/setup-node@<コミット SHA> # vX.Y.Z
       with:
         node-version: "24.x"
     - run: npm ci
     - run: npx playwright install --with-deps chromium
     - run: npm run test:e2e
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@<コミット SHA> # vX.Y.Z
       if: ${{ !cancelled() }}
       with:
         name: playwright-report
@@ -410,4 +428,4 @@ A: 実行される内容はほぼ同じ。違いは以下:
 | **Vercel 自動デプロイ** | main マージ時に Vercel へ自動デプロイ（Vercel の GitHub 連携で対応可能） |
 | **カバレッジレポート**  | テストカバレッジの結果を PR にコメントとして投稿                         |
 | **Lighthouse CI**       | パフォーマンス・アクセシビリティの自動チェック                           |
-| **依存パッケージ更新**  | Dependabot による自動 PR 作成                                            |
+| **依存パッケージ更新**  | Dependabot による npm の依存更新の PR 作成                               |
