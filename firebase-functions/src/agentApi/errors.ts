@@ -35,3 +35,11 @@ export const outdatedSyncData = (): ApiError =>
     "outdated_sync_data",
     "同期データが古い形式のため更新できません。最新のアプリからクラウドへアップロードしてから再度お試しください",
   );
+
+/** 読み取り専用キーで一覧取得以外を要求したとき */
+export const readOnlyKey = (): ApiError =>
+  new ApiError(
+    403,
+    "read_only_key",
+    "このキーは読み取り専用のため書き込めません",
+  );

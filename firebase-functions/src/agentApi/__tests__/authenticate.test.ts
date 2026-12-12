@@ -9,29 +9,34 @@ const rejects = async (promise: Promise<unknown>, code: string) => {
 };
 
 describe("authenticate", () => {
-  it("Bearer キーから解決した uid を返す", async () => {
-    const resolveUid = jest.fn().mockResolvedValue("u1");
-    await expect(authenticate(`Bearer ${KEY}`, resolveUid)).resolves.toBe("u1");
-    expect(resolveUid).toHaveBeenCalledWith(KEY);
+  it("Bearer キーから解決した uid と権限を返す", async () => {
+    const resolveKey = jest
+      .fn()
+      .mockResolvedValue({ uid: "u1", readOnly: false });
+    await expect(authenticate(`Bearer ${KEY}`, resolveKey)).resolves.toEqual({
+      uid: "u1",
+      readOnly: false,
+    });
+    expect(resolveKey).toHaveBeenCalledWith(KEY);
   });
 
   it.each([undefined, "", "Basic abc", "Bearer"])(
-    "ヘッダ %p は resolveUid を呼ばずに 401",
+    "ヘッダ %p は resolveKey を呼ばずに 401",
     async (header) => {
-      const resolveUid = jest.fn();
-      await rejects(authenticate(header, resolveUid), "unauthorized");
-      expect(resolveUid).not.toHaveBeenCalled();
+      const resolveKey = jest.fn();
+      await rejects(authenticate(header, resolveKey), "unauthorized");
+      expect(resolveKey).not.toHaveBeenCalled();
     },
   );
 
   it("キーが未登録（null）なら 401", async () => {
-    const resolveUid = jest.fn().mockResolvedValue(null);
-    await rejects(authenticate(`Bearer ${KEY}`, resolveUid), "unauthorized");
+    const resolveKey = jest.fn().mockResolvedValue(null);
+    await rejects(authenticate(`Bearer ${KEY}`, resolveKey), "unauthorized");
   });
 
-  it("resolveUid の失敗（Firestore エラーなど）は 401 に変換せず伝播する", async () => {
-    const resolveUid = jest.fn().mockRejectedValue(new Error("firestore down"));
-    await expect(authenticate(`Bearer ${KEY}`, resolveUid)).rejects.toThrow(
+  it("resolveKey の失敗（Firestore エラーなど）は 401 に変換せず伝播する", async () => {
+    const resolveKey = jest.fn().mockRejectedValue(new Error("firestore down"));
+    await expect(authenticate(`Bearer ${KEY}`, resolveKey)).rejects.toThrow(
       "firestore down",
     );
   });

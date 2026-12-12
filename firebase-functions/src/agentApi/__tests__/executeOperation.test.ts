@@ -13,7 +13,7 @@ const request = {
 };
 
 const makeDeps = (overrides: Partial<HandlerDeps> = {}): HandlerDeps => ({
-  resolveUid: jest.fn(),
+  resolveKey: jest.fn(),
   readData: jest.fn().mockResolvedValue({ budgetCategories: [{ id: "c1" }] }),
   runWrite: jest.fn(
     async (_uid: string, build: (data: SyncDocData) => OperationOutcome) =>

@@ -16,7 +16,8 @@ const setup = (
     "users/u2": { untouched: true },
   });
   const handler = createAgentApiHandler({
-    resolveUid: async (key) => (key === "test-key" ? "u1" : null),
+    resolveKey: async (key) =>
+      key === "test-key" ? { uid: "u1", readOnly: false } : null,
     readData: async (uid, fields) => {
       const full = fake.get(`users/${uid}`) as SyncDocData | undefined;
       if (!full) return null;
