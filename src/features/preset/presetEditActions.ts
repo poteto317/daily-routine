@@ -33,7 +33,7 @@ type SaveEditHandlerArgs = PresetEditSetters & {
   setPresets: Dispatch<SetStateAction<RoutinePreset[]>>;
 };
 
-export const applyCanceledPresetEdit = (setters: PresetEditSetters): void => {
+const applyCanceledPresetEdit = (setters: PresetEditSetters): void => {
   const nextState = cancelPresetEdit();
   setters.setEditingPresetId(nextState.editingPresetId);
   setters.setEditingPresetUpdatedAt(nextState.editingPresetUpdatedAt);

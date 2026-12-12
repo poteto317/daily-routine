@@ -2,7 +2,7 @@ import type { RoutinePreset } from "@/types/routine";
 import { addPreset, duplicatePreset, getPresets } from "./storage";
 import { findPresetById } from "./presetLookup";
 
-export type PresetDuplicateFailureReason =
+type PresetDuplicateFailureReason =
   | "preset-not-found"
   | "storage-failure";
 

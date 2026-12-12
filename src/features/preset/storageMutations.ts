@@ -7,7 +7,7 @@ export const addPreset = (preset: RoutinePreset): boolean => {
   return savePresets(presets);
 };
 
-export type UpdatePresetResult =
+type UpdatePresetResult =
   | "updated"
   | "preset-not-found"
   | "preset-conflict"

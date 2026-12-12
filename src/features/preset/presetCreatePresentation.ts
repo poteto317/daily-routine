@@ -1,7 +1,7 @@
 import presetTexts from "./locales/ja.json";
 
-export const PRESET_CREATE_OPEN_LABEL = presetTexts.createSection.openLabel;
-export const PRESET_CREATE_CANCEL_LABEL = presetTexts.createSection.cancelLabel;
+const PRESET_CREATE_OPEN_LABEL = presetTexts.createSection.openLabel;
+const PRESET_CREATE_CANCEL_LABEL = presetTexts.createSection.cancelLabel;
 export const PRESET_CREATE_NAME_PLACEHOLDER =
   presetTexts.createSection.namePlaceholder;
 export const PRESET_CREATE_DESCRIPTION_PLACEHOLDER =

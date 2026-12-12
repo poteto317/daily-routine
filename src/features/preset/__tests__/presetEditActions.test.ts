@@ -1,5 +1,4 @@
 import {
-  applyCanceledPresetEdit,
   createPresetCancelEditHandler,
   createPresetSaveEditHandler,
   createPresetStartEditHandler,
@@ -113,9 +112,8 @@ describe("presetEditActions", () => {
     expect(setSelectedPresetId).toHaveBeenCalledWith(null);
     expect(setSelectedDays).toHaveBeenCalledWith(new Set());
 
-    applyCanceledPresetEdit(setters);
     createPresetCancelEditHandler(setters)();
-    expect(cancelPresetEdit).toHaveBeenCalledTimes(2);
+    expect(cancelPresetEdit).toHaveBeenCalledTimes(1);
 
     const saveEdit = createPresetSaveEditHandler({
       presets: [preset],
@@ -132,7 +130,7 @@ describe("presetEditActions", () => {
     saveEdit();
 
     expect(setPresets).toHaveBeenCalledTimes(1);
-    expect(cancelPresetEdit).toHaveBeenCalledTimes(3);
+    expect(cancelPresetEdit).toHaveBeenCalledTimes(2);
   });
 
   it("編集 workflow が入力不正を返すと通知し、編集 state を維持する", () => {
