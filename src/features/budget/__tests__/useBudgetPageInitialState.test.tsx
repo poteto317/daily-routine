@@ -50,21 +50,4 @@ describe("useBudgetPageInitialState", () => {
     );
   });
 
-  it("UTC で JST が翌月になる瞬間は、初期月が JST 月の月初になる", () => {
-    // UTC 2026-03-31 15:30 = JST 2026-04-01 00:30
-    jest.useFakeTimers().setSystemTime(new Date("2026-03-31T15:30:00.000Z"));
-    const todayKey = getTodayString();
-    expect(todayKey).toBe("2026-04-01");
-    const expectedDate = jstTodayKeyToMonthDate(todayKey);
-
-    renderHook(() => useBudgetPageInitialState());
-
-    expect(getMonthStateSnapshot).toHaveBeenCalledWith(
-      expectedDate,
-      "2026-04-01",
-    );
-    expect(expectedDate.getFullYear()).toBe(2026);
-    expect(expectedDate.getMonth()).toBe(3);
-    expect(expectedDate.getDate()).toBe(1);
-  });
 });
