@@ -1,6 +1,7 @@
 import texts from "../locales/ja.json";
 import { useApiKeyState } from "../useApiKeyState";
 import { ApiKeyActionButtons } from "./ApiKeyActionButtons";
+import { ApiKeyReadOnlyCheckbox } from "./ApiKeyReadOnlyCheckbox";
 import { ApiKeyStatusRow } from "./ApiKeyStatusRow";
 import { IssuedApiKeyPanel } from "./IssuedApiKeyPanel";
 
@@ -8,6 +9,9 @@ export const ApiKeyPanel = () => {
   const {
     hasKey,
     issuedKey,
+    issuedReadOnly,
+    readOnly,
+    setReadOnly,
     isWorking,
     error,
     copied,
@@ -30,6 +34,7 @@ export const ApiKeyPanel = () => {
         {issuedKey && (
           <IssuedApiKeyPanel
             issuedKey={issuedKey}
+            readOnly={issuedReadOnly}
             copied={copied}
             onCopy={handleCopy}
           />
@@ -44,6 +49,11 @@ export const ApiKeyPanel = () => {
         )}
       </div>
 
+      <ApiKeyReadOnlyCheckbox
+        checked={readOnly}
+        disabled={isWorking || hasKey === null}
+        onChange={setReadOnly}
+      />
       <ApiKeyActionButtons
         hasKey={hasKey}
         isWorking={isWorking}

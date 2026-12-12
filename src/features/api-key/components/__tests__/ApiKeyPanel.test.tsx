@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { ApiKeyPanel } from "../ApiKeyPanel";
 import texts from "../../locales/ja.json";
 import * as state from "../../useApiKeyState";
@@ -12,6 +12,9 @@ const baseState = {
   isWorking: false,
   error: null,
   copied: false,
+  readOnly: false,
+  setReadOnly: jest.fn(),
+  issuedReadOnly: false,
   handleIssue: jest.fn(),
   handleRevoke: jest.fn(),
   handleCopy: jest.fn(),
@@ -72,6 +75,29 @@ describe("ApiKeyPanel", () => {
     render(<ApiKeyPanel />);
     expect(
       screen.getByRole("button", { name: texts.issueButton }),
+    ).toBeDisabled();
+  });
+
+  it("読み取り専用のチェックボックスは選択を通知し、状態を反映する", () => {
+    mockedUseApiKeyState.mockReturnValue(baseState);
+    const { rerender } = render(<ApiKeyPanel />);
+    const checkbox = screen.getByRole("checkbox", {
+      name: texts.readOnlyLabel,
+    });
+    expect(checkbox).not.toBeChecked();
+    fireEvent.click(checkbox);
+    expect(baseState.setReadOnly).toHaveBeenCalledWith(true);
+
+    mockedUseApiKeyState.mockReturnValue({ ...baseState, readOnly: true });
+    rerender(<ApiKeyPanel />);
+    expect(checkbox).toBeChecked();
+  });
+
+  it("処理中はチェックボックスを無効にする", () => {
+    mockedUseApiKeyState.mockReturnValue({ ...baseState, isWorking: true });
+    render(<ApiKeyPanel />);
+    expect(
+      screen.getByRole("checkbox", { name: texts.readOnlyLabel }),
     ).toBeDisabled();
   });
 

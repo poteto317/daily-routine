@@ -2,15 +2,24 @@ import texts from "../locales/ja.json";
 
 type Props = {
   issuedKey: string;
+  readOnly: boolean;
   copied: boolean;
   onCopy: () => void;
 };
 
 /** 発行直後に 1 回だけ表示するキーと、コピー操作 */
-export const IssuedApiKeyPanel = ({ issuedKey, copied, onCopy }: Props) => (
+export const IssuedApiKeyPanel = ({
+  issuedKey,
+  readOnly,
+  copied,
+  onCopy,
+}: Props) => (
   <div className="mt-3">
     <p className="p-2 bg-yellow-100 dark:bg-yellow-200 border border-yellow-300 rounded text-xs text-yellow-800 dark:text-yellow-900">
       {texts.issuedNotice}
+    </p>
+    <p className="mt-2 text-xs text-gray-700 dark:text-gray-800">
+      {readOnly ? texts.issuedScopeReadOnly : texts.issuedScopeFull}
     </p>
     <label className="block mt-3 text-xs text-gray-600 dark:text-gray-700">
       {texts.issuedKeyLabel}

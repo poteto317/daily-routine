@@ -53,7 +53,7 @@ describe("listApiKeyHashes", () => {
 describe("replaceApiKeyHash", () => {
   it("新しいハッシュの作成と旧ハッシュの削除を 1 回のバッチでコミットする", async () => {
     jest.spyOn(Date, "now").mockReturnValue(FIXED_NOW);
-    await replaceApiKeyHash("user-1", "hash-new", ["old-1", "old-2"]);
+    await replaceApiKeyHash("user-1", "hash-new", ["old-1", "old-2"], false);
 
     expect(mockBatch.set).toHaveBeenCalledTimes(1);
     expect(mockBatch.set).toHaveBeenCalledWith(
@@ -71,8 +71,16 @@ describe("replaceApiKeyHash", () => {
     expect(mockBatch.commit).toHaveBeenCalledTimes(1);
   });
 
+  it("読み取り専用なら scope: read を保存する", async () => {
+    await replaceApiKeyHash("user-1", "hash-new", [], true);
+    expect(mockBatch.set).toHaveBeenCalledWith(
+      { path: "apiKeys/hash-new" },
+      expect.objectContaining({ scope: "read" }),
+    );
+  });
+
   it("旧ハッシュが無ければ作成のみ", async () => {
-    await replaceApiKeyHash("user-1", "hash-new", []);
+    await replaceApiKeyHash("user-1", "hash-new", [], false);
     expect(mockBatch.set).toHaveBeenCalledTimes(1);
     expect(mockBatch.delete).not.toHaveBeenCalled();
     expect(mockBatch.commit).toHaveBeenCalledTimes(1);
@@ -81,7 +89,7 @@ describe("replaceApiKeyHash", () => {
   it("コミットに失敗したらエラーを伝播する", async () => {
     mockBatch.commit.mockRejectedValue(new Error("permission-denied"));
     await expect(
-      replaceApiKeyHash("user-1", "hash-new", ["old-1"]),
+      replaceApiKeyHash("user-1", "hash-new", ["old-1"], false),
     ).rejects.toThrow("permission-denied");
   });
 });

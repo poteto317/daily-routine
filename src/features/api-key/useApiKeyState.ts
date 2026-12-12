@@ -1,12 +1,14 @@
 import { useCallback, useState } from "react";
 import texts from "./locales/ja.json";
-import { useApiKeyCommands } from "./useApiKeyCommands";
+import { useApiKeyCommands, type IssuedKey } from "./useApiKeyCommands";
 import { useApiKeyPresence } from "./useApiKeyPresence";
 import { useCopyApiKey } from "./useCopyApiKey";
 
 /** 設定画面の API キー欄の状態。取得・発行/失効・コピーの各フックをつなぐ */
 export const useApiKeyState = () => {
-  const [issuedKey, setIssuedKey] = useState<string | null>(null);
+  const [issued, setIssued] = useState<IssuedKey | null>(null);
+  const [readOnly, setReadOnly] = useState(false);
+  const issuedKey = issued?.key ?? null;
   const [error, setError] = useState<string | null>(null);
 
   const handleLoadError = useCallback(() => setError(texts.errors.load), []);
@@ -25,8 +27,9 @@ export const useApiKeyState = () => {
   );
   const { isWorking, handleIssue, handleRevoke } = useApiKeyCommands({
     hasKey,
+    readOnly,
     setHasKey,
-    setIssuedKey,
+    setIssued,
     setError,
     onIssueStart: resetCopied,
   });
@@ -34,6 +37,9 @@ export const useApiKeyState = () => {
   return {
     hasKey,
     issuedKey,
+    issuedReadOnly: issued?.readOnly ?? false,
+    readOnly,
+    setReadOnly,
     isWorking,
     error,
     copied,

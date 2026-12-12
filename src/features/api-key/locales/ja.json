@@ -12,6 +12,9 @@
   "issuedKeyLabel": "発行されたキー",
   "copyButton": "コピー",
   "copiedLabel": "コピーしました",
+  "readOnlyLabel": "読み取り専用のキーにする",
+  "issuedScopeReadOnly": "権限: 読み取り専用",
+  "issuedScopeFull": "権限: 読み書き可",
   "confirmReissue": "新しいキーを発行します。現在のキーは無効になります。\n\n続行しますか？",
   "confirmRevoke": "キーを失効します。このキーでの API 利用はできなくなります。\n\n続行しますか？",
   "errors": {
