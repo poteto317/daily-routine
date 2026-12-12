@@ -39,13 +39,17 @@ export const viewport: Viewport = {
  * 全ページ共通のHTML構造、フォント、メタデータ、テーマプロバイダー、PWAインストーラーを提供
  * @param {Object} props - コンポーネントのprops
  * @param {React.ReactNode} props.children - 子要素（ページコンテンツ）
- * @returns {JSX.Element}
+ * @returns {Promise<JSX.Element>}
  */
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // next/server を先頭で import すると jsdom のスモークテストが Request 未定義で落ちる。
+  // 文書の nonce をリクエストごとに付けるため、ここで静的プリレンダを止める。
+  const { connection } = await import("next/server");
+  await connection();
   return (
     <html lang="ja">
       <head>
