@@ -19,7 +19,9 @@
   },
   "weatherFooter": {
     "provider": "データ提供: Open-Meteo",
-    "lastUpdatedPrefix": "最終更新:"
+    "lastUpdatedPrefix": "最終更新:",
+    "placeNameLabel": "地名:",
+    "placeNameAttribution": "© OpenStreetMap contributors"
   },
   "weatherStatus": {
     "header": {
