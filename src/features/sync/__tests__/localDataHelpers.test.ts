@@ -1,4 +1,4 @@
-import { hasAnyLocalSyncData } from "../sync/localDataHelpers";
+import { hasRegisteredLocalSyncData } from "../sync/featureRegistry";
 import {
   budgetCategoryFixture,
   budgetExpenseItemFixture,
@@ -10,14 +10,14 @@ import {
 
 const emptyData = createSyncPayloadFixture();
 
-describe("hasAnyLocalSyncData", () => {
+describe("hasRegisteredLocalSyncData", () => {
   it("全て空の場合はfalseを返す", () => {
-    expect(hasAnyLocalSyncData(emptyData)).toBe(false);
+    expect(hasRegisteredLocalSyncData(emptyData)).toBe(false);
   });
 
   it("budgetCategoriesが1件でもあればtrueを返す", () => {
     expect(
-      hasAnyLocalSyncData({
+      hasRegisteredLocalSyncData({
         ...emptyData,
         budgetCategories: [budgetCategoryFixture],
       }),
@@ -26,7 +26,7 @@ describe("hasAnyLocalSyncData", () => {
 
   it("weeklyLogHistoryが1件でもあればtrueを返す", () => {
     expect(
-      hasAnyLocalSyncData({
+      hasRegisteredLocalSyncData({
         ...emptyData,
         weeklyLogHistory: {
           "2026-11-02": {
@@ -43,7 +43,7 @@ describe("hasAnyLocalSyncData", () => {
 
   it("routinesが1件でもあればtrueを返す", () => {
     expect(
-      hasAnyLocalSyncData({
+      hasRegisteredLocalSyncData({
         ...emptyData,
         routines: [routineFixture],
       }),
@@ -52,7 +52,7 @@ describe("hasAnyLocalSyncData", () => {
 
   it("todoCategoriesが1件でもあればtrueを返す", () => {
     expect(
-      hasAnyLocalSyncData({
+      hasRegisteredLocalSyncData({
         ...emptyData,
         todoCategories: [todoCategoryFixture],
       }),
@@ -61,7 +61,7 @@ describe("hasAnyLocalSyncData", () => {
 
   it("dailyProgressがあればtrueを返す", () => {
     expect(
-      hasAnyLocalSyncData({
+      hasRegisteredLocalSyncData({
         ...emptyData,
         dailyProgress: {
           date: "2026-12-12",
@@ -74,7 +74,7 @@ describe("hasAnyLocalSyncData", () => {
 
   it("budgetのexpensesが1件でもあればtrueを返す", () => {
     expect(
-      hasAnyLocalSyncData({
+      hasRegisteredLocalSyncData({
         ...emptyData,
         budgetData: {
           expenses: {
@@ -94,7 +94,7 @@ describe("hasAnyLocalSyncData", () => {
 
   it("budgetIncomeItemsが1件でもあればtrueを返す", () => {
     expect(
-      hasAnyLocalSyncData({
+      hasRegisteredLocalSyncData({
         ...emptyData,
         budgetIncomeItems: [budgetIncomeItemFixture],
       }),
@@ -103,7 +103,7 @@ describe("hasAnyLocalSyncData", () => {
 
   it("budgetExpenseItemsが1件でもあればtrueを返す", () => {
     expect(
-      hasAnyLocalSyncData({
+      hasRegisteredLocalSyncData({
         ...emptyData,
         budgetExpenseItems: [budgetExpenseItemFixture],
       }),
