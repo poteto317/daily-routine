@@ -12,7 +12,7 @@
 | `onBugReportCreated`            | Firestore      | `bugReports/{reportId}` 作成時                       | 報告・問い合わせをスクラムかんばんに自動起票      |
 | `syncRoutines`                  | HTTPS          | `/syncRoutines`                                      | クライアントの通知用ルーティンデータ同期受付      |
 | `checkNotifications`            | スケジューラー | 毎分 (`every 1 minutes`)                             | 通知時刻になったルーティンの FCM プッシュ通知配信 |
-| `cleanupNotifications`          | スケジューラー | 毎日 00:00 JST (`0 0 * * *`)                         | 古い通知送信履歴のクリーンアップ                  |
+| `cleanupNotifications`          | スケジューラー | 毎日 00:00 JST (`0 0 * * *`)                         | 古い通知送信履歴と端末登録のクリーンアップ        |
 | `submitBugReportWithImages`     | Callable       | クライアントから呼び出し（今は未エクスポート）       | 画像付き報告の検証・予約・保存・Firestore 登録    |
 | `cleanupExpiredBugReportImages` | スケジューラー | 15 分ごと（今は未エクスポート）                      | 期限切れの画像予約を最大 100 件回収               |
 | `cleanupLateBugReportImage`     | Storage        | オブジェクト確定時（同バケット。今は未エクスポート） | 回収開始後に確定した画像を世代指定で削除          |
@@ -68,9 +68,9 @@ firebase-functions/
     │       ├── imageCleanup.ts         # 期限切れ・遅延確定画像の回収
     │       └── validateImageReport.ts  # 画像付き報告の入力検証
     ├── notifications.ts       # 通知チェックスケジューラー (毎分)
-    ├── notificationCleanup.ts # 通知送信履歴の定期クリーンアップ (毎日 00:00 JST)
+    ├── notificationCleanup.ts # 通知送信履歴と古い端末登録の定期クリーンアップ (毎日 00:00 JST)
     ├── notification-helpers/  # 通知対象の判定と FCM 送信・送信履歴の記録
-    ├── cleanup-helpers/       # 削除の閾値日時の計算と送信履歴の一括削除
+    ├── cleanup-helpers/       # 削除の閾値日時の計算と送信履歴・古い端末登録の削除
     ├── sync.ts                # 通知用ルーティン同期エンドポイント
     ├── sync-helpers/          # syncRoutines のリクエスト検証・CORS・保存・応答
     └── date-utils/            # 曜日・日本の祝日判定と通知判定用の現在時刻コンテキスト
@@ -123,7 +123,7 @@ firebase-functions/
 
 - **`syncRoutines`**: `Authorization: Bearer <Firebase ID トークン>` を検証し、確認した UID の端末登録だけを更新する。FCM トークンのハッシュをキーに、`notificationSubscriptions` に所有者と配信設定を保存する。保存済みの所有者が異なるときは 403 を返す。利用者ごとの端末登録は 10 件まで。超える新規登録では、更新が最も古い登録を削除する。
 - **`checkNotifications`**: 毎分起動し、`notificationSubscriptions` を読んで時刻・曜日が合うルーティンを通知する。個人同期を管理する `users/{uid}` は読まない。トークンやルーティンの必要項目が不正な登録、またはルーティンが空の登録はスキップし、後続の登録は続ける。読み取り値や検証エラーはログに残さない。通知本文は `"ルーティン名" の時間です`。関数ログにはルーティン名を出さず、診断用の `deliveryId` だけを残す。
-- **`cleanupNotifications`**: 毎日午前0時 (JST) に実行され、`sentAt` が現在から 1 日より前の `notifications_sent` ドキュメントを 1 つのバッチでまとめて削除する
+- **`cleanupNotifications`**: 毎日午前0時 (JST) に実行され、`sentAt` が現在から 1 日より前の `notifications_sent` ドキュメントを 1 つのバッチでまとめて削除する。270 日更新の無い端末登録は、この関数で削除する。
 
 ---
 
