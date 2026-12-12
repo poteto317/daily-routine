@@ -1,5 +1,4 @@
 import {
-  canCreateAccount,
   submitCreateAccount,
   submitDeleteAccount,
   submitUpdateAccount,
@@ -47,12 +46,6 @@ describe("accountAdminPageActionHandlers", () => {
 
   afterEach(() => {
     consoleErrorSpy.mockRestore();
-  });
-
-  it("作成可能条件を判定する", () => {
-    expect(canCreateAccount("a@example.com", "secret")).toBe(true);
-    expect(canCreateAccount("", "secret")).toBe(false);
-    expect(canCreateAccount("a@example.com", "")).toBe(false);
   });
 
   it("アカウント作成後に一覧を再読込する", async () => {
@@ -192,16 +185,30 @@ describe("accountAdminPageActionHandlers", () => {
   });
 
   it("入力不足の作成や編集対象なし更新を何もしない", async () => {
-    await submitCreateAccount({
+    const emptyCreate = {
       createDisplayName: "",
-      createEmail: "",
       createIsAdmin: false,
-      createPassword: "",
       loadAccounts: jest.fn(),
       reportError: jest.fn(),
       clearError: jest.fn(),
       resetCreateForm: jest.fn(),
       setActionLoading: jest.fn(),
+    };
+
+    await submitCreateAccount({
+      ...emptyCreate,
+      createEmail: "",
+      createPassword: "",
+    });
+    await submitCreateAccount({
+      ...emptyCreate,
+      createEmail: "a@example.com",
+      createPassword: "",
+    });
+    await submitCreateAccount({
+      ...emptyCreate,
+      createEmail: "",
+      createPassword: "secret",
     });
 
     await submitUpdateAccount({

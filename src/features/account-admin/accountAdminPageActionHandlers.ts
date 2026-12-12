@@ -40,7 +40,7 @@ type DeleteActionArgs = SharedActionArgs & {
   confirmFn?: (message?: string) => boolean;
 };
 
-export const canCreateAccount = (
+const canCreateAccount = (
   createEmail: string,
   createPassword: string,
 ): boolean => {
