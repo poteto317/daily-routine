@@ -1,4 +1,4 @@
-export const API_KEY_PREFIX = "drk_";
+const API_KEY_PREFIX = "drk_";
 const KEY_BYTE_LENGTH = 32;
 
 const toBase64Url = (bytes: Uint8Array): string =>
