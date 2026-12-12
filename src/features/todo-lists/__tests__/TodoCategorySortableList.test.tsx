@@ -2,11 +2,11 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { TodoCategorySortableList } from "../TodoCategorySortableList";
 import { restrictToSortableListBounds } from "../restrictToSortableListBounds";
+import type { TodoCategory } from "../types";
 
 type TodoCategorySortableListProps = ComponentProps<
   typeof TodoCategorySortableList
 >;
-import type { TodoCategory } from "../types";
 
 // ---------- dnd-kit モック（TodoListSortableItems.test.tsxと同じ方針） ----------
 let mockDndContextModifiers: unknown;
