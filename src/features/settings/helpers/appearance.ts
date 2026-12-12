@@ -3,13 +3,13 @@ import { type AppSettings } from "@/types/routine";
 type ThemeMode = AppSettings["theme"];
 type SwipeAction = AppSettings["swipeAction"];
 
-export type ThemeOption = {
+type ThemeOption = {
   value: ThemeMode;
   title: string;
   description: string;
 };
 
-export type SwipeActionOption = {
+type SwipeActionOption = {
   value: SwipeAction;
   title: string;
   description: string;

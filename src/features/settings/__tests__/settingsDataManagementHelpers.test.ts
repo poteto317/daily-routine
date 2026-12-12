@@ -4,7 +4,6 @@ import {
   getExportButtonViewState,
   getImportButtonViewState,
   getUpdatedTransferOptions,
-  hasSelectedOption,
 } from "../helpers/dataManagement";
 import {
   EMPTY_TRANSFER_OPTIONS,
@@ -17,11 +16,6 @@ describe("settings data management helpers", () => {
     ...EMPTY_TRANSFER_OPTIONS,
     routines: true,
   };
-
-  it("選択済み option の有無を判定する", () => {
-    expect(hasSelectedOption(EMPTY_TRANSFER_OPTIONS)).toBe(false);
-    expect(hasSelectedOption(someOptions)).toBe(true);
-  });
 
   it("export button は選択なしや import success を優先して無効化する", () => {
     expect(
@@ -37,6 +31,11 @@ describe("settings data management helpers", () => {
       className: "bg-green-600 text-white",
       label: "✓ エクスポート完了！",
     });
+
+    expect(getImportButtonViewState("idle", EMPTY_TRANSFER_OPTIONS).disabled).toBe(
+      true,
+    );
+    expect(getImportButtonViewState("idle", someOptions).disabled).toBe(false);
   });
 
   it("import button の状態と transfer option 更新を返す", () => {

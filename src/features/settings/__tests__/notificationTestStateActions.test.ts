@@ -2,9 +2,6 @@ import {
   appendNotificationSwLog,
   captureNotificationLogs,
   getDeniedNotificationResult,
-  getMissingTokenResult,
-  getNotificationRuntimeErrorResult,
-  getNotificationSuccessResult,
   getUnsupportedNotificationResult,
   runNotificationDelivery,
 } from "../state/notificationTestStateActions";
@@ -84,9 +81,6 @@ describe("notificationTestStateActions", () => {
       resetDelay: 5000,
       clearDebugOnReset: false,
     });
-    expect(getMissingTokenResult().status).toBe("error");
-    expect(getNotificationSuccessResult().status).toBe("success");
-    expect(getNotificationRuntimeErrorResult().clearDebugOnReset).toBe(true);
   });
 
   it("FCMトークンがなければ error 結果を返す", async () => {
@@ -97,7 +91,12 @@ describe("notificationTestStateActions", () => {
           showNotification: jest.fn(),
         }),
       }),
-    ).resolves.toEqual(getMissingTokenResult());
+    ).resolves.toEqual({
+      status: "error",
+      debugMessage: "エラー: FCMトークンの取得に失敗しました",
+      resetDelay: 5000,
+      clearDebugOnReset: false,
+    });
   });
 
   it("通知送信成功時は success 結果を返す", async () => {
@@ -108,7 +107,12 @@ describe("notificationTestStateActions", () => {
         getFCMToken: jest.fn(async () => "token-123"),
         serviceWorkerReady: Promise.resolve({ showNotification }),
       }),
-    ).resolves.toEqual(getNotificationSuccessResult());
+    ).resolves.toEqual({
+      status: "success",
+      debugMessage: "✓ テスト通知送信完了 - 通知が正常に動作しています",
+      resetDelay: 5000,
+      clearDebugOnReset: true,
+    });
     expect(showNotification).toHaveBeenCalledWith("🎉 通知テスト", {
       body: "バックグラウンド通知が有効になりました！",
       tag: "test-notification",
@@ -127,6 +131,12 @@ describe("notificationTestStateActions", () => {
           showNotification: jest.fn(),
         }),
       }),
-    ).resolves.toEqual(getNotificationRuntimeErrorResult());
+    ).resolves.toEqual({
+      status: "error",
+      debugMessage:
+        "エラー: 通信エラーが発生しました。電波の良い場所で再度お試しください",
+      resetDelay: 5000,
+      clearDebugOnReset: true,
+    });
   });
 });
