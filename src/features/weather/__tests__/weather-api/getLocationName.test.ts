@@ -1,9 +1,20 @@
 import { getLocationName } from "../../api";
+import { resetPendingLocationNamesForTests } from "../../api/location";
+import {
+  readCachedLocationName,
+  writeCachedLocationName,
+} from "../../api/locationNameCache";
 import { mockFetch } from "./testUtils";
 
 const LAT = 35.6762;
 const LON = 139.6503;
 const FALLBACK = "35.68, 139.65";
+const DAY = 24 * 60 * 60 * 1000;
+const STORAGE_KEY = "weather_location_name_cache";
+const storedKeys = () =>
+  (JSON.parse(localStorage.getItem(STORAGE_KEY)!) as { key: string }[]).map(
+    (entry) => entry.key,
+  );
 
 /** 地名 API の応答本文を返す fetch の結果を作る */
 const respondWith = (body: unknown) =>
@@ -18,21 +29,22 @@ describe("getLocationName", () => {
   beforeEach(() => {
     localStorage.clear();
     mockFetch.mockReset();
+    resetPendingLocationNamesForTests();
     consoleErrorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
   });
 
   afterEach(() => {
     consoleErrorSpy.mockRestore();
+    jest.restoreAllMocks();
   });
 
-  it("座標と日本語指定を含む URL を User-Agent 付きで呼び出す", async () => {
+  it("座標と日本語指定を含む URL を、ヘッダーを指定せずに呼び出す", async () => {
     respondWith({ address: { city: "千代田区" } });
 
     await getLocationName(LAT, LON);
 
     expect(mockFetch).toHaveBeenCalledWith(
       "https://nominatim.openstreetmap.org/reverse?format=json&lat=35.68&lon=139.65&accept-language=ja",
-      { headers: { "User-Agent": "DailyRoutineApp/1.0" } },
     );
   });
 
@@ -134,22 +146,23 @@ describe("getLocationName", () => {
   });
 
   it("期限ちょうどは HIT、+1ms は再 fetch する", async () => {
-    const { WEATHER_CACHE_DURATION } = await import("../../cache/constants");
+    const now = Date.now();
+    const nowSpy = jest.spyOn(Date, "now").mockReturnValue(now);
     respondWith({ address: { city: "千代田区" } });
     await expect(getLocationName(LAT, LON)).resolves.toBe("千代田区");
 
-    const raw = localStorage.getItem("weather_location_name_cache");
-    const entry = JSON.parse(raw!);
-    entry.timestamp = Date.now() - WEATHER_CACHE_DURATION;
-    localStorage.setItem("weather_location_name_cache", JSON.stringify(entry));
+    const [entry] = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
+    entry.timestamp = now - 30 * DAY;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([entry]));
     await expect(getLocationName(LAT, LON)).resolves.toBe("千代田区");
     expect(mockFetch).toHaveBeenCalledTimes(1);
 
-    entry.timestamp = Date.now() - (WEATHER_CACHE_DURATION + 1);
-    localStorage.setItem("weather_location_name_cache", JSON.stringify(entry));
+    entry.timestamp = now - (30 * DAY + 1);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([entry]));
     respondWith({ address: { city: "新宿区" } });
     await expect(getLocationName(LAT, LON)).resolves.toBe("新宿区");
     expect(mockFetch).toHaveBeenCalledTimes(2);
+    nowSpy.mockRestore();
   });
 
   it("壊れたキャッシュ JSON のあとは再 fetch する", async () => {
@@ -174,6 +187,107 @@ describe("getLocationName", () => {
     respondWith({ address: { city: "千代田区" } });
     await expect(getLocationName(LAT, LON)).resolves.toBe("千代田区");
 
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("2 地点を交互に取得しても、2 回目以降は通信しない", async () => {
+    respondWith({ address: { city: "千代田区" } });
+    respondWith({ address: { city: "大阪市" } });
+    await getLocationName(LAT, LON);
+    await getLocationName(34.69, 135.5);
+    await expect(getLocationName(LAT, LON)).resolves.toBe("千代田区");
+    await expect(getLocationName(34.69, 135.5)).resolves.toBe("大阪市");
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("11 地点目を保存すると、最も古い地点だけが消える", async () => {
+    for (let i = 0; i < 11; i += 1) {
+      respondWith({ address: { city: `市${i}` } });
+      await getLocationName(i, 100);
+    }
+    expect(storedKeys()).toEqual(
+      Array.from({ length: 10 }, (_, i) => `${(i + 1).toFixed(2)},100.00`),
+    );
+  });
+
+  it("保存のときに期限切れを取り除き、同じ地点は 1 件にする", async () => {
+    const now = Date.now();
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify([
+        { key: "1.00,100.00", name: "期限切れ", timestamp: now - 31 * DAY },
+        { key: "35.68,139.65", name: "古い名前", timestamp: now - 31 * DAY },
+      ]),
+    );
+    respondWith({ address: { city: "千代田区" } });
+    await getLocationName(LAT, LON);
+    expect(storedKeys()).toEqual(["35.68,139.65"]);
+  });
+
+  it("旧形式の保存値は、期限内でも無視して取り直す", async () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        key: "35.68,139.65",
+        name: "旧",
+        timestamp: Date.now(),
+      }),
+    );
+    respondWith({ address: { city: "千代田区" } });
+    await expect(getLocationName(LAT, LON)).resolves.toBe("千代田区");
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("壊れた要素は飛ばし、残りの期限内の要素を使う", async () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify([
+        null,
+        1,
+        { key: "35.68,139.65" },
+        { key: "35.68,139.65", name: "千代田区", timestamp: Date.now() },
+      ]),
+    );
+    await expect(getLocationName(LAT, LON)).resolves.toBe("千代田区");
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  it("同じ地点を保存し直すと 1 件になり、後の名前が残る", () => {
+    writeCachedLocationName(LAT, LON, "古い名前");
+    writeCachedLocationName(LAT, LON, "新しい名前");
+    expect(storedKeys()).toEqual(["35.68,139.65"]);
+    expect(readCachedLocationName(LAT, LON, Date.now())).toBe("新しい名前");
+  });
+
+  it("保存時刻が未来の要素は使わず取り直す", async () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify([
+        { key: "35.68,139.65", name: "未来", timestamp: Date.now() + DAY },
+      ]),
+    );
+    respondWith({ address: { city: "千代田区" } });
+    await expect(getLocationName(LAT, LON)).resolves.toBe("千代田区");
+  });
+
+  it("同じ丸め座標の同時呼び出しは通信 1 回", async () => {
+    respondWith({ address: { city: "千代田区" } });
+    await expect(
+      Promise.all([
+        getLocationName(LAT, LON),
+        getLocationName(35.684, 139.651),
+      ]),
+    ).resolves.toEqual(["千代田区", "千代田区"]);
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("同時呼び出しが失敗したら全員に座標を返し、次の呼び出しは通信する", async () => {
+    mockFetch.mockRejectedValueOnce(new Error("offline"));
+    await expect(
+      Promise.all([getLocationName(LAT, LON), getLocationName(LAT, LON)]),
+    ).resolves.toEqual([FALLBACK, FALLBACK]);
+    respondWith({ address: { city: "千代田区" } });
+    await expect(getLocationName(LAT, LON)).resolves.toBe("千代田区");
     expect(mockFetch).toHaveBeenCalledTimes(2);
   });
 });
