@@ -78,9 +78,11 @@ service cloud.firestore {
     // status は "pending" 固定。画像付き報告は callable の Admin SDK で作成する。
     // update / delete は Cloud Functions (Admin SDK) のみ。
     match /bugReports/{reportId} {
-      allow read: if request.auth != null
+      allow read: if request.app != null
+        && request.auth != null
         && resource.data.uid == request.auth.uid;
-      allow create: if request.auth != null
+      allow create: if request.app != null
+        && request.auth != null
         && request.auth.token.firebase.sign_in_provider != 'anonymous'
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == "pending"

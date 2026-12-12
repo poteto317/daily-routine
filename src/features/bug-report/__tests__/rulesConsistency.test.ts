@@ -47,6 +47,29 @@ describe("rulesConsistency (Storage・Firestore・クライアント・サーバ
     expect(block).not.toContain('"images"');
   });
 
+  it("Firestore の bugReports create と read は App Check を要求する", () => {
+    const rules = fs.readFileSync(
+      path.join(repoRoot, "firestore.rules"),
+      "utf8",
+    );
+    const block = rules.match(
+      /match \/bugReports\/\{reportId\} \{[\s\S]*?allow update, delete: if false;\s*\}/,
+    )?.[0];
+
+    expect(block).toBeDefined();
+    const createAllow = block!.match(/allow create: if [\s\S]*?;/)?.[0];
+    const readAllow = block!.match(/allow read: if [\s\S]*?;/)?.[0];
+    expect(createAllow).toBeDefined();
+    expect(readAllow).toBeDefined();
+    expect(createAllow).toContain("request.app != null");
+    expect(createAllow).toContain(
+      "request.auth.token.firebase.sign_in_provider != 'anonymous'",
+    );
+    expect(readAllow).toContain("request.app != null");
+    expect(readAllow).toContain("resource.data.uid == request.auth.uid");
+    expect(block).toContain("allow update, delete: if false;");
+  });
+
   it("Firestore の bugReports create は匿名サインインを拒否する", () => {
     const rules = fs.readFileSync(
       path.join(repoRoot, "firestore.rules"),
