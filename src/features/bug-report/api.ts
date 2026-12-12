@@ -3,6 +3,7 @@ import { getFunctions, httpsCallable } from "firebase/functions";
 import {
   getAuthInstance,
   getFirestoreInstance,
+  isAppCheckReady,
 } from "@/lib/firebase";
 import { BUG_REPORTS_COLLECTION, isBugReportImagesEnabled } from "./constants";
 import { collectBugReportMeta } from "./collectBugReportMeta";
@@ -17,6 +18,9 @@ type ImageReportRequest = BugReportInput & {
 
 /** 匿名または未ログインで報告できないときのエラーコード（文言は UI 側で対応） */
 export const ANONYMOUS_REPORT_NOT_ALLOWED_CODE = "auth/anonymous-not-allowed";
+
+/** App Check が未準備で報告を書けないときのエラーコード（文言は UI 側で対応） */
+export const APP_CHECK_UNAVAILABLE_CODE = "app-check/unavailable";
 
 const rejectAnonymousOrSignedOut = (): never => {
   const error = new Error(ANONYMOUS_REPORT_NOT_ALLOWED_CODE);
@@ -40,6 +44,12 @@ export const submitBugReport = async (
   const user = getAuthInstance().currentUser;
   if (!user || user.isAnonymous) {
     return rejectAnonymousOrSignedOut();
+  }
+
+  if (!isAppCheckReady()) {
+    const error = new Error(APP_CHECK_UNAVAILABLE_CODE);
+    (error as Error & { code: string }).code = APP_CHECK_UNAVAILABLE_CODE;
+    throw error;
   }
 
   const payload = buildBugReportPayload(input, user.uid, collectBugReportMeta());

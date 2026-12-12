@@ -28,6 +28,7 @@ const mockCallable = jest.fn();
 jest.mock("@/lib/firebase", () => ({
   getFirestoreInstance: jest.fn(),
   getAuthInstance: jest.fn(),
+  isAppCheckReady: jest.fn(() => true),
 }));
 
 afterEach(() => {
@@ -46,6 +47,7 @@ describe("submitBugReport", () => {
       app: "firebase-app",
       currentUser: { uid: "user-1", isAnonymous: false },
     });
+    (firebaseLib.isAppCheckReady as jest.Mock).mockReturnValue(true);
     (functions.getFunctions as jest.Mock).mockReturnValue("functions-instance");
     (functions.httpsCallable as jest.Mock).mockReturnValue(mockCallable);
     mockCallable.mockResolvedValue({ data: { reportId: "server-report" } });
@@ -140,6 +142,41 @@ describe("submitBugReport", () => {
     }
   });
 
+  it("App Check が未準備ならテキスト報告を書き込まず reject する", async () => {
+    (firebaseLib.isAppCheckReady as jest.Mock).mockReturnValue(false);
+    const planted = "debug-token-should-not-leak";
+    (
+      globalThis as typeof globalThis & {
+        FIREBASE_APPCHECK_DEBUG_TOKEN?: string;
+      }
+    ).FIREBASE_APPCHECK_DEBUG_TOKEN = planted;
+
+    try {
+      await expect(
+        submitBugReport({ description: "本文" }),
+      ).rejects.toMatchObject({
+        code: "app-check/unavailable",
+      });
+      expect(firestore.setDoc).not.toHaveBeenCalled();
+      expect(functions.httpsCallable).not.toHaveBeenCalled();
+
+      try {
+        await submitBugReport({ description: "本文" });
+        throw new Error("should have rejected");
+      } catch (error) {
+        expect(String(error)).not.toContain(planted);
+        expect((error as Error).message).not.toContain(planted);
+        expect((error as { code?: string }).code).not.toContain(planted);
+      }
+    } finally {
+      delete (
+        globalThis as typeof globalThis & {
+          FIREBASE_APPCHECK_DEBUG_TOKEN?: string;
+        }
+      ).FIREBASE_APPCHECK_DEBUG_TOKEN;
+    }
+  });
+
   it("setDoc が失敗した場合、エラーが伝播する", async () => {
     (firestore.setDoc as jest.Mock).mockRejectedValue(
       new Error("firestore write failed"),
@@ -179,6 +216,19 @@ describe("submitBugReport", () => {
         meta: expect.any(Object),
         images: [{ contentType: "image/png", base64: "iVBORw==" }],
       });
+      expect(firestore.setDoc).not.toHaveBeenCalled();
+    });
+
+    it("App Check が未準備なら画像報告を callable せず reject する", async () => {
+      (firebaseLib.isAppCheckReady as jest.Mock).mockReturnValue(false);
+      const file = new File([new Uint8Array([137, 80, 78, 71])], "shot.png", {
+        type: "image/png",
+      });
+
+      await expect(
+        submitBugReport({ description: "画像つき報告" }, [file]),
+      ).rejects.toMatchObject({ code: "app-check/unavailable" });
+      expect(functions.httpsCallable).not.toHaveBeenCalled();
       expect(firestore.setDoc).not.toHaveBeenCalled();
     });
 

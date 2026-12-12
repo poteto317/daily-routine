@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import {
   ANONYMOUS_REPORT_NOT_ALLOWED_CODE,
+  APP_CHECK_UNAVAILABLE_CODE,
   submitBugReport,
 } from "../api";
 import { isBugReportImagesEnabled } from "../constants";
@@ -75,9 +76,12 @@ export const useBugReportForm = ({
       submitStatus.setErrorMessage(
         code === "functions/resource-exhausted"
           ? texts.status.imageQuotaExceeded
-          : code === ANONYMOUS_REPORT_NOT_ALLOWED_CODE
+          : typeof code === "string" &&
+              code === ANONYMOUS_REPORT_NOT_ALLOWED_CODE
             ? texts.status.anonymousNotAllowed
-            : texts.status.submitError,
+            : typeof code === "string" && code === APP_CHECK_UNAVAILABLE_CODE
+              ? texts.status.appCheckUnavailable
+              : texts.status.submitError,
       );
     } finally {
       isSubmittingRef.current = false;

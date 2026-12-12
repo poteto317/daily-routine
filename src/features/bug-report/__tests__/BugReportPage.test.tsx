@@ -16,6 +16,7 @@ import {
 jest.mock("../api", () => ({
   submitBugReport: jest.fn(),
   ANONYMOUS_REPORT_NOT_ALLOWED_CODE: "auth/anonymous-not-allowed",
+  APP_CHECK_UNAVAILABLE_CODE: "app-check/unavailable",
 }));
 
 const mockUseAuth = jest.fn(() => ({

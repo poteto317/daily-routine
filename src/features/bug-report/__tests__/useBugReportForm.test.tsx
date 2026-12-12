@@ -206,6 +206,26 @@ describe("useBugReportForm", () => {
     expect(result.current.description).toBe("残すべき本文");
   });
 
+  it("App Check 未準備なら専用文言を出し、入力を消さず成功にもしない", async () => {
+    const error = Object.assign(new Error("app-check/unavailable"), {
+      code: "app-check/unavailable",
+    });
+    const submit = jest.fn().mockRejectedValue(error);
+    const { result } = renderHook(() => useBugReportForm({ submit }));
+
+    act(() => {
+      result.current.setDescription("残すべき本文");
+    });
+
+    await act(async () => {
+      await result.current.handleSubmit();
+    });
+
+    expect(result.current.status).toBe("error");
+    expect(result.current.errorMessage).toBe(texts.status.appCheckUnavailable);
+    expect(result.current.description).toBe("残すべき本文");
+  });
+
   it("説明が2001文字以上ならバリデーションエラーになる", async () => {
     const submit = jest.fn();
     const { result } = renderHook(() => useBugReportForm({ submit }));
