@@ -46,12 +46,6 @@ const entryByPayloadKey = new Map<keyof SyncPayload, SyncFeatureEntry>(
   ),
 );
 
-export const registeredPayloadKeys = (): (keyof SyncPayload)[] =>
-  SYNC_FEATURES.flatMap((entry) => [...entry.payloadKeys]);
-
-export const registeredStorageKeys = (): readonly string[] =>
-  SYNC_FEATURES.flatMap((entry) => [...entry.storageKeys]);
-
 export const collectRegisteredSyncData = (): SyncPayload => {
   const collected = {} as SyncPayload;
   for (const entry of SYNC_FEATURES) {
