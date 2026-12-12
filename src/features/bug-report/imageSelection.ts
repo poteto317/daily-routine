@@ -7,7 +7,7 @@ import {
 
 export type BugReportImageError = "unsupportedType" | "tooLarge" | "tooMany";
 
-export interface SelectBugReportImagesResult {
+interface SelectBugReportImagesResult {
   readonly next: File[];
   readonly errors: BugReportImageError[];
 }
