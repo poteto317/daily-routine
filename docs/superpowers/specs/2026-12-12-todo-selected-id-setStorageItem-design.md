@@ -12,7 +12,7 @@
 
 | 未確認 | 結論 |
 | --- | --- |
-| 選択 ID を同期対象外のままにするか | **同期対象外のまま。** 端末ローカルの UI 選択。ただし保存口はデータ系と同じ `setStorageItem` に寄せ、失敗検知と更新時刻は通す（`skipLocalDataUpdatedAt` は使わない）。クラウド同期の collect/save には載せない。 |
+| 選択 ID を同期対象外のままにするか | **同期対象外のまま。** 端末ローカルの UI 選択。保存口は `setStorageItem` に寄せて失敗検知は通す。ただしクラウド比較用の `localDataUpdatedAt` は進めない（`skipLocalDataUpdatedAt: true`。選択変更でリモート更新表示が消えないようにする）。collect/save には載せない。 |
 | 直接書きを「UI 状態」として規約で許すか | **このキーは許さない。** ユーザー単位で永続し `USER_DATA_KEYS` に載るためデータ系扱い。weather / homeView / test-matrix の直接書きは別カード（今回非対象）。 |
 
 ## 決めたこと

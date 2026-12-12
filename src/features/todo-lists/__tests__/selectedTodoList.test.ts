@@ -70,12 +70,14 @@ describe("selectedTodoList", () => {
     });
   });
 
-  it("保存成功で localDataUpdatedAt が進む", async () => {
+  it("保存成功でも同期対象外のため localDataUpdatedAt は進まない", async () => {
     await jest.isolateModulesAsync(async () => {
       const before = getLocalDataUpdatedAt();
-      const { saveSelectedTodoListId } = await import("../storage");
+      const { saveSelectedTodoListId, getStoredSelectedTodoListId } =
+        await import("../storage");
       saveSelectedTodoListId("list-ts");
-      expect(getLocalDataUpdatedAt()).toBeGreaterThan(before);
+      expect(getStoredSelectedTodoListId()).toBe("list-ts");
+      expect(getLocalDataUpdatedAt()).toBe(before);
     });
   });
 
@@ -101,7 +103,7 @@ describe("selectedTodoList", () => {
     });
   });
 
-  it("旧 raw 文字列は同期で読め、書き直しは microtask 後に LOCAL_DATA_UPDATED_AT_EVENT を飛ばす", async () => {
+  it("旧 raw 文字列は同期で読め、遅延書戻しでJSON化し更新時刻は進めない", async () => {
     await jest.isolateModulesAsync(async () => {
       const storageCore = await import("@/lib/storage/core");
       storageCore.setCurrentUserId("uid-raw");
@@ -121,8 +123,8 @@ describe("selectedTodoList", () => {
 
       await new Promise((resolve) => setTimeout(resolve, 0));
 
-      expect(updated).toHaveBeenCalled();
-      expect(storageCore.getLocalDataUpdatedAt()).toBeGreaterThan(before);
+      expect(updated).not.toHaveBeenCalled();
+      expect(storageCore.getLocalDataUpdatedAt()).toBe(before);
       expect(JSON.parse(localStorage.getItem(scoped) ?? "null")).toBe(
         "list-raw",
       );
@@ -174,7 +176,7 @@ describe("selectedTodoList", () => {
       expect(JSON.parse(localStorage.getItem(scoped) ?? "null")).toBe(
         "list-new",
       );
-      expect(storageCore.getLocalDataUpdatedAt()).toBeGreaterThan(before);
+      expect(storageCore.getLocalDataUpdatedAt()).toBe(before);
     });
   });
 

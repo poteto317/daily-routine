@@ -17,6 +17,9 @@ export { getTodoCategories, saveTodoCategories } from "./storageCategories";
 const STORAGE_KEY = STORAGE_KEY_TODO_LISTS;
 const SELECTED_TODO_LIST_ID_KEY = STORAGE_KEY_SELECTED_TODO_LIST_ID;
 
+/** 同期対象外の UI 選択。失敗通知は通すが、クラウド比較用の更新時刻は進めない。 */
+const SELECTED_ID_WRITE = { skipLocalDataUpdatedAt: true } as const;
+
 export const getTodoLists = (): TodoList[] => {
   return getStorageItem<TodoList[]>(STORAGE_KEY, []);
 };
@@ -37,9 +40,7 @@ export const getStoredSelectedTodoListId = (): string | null => {
   }
 
   const uidAtRead = getCurrentUserId();
-  // getSnapshot より後（購読後）に回す。queueMicrotask だと描画起点の購読より先に
-  // LOCAL_DATA_UPDATED_AT_EVENT が飛ぶ余地がある。
-  // その間に別 ID / null が保存されていたら旧 raw で上書きしない。
+  // getSnapshot より後（購読後）に回す。その間に別 ID / null が保存されていたら旧 raw で上書きしない。
   setTimeout(() => {
     if (getCurrentUserId() !== uidAtRead) {
       return;
@@ -47,18 +48,18 @@ export const getStoredSelectedTodoListId = (): string | null => {
     if (getRawScopedStorageItem(SELECTED_TODO_LIST_ID_KEY) !== raw) {
       return;
     }
-    setStorageItem(SELECTED_TODO_LIST_ID_KEY, raw);
+    setStorageItem(SELECTED_TODO_LIST_ID_KEY, raw, SELECTED_ID_WRITE);
   }, 0);
   return raw;
 };
 
 export const saveSelectedTodoListId = (id: string | null): void => {
   if (id === null) {
-    removeStorageItem(SELECTED_TODO_LIST_ID_KEY);
+    removeStorageItem(SELECTED_TODO_LIST_ID_KEY, SELECTED_ID_WRITE);
     // 未スコープに残ると次回 migrate で選択が復活する
-    removeUnscopedStorageItem(SELECTED_TODO_LIST_ID_KEY);
+    removeUnscopedStorageItem(SELECTED_TODO_LIST_ID_KEY, SELECTED_ID_WRITE);
     return;
   }
 
-  setStorageItem(SELECTED_TODO_LIST_ID_KEY, id);
+  setStorageItem(SELECTED_TODO_LIST_ID_KEY, id, SELECTED_ID_WRITE);
 };
