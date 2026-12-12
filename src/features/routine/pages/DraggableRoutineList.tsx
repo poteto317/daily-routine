@@ -15,7 +15,7 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { SortableRoutineItem } from "@/features/routine";
+import { SortableRoutineItem } from "../components/SortableRoutineItem";
 import { SortableRoutineNormalDragItem } from "@/features/routine/components/SortableRoutineNormalDragItem";
 import { RoutineDragOverlay } from "@/features/routine/components/RoutineDragOverlay";
 import type { Routine } from "@/types/routine";

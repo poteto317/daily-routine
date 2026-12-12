@@ -24,7 +24,7 @@ jest.mock("@dnd-kit/sortable", () => ({
   verticalListSortingStrategy: {},
 }));
 
-jest.mock("@/features/routine", () => ({
+jest.mock("@/features/routine/components/SortableRoutineItem", () => ({
   SortableRoutineItem: ({ routine }: { routine: Routine }) => (
     <div data-testid={`sortable-item-${routine.id}`}>{routine.title}</div>
   ),

@@ -1,6 +1,6 @@
 "use client";
 
-import { RoutineForm } from "@/features/routine";
+import { RoutineForm } from "../components/RoutineForm";
 import { RoutineList } from "./RoutineList";
 import { HomeToolbar } from "./HomeToolbar";
 import type { HomeContentViewModel as HomeContentProps } from "./homeContentViewModel";

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import type { Routine } from "@/types/routine";
-import { saveRoutines } from "@/features/routine";
+import { saveRoutines } from "../storage";
 import { RoutineForm } from "./RoutineForm";
 
 // useRoutineFormState は内部で getSettings() と getRoutines() を呼ぶ。
