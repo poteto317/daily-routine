@@ -16,13 +16,13 @@ const setup = (initial: Record<string, Record<string, unknown>>) => {
 };
 
 describe("createFirestoreHandlerDeps", () => {
-  it("resolveUid は注入時計で expiresAt を判定する", async () => {
+  it("resolveKey は注入時計で expiresAt を判定する", async () => {
     const expiresAt = { toMillis: () => 5000 };
     const { deps } = setup({
       [`apiKeys/${hashApiKey(KEY)}`]: { uid: "u1", expiresAt },
     });
     // writeDeps.now は 5000 → nowMs >= expiresAt で null
-    await expect(deps.resolveUid(KEY)).resolves.toBeNull();
+    await expect(deps.resolveKey(KEY)).resolves.toBeNull();
 
     const future = createFakeFirestore({
       [`apiKeys/${hashApiKey(KEY)}`]: {
@@ -31,13 +31,30 @@ describe("createFirestoreHandlerDeps", () => {
       },
     });
     const futureDeps = createFirestoreHandlerDeps(future.db, writeDeps);
-    await expect(futureDeps.resolveUid(KEY)).resolves.toBe("u1");
+    await expect(futureDeps.resolveKey(KEY)).resolves.toEqual({
+      uid: "u1",
+      readOnly: false,
+    });
     expect(future.get(`apiKeys/${hashApiKey(KEY)}`)).toMatchObject({
       lastUsedAt: "SERVER_TS",
     });
     await expect(
-      futureDeps.resolveUid(`drk_${"B".repeat(43)}`),
+      futureDeps.resolveKey(`drk_${"B".repeat(43)}`),
     ).resolves.toBeNull();
+  });
+
+  it("scope を持つキーは readOnly として解決する", async () => {
+    const { deps } = setup({
+      [`apiKeys/${hashApiKey(KEY)}`]: {
+        uid: "u1",
+        expiresAt: { toMillis: () => 5001 },
+        scope: "read",
+      },
+    });
+    await expect(deps.resolveKey(KEY)).resolves.toEqual({
+      uid: "u1",
+      readOnly: true,
+    });
   });
 
   it("readData は fieldMask で指定したフィールドだけ返し、無ければ null", async () => {

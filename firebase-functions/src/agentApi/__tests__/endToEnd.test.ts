@@ -1,6 +1,8 @@
 /** @jest-environment node */
 import type { Request } from "firebase-functions/https";
 import type { Response } from "express";
+import { hashApiKey } from "../apiKey";
+import { createFirestoreHandlerDeps } from "../firestoreDeps";
 import { createAgentApiHandler } from "../handler";
 import type { SyncDocData } from "../syncDoc";
 import { applyChanges } from "../syncWriter";
@@ -11,6 +13,40 @@ jest.mock("firebase-functions/logger", () => ({ error: jest.fn() }));
 const KEY = `drk_${"A".repeat(43)}`;
 
 describe("agentApi end-to-end（フェイク Firestore）", () => {
+  it("読み取り専用キーの書き込みは 403 で、同期データが変わらない", async () => {
+    const user = { budgetCategories: [], lastModified: 1000 };
+    const fake = createFakeFirestore({
+      "users/u1": user,
+      [`apiKeys/${hashApiKey(KEY)}`]: {
+        uid: "u1",
+        expiresAt: { toMillis: () => 9000 },
+        scope: "read",
+      },
+    });
+    const handler = createAgentApiHandler(
+      createFirestoreHandlerDeps(fake.db, {
+        now: () => 5000,
+        serverTimestamp: () => "SERVER_TS",
+      }),
+    );
+
+    const res = { status: jest.fn(), json: jest.fn() };
+    res.status.mockReturnValue(res);
+    await handler(
+      {
+        method: "POST",
+        path: "/budget/categories",
+        headers: { authorization: `Bearer ${KEY}` },
+        query: {},
+        body: { name: "食費" },
+      } as unknown as Request,
+      res as unknown as Response,
+    );
+
+    expect(res.status).toHaveBeenCalledWith(403);
+    expect(fake.get("users/u1")).toEqual(user);
+  });
+
   it("支出作成で同期メタが進み、他フィールドと既存スナップショット順が保たれる", async () => {
     const fake = createFakeFirestore({
       "users/u1": {
@@ -22,7 +58,8 @@ describe("agentApi end-to-end（フェイク Firestore）", () => {
       },
     });
     const handler = createAgentApiHandler({
-      resolveUid: async (key) => (key === KEY ? "u1" : null),
+      resolveKey: async (key) =>
+        key === KEY ? { uid: "u1", readOnly: false } : null,
       readData: async (uid, fields) => {
         const full = fake.get(`users/${uid}`) as SyncDocData | undefined;
         if (!full) return null;
@@ -80,7 +117,8 @@ describe("agentApi end-to-end（フェイク Firestore）", () => {
       },
     });
     const handler = createAgentApiHandler({
-      resolveUid: async (key) => (key === KEY ? "u1" : null),
+      resolveKey: async (key) =>
+        key === KEY ? { uid: "u1", readOnly: false } : null,
       readData: async (uid, fields) => {
         const full = fake.get(`users/${uid}`) as SyncDocData | undefined;
         if (!full) return null;
@@ -233,7 +271,8 @@ describe("agentApi end-to-end: 古い形式の同期データ（フィールド�
   const setup = (doc: Record<string, unknown>) => {
     const fake = createFakeFirestore({ "users/u1": doc });
     const handler = createAgentApiHandler({
-      resolveUid: async (key) => (key === KEY ? "u1" : null),
+      resolveKey: async (key) =>
+        key === KEY ? { uid: "u1", readOnly: false } : null,
       readData: async (uid, fields) => {
         const full = fake.get(`users/${uid}`) as SyncDocData | undefined;
         if (!full) return null;

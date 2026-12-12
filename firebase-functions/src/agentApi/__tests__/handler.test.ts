@@ -35,7 +35,7 @@ const makeReq = (
   }) as unknown as Request;
 
 const makeDeps = (overrides: Partial<HandlerDeps> = {}): HandlerDeps => ({
-  resolveUid: jest.fn().mockResolvedValue("u1"),
+  resolveKey: jest.fn().mockResolvedValue({ uid: "u1", readOnly: false }),
   readData: jest.fn().mockResolvedValue({ budgetCategories: [{ id: "c1" }] }),
   runWrite: jest.fn(async (_uid, build) => build({ budgetCategories: [] })),
   now: () => NOW,
@@ -56,12 +56,12 @@ describe("createAgentApiHandler", () => {
     expect(res.json).toHaveBeenCalledWith({
       error: { code: "unauthorized", message: expect.any(String) },
     });
-    expect(deps.resolveUid).not.toHaveBeenCalled();
+    expect(deps.resolveKey).not.toHaveBeenCalled();
   });
 
   it("キーが未登録なら 401", async () => {
     const res = await run(
-      makeDeps({ resolveUid: jest.fn().mockResolvedValue(null) }),
+      makeDeps({ resolveKey: jest.fn().mockResolvedValue(null) }),
       makeReq(),
     );
     expect(res.status).toHaveBeenCalledWith(401);
@@ -164,11 +164,50 @@ describe("createAgentApiHandler", () => {
   it("想定外エラーは 500 で詳細を返さない", async () => {
     const res = await run(
       makeDeps({
-        resolveUid: jest.fn().mockRejectedValue(new Error("secret detail")),
+        resolveKey: jest.fn().mockRejectedValue(new Error("secret detail")),
       }),
       makeReq(),
     );
     expect(res.status).toHaveBeenCalledWith(500);
     expect(JSON.stringify(res.json.mock.calls)).not.toContain("secret detail");
+  });
+});
+
+describe("読み取り専用キー", () => {
+  const readOnlyDeps = () =>
+    makeDeps({
+      resolveKey: jest.fn().mockResolvedValue({ uid: "u1", readOnly: true }),
+    });
+
+  it("GET は通る", async () => {
+    const res = await run(readOnlyDeps(), makeReq());
+    expect(res.status).toHaveBeenCalledWith(200);
+  });
+
+  it.each([
+    ["POST", "/budget/categories"],
+    ["PATCH", "/budget/categories/c1"],
+    ["DELETE", "/budget/categories/c1"],
+  ])(
+    "%s %s は不正な body でも 403 で、読み書きしない",
+    async (method, path) => {
+      const deps = readOnlyDeps();
+      const res = await run(deps, makeReq({ method, path, body: "invalid" }));
+      expect(res.status).toHaveBeenCalledWith(403);
+      expect(res.json).toHaveBeenCalledWith({
+        error: { code: "read_only_key", message: expect.any(String) },
+      });
+      expect(deps.readData).not.toHaveBeenCalled();
+      expect(deps.runWrite).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    ["POST", "/nope/x", 404],
+    ["PUT", "/budget/categories", 405],
+    ["PATCH", "/budget/categories/%E0%A4%A", 400],
+  ])("%s %s はルート解決が先で %i", async (method, path, status) => {
+    const res = await run(readOnlyDeps(), makeReq({ method, path }));
+    expect(res.status).toHaveBeenCalledWith(status);
   });
 });

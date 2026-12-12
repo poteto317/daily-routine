@@ -1,6 +1,6 @@
 import type { Firestore } from "../adminSdk";
 import { USERS_COLLECTION } from "../constants";
-import { resolveUidByApiKey } from "./apiKeyLookup";
+import { resolveApiKey } from "./apiKeyLookup";
 import type { HandlerDeps } from "./handlerDeps";
 import type { SyncDocData } from "./syncDoc";
 import { applyChanges, type WriteDeps } from "./syncWriter";
@@ -10,8 +10,8 @@ export const createFirestoreHandlerDeps = (
   db: Firestore,
   writeDeps: WriteDeps,
 ): HandlerDeps => ({
-  resolveUid: (key) =>
-    resolveUidByApiKey(db, key, {
+  resolveKey: (key) =>
+    resolveApiKey(db, key, {
       nowMs: writeDeps.now(),
       serverTimestamp: writeDeps.serverTimestamp,
     }),
