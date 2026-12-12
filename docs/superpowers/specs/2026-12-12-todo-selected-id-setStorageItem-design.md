@@ -36,10 +36,10 @@
 4. **非対象:** weather/cache、homeViewPersistence、test-matrix の直接書き。同期レジストリへの選択 ID 追加。キー名変更。
 
 5. **テスト:**  
-   - 成功保存: `localDataUpdatedAt` が進む。  
+   - 成功保存: 値は残り、`localDataUpdatedAt` / `LOCAL_DATA_UPDATED_AT_EVENT` は動かない。  
    - 失敗保存: 失敗通知が飛び、時刻は進まない。  
-   - raw 旧形式からの読込移行。  
-   - null 削除でスコープ＋未スコープが消える。
+   - raw 旧形式からの読込移行（遅延 JSON 化。時刻・イベントは動かない）。  
+   - null 削除でスコープ＋未スコープが消え、時刻も不変。
 
 ## 完了条件
 

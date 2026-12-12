@@ -10,7 +10,7 @@
 
 ## Global Constraints
 
-- `skipLocalDataUpdatedAt` は使わない。
+- 選択 ID の書き込みは `skipLocalDataUpdatedAt: true`（失敗通知は通す）。
 - weather / homeView / test-matrix は非対象。
 - コミットはこのプランでは行わない。
 - 作業ブランチ: `feat/todo-selected-id-setStorageItem`。
@@ -62,10 +62,10 @@ export const saveSelectedTodoListId = (id: string | null): void => {
 ```
 
 - [ ] **Step 1: 次の 4 テストを書いて赤を確認**
-  1. `saveSelectedTodoListId("x")` 成功で `getLocalDataUpdatedAt` が進む
+  1. `saveSelectedTodoListId("x")` 成功で値は残り、`getLocalDataUpdatedAt` は不変
   2. `Storage.prototype.setItem` を throw させても例外は外へ出ず、`STORAGE_WRITE_FAILED_EVENT` が飛び、時刻は不変（`toThrow` にしない）
-  3. スコープキーへ raw `setItem` したあと `getStoredSelectedTodoListId` は同期で raw を返す。呼び出し直後は `LOCAL_DATA_UPDATED_AT_EVENT` 0 件かつ updatedAt 不変。`await Promise.resolve()` 後に同イベントが飛び、JSON 保存値と updatedAt が進む
-  4. スコープ＋未スコープ両方に値を入れたあと `saveSelectedTodoListId(null)` で両方消える
+  3. スコープキーへ raw `setItem` したあと `getStoredSelectedTodoListId` は同期で raw を返す。呼び出し直後も `setTimeout(0)` 後も `LOCAL_DATA_UPDATED_AT_EVENT` 0 件かつ updatedAt 不変。遅延後に JSON 保存値になる
+  4. スコープ＋未スコープ両方に値を入れたあと `saveSelectedTodoListId(null)` で両方消え、時刻不変
 
 Run: `npm test -- src/features/todo-lists/__tests__/selectedTodoList.test.ts`
 
