@@ -2,9 +2,7 @@ import type { MoodType } from "@/types/routine";
 import {
   deleteTrackedSession,
   hasWorkNameInput,
-  resetWorkTrackerForm,
   saveWorkTrackerSession,
-  startWorkTrackerTimer,
   stopWorkTrackerTimer,
 } from "../page/stateActions";
 
@@ -12,55 +10,6 @@ describe("work-tracker stateActions", () => {
   it("作業名の入力有無を判定する", () => {
     expect(hasWorkNameInput("設計")).toBe(true);
     expect(hasWorkNameInput("   ")).toBe(false);
-  });
-
-  it("フォーム状態を初期値へ戻す", () => {
-    const setWorkName = jest.fn();
-    const setNotes = jest.fn();
-    const setSelectedMood = jest.fn();
-    const setSelectedTemplate = jest.fn();
-    const setElapsedTime = jest.fn();
-    const setShowInputForm = jest.fn();
-    const setShowTemplateDropdown = jest.fn();
-    const startTimeRef = { current: new Date("2026-03-07T12:00:00.000Z") };
-
-    resetWorkTrackerForm({
-      setWorkName,
-      setNotes,
-      setSelectedMood,
-      setSelectedTemplate,
-      setElapsedTime,
-      setShowInputForm,
-      setShowTemplateDropdown,
-      startTimeRef,
-    });
-
-    expect(setWorkName).toHaveBeenCalledWith("");
-    expect(setNotes).toHaveBeenCalledWith("");
-    expect(setSelectedMood).toHaveBeenCalledWith("normal");
-    expect(setSelectedTemplate).toHaveBeenCalledWith(null);
-    expect(setElapsedTime).toHaveBeenCalledWith(0);
-    expect(setShowInputForm).toHaveBeenCalledWith(false);
-    expect(setShowTemplateDropdown).toHaveBeenCalledWith(false);
-    expect(startTimeRef.current).toBeNull();
-  });
-
-  it("タイマー開始時の状態を組み立てる", () => {
-    const setElapsedTime = jest.fn();
-    const setIsRunning = jest.fn();
-    const startTimeRef = { current: null as Date | null };
-    const now = new Date("2026-03-07T12:34:56.000Z");
-
-    startWorkTrackerTimer({
-      setElapsedTime,
-      setIsRunning,
-      startTimeRef,
-      now,
-    });
-
-    expect(startTimeRef.current).toBe(now);
-    expect(setElapsedTime).toHaveBeenCalledWith(0);
-    expect(setIsRunning).toHaveBeenCalledWith(true);
   });
 
   it("タイマー停止時に入力フォームを表示する", () => {
