@@ -43,7 +43,7 @@ const headerMenuDataDeps: HeaderMenuDataDeps = {
   setSelectedTodoListId,
 };
 
-export type HeaderProps = {
+type HeaderProps = {
   onNavigateAction: (page: PageType) => void;
   currentPage: PageType;
   isEditMode: boolean;
