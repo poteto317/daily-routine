@@ -15,7 +15,7 @@ type SavePresetEditWorkflowParams = {
   currentRoutines: Routine[];
 };
 
-export type PresetEditFailureReason =
+type PresetEditFailureReason =
   | "invalid-input"
   | "preset-not-found"
   | "preset-conflict"

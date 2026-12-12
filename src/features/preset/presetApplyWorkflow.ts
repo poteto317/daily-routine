@@ -3,12 +3,12 @@ import { createRoutinesFromPreset } from "./storage";
 import { canApplyPreset } from "./presetApplySelectionValidation";
 import { findPresetById } from "./presetLookup";
 
-export type PresetApplyFailureReason =
+type PresetApplyFailureReason =
   | "invalid-selection"
   | "preset-not-found"
   | "empty-preset";
 
-export type PresetApplyResult =
+type PresetApplyResult =
   | { applied: true; presetName: string; failureReason: null }
   | {
       applied: false;

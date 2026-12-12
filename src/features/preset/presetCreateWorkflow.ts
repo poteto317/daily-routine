@@ -10,7 +10,7 @@ type CreatePresetWorkflowParams = {
   sourceDay: number | null;
 };
 
-export type PresetCreateFailureReason = "invalid-input" | "storage-failure";
+type PresetCreateFailureReason = "invalid-input" | "storage-failure";
 
 export const createPresetAndReload = ({
   currentRoutines,
