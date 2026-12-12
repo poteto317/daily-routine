@@ -1,6 +1,9 @@
 import {
+  getCurrentUserId,
+  getRawScopedStorageItem,
   getStorageItem,
-  getUserScopedKey,
+  removeStorageItem,
+  removeUnscopedStorageItem,
   setStorageItem,
 } from "@/lib/storage/core";
 import type { TodoList } from "./types";
@@ -23,27 +26,39 @@ export const saveTodoLists = (lists: TodoList[]): void => {
 };
 
 export const getStoredSelectedTodoListId = (): string | null => {
-  if (typeof window === "undefined") return null;
-  try {
-    return localStorage.getItem(getUserScopedKey(SELECTED_TODO_LIST_ID_KEY));
-  } catch {
+  const parsed = getStorageItem<string | null>(SELECTED_TODO_LIST_ID_KEY, null);
+  if (typeof parsed === "string") {
+    return parsed;
+  }
+
+  const raw = getRawScopedStorageItem(SELECTED_TODO_LIST_ID_KEY);
+  if (raw === null) {
     return null;
   }
+
+  const uidAtRead = getCurrentUserId();
+  // getSnapshot より後（購読後）に回す。queueMicrotask だと描画起点の購読より先に
+  // LOCAL_DATA_UPDATED_AT_EVENT が飛ぶ余地がある。
+  // その間に別 ID / null が保存されていたら旧 raw で上書きしない。
+  setTimeout(() => {
+    if (getCurrentUserId() !== uidAtRead) {
+      return;
+    }
+    if (getRawScopedStorageItem(SELECTED_TODO_LIST_ID_KEY) !== raw) {
+      return;
+    }
+    setStorageItem(SELECTED_TODO_LIST_ID_KEY, raw);
+  }, 0);
+  return raw;
 };
 
 export const saveSelectedTodoListId = (id: string | null): void => {
-  if (typeof window === "undefined") return;
-  try {
-    const storageKey = getUserScopedKey(SELECTED_TODO_LIST_ID_KEY);
-    if (id === null) {
-      localStorage.removeItem(storageKey);
-      // 未スコープに残ると次回 migrate で選択が復活する
-      localStorage.removeItem(SELECTED_TODO_LIST_ID_KEY);
-      return;
-    }
-
-    localStorage.setItem(storageKey, id);
-  } catch {
-    // ignore
+  if (id === null) {
+    removeStorageItem(SELECTED_TODO_LIST_ID_KEY);
+    // 未スコープに残ると次回 migrate で選択が復活する
+    removeUnscopedStorageItem(SELECTED_TODO_LIST_ID_KEY);
+    return;
   }
+
+  setStorageItem(SELECTED_TODO_LIST_ID_KEY, id);
 };
