@@ -1,5 +1,5 @@
 import type { MenuItem } from "@/config";
-import type { PageType } from "@/features/routine/pages/types";
+import type { PageType } from "@/types/pageType";
 
 export type HeaderMenuItem = Omit<MenuItem, "route"> & {
   route: PageType;

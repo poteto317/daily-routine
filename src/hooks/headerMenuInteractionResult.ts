@@ -1,4 +1,4 @@
-import type { PageType } from "@/features/routine/pages/types";
+import type { PageType } from "@/types/pageType";
 
 type CreateHeaderMenuInteractionResultArgs = {
   menuButtonRef: React.RefObject<HTMLButtonElement | null>;

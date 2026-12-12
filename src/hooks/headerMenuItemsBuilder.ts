@@ -1,4 +1,4 @@
-import { VALID_PAGES, type PageType } from "@/features/routine/pages/types";
+import { VALID_PAGES, type PageType } from "@/types/pageType";
 import { buildDynamicTodoMenuItems } from "@/hooks/dynamicTodoMenuItems";
 import type { HeaderMenuItemData } from "@/hooks/headerMenuItemData";
 import { orderHeaderMenuItems } from "@/hooks/headerMenuOrder";

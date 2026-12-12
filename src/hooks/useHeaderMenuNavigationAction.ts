@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import type { PageType } from "@/features/routine/pages/types";
+import type { PageType } from "@/types/pageType";
 
 export const useHeaderMenuNavigationAction = (
   onNavigateRootAction: (page: PageType) => void,
