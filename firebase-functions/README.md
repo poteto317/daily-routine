@@ -121,7 +121,7 @@ firebase-functions/
 
 ### 4. 通知系関数 (`syncRoutines`, `checkNotifications`, `cleanupNotifications`)
 
-- **`syncRoutines`**: `Authorization: Bearer <Firebase ID トークン>` を検証し、確認した UID の端末登録だけを更新する。FCM トークンのハッシュをキーに、`notificationSubscriptions` に所有者と配信設定を保存する。保存済みの所有者が異なるときは 403 を返す。
+- **`syncRoutines`**: `Authorization: Bearer <Firebase ID トークン>` を検証し、確認した UID の端末登録だけを更新する。FCM トークンのハッシュをキーに、`notificationSubscriptions` に所有者と配信設定を保存する。保存済みの所有者が異なるときは 403 を返す。利用者ごとの端末登録は 10 件まで。超える新規登録では、更新が最も古い登録を削除する。
 - **`checkNotifications`**: 毎分起動し、`notificationSubscriptions` を読んで時刻・曜日が合うルーティンを通知する。個人同期を管理する `users/{uid}` は読まない。トークンやルーティンの必要項目が不正な登録、またはルーティンが空の登録はスキップし、後続の登録は続ける。読み取り値や検証エラーはログに残さない。通知本文は `"ルーティン名" の時間です`。関数ログにはルーティン名を出さず、診断用の `deliveryId` だけを残す。
 - **`cleanupNotifications`**: 毎日午前0時 (JST) に実行され、`sentAt` が現在から 1 日より前の `notifications_sent` ドキュメントを 1 つのバッチでまとめて削除する
 
