@@ -1,6 +1,6 @@
 import { createHash, webcrypto } from "crypto";
 import { TextEncoder } from "util";
-import { API_KEY_PREFIX, generateApiKey, hashApiKey } from "../apiKeyGenerator";
+import { generateApiKey, hashApiKey } from "../apiKeyGenerator";
 
 const originalCrypto = Object.getOwnPropertyDescriptor(globalThis, "crypto");
 const originalTextEncoder = Object.getOwnPropertyDescriptor(
@@ -37,7 +37,7 @@ afterAll(() => {
 describe("generateApiKey", () => {
   it("drk_ + base64url 43 文字（サーバーの API_KEY_PATTERN と同じ形式）", () => {
     const key = generateApiKey();
-    expect(key.startsWith(API_KEY_PREFIX)).toBe(true);
+    expect(key.startsWith("drk_")).toBe(true);
     expect(key).toMatch(/^drk_[A-Za-z0-9_-]{43}$/);
   });
 
