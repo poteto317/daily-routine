@@ -3,7 +3,7 @@ import { getTodayString } from "@/lib/storage/core";
 import {
   ROUTINE_NOTIFICATION_MESSAGES,
   getRoutineNotificationBody,
-} from "./helpers";
+} from "./helpersNotificationMessages";
 
 export const getRoutinesNeedingNotification = (
   routines: Routine[],
