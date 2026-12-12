@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from "react";
 import type { HeaderMenuItem } from "@/hooks/useHeaderMenuItems";
-import type { PageType } from "@/features/routine/pages/types";
+import type { PageType } from "@/types/pageType";
 
 type CreateHeaderMenuControllerResultArgs = {
   isMenuOpen: boolean;

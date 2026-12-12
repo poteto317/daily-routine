@@ -1,7 +1,7 @@
 import type { Dispatch, SetStateAction } from "react";
 import { useHeaderMenuState } from "@/hooks/useHeaderMenuState";
 import type { HeaderMenuItem } from "@/hooks/useHeaderMenuItems";
-import type { PageType } from "@/features/routine/pages/types";
+import type { PageType } from "@/types/pageType";
 import { createHeaderMenuControllerResult } from "@/hooks/headerMenuControllerResult";
 import { useHeaderMenuControllerActions } from "@/hooks/useHeaderMenuControllerActions";
 import { useHeaderMenuNavigationAction } from "@/hooks/useHeaderMenuNavigationAction";

@@ -1,4 +1,4 @@
-import type { PageType } from "@/features/routine/pages/types";
+import type { PageType } from "@/types/pageType";
 import { createHeaderMenuInteractionResult } from "@/hooks/headerMenuInteractionResult";
 import { useHeaderMenuFocusState } from "@/hooks/useHeaderMenuFocusState";
 import { useHeaderMenuInteractionActions } from "@/hooks/useHeaderMenuInteractionActions";
