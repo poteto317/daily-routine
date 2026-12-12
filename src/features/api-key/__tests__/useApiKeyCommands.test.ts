@@ -6,11 +6,12 @@ import { useApiKeyCommands } from "../useApiKeyCommands";
 jest.mock("../apiKeyService");
 const mockedService = jest.mocked(service);
 
-const setup = (hasKey: boolean | null) => {
+const setup = (hasKey: boolean | null, readOnly = false) => {
   const args = {
     hasKey,
+    readOnly,
     setHasKey: jest.fn(),
-    setIssuedKey: jest.fn(),
+    setIssued: jest.fn(),
     setError: jest.fn(),
     onIssueStart: jest.fn(),
   };
@@ -41,9 +42,24 @@ describe("handleIssue", () => {
     expect(window.confirm).not.toHaveBeenCalled();
     expect(args.onIssueStart).toHaveBeenCalledTimes(1);
     expect(args.setError).toHaveBeenCalledWith(null);
-    expect(args.setIssuedKey).toHaveBeenCalledWith("drk_new");
+    expect(args.setIssued).toHaveBeenCalledWith({
+      key: "drk_new",
+      readOnly: false,
+    });
     expect(args.setHasKey).toHaveBeenCalledWith(true);
     expect(result.current.isWorking).toBe(false);
+  });
+
+  it("読み取り専用を選んでいれば、読み取り専用で発行して権限も通知する", async () => {
+    const { args, result } = setup(false, true);
+    await act(async () => {
+      await result.current.handleIssue();
+    });
+    expect(mockedService.issueApiKey).toHaveBeenCalledWith(true);
+    expect(args.setIssued).toHaveBeenCalledWith({
+      key: "drk_new",
+      readOnly: true,
+    });
   });
 
   it("発行済みなら再発行を確認し、承諾すれば発行する", async () => {
@@ -52,7 +68,10 @@ describe("handleIssue", () => {
       await result.current.handleIssue();
     });
     expect(window.confirm).toHaveBeenCalledWith(texts.confirmReissue);
-    expect(args.setIssuedKey).toHaveBeenCalledWith("drk_new");
+    expect(args.setIssued).toHaveBeenCalledWith({
+      key: "drk_new",
+      readOnly: false,
+    });
   });
 
   it("再発行の確認をキャンセルしたら何も変更しない（onIssueStart も呼ばない）", async () => {
@@ -73,7 +92,7 @@ describe("handleIssue", () => {
       await result.current.handleIssue();
     });
     expect(args.setError).toHaveBeenLastCalledWith(texts.errors.issue);
-    expect(args.setIssuedKey).not.toHaveBeenCalled();
+    expect(args.setIssued).not.toHaveBeenCalled();
     expect(args.setHasKey).not.toHaveBeenCalled();
     expect(result.current.isWorking).toBe(false);
   });
@@ -96,7 +115,7 @@ describe("handleRevoke", () => {
     expect(window.confirm).toHaveBeenCalledWith(texts.confirmRevoke);
     expect(mockedService.revokeApiKeys).toHaveBeenCalledTimes(1);
     expect(args.setHasKey).toHaveBeenCalledWith(false);
-    expect(args.setIssuedKey).toHaveBeenCalledWith(null);
+    expect(args.setIssued).toHaveBeenCalledWith(null);
   });
 
   it("確認をキャンセルしたら何もしない", async () => {
@@ -117,7 +136,7 @@ describe("handleRevoke", () => {
     });
     expect(args.setError).toHaveBeenLastCalledWith(texts.errors.revoke);
     expect(args.setHasKey).not.toHaveBeenCalled();
-    expect(args.setIssuedKey).not.toHaveBeenCalled();
+    expect(args.setIssued).not.toHaveBeenCalled();
     expect(result.current.isWorking).toBe(false);
   });
 });

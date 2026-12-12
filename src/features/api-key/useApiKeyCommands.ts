@@ -2,10 +2,15 @@ import { useCallback, useState } from "react";
 import { issueApiKey, revokeApiKeys } from "./apiKeyService";
 import texts from "./locales/ja.json";
 
+/** 発行直後に表示するキーと、その権限 */
+export type IssuedKey = { key: string; readOnly: boolean };
+
 type Args = {
   hasKey: boolean | null;
+  /** 次に発行するキーを読み取り専用にするか */
+  readOnly: boolean;
   setHasKey: (value: boolean) => void;
-  setIssuedKey: (key: string | null) => void;
+  setIssued: (issued: IssuedKey | null) => void;
   setError: (message: string | null) => void;
   /** 発行を開始する直前（確認ダイアログの承諾後）に呼ぶ */
   onIssueStart: () => void;
@@ -14,8 +19,9 @@ type Args = {
 /** キーの発行（再発行を含む）と失効。実行中かどうかも管理する */
 export const useApiKeyCommands = ({
   hasKey,
+  readOnly,
   setHasKey,
-  setIssuedKey,
+  setIssued,
   setError,
   onIssueStart,
 }: Args) => {
@@ -41,19 +47,19 @@ export const useApiKeyCommands = ({
     if (hasKey && !confirm(texts.confirmReissue)) return;
     await run(async () => {
       onIssueStart();
-      setIssuedKey(await issueApiKey());
+      setIssued({ key: await issueApiKey(readOnly), readOnly });
       setHasKey(true);
     }, texts.errors.issue);
-  }, [hasKey, run, onIssueStart, setIssuedKey, setHasKey]);
+  }, [hasKey, readOnly, run, onIssueStart, setIssued, setHasKey]);
 
   const handleRevoke = useCallback(async () => {
     if (!confirm(texts.confirmRevoke)) return;
     await run(async () => {
       await revokeApiKeys();
       setHasKey(false);
-      setIssuedKey(null);
+      setIssued(null);
     }, texts.errors.revoke);
-  }, [run, setHasKey, setIssuedKey]);
+  }, [run, setHasKey, setIssued]);
 
   return { isWorking, handleIssue, handleRevoke };
 };

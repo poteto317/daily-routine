@@ -58,6 +58,21 @@ describe("useApiKeyState（フック同士の連携）", () => {
     expect(result.current.copied).toBe(false);
   });
 
+  it("読み取り専用を選んで発行すると権限が保たれ、発行後にチェックを外しても変わらない", async () => {
+    const { result } = await loaded();
+    act(() => result.current.setReadOnly(true));
+    await act(async () => {
+      await result.current.handleIssue();
+    });
+
+    expect(mockedService.issueApiKey).toHaveBeenCalledWith(true);
+    expect(result.current.issuedReadOnly).toBe(true);
+
+    act(() => result.current.setReadOnly(false));
+    expect(result.current.readOnly).toBe(false);
+    expect(result.current.issuedReadOnly).toBe(true);
+  });
+
   it("再発行の確認をキャンセルすると、表示中のキーもコピー済み表示も保たれる", async () => {
     const { result } = await loaded();
     await act(async () => {

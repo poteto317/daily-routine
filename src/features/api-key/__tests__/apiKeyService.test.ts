@@ -22,24 +22,26 @@ beforeEach(() => {
 
 describe("issueApiKey", () => {
   it("旧キーが無ければ、新しいハッシュだけを保存して平文キーを返す", async () => {
-    await expect(issueApiKey()).resolves.toBe("drk_new");
+    await expect(issueApiKey(false)).resolves.toBe("drk_new");
     expect(mockedRepository.replaceApiKeyHash).toHaveBeenCalledWith(
       "user-1",
       "hash-new",
       [],
+      false,
     );
   });
 
   it("旧キーがあれば、新キーの保存と旧キーの削除を同じ呼び出しで行う（原子的）", async () => {
     mockedRepository.listApiKeyHashes.mockResolvedValue(["hash-old"]);
 
-    await issueApiKey();
+    await issueApiKey(false);
 
     expect(mockedRepository.replaceApiKeyHash).toHaveBeenCalledTimes(1);
     expect(mockedRepository.replaceApiKeyHash).toHaveBeenCalledWith(
       "user-1",
       "hash-new",
       ["hash-old"],
+      false,
     );
     expect(mockedRepository.deleteApiKeyHashes).not.toHaveBeenCalled();
   });
@@ -50,11 +52,21 @@ describe("issueApiKey", () => {
       new Error("batch failed"),
     );
 
-    await expect(issueApiKey()).rejects.toThrow("batch failed");
+    await expect(issueApiKey(false)).rejects.toThrow("batch failed");
+  });
+
+  it("読み取り専用の指定は保存処理まで渡す", async () => {
+    await issueApiKey(true);
+    expect(mockedRepository.replaceApiKeyHash).toHaveBeenCalledWith(
+      "user-1",
+      "hash-new",
+      [],
+      true,
+    );
   });
 
   it("生成したキーをハッシュ化する", async () => {
-    await issueApiKey();
+    await issueApiKey(false);
     expect(mockedGenerator.hashApiKey).toHaveBeenCalledWith("drk_new");
   });
 });

@@ -37,12 +37,15 @@ export const replaceApiKeyHash = async (
   uid: string,
   newHash: string,
   previousHashes: string[],
+  readOnly: boolean,
 ): Promise<void> => {
   const batch = writeBatch(getFirestoreInstance());
   batch.set(apiKeyRef(newHash), {
     uid,
     createdAt: serverTimestamp(),
     expiresAt: Timestamp.fromMillis(Date.now() + API_KEY_TTL_MS),
+    // 読み書き可のキーは欄を書かない（サーバーは欄の有無で判定する）
+    ...(readOnly ? { scope: "read" } : {}),
   });
   previousHashes.forEach((hash) => batch.delete(apiKeyRef(hash)));
   await batch.commit();
