@@ -2,7 +2,7 @@ import { useState } from "react";
 import { getTodayString } from "@/lib/storage/core";
 import { getWeeklyLogWeekStart, shiftWeeklyLogWeek } from "./weeklyLogWeek";
 
-export type WeeklyLogWeekNavigation = {
+type WeeklyLogWeekNavigation = {
   selectedWeekStart: string;
   canNavigate: boolean;
   canGoNext: boolean;
