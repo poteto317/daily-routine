@@ -6,6 +6,9 @@ export const HOLIDAY_DAY_VALUE = 7;
 /** 個人のクラウド同期データの保存先。 */
 export const USERS_COLLECTION = "users";
 
+/** agent API の API キーの保存先。ドキュメント ID はキーのハッシュ。 */
+export const API_KEYS_COLLECTION = "apiKeys";
+
 /** Cloud Functions が管理する端末ごとの通知設定。 */
 export const NOTIFICATION_SUBSCRIPTIONS_COLLECTION =
   "notificationSubscriptions";
