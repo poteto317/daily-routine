@@ -97,7 +97,7 @@ firebase-functions/
   1. クライアントが作成した報告ドキュメント（`status: "pending"`）を検知
   2. 処理ロックを取得した後、添付画像（`images`）がある場合は Firebase Storage から取得してサイズ・マジックナンバー検証を行い、旧ダウンロードトークンを除去してから 15 分の V4 読み取り署名付き URL を発行する
   3. Claude（`claude-opus-5-5`）で Issue のタイトルと本文を整形（下記「Claude による整形」）。添付画像がある場合は画像も Claude に渡す
-  4. Secret の Basic 認証情報を使って daily-routine プロジェクトの Todo に起票（添付画像は本文の `## スクリーンショット` 節にリンクを載せる）
+  4. Secret の Basic 認証情報を使って daily-routine プロジェクトの「受付」列に起票（添付画像は本文の `## スクリーンショット` 節にリンクを載せる）
   5. 成功時: ドキュメントを `status: "issued"`, `issueNumber`, `issueUrl`, `updatedAt` で更新
   6. 失敗時: `status: "error"`, `errorMessage` を記録。API のタイムアウトなどで作成結果を取得できない場合は、再起票の前に同じ時刻・報告者 uid のアイテムをかんばんで確認する
 - **設定値**:
@@ -107,7 +107,7 @@ firebase-functions/
   - 設定手順の詳細は `docs/02-development/bug-report-secrets-config.md` を参照
 - **Claude による整形**:
   - 説明・再現手順・入力タイトル・画面の URL（および有効な添付画像）を Claude に渡し、要約したタイトル（`[アプリからの報告] ` を前置）と Markdown の本文を作る。uid や User-Agent は渡さない。環境情報と報告者 uid は今までどおり本文の末尾に付き、注記は「Claude で整形されました」になる
-  - 画像つきの整形が失敗した場合は、画像なしで 1 回だけ再整形を試みる。それでも失敗した場合（または画像なしで失敗した場合）は、従来の内容（入力タイトル、無ければ説明の先頭から作るタイトルと、報告文そのままの本文）で起票する（Claude 最大 45 秒 × 最大 2 回、かんばん API 最大 30 秒、関数のタイムアウトは 180 秒、メモリは 512MiB）
+  - 画像つきの整形が失敗した場合は、画像なしで 1 回だけ再整形を試みる。それでも失敗した場合（または画像なしで失敗した場合）は、従来の内容（`[アプリからの報告] ` を前置した入力タイトル（無ければ説明の先頭から作るタイトル）と、報告文そのままの本文）で起票する（Claude 最大 45 秒 × 最大 2 回、かんばん API 最大 30 秒、関数のタイムアウトは 180 秒、メモリは 512MiB）
   - 関数ログの info `Bug report <id> processed: ... (projectId=..., content=<値>)` で結果が分かる。`content=claude` は整形できた、`content=fallback` は従来の内容で起票した（失敗、`none`、または説明が空白だけ）、`content=none` はスキップ・ロック取得失敗で整形を試みなかったことを表す（`content` は整形の結果だけを表す。起票の成否は `processed:` の値 `issued` / `error` / `skipped` で判断する）。失敗時は warn `Claude による整形に失敗したため従来の内容で起票します (<理由>)`（画像つき失敗時は `画像つきの整形に失敗したため画像なしで再整形します (<理由>)`）に理由が出る（API キー・報告本文・エラーメッセージ本文は出さない）。理由は API 呼び出しの失敗（`api_error(status=<HTTP ステータス>)`・`timeout`・`connection_error`）か、応答を採用できなかったこと（`refusal`: 拒否応答、`max_tokens`: 出力が上限で打ち切られた、`no_text_output`: テキストの出力が無い、`invalid_output`: JSON でない・形式が合わない、`empty_output`: タイトル（先頭の `[アプリからの報告]` を除く）か本文が空）のどれか。それ以外の例外は `unknown(<クラス名>)`（SDK の想定外のエラーは `parse_failed`）。理由ごとの対処は「6. Claude による整形の停止・再開とトラブル対応」を参照
   - 注意: 起票処理には日次上限がある（既定はプロジェクトごとに 1 日 50 回、同じ利用者はそのうち 5 回まで。処理開始時点の UTC 日付で集計し、日本時間の 09:00 に次の日の枠へ切り替わる）。上限超過は `status: "error"` と `errorCode: "quota_exceeded"` を残し、画像取得・整形・起票を省略する。超過した報告は翌日以降も自動では再処理されない。上限と画像の保存枠は `docs/02-development/bug-report-secrets-config.md` を参照。日次上限内でも、連投で Anthropic 側の月の利用上限を使い切ると、その後は従来の内容で起票される
 
@@ -187,7 +187,7 @@ Claude の月の利用額の上限（例: 100 ドル）は、アプリ側では�
 実装時は API キーが無く実 API で確認していないため、デプロイ後に次を確認してください。
 
 1. アプリの「報告・問い合わせ」から検証用の報告を 1 件送る
-2. Todo に作成されたアイテムのタイトルが要約（`[アプリからの報告] <要約>`）になり、本文末尾に「Claude で整形されました」の注記があることを確認する
+2. 「受付」列に作成されたアイテムのタイトルが要約（`[アプリからの報告] <要約>`）になり、本文末尾に「Claude で整形されました」の注記があることを確認する
 3. `firebase functions:log --only onBugReportCreated` で info ログに `content=claude` が出ていることを確認する
 4. 長めの報告（説明と再現手順がそれぞれ数百文字）と、入力上限近くの報告（説明と再現手順がそれぞれ約 2000 文字）でも `content=claude` になり、warn に `max_tokens` や `timeout` が出ないことを確認する。所要時間（Google Cloud コンソールの Cloud Run の該当サービスのリクエストログの latency、または関数ログの最初と最後の行の時刻の差）も控え、上限近くで 45 秒に近い場合は Claude のタイムアウト（`draftIssueWithClaude.ts`）の見直しを検討する
 5. Secret の値を変えたら `firebase deploy --only functions:onBugReportCreated` で再デプロイしてから確認する。`ANTHROPIC_API_KEY` に `none` を登録した場合は `content=fallback` になり、warn は出ないことを確認する。無効なキーを登録した場合は `content=fallback` になり、warn に `api_error(status=401)` が出ることを確認する。warn の理由が `unknown(TypeError)` の場合は、登録したキーに全角文字や途中の改行が混ざっていないか確認する（ヘッダーを組み立てられず SDK が TypeError を投げるため）

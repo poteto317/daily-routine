@@ -604,7 +604,7 @@ Firestoreを使用した複数端末間のデータ同期・バックアップ�
 
 ### 📣 報告・問い合わせ
 
-アプリ内から不具合、改善提案、問い合わせを送信し、スクラムかんばんの daily-routine プロジェクトの Todo に自動起票します。
+アプリ内から不具合、改善提案、問い合わせを送信し、スクラムかんばんの daily-routine プロジェクトの「受付」列に自動起票します。
 
 **主な機能**
 
@@ -626,7 +626,7 @@ Firestoreを使用した複数端末間のデータ同期・バックアップ�
 - **スクラムかんばんへの自動起票**
   - 画像添付を有効にした環境では、画像付き報告は認証済みのサーバー関数が処理枠を確保し、Storage に保存してから Firestore に登録する
   - Firestore と Storage のルールはクライアントからの画像付き報告作成と直接アップロードを拒否し、サーバー関数が画像を検証する
-  - Cloud Functions の Firestore トリガー（`onBugReportCreated`）が検知し、添付画像のサイズ・マジックナンバー検証および発行から 15 分で失効する読み取り専用の署名付き URL の発行を行った上で、スクラムかんばん API で Todo にアイテムを作成（本文の `## スクリーンショット` 節に画像のリンクを追加）
+  - Cloud Functions の Firestore トリガー（`onBugReportCreated`）が検知し、添付画像のサイズ・マジックナンバー検証および発行から 15 分で失効する読み取り専用の署名付き URL の発行を行った上で、スクラムかんばん API で「受付」列にアイテムを作成（本文の `## スクリーンショット` 節に画像のリンクを追加）
   - Issue のタイトルと本文は Claude（Anthropic API）で整形し、添付画像がある場合は画像も Claude に渡して状況把握に活用する（`ANTHROPIC_API_KEY` に `none` を登録すると整形しない）。画像つき整形が失敗した場合は画像なしで1回だけ再整形し、それも失敗した場合は従来の内容（報告文そのまま）で起票する
   - 起票成功時に Firestore を `status: "issued"`, `issueNumber`, `issueUrl` で更新
   - 起票処理は既定でプロジェクトごとに 1 日 50 回、同じ利用者はそのうち 5 回まで。上限超過は `status: "error"` と `errorCode: "quota_exceeded"` を残し、翌日以降も自動では再処理しない
@@ -916,7 +916,7 @@ Progressive Web App (PWA) 技術と Workbox による Service Worker を活用�
 - **ファイルストレージ**: Firebase Storage（不具合報告のスクリーンショット画像保存）
 - **通知**: Firebase Cloud Messaging (FCM)
 - **サーバーレス関数**: Firebase Cloud Functions（Node.js 24）
-- **外部連携**: スクラムかんばん API（報告・問い合わせの Todo 起票）、Anthropic Claude API（起票前の整形。失敗時は従来の内容で起票）
+- **外部連携**: スクラムかんばん API（報告・問い合わせの「受付」列への起票）、Anthropic Claude API（起票前の整形。失敗時は従来の内容で起票）
 
 ### アーキテクチャ
 
