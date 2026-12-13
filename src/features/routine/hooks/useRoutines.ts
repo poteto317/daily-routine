@@ -24,7 +24,7 @@ import {
   getSettings,
   SETTINGS_UPDATED_EVENT,
 } from "@/features/settings/storage";
-import { getCurrentUserId, setLocalDataUpdatedAt } from "@/lib/storage/core";
+import { getCurrentUserId, markLocalDataChanged } from "@/lib/storage/core";
 
 const BG_REFRESH_MIN_MS = 0;
 const BG_REFRESH_MAX_MS = 60 * 60 * 1000; // 60分
@@ -95,7 +95,7 @@ export const useRoutines = (): UseRoutinesResult => {
   // タイムスタンプが未更新のまま。マウント後に1回だけ更新して sync 側に変更を伝える。
   useEffect(() => {
     if (initDidRepairOrMigrate) {
-      setLocalDataUpdatedAt(Date.now());
+      markLocalDataChanged();
     }
   }, [initDidRepairOrMigrate]);
 

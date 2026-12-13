@@ -25,7 +25,7 @@ const shouldMigrateMultiDayRoutines = (routines: Routine[]): boolean => {
 type InitializeRoutineStateResult = {
   routines: Routine[];
   /** migrate/repair によるローカル変更が行われた場合は true。
-   *  呼び出し元はマウント後に setLocalDataUpdatedAt を呼ぶこと。 */
+   *  呼び出し元はマウント後に markLocalDataChanged を呼ぶこと。 */
   didRepairOrMigrate: boolean;
 };
 

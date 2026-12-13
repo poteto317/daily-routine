@@ -1,4 +1,4 @@
-import { setLocalDataUpdatedAt, withSyncBatch } from "@/lib/storage/core";
+import { markLocalDataChanged, withSyncBatch } from "@/lib/storage/core";
 import { type TransferOptions } from "./constants";
 import {
   TRANSFER_GROUPS,
@@ -73,5 +73,5 @@ export const importSelectedData = (
     });
   });
 
-  setLocalDataUpdatedAt(Date.now());
+  markLocalDataChanged();
 };

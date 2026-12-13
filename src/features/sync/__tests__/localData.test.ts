@@ -70,7 +70,7 @@ jest.mock("@/features/todo-lists/storage", () => ({
 }));
 jest.mock("@/lib/storage/core", () => ({
   getLocalDataUpdatedAt: jest.fn(() => 0),
-  setLocalDataUpdatedAt: jest.fn(),
+  markLocalDataChanged: jest.fn(),
   withSyncBatch: jest.fn((fn: () => void) => fn()),
 }));
 jest.mock("../sync/timestamp", () => ({
@@ -211,18 +211,24 @@ describe("localData", () => {
         ...createSyncPayloadFixture().settings,
         theme: "dark",
       });
-      expect(storageCore.setLocalDataUpdatedAt).toHaveBeenCalledWith(12345);
+      expect(storageCore.markLocalDataChanged).toHaveBeenCalledWith(12345);
     });
 
-    it("lastModified が未指定の場合は現在時刻で setLocalDataUpdatedAt を呼ぶ", () => {
+    it("lastModified が未指定の場合は現在時刻で markLocalDataChanged を呼ぶ", () => {
       const before = Date.now();
       saveSyncDataToLocal({});
       const after = Date.now();
 
-      const called = (storageCore.setLocalDataUpdatedAt as jest.Mock).mock
+      const called = (storageCore.markLocalDataChanged as jest.Mock).mock
         .calls[0][0] as number;
       expect(called).toBeGreaterThanOrEqual(before);
       expect(called).toBeLessThanOrEqual(after);
+    });
+
+    it("skipTimestampUpdate では世代も更新時刻も変えない", () => {
+      saveSyncDataToLocal({}, { skipTimestampUpdate: true });
+
+      expect(storageCore.markLocalDataChanged).not.toHaveBeenCalled();
     });
 
     it("dailyProgress が undefined の場合 saveDailyProgressForSync は呼ばれない", () => {
@@ -274,13 +280,13 @@ describe("localData", () => {
       let calledInsideBatch = false;
       let saveCountAtMigrate = -1;
 
-      (storageCore.withSyncBatch as unknown as jest.Mock).mockImplementationOnce(
-        (fn: () => void) => {
-          insideBatch = true;
-          fn();
-          insideBatch = false;
-        },
-      );
+      (
+        storageCore.withSyncBatch as unknown as jest.Mock
+      ).mockImplementationOnce((fn: () => void) => {
+        insideBatch = true;
+        fn();
+        insideBatch = false;
+      });
       (migrateDateKeys as jest.Mock).mockImplementationOnce(() => {
         calledInsideBatch = insideBatch;
         saveCountAtMigrate = saveMocks.reduce(

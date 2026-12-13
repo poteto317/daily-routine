@@ -1,6 +1,6 @@
 import {
   getLocalDataUpdatedAt,
-  setLocalDataUpdatedAt,
+  markLocalDataChanged,
   withSyncBatch,
 } from "@/lib/storage/core";
 import { migrateDateKeys } from "@/lib/dateKeyMigration";
@@ -42,7 +42,7 @@ export const saveSyncDataToLocal = (
   });
 
   if (!options?.skipTimestampUpdate) {
-    setLocalDataUpdatedAt(data.lastModified ?? Date.now());
+    markLocalDataChanged(data.lastModified ?? Date.now());
   }
 };
 

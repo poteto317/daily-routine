@@ -1,5 +1,5 @@
 import type { BudgetExpenseItem, BudgetIncomeItem } from "@/types/routine";
-import { setLocalDataUpdatedAt, withSyncBatch } from "@/lib/storage/core";
+import { markLocalDataChanged, withSyncBatch } from "@/lib/storage/core";
 import { saveBudgetExpenseItems } from "./storageExpenseItems";
 import {
   getBudgetIncomeItems,
@@ -50,6 +50,6 @@ export const saveBudgetAllowanceItems = (
 
   // rollbackFailed でも進めない。進めると、収入と支出が混ざった状態を同期が
   // 新しいと判断してリモートの整った内容へ上書きしてしまう
-  if (result === "saved") setLocalDataUpdatedAt(Date.now());
+  if (result === "saved") markLocalDataChanged();
   return result;
 };
