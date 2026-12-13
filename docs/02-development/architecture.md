@@ -28,7 +28,7 @@ graph TD
 
   subgraph External ["外部システム"]
     Agent["AI エージェント<br/>（Claude / Codex / スクリプト）"]
-    ScrumBoard["スクラムかんばん API<br/>（Todo へ自動起票）"]
+    ScrumBoard["スクラムかんばん API<br/>（「受付」列へ自動起票）"]
     Claude["Anthropic Claude API<br/>（報告・問い合わせの整形）"]
   end
 
@@ -257,7 +257,7 @@ AI エージェント（Claude / Codex / スクリプト）から家計簿・ジ
 ### 5-2. 秘密情報の管理
 
 - **Firebase Functions Secrets**:
-  スクラムかんばんの起票 API に必要な `SCRUM_BOARD_CREDENTIALS` は Secret Manager で管理します。報告・問い合わせを Claude で整形するための Anthropic API キー `ANTHROPIC_API_KEY` も Secret Manager で管理します（整形を使わない場合は値に `none` を登録）。起票先の変更には `SCRUM_BOARD_ORIGIN` と `SCRUM_BOARD_PROJECT_ID` を使います。既定の起票先は daily-routine プロジェクトの Todo です。
+  スクラムかんばんの起票 API に必要な `SCRUM_BOARD_CREDENTIALS` は Secret Manager で管理します。報告・問い合わせを Claude で整形するための Anthropic API キー `ANTHROPIC_API_KEY` も Secret Manager で管理します（整形を使わない場合は値に `none` を登録）。起票先の変更には `SCRUM_BOARD_ORIGIN` と `SCRUM_BOARD_PROJECT_ID` を使います。既定の起票先は daily-routine プロジェクトの「受付」列です。
 - **FCM Service Worker 自動生成**:
   Firebase 設定情報を公開リポジトリに残さないため、ビルド時に `.env.local` から `tools/generate-firebase-messaging-sw.mjs` を通じて動的生成されます。
 

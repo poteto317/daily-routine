@@ -1,6 +1,6 @@
 # 報告・問い合わせの起票先設定
 
-`onBugReportCreated` は、スクラムかんばんの daily-routine プロジェクトの Todo にアイテムを作成します。
+`onBugReportCreated` は、スクラムかんばんの daily-routine プロジェクトの「受付」列にアイテムを作成します。外部の利用者が書いた内容をそのまま自動実装の対象にしないため、人が確認し、実装するものだけを Todo へ移します。
 
 ## デプロイ前の設定
 
@@ -14,12 +14,14 @@ firebase functions:secrets:set ANTHROPIC_API_KEY
 - `SCRUM_BOARD_CREDENTIALS` には、対象プロジェクトへ起票できる Basic 認証の情報を `ユーザー名:パスワード` 形式で入力します。Functions がリクエスト時に Base64 に変換します。
 - `ANTHROPIC_API_KEY` には Claude の API キーを入力します。整形が不要なら `none` を入力します。
 
-既定の起票先は `https://scrum-board-jkcejsb6ka-an.a.run.app` のプロジェクト ID `8` です。検証用の起票先を使う場合は、対象の `firebase-functions/.env.<project-id>` に次を設定します。
+既定の起票先は `https://scrum-board-ajs5phscdq-an.a.run.app` のプロジェクト ID `8` です。検証用の起票先を使う場合は、対象の `firebase-functions/.env.<project-id>` に次を設定します。
 
 ```dotenv
 SCRUM_BOARD_ORIGIN=https://board.example.com
 SCRUM_BOARD_PROJECT_ID=8
 ```
+
+列名は「受付」で固定です。起票先を変える場合（検証用を含む）は、先にそのプロジェクトに「受付」列を作ります。列が無いと起票に失敗し、Todo などの別の列には起票しません。
 
 Secret や起票先を変更したら `firebase deploy --only functions:onBugReportCreated` で反映します。開発用エミュレータから送信を試す場合は、`firebase-functions/.env.local` に検証用の起票先を、`firebase-functions/.secret.local` にその認証情報を設定します。Claude を呼ばない検証では、同じ `.secret.local` に `ANTHROPIC_API_KEY=none` を設定します。
 
@@ -38,7 +40,7 @@ BUG_REPORT_PROJECT_DAILY_LIMIT=50
 
 ## 起票結果の確認
 
-アプリの「報告・問い合わせ」から送信すると、かんばんの対象プロジェクトの Todo にアイテムが追加されます。Firestore の `issueNumber` と `issueUrl` には、公開番号とプロジェクトを指定した詳細 URL が入ります。
+アプリの「報告・問い合わせ」から送信すると、かんばんの対象プロジェクトの「受付」列にアイテムが追加されます。Firestore の `issueNumber` と `issueUrl` には、公開番号とプロジェクトを指定した詳細 URL が入ります。
 
 関数ログの `content=claude` は整形に成功したことを示します。整形を省略した場合や失敗した場合は `content=fallback` が記録されます。起票の成否は別途 `issued` または `error` で確認できます。API の応答を確認できない場合は、再起票の前に対象プロジェクトで同じ報告が作成済みか確認してください。
 
