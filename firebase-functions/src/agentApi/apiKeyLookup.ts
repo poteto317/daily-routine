@@ -2,6 +2,7 @@ import * as logger from "firebase-functions/logger";
 import type { Firestore } from "../adminSdk";
 import { FieldValue } from "../adminSdk";
 import { API_KEY_PATTERN, hashApiKey } from "./apiKey";
+import { API_KEYS_COLLECTION } from "../constants";
 
 type TimestampLike = { toMillis: () => number };
 
@@ -38,7 +39,7 @@ export const resolveApiKey = async (
 ): Promise<ResolvedApiKey | null> => {
   if (!API_KEY_PATTERN.test(key)) return null;
   const keyHash = hashApiKey(key);
-  const docRef = db.collection("apiKeys").doc(keyHash);
+  const docRef = db.collection(API_KEYS_COLLECTION).doc(keyHash);
   const snapshot = await docRef.get();
   if (!snapshot.exists) return null;
   const data = snapshot.data();

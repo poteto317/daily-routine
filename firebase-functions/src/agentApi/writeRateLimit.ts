@@ -1,5 +1,6 @@
 import type { Firestore } from "../adminSdk";
 import { rateLimited, unauthorized } from "./errors";
+import { API_KEYS_COLLECTION } from "../constants";
 
 export const WRITE_LIMIT_PER_WINDOW = 60;
 export const WRITE_WINDOW_MS = 60_000;
@@ -56,7 +57,7 @@ export const consumeWriteQuota = (
   nowMs: number,
 ): Promise<void> =>
   db.runTransaction(async (transaction) => {
-    const ref = db.collection("apiKeys").doc(keyHash);
+    const ref = db.collection(API_KEYS_COLLECTION).doc(keyHash);
     const data = (await transaction.get(ref)).data();
     if (!data) throw unauthorized();
     const decision = decideWrite(data, nowMs);
