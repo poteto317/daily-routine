@@ -15,7 +15,7 @@ export type SetStorageItemOptions = {
 const getResolvedStorageKey = (key: string, scoped = true): string =>
   scoped ? getUserScopedKey(key) : key;
 
-const shouldUpdateLocalDataTimestamp = (
+const shouldRecordStorageWrite = (
   key: string,
   options?: SetStorageItemOptions,
 ): boolean =>
@@ -24,12 +24,12 @@ const shouldUpdateLocalDataTimestamp = (
   key !== LOCAL_DATA_UPDATED_AT_KEY;
 
 /** 中身が変わらない書き込みは、変更の世代を進めず更新時刻だけを書く */
-const updateLocalDataTimestampIfNeeded = (
+const recordStorageWriteIfNeeded = (
   key: string,
   changed: boolean,
   options?: SetStorageItemOptions,
 ): void => {
-  if (!shouldUpdateLocalDataTimestamp(key, options)) return;
+  if (!shouldRecordStorageWrite(key, options)) return;
 
   if (changed) {
     markLocalDataChanged();
@@ -47,7 +47,7 @@ const writeSerializedItem = <T>(
   const serialized = JSON.stringify(value);
   const changed = localStorage.getItem(resolvedKey) !== serialized;
   localStorage.setItem(resolvedKey, serialized);
-  updateLocalDataTimestampIfNeeded(key, changed, options);
+  recordStorageWriteIfNeeded(key, changed, options);
 };
 
 const deleteItem = (
@@ -57,7 +57,7 @@ const deleteItem = (
 ): void => {
   const changed = localStorage.getItem(resolvedKey) !== null;
   localStorage.removeItem(resolvedKey);
-  updateLocalDataTimestampIfNeeded(key, changed, options);
+  recordStorageWriteIfNeeded(key, changed, options);
 };
 
 export const getStorageItem = <T>(key: string, defaultValue: T): T => {
