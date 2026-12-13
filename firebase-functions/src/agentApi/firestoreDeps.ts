@@ -4,6 +4,7 @@ import { resolveApiKey } from "./apiKeyLookup";
 import type { HandlerDeps } from "./handlerDeps";
 import type { SyncDocData } from "./syncDoc";
 import { applyChanges, type WriteDeps } from "./syncWriter";
+import { consumeWriteQuota } from "./writeRateLimit";
 
 /** Firestore に接続する HandlerDeps を作る。時計とサーバー時刻は引数で差し替えられる */
 export const createFirestoreHandlerDeps = (
@@ -22,5 +23,7 @@ export const createFirestoreHandlerDeps = (
   },
   runWrite: (uid, build, fields) =>
     applyChanges(db, uid, build, writeDeps, fields),
+  consumeWriteQuota: (keyHash) =>
+    consumeWriteQuota(db, keyHash, writeDeps.now()),
   now: () => new Date(writeDeps.now()),
 });

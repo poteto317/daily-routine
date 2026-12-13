@@ -10,7 +10,12 @@ const isTimestampLike = (value: unknown): value is TimestampLike =>
   value !== null &&
   typeof (value as TimestampLike).toMillis === "function";
 
-export type ResolvedApiKey = { uid: string; readOnly: boolean };
+export type ResolvedApiKey = {
+  uid: string;
+  readOnly: boolean;
+  /** apiKeys のドキュメント ID。書き込み回数を数えるのに使う */
+  keyHash: string;
+};
 
 export type ResolveApiKeyOptions = {
   /** 現在時刻（ms）。テスト差し替え用。省略時は Date.now() */
@@ -22,7 +27,7 @@ export type ResolveApiKeyOptions = {
 };
 
 /**
- * API キーから uid と権限を解決する。
+ * API キーから uid と権限と keyHash を解決する。
  * 形式が不正なキーは Firestore を引かずに null にする。
  * 失効はドキュメント削除、または expiresAt 欠落・不正・期限切れで表す。
  */
@@ -63,5 +68,5 @@ export const resolveApiKey = async (
   }
 
   // scope の欄があれば、値が何でも読み取り専用にする（未知の値を書き込み可にしない）
-  return { uid, readOnly: data.scope !== undefined };
+  return { uid, readOnly: data.scope !== undefined, keyHash };
 };

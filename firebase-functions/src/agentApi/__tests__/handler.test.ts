@@ -1,7 +1,7 @@
 /** @jest-environment node */
 import type { Request } from "firebase-functions/https";
 import type { Response } from "express";
-import { ApiError } from "../errors";
+import { ApiError, rateLimited } from "../errors";
 import { createAgentApiHandler } from "../handler";
 import type { HandlerDeps } from "../handlerDeps";
 
@@ -11,7 +11,7 @@ const NOW = new Date("2026-10-03T00:00:00.000Z");
 const KEY = `drk_${"A".repeat(43)}`;
 
 const makeRes = () => {
-  const res = { status: jest.fn(), json: jest.fn() };
+  const res = { set: jest.fn(), status: jest.fn(), json: jest.fn() };
   res.status.mockReturnValue(res);
   return res;
 };
@@ -35,9 +35,12 @@ const makeReq = (
   }) as unknown as Request;
 
 const makeDeps = (overrides: Partial<HandlerDeps> = {}): HandlerDeps => ({
-  resolveKey: jest.fn().mockResolvedValue({ uid: "u1", readOnly: false }),
+  resolveKey: jest
+    .fn()
+    .mockResolvedValue({ uid: "u1", readOnly: false, keyHash: "hash-1" }),
   readData: jest.fn().mockResolvedValue({ budgetCategories: [{ id: "c1" }] }),
   runWrite: jest.fn(async (_uid, build) => build({ budgetCategories: [] })),
+  consumeWriteQuota: jest.fn().mockResolvedValue(undefined),
   now: () => NOW,
   ...overrides,
 });
@@ -176,7 +179,9 @@ describe("createAgentApiHandler", () => {
 describe("読み取り専用キー", () => {
   const readOnlyDeps = () =>
     makeDeps({
-      resolveKey: jest.fn().mockResolvedValue({ uid: "u1", readOnly: true }),
+      resolveKey: jest
+        .fn()
+        .mockResolvedValue({ uid: "u1", readOnly: true, keyHash: "hash-1" }),
     });
 
   it("GET は通る", async () => {
@@ -199,6 +204,7 @@ describe("読み取り専用キー", () => {
       });
       expect(deps.readData).not.toHaveBeenCalled();
       expect(deps.runWrite).not.toHaveBeenCalled();
+      expect(deps.consumeWriteQuota).not.toHaveBeenCalled();
     },
   );
 
@@ -209,5 +215,83 @@ describe("読み取り専用キー", () => {
   ])("%s %s はルート解決が先で %i", async (method, path, status) => {
     const res = await run(readOnlyDeps(), makeReq({ method, path }));
     expect(res.status).toHaveBeenCalledWith(status);
+  });
+});
+
+describe("書き込みの回数制限", () => {
+  const writeRequests = [
+    ["POST", "/budget/categories"],
+    ["PATCH", "/budget/categories/c1"],
+    ["DELETE", "/budget/categories/c1"],
+  ] as const;
+
+  it("list では数えない", async () => {
+    const deps = makeDeps();
+    await run(deps, makeReq());
+    expect(deps.consumeWriteQuota).not.toHaveBeenCalled();
+  });
+
+  it.each(writeRequests)(
+    "%s %s はキーのハッシュで数えてから runWrite を呼ぶ",
+    async (method, path) => {
+      const deps = makeDeps();
+      await run(deps, makeReq({ method, path, body: { name: "食費" } }));
+      expect(deps.consumeWriteQuota).toHaveBeenCalledWith("hash-1");
+      expect(deps.consumeWriteQuota).toHaveBeenCalledTimes(1);
+      expect(
+        jest.mocked(deps.consumeWriteQuota).mock.invocationCallOrder[0],
+      ).toBeLessThan(jest.mocked(deps.runWrite).mock.invocationCallOrder[0]);
+    },
+  );
+
+  it.each(writeRequests)(
+    "%s %s は上限超過なら 429 と Retry-After で、runWrite を呼ばない",
+    async (method, path) => {
+      const deps = makeDeps({
+        consumeWriteQuota: jest.fn().mockRejectedValue(rateLimited(42, 60)),
+      });
+      const res = await run(
+        deps,
+        makeReq({ method, path, body: { name: "食費" } }),
+      );
+      expect(res.status).toHaveBeenCalledWith(429);
+      expect(res.set).toHaveBeenCalledWith("Retry-After", "42");
+      expect(res.json).toHaveBeenCalledWith({
+        error: { code: "rate_limited", message: expect.any(String) },
+      });
+      expect(deps.runWrite).not.toHaveBeenCalled();
+    },
+  );
+
+  it("数える処理が失敗したら 500 で、runWrite を呼ばない", async () => {
+    const deps = makeDeps({
+      consumeWriteQuota: jest.fn().mockRejectedValue(new Error("contention")),
+    });
+    const res = await run(
+      deps,
+      makeReq({ method: "POST", body: { name: "食費" } }),
+    );
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(deps.runWrite).not.toHaveBeenCalled();
+  });
+
+  it("不正な body の POST（400）も数える", async () => {
+    const deps = makeDeps();
+    const res = await run(
+      deps,
+      makeReq({ method: "POST", body: { name: "" } }),
+    );
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(deps.consumeWriteQuota).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["POST", "/nope", 404],
+    ["PUT", "/budget/categories", 405],
+  ])("%s %s（%i）は数えない", async (method, path, status) => {
+    const deps = makeDeps();
+    const res = await run(deps, makeReq({ method, path }));
+    expect(res.status).toHaveBeenCalledWith(status);
+    expect(deps.consumeWriteQuota).not.toHaveBeenCalled();
   });
 });

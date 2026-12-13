@@ -5,6 +5,8 @@ import {
   noSyncData,
   notFound,
   outdatedSyncData,
+  rateLimited,
+  unauthorized,
 } from "../errors";
 
 describe("ApiError", () => {
@@ -52,5 +54,24 @@ describe("outdatedSyncData", () => {
     expect(error.status).toBe(409);
     expect(error.code).toBe("outdated_sync_data");
     expect(error.message).toContain("アップロード");
+  });
+});
+
+describe("rateLimited", () => {
+  it("429 rate_limited で、再試行までの秒数を持つ", () => {
+    const error = rateLimited(12, 60);
+    expect(error.status).toBe(429);
+    expect(error.code).toBe("rate_limited");
+    expect(error.message).toContain("60 回");
+    expect(error.retryAfterSeconds).toBe(12);
+  });
+});
+
+describe("unauthorized", () => {
+  it("401 unauthorized で、再試行の秒数は持たない", () => {
+    const error = unauthorized();
+    expect(error.status).toBe(401);
+    expect(error.code).toBe("unauthorized");
+    expect(error.retryAfterSeconds).toBeUndefined();
   });
 });
