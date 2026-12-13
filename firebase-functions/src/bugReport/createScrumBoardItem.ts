@@ -1,5 +1,6 @@
 import {
   SCRUM_BOARD_DESCRIPTION_MAX_LENGTH,
+  SCRUM_BOARD_INTAKE_COLUMN_NAME,
   SCRUM_BOARD_TITLE_MAX_LENGTH,
 } from "./constants";
 
@@ -58,11 +59,17 @@ export const createScrumBoardItem = async ({
   const board = (await boardResponse.json().catch(() => null)) as {
     columns?: { name: string; id: number }[];
   } | null;
-  const todo = Array.isArray(board?.columns)
-    ? board.columns.find((column) => column?.name === "Todo")
+  const intakeColumn = Array.isArray(board?.columns)
+    ? board.columns.find(
+        (column) => column?.name === SCRUM_BOARD_INTAKE_COLUMN_NAME,
+      )
     : undefined;
-  if (!todo || !Number.isSafeInteger(todo.id) || todo.id <= 0) {
-    throw new Error("スクラムかんばんに有効な Todo 列がありません");
+  if (
+    !intakeColumn ||
+    !Number.isSafeInteger(intakeColumn.id) ||
+    intakeColumn.id <= 0
+  ) {
+    throw new Error("スクラムかんばんに有効な受付の列がありません");
   }
 
   const response = await fetch(new URL("/api/items", baseUrl), {
@@ -70,7 +77,7 @@ export const createScrumBoardItem = async ({
     method: "POST",
     body: JSON.stringify({
       projectId,
-      columnId: todo.id,
+      columnId: intakeColumn.id,
       title: Array.from(content.title)
         .slice(0, SCRUM_BOARD_TITLE_MAX_LENGTH)
         .join(""),
@@ -95,7 +102,7 @@ export const createScrumBoardItem = async ({
     !Number.isSafeInteger(item.number) ||
     item.number <= 0 ||
     item.projectId !== projectId ||
-    item.columnId !== todo.id
+    item.columnId !== intakeColumn.id
   ) {
     throw new Error("スクラムかんばんの起票結果を確認できません");
   }
