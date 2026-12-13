@@ -652,6 +652,9 @@ AI エージェントや外部スクリプトからアプリデータを安全�
   - 発行時に平文トークンをモーダルで1回だけ表示（再表示不可、クリップボードコピー対応）
   - キーの再発行（旧キーは即座に失効）および明示的な失効
   - 発行時に読み取り専用を選べる。読み取り専用キーは一覧取得だけでき、他の操作は 403 `read_only_key`。権限は発行直後の表示で確認できる
+- **書き込みの回数制限**
+  - 書き込み（一覧取得以外の操作）は、キーごとに 1 分間に 60 回まで。読み取りは制限しない
+  - 超えた場合は 429 `rate_limited` を返し、`Retry-After` ヘッダで残り秒数を知らせる
 - **セキュアな設計**
   - 平文トークンはサーバー・Firestore のいずれにも保存せず、ハッシュ値のみを Firestore に保存
   - 各キーは発行した Firebase アカウントの uid に紐づき、ユーザー間のデータ分離を保証
@@ -1077,7 +1080,9 @@ apiKeys/{keyHash}                      # AI エージェント用 API キー（�
   ├─ createdAt: Timestamp
   ├─ expiresAt: Timestamp
   ├─ lastUsedAt?: Timestamp           # API が認証時に更新
-  └─ scope?: "read"                   # 読み取り専用キーだけが持つ
+  ├─ scope?: "read"                   # 読み取り専用キーだけが持つ
+  ├─ writeWindowStart?: number        # 書き込み回数を数える区間の開始（ms）。API が更新
+  └─ writeWindowCount?: number        # その区間の書き込み回数。API が更新
 
 # Firebase Storage
 bugReportManagedImages/{uid}/{reportId}/{index}.{ext} # 現在の添付画像（最大3枚、各5MiB以下、PNG/JPEG/WebP/GIF）
