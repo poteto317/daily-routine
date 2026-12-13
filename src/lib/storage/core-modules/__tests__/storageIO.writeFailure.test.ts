@@ -16,8 +16,13 @@ describe("storageIO compatibility", () => {
   it("分割後の公開APIを旧moduleから再公開する", () => {
     expect(Object.keys(storageIO).sort()).toEqual(
       [
+        "DIRTY_CHANGE_GENERATION",
         "LOCAL_DATA_UPDATED_AT_EVENT",
+        "getLocalChangeGeneration",
         "getLocalDataUpdatedAt",
+        "getSyncedChangeGeneration",
+        "markLocalDataChanged",
+        "saveSyncedChangeGeneration",
         "getRawScopedStorageItem",
         "getRawUnscopedStorageItem",
         "getStorageItem",
