@@ -14,14 +14,14 @@ describe("createScrumBoardItem", () => {
     global.fetch = originalFetch;
   });
 
-  it("対象プロジェクトの Todo に作成し、公開番号と詳細 URL を返す", async () => {
+  it("対象プロジェクトの受付の列に作成し、公開番号と詳細 URL を返す", async () => {
     const fetchMock = jest
       .fn()
       .mockResolvedValueOnce(
         Response.json({
           columns: [
             { name: "Doing", id: 2 },
-            { name: "Todo", id: 1 },
+            { name: "受付", id: 1 },
           ],
         }),
       )
@@ -61,12 +61,48 @@ describe("createScrumBoardItem", () => {
     );
   });
 
-  it("Todo 列を解決できなければ作成しない", async () => {
+  it("Todo 列と受付の列がある場合は受付の列に作成する", async () => {
+    const fetchMock = jest
+      .fn()
+      .mockResolvedValueOnce(
+        Response.json({
+          columns: [
+            { name: "Todo", id: 1 },
+            { name: "受付", id: 5 },
+          ],
+        }),
+      )
+      .mockResolvedValueOnce(
+        Response.json(
+          { number: 17, projectId: 8, columnId: 5 },
+          { status: 201 },
+        ),
+      );
+    global.fetch = fetchMock;
+
+    await createScrumBoardItem(params);
+
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toMatchObject({
+      columnId: 5,
+    });
+  });
+
+  it("Todo 列だけのボードには起票しない", async () => {
+    const fetchMock = jest
+      .fn()
+      .mockResolvedValue(Response.json({ columns: [{ name: "Todo", id: 1 }] }));
+    global.fetch = fetchMock;
+
+    await expect(createScrumBoardItem(params)).rejects.toThrow("受付の列");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("受付の列を解決できなければ作成しない", async () => {
     const fetchMock = jest
       .fn()
       .mockResolvedValue(Response.json({ columns: [] }));
     global.fetch = fetchMock;
-    await expect(createScrumBoardItem(params)).rejects.toThrow("Todo");
+    await expect(createScrumBoardItem(params)).rejects.toThrow("受付の列");
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
@@ -74,7 +110,7 @@ describe("createScrumBoardItem", () => {
     const fetchMock = jest
       .fn()
       .mockResolvedValueOnce(
-        Response.json({ columns: [{ name: "Todo", id: 1 }] }),
+        Response.json({ columns: [{ name: "受付", id: 1 }] }),
       )
       .mockResolvedValueOnce(new Response("private response", { status: 403 }));
     global.fetch = fetchMock;
@@ -87,7 +123,7 @@ describe("createScrumBoardItem", () => {
     global.fetch = jest
       .fn()
       .mockResolvedValueOnce(
-        Response.json({ columns: [{ name: "Todo", id: 1 }] }),
+        Response.json({ columns: [{ name: "受付", id: 1 }] }),
       )
       .mockResolvedValueOnce(
         Response.json(
@@ -104,7 +140,7 @@ describe("createScrumBoardItem", () => {
     global.fetch = jest
       .fn()
       .mockResolvedValueOnce(
-        Response.json({ columns: [{ name: "Todo", id: 1 }] }),
+        Response.json({ columns: [{ name: "受付", id: 1 }] }),
       )
       .mockResolvedValueOnce(new Response("private response", { status: 201 }));
 
@@ -171,26 +207,26 @@ describe("createScrumBoardItem", () => {
     ["本文が JSON でない", () => new Response("not json", { status: 200 })],
     ["列が null だけ", () => Response.json({ columns: [null] })],
     [
-      "Todo 列の id が 0",
-      () => Response.json({ columns: [{ name: "Todo", id: 0 }] }),
+      "受付の列の id が 0",
+      () => Response.json({ columns: [{ name: "受付", id: 0 }] }),
     ],
     [
-      "Todo 列の id が -1",
-      () => Response.json({ columns: [{ name: "Todo", id: -1 }] }),
+      "受付の列の id が -1",
+      () => Response.json({ columns: [{ name: "受付", id: -1 }] }),
     ],
     [
-      "Todo 列の id が 1.5",
-      () => Response.json({ columns: [{ name: "Todo", id: 1.5 }] }),
+      "受付の列の id が 1.5",
+      () => Response.json({ columns: [{ name: "受付", id: 1.5 }] }),
     ],
     [
-      "Todo 列の id が文字列",
-      () => Response.json({ columns: [{ name: "Todo", id: "1" }] }),
+      "受付の列の id が文字列",
+      () => Response.json({ columns: [{ name: "受付", id: "1" }] }),
     ],
     [
-      "Todo 列の id が安全な範囲の外",
+      "受付の列の id が安全な範囲の外",
       () =>
         Response.json({
-          columns: [{ name: "Todo", id: Number.MAX_SAFE_INTEGER + 1 }],
+          columns: [{ name: "受付", id: Number.MAX_SAFE_INTEGER + 1 }],
         }),
     ],
   ])("列の応答が壊れていれば（%s）起票しない", async (_, boardResponse) => {
@@ -198,7 +234,7 @@ describe("createScrumBoardItem", () => {
     global.fetch = fetchMock;
 
     await expect(createScrumBoardItem(params)).rejects.toThrow(
-      /^スクラムかんばんに有効な Todo 列がありません$/,
+      /^スクラムかんばんに有効な受付の列がありません$/,
     );
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });

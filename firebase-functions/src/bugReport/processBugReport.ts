@@ -99,7 +99,7 @@ const resolveDraft = async (
 };
 
 /**
- * 不具合報告から スクラムかんばんの Todo を作成し、結果を Firestore に書き戻すコアロジック。
+ * 不具合報告から スクラムかんばんの受付の列にアイテムを作成し、結果を Firestore に書き戻すコアロジック。
  *
  * 実行順序:
  * 1. 冪等性チェック（shouldSkipProcessing）: 終端状態（status が "issued" / "error"）

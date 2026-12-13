@@ -19,7 +19,7 @@ import { resolveBugReportOwnerAccess } from "./isAnonymousBugReportOwner";
 import { createStorageImageStore } from "./storageImageStore";
 
 /**
- * bugReports ドキュメント作成時に スクラムかんばんの Todo にアイテムを自動作成する Firestore トリガ。
+ * bugReports ドキュメント作成時に スクラムかんばんの受付の列にアイテムを自動作成する Firestore トリガ。
  * 実際の Issue 作成・書き戻し・冪等性は processBugReport に委譲する。
  */
 export const onBugReportCreated = (db: Firestore) =>
