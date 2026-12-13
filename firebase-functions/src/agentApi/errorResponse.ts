@@ -4,6 +4,9 @@ import { ApiError } from "./errors";
 
 /** エラー応答の形式 `{ error: { code, message } }` で返す */
 export const sendError = (res: Response, error: ApiError): void => {
+  if (error.retryAfterSeconds) {
+    res.set("Retry-After", String(error.retryAfterSeconds));
+  }
   res
     .status(error.status)
     .json({ error: { code: error.code, message: error.message } });

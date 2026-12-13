@@ -7,7 +7,7 @@ import { respondWithError, sendError } from "../errorResponse";
 jest.mock("firebase-functions/logger", () => ({ error: jest.fn() }));
 
 const makeRes = () => {
-  const res = { status: jest.fn(), json: jest.fn() };
+  const res = { set: jest.fn(), status: jest.fn(), json: jest.fn() };
   res.status.mockReturnValue(res);
   return res;
 };
@@ -27,6 +27,20 @@ describe("sendError", () => {
     expect(res.json).toHaveBeenCalledWith({
       error: { code: "not_found", message: "なし" },
     });
+    expect(res.set).not.toHaveBeenCalled();
+  });
+
+  it("retryAfterSeconds があれば status より前に Retry-After を付ける", () => {
+    const res = makeRes();
+    sendError(
+      res as unknown as Response,
+      new ApiError(429, "rate_limited", "多すぎます", 12),
+    );
+    expect(res.set).toHaveBeenCalledWith("Retry-After", "12");
+    expect(res.set.mock.invocationCallOrder[0]).toBeLessThan(
+      res.status.mock.invocationCallOrder[0],
+    );
+    expect(res.status).toHaveBeenCalledWith(429);
   });
 });
 

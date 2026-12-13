@@ -12,10 +12,11 @@ describe("authenticate", () => {
   it("Bearer キーから解決した uid と権限を返す", async () => {
     const resolveKey = jest
       .fn()
-      .mockResolvedValue({ uid: "u1", readOnly: false });
+      .mockResolvedValue({ uid: "u1", readOnly: false, keyHash: "hash-1" });
     await expect(authenticate(`Bearer ${KEY}`, resolveKey)).resolves.toEqual({
       uid: "u1",
       readOnly: false,
+      keyHash: "hash-1",
     });
     expect(resolveKey).toHaveBeenCalledWith(KEY);
   });

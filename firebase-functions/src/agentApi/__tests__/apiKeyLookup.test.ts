@@ -43,7 +43,11 @@ describe("resolveApiKey", () => {
     const serverTimestamp = jest.fn(() => "SERVER_TS");
     await expect(
       resolveApiKey(db, VALID_KEY, { nowMs: NOW, serverTimestamp }),
-    ).resolves.toEqual({ uid: "user-1", readOnly: false });
+    ).resolves.toEqual({
+      uid: "user-1",
+      readOnly: false,
+      keyHash: hashApiKey(VALID_KEY),
+    });
     expect(collection).toHaveBeenCalledWith("apiKeys");
     expect(get).toHaveBeenCalledWith(hashApiKey(VALID_KEY));
     expect(update).toHaveBeenCalledWith({ lastUsedAt: "SERVER_TS" });
@@ -57,7 +61,7 @@ describe("resolveApiKey", () => {
       }),
     });
     await expect(resolveApiKey(db, VALID_KEY, { nowMs: NOW })).resolves.toEqual(
-      { uid: "user-1", readOnly: false },
+      { uid: "user-1", readOnly: false, keyHash: hashApiKey(VALID_KEY) },
     );
     expect(update).toHaveBeenCalled();
   });
@@ -68,7 +72,11 @@ describe("resolveApiKey", () => {
       const { db } = fakeDb({ [hashApiKey(VALID_KEY)]: validDoc({ scope }) });
       await expect(
         resolveApiKey(db, VALID_KEY, { nowMs: NOW }),
-      ).resolves.toEqual({ uid: "user-1", readOnly: true });
+      ).resolves.toEqual({
+        uid: "user-1",
+        readOnly: true,
+        keyHash: hashApiKey(VALID_KEY),
+      });
     },
   );
 
@@ -152,7 +160,11 @@ describe("resolveApiKey", () => {
         nowMs: NOW,
         onLastUsedUpdateError: onError,
       }),
-    ).resolves.toEqual({ uid: "user-1", readOnly: false });
+    ).resolves.toEqual({
+      uid: "user-1",
+      readOnly: false,
+      keyHash: hashApiKey(VALID_KEY),
+    });
     expect(onError).toHaveBeenCalledTimes(1);
     const [err, keyHash] = onError.mock.calls[0];
     expect(err).toEqual(new Error("unavailable"));
@@ -167,7 +179,7 @@ describe("resolveApiKey", () => {
     update.mockRejectedValue(new Error("unavailable"));
     (logger.error as jest.Mock).mockClear();
     await expect(resolveApiKey(db, VALID_KEY, { nowMs: NOW })).resolves.toEqual(
-      { uid: "user-1", readOnly: false },
+      { uid: "user-1", readOnly: false, keyHash: hashApiKey(VALID_KEY) },
     );
     expect(logger.error).toHaveBeenCalled();
     expect(

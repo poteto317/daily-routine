@@ -3,6 +3,8 @@ export class ApiError extends Error {
     readonly status: number,
     readonly code: string,
     message: string,
+    /** 再試行までの秒数。あればエラー応答に Retry-After ヘッダを付ける */
+    readonly retryAfterSeconds?: number,
   ) {
     super(message);
     this.name = "ApiError";
@@ -42,4 +44,19 @@ export const readOnlyKey = (): ApiError =>
     403,
     "read_only_key",
     "このキーは読み取り専用のため書き込めません",
+  );
+
+export const unauthorized = (): ApiError =>
+  new ApiError(401, "unauthorized", "API キーが無効です");
+
+/** 1 つのキーの書き込みが上限を超えたとき */
+export const rateLimited = (
+  retryAfterSeconds: number,
+  limit: number,
+): ApiError =>
+  new ApiError(
+    429,
+    "rate_limited",
+    `書き込みの回数が上限（1 分間に ${limit} 回）を超えました。時間をおいて再度お試しください`,
+    retryAfterSeconds,
   );

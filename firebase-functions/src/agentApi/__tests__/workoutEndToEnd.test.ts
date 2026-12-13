@@ -17,7 +17,9 @@ const setup = (
   });
   const handler = createAgentApiHandler({
     resolveKey: async (key) =>
-      key === "test-key" ? { uid: "u1", readOnly: false } : null,
+      key === "test-key"
+        ? { uid: "u1", readOnly: false, keyHash: "hash-1" }
+        : null,
     readData: async (uid, fields) => {
       const full = fake.get(`users/${uid}`) as SyncDocData | undefined;
       if (!full) return null;
@@ -36,6 +38,7 @@ const setup = (
         },
         writeFields,
       ),
+    consumeWriteQuota: async () => {},
     now: () => new Date("2026-10-08T00:00:00.000Z"),
   });
   const call = async (

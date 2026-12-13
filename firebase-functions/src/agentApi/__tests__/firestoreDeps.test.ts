@@ -34,6 +34,7 @@ describe("createFirestoreHandlerDeps", () => {
     await expect(futureDeps.resolveKey(KEY)).resolves.toEqual({
       uid: "u1",
       readOnly: false,
+      keyHash: hashApiKey(KEY),
     });
     expect(future.get(`apiKeys/${hashApiKey(KEY)}`)).toMatchObject({
       lastUsedAt: "SERVER_TS",
@@ -54,6 +55,7 @@ describe("createFirestoreHandlerDeps", () => {
     await expect(deps.resolveKey(KEY)).resolves.toEqual({
       uid: "u1",
       readOnly: true,
+      keyHash: hashApiKey(KEY),
     });
   });
 
@@ -100,6 +102,21 @@ describe("createFirestoreHandlerDeps", () => {
     await expect(
       deps.runWrite("u1", () => ({ status: 200, body: {} }), ["lastModified"]),
     ).rejects.toMatchObject({ status: 404, code: "no_sync_data" });
+  });
+
+  it("consumeWriteQuota は注入時計で数え、61 回目は 429", async () => {
+    const path = `apiKeys/${hashApiKey(KEY)}`;
+    const { fake, deps } = setup({ [path]: { uid: "u1" } });
+    for (let count = 0; count < 60; count += 1) {
+      await deps.consumeWriteQuota(hashApiKey(KEY));
+    }
+    await expect(deps.consumeWriteQuota(hashApiKey(KEY))).rejects.toMatchObject(
+      { status: 429, retryAfterSeconds: 60 },
+    );
+    expect(fake.get(path)).toMatchObject({
+      writeWindowStart: 5000,
+      writeWindowCount: 60,
+    });
   });
 
   it("now は注入した時計の現在時刻を Date で返す", () => {

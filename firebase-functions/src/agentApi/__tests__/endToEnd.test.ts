@@ -59,7 +59,7 @@ describe("agentApi end-to-end（フェイク Firestore）", () => {
     });
     const handler = createAgentApiHandler({
       resolveKey: async (key) =>
-        key === KEY ? { uid: "u1", readOnly: false } : null,
+        key === KEY ? { uid: "u1", readOnly: false, keyHash: "hash-1" } : null,
       readData: async (uid, fields) => {
         const full = fake.get(`users/${uid}`) as SyncDocData | undefined;
         if (!full) return null;
@@ -78,6 +78,7 @@ describe("agentApi end-to-end（フェイク Firestore）", () => {
           },
           writeFields,
         ),
+      consumeWriteQuota: async () => {},
       now: () => new Date("2026-10-03T00:00:00.000Z"),
     });
 
@@ -118,7 +119,7 @@ describe("agentApi end-to-end（フェイク Firestore）", () => {
     });
     const handler = createAgentApiHandler({
       resolveKey: async (key) =>
-        key === KEY ? { uid: "u1", readOnly: false } : null,
+        key === KEY ? { uid: "u1", readOnly: false, keyHash: "hash-1" } : null,
       readData: async (uid, fields) => {
         const full = fake.get(`users/${uid}`) as SyncDocData | undefined;
         if (!full) return null;
@@ -137,6 +138,7 @@ describe("agentApi end-to-end（フェイク Firestore）", () => {
           },
           writeFields,
         ),
+      consumeWriteQuota: async () => {},
       now: () => new Date("2026-10-05T00:00:00.000Z"),
     });
 
@@ -272,7 +274,7 @@ describe("agentApi end-to-end: 古い形式の同期データ（フィールド�
     const fake = createFakeFirestore({ "users/u1": doc });
     const handler = createAgentApiHandler({
       resolveKey: async (key) =>
-        key === KEY ? { uid: "u1", readOnly: false } : null,
+        key === KEY ? { uid: "u1", readOnly: false, keyHash: "hash-1" } : null,
       readData: async (uid, fields) => {
         const full = fake.get(`users/${uid}`) as SyncDocData | undefined;
         if (!full) return null;
@@ -291,6 +293,7 @@ describe("agentApi end-to-end: 古い形式の同期データ（フィールド�
           },
           writeFields,
         ),
+      consumeWriteQuota: async () => {},
       now: () => new Date("2026-10-03T00:00:00.000Z"),
     });
     const call = async (method: string, path: string, body: unknown = {}) => {
