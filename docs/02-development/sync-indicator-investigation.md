@@ -18,19 +18,37 @@
 ### イベントチェーン
 
 以下は通常時（`skipLocalDataUpdatedAt` 未指定かつ `withSyncBatch()` バッチ外）のフロー。  
-`skipLocalDataUpdatedAt: true` を指定した場合、または `withSyncBatch()` 内から呼ばれた場合は `setLocalDataUpdatedAt()` がスキップされ、その後のイベントも発火しない。
+`skipLocalDataUpdatedAt: true` を指定した場合、または `withSyncBatch()` 内から呼ばれた場合は世代の更新と `setLocalDataUpdatedAt()` がスキップされ、その後のイベントも発火しない。
 
 ```
 setStorageItem() でデータ保存
+  → 保存内容が変わる場合は変更の世代を更新
   → setLocalDataUpdatedAt(Date.now()) でローカルタイムスタンプ更新
   │  ※ skipLocalDataUpdatedAt: true またはバッチ中の場合はここで終了
     → LOCAL_DATA_UPDATED_AT_EVENT 発火
       → headerSyncState.ts の recalculateHeaderSyncStatus()
         → refreshSyncStatusFromStoredRemote()
-          → setSyncStatusFromComparison() でリモートと比較
+          → タイムスタンプと変更の世代でリモートと比較
             → sync-status-changed イベント発火
               → HeaderSyncButton が状態更新
 ```
+
+### 変更の世代による判定
+
+以前は保存のたびに `setSyncStatusFromComparison()` が全同期データのハッシュを計算していた。現在は、保存の経路ではハッシュを計算せず、ユーザーごとの 2 つのキーを比べる。
+
+| キー                       | 内容                                                         |
+| -------------------------- | ------------------------------------------------------------ |
+| `local-change-generation`  | ローカル変更のたびに変わる値（時刻と乱数の文字列）           |
+| `synced-change-generation` | 同期済みと分かっている世代。`dirty` は未同期の変更があること |
+
+- 保存の経路（`refreshSyncStatusFromStoredRemote()`）: 更新時刻がリモートより新しく、同期済みの世代が現在の世代と違う（未保存を含む）場合に「ローカルに変更あり」とする。
+- クラウドの監視と最新同期（`setSyncStatusFromComparison()`）: 今までどおりハッシュで判定する。更新時刻が新しい場合は、一致すれば比較前に控えた世代、違う・ハッシュ未保存なら `dirty` を保存する。新しくない場合は、リモートも新しくなく同期済みの世代が未保存のときだけ保存する。
+- アップロード: データを集める直前の世代を、成功後に保存する。送信中に世代が変わった場合は更新時刻を書き戻さず（リモート以下ならリモート + 1 ミリ秒を書く）、未同期のまま残す。
+- ダウンロード: ローカルへ保存した直後の世代を保存する。
+- 世代の書き込みに失敗した場合は、同期済みの世代を消して未同期の側に倒す。
+
+内容が同期済みと同じでも、保存の直後は「未同期」と表示する場合がある（値を変えて元に戻した場合など）。次に監視が開始するか、クラウド側の変更・最新同期で判定し直すまで残る。
 
 ### 主要ファイル
 
@@ -128,13 +146,17 @@ export function withSyncBatch(fn: () => unknown): void {
   }
 }
 
-// setStorageItem 内の判定（set/setUnscoped/remove/removeUnscoped で統一）
+// storageItems.ts の判定（set/setUnscoped/remove/removeUnscoped で統一）
 if (
   !options?.skipLocalDataUpdatedAt &&
-  syncBatchDepth === 0 &&
+  !isSyncBatchActive() &&
   key !== LOCAL_DATA_UPDATED_AT_KEY
 ) {
-  setLocalDataUpdatedAt(Date.now());
+  if (changed) {
+    markLocalDataChanged(); // 変更の世代と更新時刻を進める
+  } else {
+    setLocalDataUpdatedAt(Date.now());
+  }
 }
 ```
 
@@ -151,4 +173,4 @@ if (
 
 バッチ深度は `finally` で必ず 1 回だけ戻します。
 
-`withSyncBatch()` 内で呼ばれる save 関数は `setLocalDataUpdatedAt()` をスキップし、バッチ完了後に明示的に一度だけタイムスタンプを設定する。
+`withSyncBatch()` 内で呼ばれる save 関数は世代と更新時刻の記録をスキップする。バッチ完了後、ローカル変更なら `markLocalDataChanged()`（世代と更新時刻を進める）を一度だけ呼ぶ。ダウンロードは `setLocalDataUpdatedAt(remoteLastModified)` だけを呼び、世代は進めない。

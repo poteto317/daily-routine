@@ -177,8 +177,15 @@ src/features/{feature-name}/
 | `storageWrite.ts`             | `runStorageWrite`。書き込みの例外を投げずに保存失敗の通知へ変える（2-4 節）。                                                                |
 | `storageWriteFailureEvent.ts` | 保存失敗を `storage-write-failed` イベントで通知する。リスナーが張られる前の失敗は直近 1 件を保持して再送する。                              |
 | `localDataUpdatedAt.ts`       | ローカルデータの最終更新時刻を保存・取得する。保存時に `local-data-updated-at-changed` イベントを出し、読み取れない値や例外は 0 として扱う。 |
+| `localChangeGeneration.ts`    | ローカル変更のたびに変わる値（変更の世代）と、同期済みの世代を読み書きする。`markLocalDataChanged` は世代と更新時刻を進める。                |
+| `writeChangeGeneration.ts`    | 新しい世代を書く。失敗したら同期済みの世代を消して未同期の側に倒す。`userScope.ts` の移行からも使う。                                        |
 
 サーバー側（`window` が無い環境）では、Firebase は App だけを初期化し、Auth・Firestore の取得は `FirebaseError` になります。LocalStorage 基盤は読み書きせずに終わります（`runStorageWrite` は false、`getLocalDataUpdatedAt` は 0 を返す）。
+
+クラウド同期の「ローカルに変更あり」は、更新時刻がリモートより新しい場合に限り、経路ごとに次のもので判定します。
+
+- ローカルの保存後（`refreshSyncStatusFromStoredRemote`）: 変更の世代が同期済みの世代と違うか。全データのハッシュは計算しません。
+- クラウドの監視と最新同期（`setSyncStatusFromComparison`）: 全同期データのハッシュが同期時と違うか。結果は同期済みの世代（一致なら比較前の世代、それ以外は `dirty`）に残します。
 
 ### 3-5. 責務ごとに分けたモジュール
 
