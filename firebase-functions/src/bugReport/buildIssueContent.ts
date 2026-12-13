@@ -70,23 +70,28 @@ const truncateCodePoints = (text: string, maxLength: number): string => {
     : codePoints.slice(0, maxLength).join("");
 };
 
+const collapseSpaces = (text: string): string =>
+  text.replace(/\s+/g, " ").trim();
+
+/** 外部由来の印を必ず付け、@ を無害化してから上限に切り詰める（無害化で文字数が増えるため、切り詰めは最後） */
+const toPrefixedTitle = (text: string): string =>
+  truncateCodePoints(
+    sanitizeMention(text ? `${TITLE_PREFIX} ${text}` : TITLE_PREFIX),
+    SCRUM_BOARD_TITLE_MAX_LENGTH,
+  );
+
 /**
  * Issue タイトルを決定する。ユーザー入力タイトルがあれば優先し、
- * 無ければ説明の先頭を要約して生成する。
+ * 無ければ（前置だけの場合を含む）説明の先頭を要約して生成する。
  */
-export const buildIssueTitle = (report: BugReportContentSource): string => {
-  const title = sanitizeMention((report.title ?? "").trim());
-  if (title.length > 0) {
-    return title;
-  }
-  const snippet = truncateCodePoints(
-    report.description.trim().replace(/\s+/g, " "),
-    TITLE_SNIPPET_LENGTH,
+export const buildIssueTitle = (report: BugReportContentSource): string =>
+  toPrefixedTitle(
+    stripTitlePrefix(collapseSpaces(report.title ?? "")) ||
+      truncateCodePoints(
+        stripTitlePrefix(collapseSpaces(report.description)),
+        TITLE_SNIPPET_LENGTH,
+      ),
   );
-  return snippet.length > 0
-    ? `${TITLE_PREFIX} ${sanitizeMention(snippet)}`
-    : TITLE_PREFIX;
-};
 
 /**
  * スクリーンショット節の行を組み立てる（末尾に空行を含む）。
@@ -178,8 +183,10 @@ const buildEnvironmentLines = (
   return lines;
 };
 
-/** タイトル先頭の前置（と続く空白）。Claude が付けてしまった場合に二重にしないため取り除く */
-// Claude が全角括弧で付けた場合も取り除く
+/**
+ * タイトル先頭の前置（と続く空白）。入力タイトル・説明・Claude の整形結果に含まれる場合に
+ * 二重にしないため取り除く（全角括弧の表記も対象）
+ */
 const LEADING_TITLE_PREFIX_PATTERN =
   /^(?:[[［【](?:アプリからの報告|不具合報告)[\]］】]\s*)+/;
 
@@ -192,17 +199,10 @@ export const stripTitlePrefix = (title: string): string =>
 
 /**
  * Claude が整形したタイトルから Issue タイトルを作る。
- * 空白を整理し、先頭に付いた前置を取り除いてから前置し、@ を無害化してから
- * かんばんの上限に切り詰める（無害化で文字数が増えるため、切り詰めは最後に行う）。
  * 前置だけのタイトルは draftIssueWithClaude が empty_output として退けるため、ここには来ない。
  */
-const buildDraftIssueTitle = (draft: IssueDraft): string => {
-  const title = stripTitlePrefix(draft.title.replace(/\s+/g, " ").trim());
-  return truncateCodePoints(
-    sanitizeMention(`${TITLE_PREFIX} ${title}`),
-    SCRUM_BOARD_TITLE_MAX_LENGTH,
-  );
-};
+const buildDraftIssueTitle = (draft: IssueDraft): string =>
+  toPrefixedTitle(stripTitlePrefix(collapseSpaces(draft.title)));
 
 /**
  * Claude が整形した本文にスクリーンショット節・環境情報・整形の注記を付けて Issue 本文を作る。

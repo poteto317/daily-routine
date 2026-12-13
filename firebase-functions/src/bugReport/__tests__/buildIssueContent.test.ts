@@ -9,6 +9,7 @@ import {
   type BugReportContentSource,
   type IssueDraft,
 } from "../buildIssueContent";
+import { SCRUM_BOARD_TITLE_MAX_LENGTH } from "../constants";
 
 const baseReport: BugReportContentSource = {
   uid: "user-1",
@@ -28,11 +29,56 @@ const LONE_SURROGATE_PATTERN =
   /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
 
 describe("buildIssueTitle", () => {
-  it("ユーザー入力タイトルがあればそれを使う", () => {
+  it("ユーザー入力タイトルがあれば前置きを付けて使う", () => {
     expect(buildIssueTitle({ ...baseReport, title: "通知バグ" })).toBe(
-      "通知バグ",
+      "[アプリからの報告] 通知バグ",
     );
   });
+
+  it.each([
+    "[アプリからの報告] 通知バグ",
+    "[アプリからの報告]通知バグ",
+    "  【アプリからの報告】 [アプリからの報告] 通知バグ",
+  ])("前置きを入力済みでも 1 つだけにする (%s)", (title) => {
+    expect(buildIssueTitle({ ...baseReport, title })).toBe(
+      "[アプリからの報告] 通知バグ",
+    );
+  });
+
+  it("タイトルの前後と連続の空白を整える", () => {
+    expect(
+      buildIssueTitle({ ...baseReport, title: " 　通知が\n\t  出ない  " }),
+    ).toBe("[アプリからの報告] 通知が 出ない");
+  });
+
+  it("前置きだけのタイトルは説明から生成する", () => {
+    expect(
+      buildIssueTitle({ ...baseReport, title: " [アプリからの報告] " }),
+    ).toBe("[アプリからの報告] 通知が表示されない");
+  });
+
+  it("説明が前置きで始まっても二重にしない", () => {
+    expect(
+      buildIssueTitle({
+        uid: "u",
+        description: "[アプリからの報告] 通知が出ない",
+      }),
+    ).toBe("[アプリからの報告] 通知が出ない");
+  });
+
+  it.each(["あ", "@", "😀"])(
+    "長いタイトルは上限ちょうどに収め、前置きを残す (%s)",
+    (character) => {
+      const title = buildIssueTitle({
+        ...baseReport,
+        title: character.repeat(SCRUM_BOARD_TITLE_MAX_LENGTH + 1),
+      });
+      expect(Array.from(title)).toHaveLength(SCRUM_BOARD_TITLE_MAX_LENGTH);
+      expect(title.startsWith("[アプリからの報告] ")).toBe(true);
+      expect(title).not.toMatch(LONE_SURROGATE_PATTERN);
+      expect(title).not.toMatch(/@(?!\u200B|$)/);
+    },
+  );
 
   it("タイトル未入力なら説明から要約タイトルを生成する", () => {
     expect(buildIssueTitle(baseReport)).toBe(
@@ -76,7 +122,7 @@ describe("buildIssueBody", () => {
 describe("buildIssueContent", () => {
   it("タイトル・本文を返す", () => {
     const content = buildIssueContent({ ...baseReport, title: "件名" });
-    expect(content.title).toBe("件名");
+    expect(content.title).toBe("[アプリからの報告] 件名");
     expect(content.body).toContain("通知が表示されない");
   });
 });
@@ -246,7 +292,7 @@ describe("buildIssueTitle — @ メンション無害化", () => {
   it("ユーザー入力タイトル内の @ をゼロ幅スペース付きに置換する", () => {
     expect(
       buildIssueTitle({ uid: "u", description: "d", title: "@admin 通知バグ" }),
-    ).toBe(`@${ZERO_WIDTH_SPACE}admin 通知バグ`);
+    ).toBe(`[アプリからの報告] @${ZERO_WIDTH_SPACE}admin 通知バグ`);
   });
 
   it("説明から生成される要約タイトル内の @ もゼロ幅スペース付きに置換する", () => {
