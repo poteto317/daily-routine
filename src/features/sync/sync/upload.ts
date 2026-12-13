@@ -61,30 +61,30 @@ const prepareUploadData = async (): Promise<PreparedUpload> => {
 const recordUploadSuccess = ({
   userId,
   syncData,
+  localData,
   syncedAt,
   generation,
 }: PreparedUpload): Partial<SyncStatus> => {
+  // 切り替わっていたら、ローカルの記録と状態は別のユーザーのものなので書かない
+  if (getCurrentUserId() !== userId) {
+    return { isSyncing: false, error: null };
+  }
+
+  saveSyncedContentHash(localData);
+  saveSyncedChangeGeneration(generation);
   const status = buildUploadSuccessStatus({
     syncedAt,
     lastSyncTime: Date.now(),
   });
 
-  // ユーザーが切り替わっていたら、世代は別のユーザーのものなので扱わない
-  if (getCurrentUserId() === userId) {
-    saveSyncedChangeGeneration(generation);
-    if (getLocalChangeGeneration() !== generation) {
-      // 同じ時刻や時計の巻き戻りでも、各経路の「ローカルが新しい」判定に掛かるようにする
-      const editedAt = Math.max(
-        getLocalDataUpdatedAt(),
-        syncData.lastModified + 1,
-      );
-      setLocalDataUpdatedAt(editedAt);
-      return {
-        ...status,
-        localLastModified: editedAt,
-        hasLocalChanges: true,
-      };
-    }
+  if (getLocalChangeGeneration() !== generation) {
+    // 同じ時刻や時計の巻き戻りでも、各経路の「ローカルが新しい」判定に掛かるようにする
+    const editedAt = Math.max(
+      getLocalDataUpdatedAt(),
+      syncData.lastModified + 1,
+    );
+    setLocalDataUpdatedAt(editedAt);
+    return { ...status, localLastModified: editedAt, hasLocalChanges: true };
   }
 
   setLocalDataUpdatedAt(syncData.lastModified);
@@ -98,12 +98,11 @@ const recordUploadSuccess = ({
 const performUploadOperation = async (
   prepared: PreparedUpload,
 ): Promise<Partial<SyncStatus>> => {
-  const { userId, syncData, localData } = prepared;
+  const { userId, syncData } = prepared;
   const firestore = getFirestoreInstance();
   const docRef = doc(firestore, "users", userId);
   await setDoc(docRef, { ...syncData, updatedAt: serverTimestamp() });
   await saveSyncSnapshot(syncData);
-  saveSyncedContentHash(localData);
 
   return recordUploadSuccess(prepared);
 };

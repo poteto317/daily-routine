@@ -152,22 +152,31 @@ describe("変更の世代による同期判定", () => {
       expect(getSyncStatus().hasLocalChanges).toBe(true);
     });
 
-    it("送信中にユーザーが切り替わったら世代を保存せず、状態は成功のままにする", async () => {
+    it("送信中にユーザーが切り替わったら、切り替わり先の記録と状態を書き換えない", async () => {
       saveTodo("1");
+      const editedAt = now;
       mockSetDoc.mockImplementationOnce(async () => {
         setCurrentUserId("user-2");
+        tick();
       });
 
       await uploadToFirestore();
 
       expect(userKey("user-1")).toBeNull();
       expect(userKey("user-2")).toBeNull();
+      expect(
+        localStorage.getItem("user:user-2:synced-content-hash"),
+      ).toBeNull();
+      expect(
+        localStorage.getItem("user:user-2:local-data-updated-at"),
+      ).toBeNull();
+      expect(localStorage.getItem("user:user-1:local-data-updated-at")).toBe(
+        String(editedAt),
+      );
       expect(getSyncStatus()).toMatchObject({
-        hasLocalChanges: false,
-        localLastModified: now,
-        remoteLastModified: now,
+        isSyncing: false,
+        remoteLastModified: T_REMOTE,
       });
-      expect(getLocalDataUpdatedAt()).toBe(now);
     });
   });
 
