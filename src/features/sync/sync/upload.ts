@@ -5,6 +5,10 @@ import {
   getOrCreateUser,
 } from "@/lib/firebase";
 import {
+  getCurrentUserId,
+  getLocalChangeGeneration,
+  getLocalDataUpdatedAt,
+  saveSyncedChangeGeneration,
   setCurrentUserId,
   setLocalDataUpdatedAt,
   migrateToUserStorage,
@@ -31,6 +35,8 @@ type PreparedUpload = {
   syncData: SyncData;
   localData: ReturnType<typeof collectLocalSyncData>;
   syncedAt: number;
+  /** データを集める直前の変更の世代 */
+  generation: string;
 };
 
 const prepareUploadData = async (): Promise<PreparedUpload> => {
@@ -38,33 +44,68 @@ const prepareUploadData = async (): Promise<PreparedUpload> => {
   setCurrentUserId(user.uid);
   migrateToUserStorage(user.uid);
   const syncedAt = Date.now();
+  const generation = getLocalChangeGeneration();
   const localData = collectLocalSyncData();
   const syncData: SyncData = buildSyncUploadData({
     localData,
     lastModified: syncedAt,
     deviceId: getDeviceId(),
   });
-  return { userId: user.uid, syncData, localData, syncedAt };
+  return { userId: user.uid, syncData, localData, syncedAt, generation };
+};
+
+/**
+ * 送信に成功したデータをローカルの同期済みの記録に反映し、成功状態を返す。
+ * 送信中に編集があった場合は更新時刻をリモートより新しく保ち、未同期のまま残す。
+ */
+const recordUploadSuccess = ({
+  userId,
+  syncData,
+  syncedAt,
+  generation,
+}: PreparedUpload): Partial<SyncStatus> => {
+  const status = buildUploadSuccessStatus({
+    syncedAt,
+    lastSyncTime: Date.now(),
+  });
+
+  // ユーザーが切り替わっていたら、世代は別のユーザーのものなので扱わない
+  if (getCurrentUserId() === userId) {
+    saveSyncedChangeGeneration(generation);
+    if (getLocalChangeGeneration() !== generation) {
+      // 同じ時刻や時計の巻き戻りでも、各経路の「ローカルが新しい」判定に掛かるようにする
+      const editedAt = Math.max(
+        getLocalDataUpdatedAt(),
+        syncData.lastModified + 1,
+      );
+      setLocalDataUpdatedAt(editedAt);
+      return {
+        ...status,
+        localLastModified: editedAt,
+        hasLocalChanges: true,
+      };
+    }
+  }
+
+  setLocalDataUpdatedAt(syncData.lastModified);
+  return status;
 };
 
 /**
  * Firestore へのアップロード操作を実行する。
  * 同期ステータス管理・エラーハンドリング・サイズ確認を含まない書き込み処理。
  */
-const performUploadOperation = async ({
-  userId,
-  syncData,
-  localData,
-  syncedAt,
-}: PreparedUpload): Promise<Partial<SyncStatus>> => {
+const performUploadOperation = async (
+  prepared: PreparedUpload,
+): Promise<Partial<SyncStatus>> => {
+  const { userId, syncData, localData } = prepared;
   const firestore = getFirestoreInstance();
   const docRef = doc(firestore, "users", userId);
   await setDoc(docRef, { ...syncData, updatedAt: serverTimestamp() });
   await saveSyncSnapshot(syncData);
   saveSyncedContentHash(localData);
-  setLocalDataUpdatedAt(syncData.lastModified);
 
-  return buildUploadSuccessStatus({ syncedAt, lastSyncTime: Date.now() });
+  return recordUploadSuccess(prepared);
 };
 
 /**

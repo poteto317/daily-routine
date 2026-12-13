@@ -5,6 +5,9 @@ import {
   getOrCreateUser,
 } from "@/lib/firebase";
 import {
+  getCurrentUserId,
+  getLocalChangeGeneration,
+  saveSyncedChangeGeneration,
   setCurrentUserId,
   setLocalDataUpdatedAt,
   migrateToUserStorage,
@@ -41,6 +44,10 @@ const performDownloadOperation = async (): Promise<Partial<SyncStatus>> => {
   const remoteLastModified = extractTimestamp(data.lastModified);
   // データを保存し、タイムスタンプ更新（イベント発火）は後回しにする
   saveSyncDataToLocal(data, { skipTimestampUpdate: true });
+  // 保存した内容は同期済み。後の変更を含めないよう、保存の直後に記録する
+  if (getCurrentUserId() === user.uid) {
+    saveSyncedChangeGeneration(getLocalChangeGeneration());
+  }
   // イベント発火前にハッシュを保存し、再計算時に正しい値が参照されるようにする
   saveSyncedContentHash(collectLocalSyncData());
   setLocalDataUpdatedAt(remoteLastModified);
