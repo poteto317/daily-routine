@@ -1,5 +1,10 @@
 import { STORAGE_KEY_ROUTINES } from "@/features/routine/storageKeys";
 import { USER_DATA_KEYS } from "../userDataKeys";
+import {
+  LOCAL_CHANGE_GENERATION_KEY,
+  SYNCED_CHANGE_GENERATION_KEY,
+  writeNewChangeGeneration,
+} from "./writeChangeGeneration";
 
 let currentUserId: string | null = null;
 
@@ -36,7 +41,11 @@ export const wasLegacyRoutineStorageCopied = (uid: string): boolean => {
   return true;
 };
 
-const bumpLocalDataUpdatedAt = (uid: string): void => {
+const markMigratedDataChanged = (uid: string): void => {
+  writeNewChangeGeneration(
+    getUserScopedKey(LOCAL_CHANGE_GENERATION_KEY, uid),
+    getUserScopedKey(SYNCED_CHANGE_GENERATION_KEY, uid),
+  );
   const timestamp = Date.now();
   localStorage.setItem(
     getUserScopedKey(LOCAL_DATA_UPDATED_AT_KEY, uid),
@@ -76,14 +85,14 @@ export const migrateToUserStorage = (uid: string): void => {
 
     const alreadyMigrated = localStorage.getItem(migrationKey) !== null;
     if (copied) {
-      bumpLocalDataUpdatedAt(uid);
+      markMigratedDataChanged(uid);
     } else if (!alreadyMigrated) {
       // 前回: 複写後に時計だけ失敗した可能性がある。スコープに値があれば時計だけ再試行
       const hasScoped = USER_DATA_KEYS.some(
         (key) => localStorage.getItem(`user:${uid}:${key}`) !== null,
       );
       if (hasScoped) {
-        bumpLocalDataUpdatedAt(uid);
+        markMigratedDataChanged(uid);
       }
     }
 

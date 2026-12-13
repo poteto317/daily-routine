@@ -6,6 +6,7 @@ import {
   LOCAL_DATA_UPDATED_AT_KEY,
   setLocalDataUpdatedAt,
 } from "./localDataUpdatedAt";
+import { markLocalDataChanged } from "./localChangeGeneration";
 
 export type SetStorageItemOptions = {
   skipLocalDataUpdatedAt?: boolean;
@@ -22,13 +23,41 @@ const shouldUpdateLocalDataTimestamp = (
   !isSyncBatchActive() &&
   key !== LOCAL_DATA_UPDATED_AT_KEY;
 
+/** 中身が変わらない書き込みは、変更の世代を進めず更新時刻だけを書く */
 const updateLocalDataTimestampIfNeeded = (
   key: string,
+  changed: boolean,
   options?: SetStorageItemOptions,
 ): void => {
-  if (shouldUpdateLocalDataTimestamp(key, options)) {
+  if (!shouldUpdateLocalDataTimestamp(key, options)) return;
+
+  if (changed) {
+    markLocalDataChanged();
+  } else {
     setLocalDataUpdatedAt(Date.now());
   }
+};
+
+const writeSerializedItem = <T>(
+  key: string,
+  resolvedKey: string,
+  value: T,
+  options?: SetStorageItemOptions,
+): void => {
+  const serialized = JSON.stringify(value);
+  const changed = localStorage.getItem(resolvedKey) !== serialized;
+  localStorage.setItem(resolvedKey, serialized);
+  updateLocalDataTimestampIfNeeded(key, changed, options);
+};
+
+const deleteItem = (
+  key: string,
+  resolvedKey: string,
+  options?: SetStorageItemOptions,
+): void => {
+  const changed = localStorage.getItem(resolvedKey) !== null;
+  localStorage.removeItem(resolvedKey);
+  updateLocalDataTimestampIfNeeded(key, changed, options);
 };
 
 export const getStorageItem = <T>(key: string, defaultValue: T): T => {
@@ -91,8 +120,7 @@ export const setStorageItem = <T>(
   options?: SetStorageItemOptions,
 ): boolean => {
   return runStorageWrite(key, () => {
-    localStorage.setItem(getResolvedStorageKey(key), JSON.stringify(value));
-    updateLocalDataTimestampIfNeeded(key, options);
+    writeSerializedItem(key, getResolvedStorageKey(key), value, options);
   });
 };
 
@@ -102,11 +130,7 @@ export const setUnscopedStorageItem = <T>(
   options?: SetStorageItemOptions,
 ): void => {
   runStorageWrite(key, () => {
-    localStorage.setItem(
-      getResolvedStorageKey(key, false),
-      JSON.stringify(value),
-    );
-    updateLocalDataTimestampIfNeeded(key, options);
+    writeSerializedItem(key, getResolvedStorageKey(key, false), value, options);
   });
 };
 
@@ -115,8 +139,7 @@ export const removeStorageItem = (
   options?: SetStorageItemOptions,
 ): void => {
   runStorageWrite(key, () => {
-    localStorage.removeItem(getResolvedStorageKey(key));
-    updateLocalDataTimestampIfNeeded(key, options);
+    deleteItem(key, getResolvedStorageKey(key), options);
   });
 };
 
@@ -125,7 +148,6 @@ export const removeUnscopedStorageItem = (
   options?: SetStorageItemOptions,
 ): void => {
   runStorageWrite(key, () => {
-    localStorage.removeItem(getResolvedStorageKey(key, false));
-    updateLocalDataTimestampIfNeeded(key, options);
+    deleteItem(key, getResolvedStorageKey(key, false), options);
   });
 };

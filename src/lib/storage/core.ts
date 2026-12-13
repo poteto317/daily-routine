@@ -7,14 +7,19 @@ export {
 } from "./core-modules/userScope";
 
 export {
+  DIRTY_CHANGE_GENERATION,
   LOCAL_DATA_UPDATED_AT_EVENT,
+  getLocalChangeGeneration,
   getLocalDataUpdatedAt,
   getRawScopedStorageItem,
   getRawUnscopedStorageItem,
   getStorageItem,
+  getSyncedChangeGeneration,
   getUnscopedStorageItem,
+  markLocalDataChanged,
   removeStorageItem,
   removeUnscopedStorageItem,
+  saveSyncedChangeGeneration,
   setLocalDataUpdatedAt,
   setStorageItem,
   setUnscopedStorageItem,
