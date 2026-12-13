@@ -34,7 +34,7 @@ jest.mock("@/features/settings/storage", () => ({
 
 jest.mock("@/lib/storage/core", () => ({
   getCurrentUserId: () => "routine-owner",
-  setLocalDataUpdatedAt: jest.fn(),
+  markLocalDataChanged: jest.fn(),
 }));
 
 import { initializeRoutineStateWithMeta } from "../routineLifecycleState";
@@ -47,7 +47,7 @@ import { useRoutineMutations } from "../useRoutineMutations";
 import { useRoutineQueries } from "../useRoutineQueries";
 import { useRoutineStateSync } from "../useRoutineStateSync";
 import { getSettings } from "@/features/settings/storage";
-import { setLocalDataUpdatedAt } from "@/lib/storage/core";
+import { markLocalDataChanged } from "@/lib/storage/core";
 import { useRoutines } from "../useRoutines";
 
 const mockRoutines: Routine[] = [
@@ -230,7 +230,7 @@ describe("useRoutines", () => {
     );
   });
 
-  it("didRepairOrMigrate が true のとき useEffect でsetLocalDataUpdatedAt を呼ぶ", () => {
+  it("didRepairOrMigrate が true のとき useEffect で markLocalDataChanged を呼ぶ", () => {
     (initializeRoutineStateWithMeta as jest.Mock).mockReturnValue({
       routines: mockRoutines,
       didRepairOrMigrate: true,
@@ -238,11 +238,10 @@ describe("useRoutines", () => {
 
     renderHook(() => useRoutines());
 
-    expect(setLocalDataUpdatedAt).toHaveBeenCalledTimes(1);
-    expect(setLocalDataUpdatedAt).toHaveBeenCalledWith(expect.any(Number));
+    expect(markLocalDataChanged).toHaveBeenCalledTimes(1);
   });
 
-  it("didRepairOrMigrate が false のとき setLocalDataUpdatedAt を呼ばない", () => {
+  it("didRepairOrMigrate が false のとき markLocalDataChanged を呼ばない", () => {
     (initializeRoutineStateWithMeta as jest.Mock).mockReturnValue({
       routines: mockRoutines,
       didRepairOrMigrate: false,
@@ -250,6 +249,6 @@ describe("useRoutines", () => {
 
     renderHook(() => useRoutines());
 
-    expect(setLocalDataUpdatedAt).not.toHaveBeenCalled();
+    expect(markLocalDataChanged).not.toHaveBeenCalled();
   });
 });

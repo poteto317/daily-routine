@@ -21,6 +21,7 @@ import {
   saveMonthlyHistory,
   saveRoutines,
 } from "@/features/routine/storage";
+import { getLocalChangeGeneration } from "@/lib/storage/core";
 
 /** 指定したキーだけを選んだ状態を作る */
 const select = (...keys: (keyof typeof EMPTY_TRANSFER_OPTIONS)[]) =>
@@ -148,6 +149,14 @@ describe("importSelectedData", () => {
       String(key).includes("local-data-updated-at"),
     );
     expect(timestampWrites).toHaveLength(1);
+  });
+
+  it("取り込んだあとに変更の世代を変える", () => {
+    const before = getLocalChangeGeneration();
+
+    importSelectedData({ routines: [] }, select("routines"));
+
+    expect(getLocalChangeGeneration()).not.toBe(before);
   });
 
   it("取り込んだあとに更新時刻を進める", () => {

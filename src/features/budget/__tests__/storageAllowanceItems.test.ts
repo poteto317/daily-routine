@@ -1,5 +1,6 @@
 import {
   LOCAL_DATA_UPDATED_AT_EVENT,
+  getLocalChangeGeneration,
   getLocalDataUpdatedAt,
 } from "@/lib/storage/core";
 import {
@@ -85,9 +86,12 @@ describe("saveBudgetAllowanceItems", () => {
     const now = getLocalDataUpdatedAt() + 1000;
     jest.spyOn(Date, "now").mockReturnValue(now);
 
+    const generation = getLocalChangeGeneration();
+
     const result = saveBudgetAllowanceItems(nextIncome, nextExpense);
 
     expect(result).toBe("saved");
+    expect(getLocalChangeGeneration()).not.toBe(generation);
     expect(getBudgetIncomeItems()).toEqual(nextIncome);
     expect(getBudgetExpenseItems()).toEqual(nextExpense);
     expect(onUpdatedAtChanged).toHaveBeenCalledTimes(1);
@@ -99,6 +103,7 @@ describe("saveBudgetAllowanceItems", () => {
     const before = getLocalDataUpdatedAt();
     jest.spyOn(Date, "now").mockReturnValue(before + 1000);
     failWritesTo("budget-expense-items");
+    const generation = getLocalChangeGeneration();
 
     const result = saveBudgetAllowanceItems(nextIncome, nextExpense);
 
@@ -107,6 +112,7 @@ describe("saveBudgetAllowanceItems", () => {
     expect(getBudgetExpenseItems()).toEqual(previousExpense);
     expect(onUpdatedAtChanged).not.toHaveBeenCalled();
     expect(getLocalDataUpdatedAt()).toBe(before);
+    expect(getLocalChangeGeneration()).toBe(generation);
   });
 
   it("収入の保存に失敗したら、何も書き戻さず、更新時刻を変えず failed を返す", () => {
