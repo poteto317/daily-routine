@@ -7,6 +7,7 @@ export const HOME_ENTRY_NAMES: readonly string[] = [
   "app/layout",
   "app/page",
   "authenticated-home",
+  "home-cloud",
 ];
 
 type ChunkLike = {

@@ -29,7 +29,10 @@ describe("collectEntryInitialFiles", () => {
     );
     expect(() => collectEntryInitialFiles(groups, HOME_ENTRY_NAMES)).toThrow();
     groups.set("authenticated-home", group(["home.js"]));
+    expect(() => collectEntryInitialFiles(groups, HOME_ENTRY_NAMES)).toThrow();
+    groups.set("home-cloud", group(["cloud.js"]));
     const files = collectEntryInitialFiles(groups, HOME_ENTRY_NAMES);
+    expect(files.has("cloud.js")).toBe(true);
     expect(files.has("home.js")).toBe(true);
     expect(files.has("other")).toBe(false);
   });
