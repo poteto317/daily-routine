@@ -74,3 +74,13 @@ it("復元の失敗は通常の読み込みを妨げない", async () => {
   await loadHome();
   expect(mockLoad).toHaveBeenCalledTimes(1);
 });
+
+it("先読みでモジュール取得に失敗しても通常取得で再試行できる", async () => {
+  mockAuth.currentUser = { uid: "u" };
+  mockLoad.mockImplementationOnce(() => {
+    throw new Error("chunk unavailable");
+  });
+  await warmHome();
+  await loadHome();
+  expect(mockLoad).toHaveBeenCalledTimes(2);
+});
