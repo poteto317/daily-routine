@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { type User } from "firebase/auth";
 // runDateKeyMigrationOnce より前に meal / weight を登録する
 import "@/features/sync/sync/dateKeyMigrationRegistration";
+import { isFirebaseConfigured } from "@/lib/firebase";
 import { useAuthSync } from "@/hooks/useAuthSync";
 import type { AuthSyncDeps } from "@/hooks/authSyncDeps";
 import { isLocalAuthEnabled } from "@/features/auth/storage";
@@ -14,14 +15,17 @@ import { useAuthActions } from "./useAuthActions";
 
 const loadAccountService = () =>
   import(
-    /* webpackChunkName: "authenticated-home" */ "@/features/account-admin/accountService"
+    /* webpackChunkName: "home-cloud" */ "@/features/account-admin/accountService"
   );
 
 const authSyncDeps: AuthSyncDeps = {
   isLocalAuthEnabled,
-  checkIsAdmin: async (uid) => (await loadAccountService()).checkIsAdmin(uid),
-  ensureAccountRecord: async (...args) =>
-    (await loadAccountService()).ensureAccountRecord(...args),
+  checkIsAdmin: async (uid) =>
+    isFirebaseConfigured && (await loadAccountService()).checkIsAdmin(uid),
+  ensureAccountRecord: async (...args) => {
+    if (isFirebaseConfigured)
+      await (await loadAccountService()).ensureAccountRecord(...args);
+  },
   getNotificationBootstrapRoutines,
   syncRoutinesToFirebase,
 };
