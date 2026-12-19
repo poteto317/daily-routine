@@ -60,14 +60,14 @@ const nextConfig: NextConfig = {
             /next-font-manifest\..*$/,
             /server\//,
           ],
-          // ホームのエントリ初期ファイルだけを事前キャッシュに入れる（カード #61）
+          // 初期表示と認証後のホームのファイルだけを事前キャッシュに入れる（カード #61）
           // 非同期の子を辿ると遅延ページまで入るため、初期チャンク＋auxiliaryFiles のみ
           include: [
             ({ asset, compilation }) => {
               let shell = shellFilesByCompilation.get(compilation);
               if (!shell) {
                 shell = collectEntryInitialFiles(
-                  compilation.entrypoints,
+                  compilation.namedChunkGroups,
                   HOME_ENTRY_NAMES,
                 );
                 shellFilesByCompilation.set(compilation, shell);

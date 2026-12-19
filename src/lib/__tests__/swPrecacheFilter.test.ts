@@ -1,14 +1,16 @@
 import {
   collectEntryInitialFiles,
   isHomeShellAsset,
+  HOME_ENTRY_NAMES,
 } from "../swPrecacheFilter";
 
-type ChunkGroupLike = Parameters<typeof collectEntryInitialFiles>[0] extends ReadonlyMap<
-  string,
-  infer Group
->
-  ? Group
-  : never;
+type ChunkGroupLike =
+  Parameters<typeof collectEntryInitialFiles>[0] extends ReadonlyMap<
+    string,
+    infer Group
+  >
+    ? Group
+    : never;
 
 const group = (
   files: string[],
@@ -18,6 +20,20 @@ const group = (
 });
 
 describe("collectEntryInitialFiles", () => {
+  it("認証後のチャンクも必須とし、別画面は除く", () => {
+    const groups = new Map(
+      ["main-app", "app/layout", "app/page", "other"].map((name) => [
+        name,
+        group([name]),
+      ]),
+    );
+    expect(() => collectEntryInitialFiles(groups, HOME_ENTRY_NAMES)).toThrow();
+    groups.set("authenticated-home", group(["home.js"]));
+    const files = collectEntryInitialFiles(groups, HOME_ENTRY_NAMES);
+    expect(files.has("home.js")).toBe(true);
+    expect(files.has("other")).toBe(false);
+  });
+
   it("エントリの初期ファイルと補助ファイルだけを集め、他エントリは含めない", () => {
     const page = group(
       ["static/chunks/app/page-2.js"],

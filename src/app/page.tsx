@@ -1,15 +1,25 @@
-﻿import { HomePage } from "@/features/routine/pages/HomePage";
-import { AuthenticatedPage } from "@/features/auth/AuthenticatedPage";
+"use client";
 
-/**
- * Next.jsアプリケーションのルートページ
- * HomePageコンポーネントをレンダリングする
- * @returns {JSX.Element}
- */
+import { lazy, Suspense } from "react";
+import { FullScreenLoading } from "@/components/FullScreenLoading";
+import { AuthenticatedPage } from "@/features/auth/AuthenticatedPage";
+import { HOME_PAGE_TEXT } from "@/features/routine/pages/homePagePresentation";
+
+const HomePage = lazy(async () => {
+  const home = await import(
+    /* webpackChunkName: "authenticated-home" */ "@/features/routine/pages/HomePage"
+  );
+  return { default: home.HomePage };
+});
+
 export default function Home() {
   return (
     <AuthenticatedPage>
-      <HomePage />
+      <Suspense
+        fallback={<FullScreenLoading message={HOME_PAGE_TEXT.loading} />}
+      >
+        <HomePage />
+      </Suspense>
     </AuthenticatedPage>
   );
 }
