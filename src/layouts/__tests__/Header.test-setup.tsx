@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 import { render } from "@testing-library/react";
 import { Header } from "../Header";
 import { AuthProvider } from "@/features/auth";
-import { downloadFromFirestore, uploadToFirestore } from "@/features/sync";
+import { downloadFromFirestore, uploadToFirestore } from "@/features/sync/homeSync";
 
 type HeaderProps = ComponentProps<typeof Header>;
 
@@ -10,8 +10,8 @@ jest.mock("@/hooks/headerSyncReload", () => ({
   reloadAfterDownload: jest.fn(),
 }));
 
-jest.mock("@/features/sync", () => ({
-  ...jest.requireActual("@/features/sync"),
+jest.mock("@/features/sync/homeSync", () => ({
+  ...jest.requireActual("@/features/sync/homeSync"),
   downloadFromFirestore: jest.fn(),
   getSyncStatus: jest.fn(() => ({
     isSyncing: false,

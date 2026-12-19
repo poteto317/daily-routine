@@ -8,7 +8,7 @@ import {
   scheduleRefreshSyncStatusFromStoredRemote,
   uploadToFirestore,
   watchRemoteChanges,
-} from "@/features/sync";
+} from "@/features/sync/homeSync";
 import { getSettings } from "@/features/settings/storage";
 import { getTodoLists } from "@/features/todo-lists/storage";
 import {
