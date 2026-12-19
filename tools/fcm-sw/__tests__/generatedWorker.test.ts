@@ -46,30 +46,102 @@ const generateWorker = () => {
   }
 };
 
-it("本体と同じ版の compat SDK を読み込み、バックグラウンド通知を表示する", async () => {
+const worker = generateWorker();
+const origin = "https://app.example";
+const setup = () => {
   const importScripts = jest.fn();
   const showNotification = jest.fn();
   const onBackgroundMessage = jest.fn();
-  runInNewContext(generateWorker(), {
+  const clients = { matchAll: jest.fn(), openWindow: jest.fn() };
+  const clicks: Array<(event: unknown) => void> = [];
+  const sdkClick = jest.fn();
+  runInNewContext(worker, {
+    URL,
+    clients,
     importScripts,
     firebase: {
       initializeApp: jest.fn(),
-      messaging: () => ({ onBackgroundMessage }),
+      messaging: () => {
+        clicks.push(sdkClick);
+        return { onBackgroundMessage };
+      },
     },
-    self: { addEventListener: jest.fn(), registration: { showNotification } },
+    self: {
+      location: { origin },
+      addEventListener: (name: string, handler: (event: unknown) => void) => {
+        if (name === "notificationclick") clicks.push(handler);
+      },
+      registration: { showNotification },
+    },
   });
+  const click = async () => {
+    const close = jest.fn();
+    const stopImmediatePropagation = jest.fn();
+    const pending: Promise<unknown>[] = [];
+    for (const listener of clicks) {
+      listener({
+        notification: { close },
+        stopImmediatePropagation,
+        waitUntil: (task: Promise<unknown>) => pending.push(task),
+      });
+      if (stopImmediatePropagation.mock.calls.length) break;
+    }
+    await Promise.all(pending);
+    expect(close).toHaveBeenCalledTimes(1);
+    expect(sdkClick).not.toHaveBeenCalled();
+  };
+  return {
+    importScripts,
+    showNotification,
+    onBackgroundMessage,
+    clients,
+    click,
+  };
+};
 
+it("本体と同じ版の compat SDK を読み込み、背景通知を登録する", () => {
+  const { importScripts, onBackgroundMessage } = setup();
   expect(importScripts.mock.calls.flat()).toEqual([
     `https://www.gstatic.com/firebasejs/${version}/firebase-app-compat.js`,
     `https://www.gstatic.com/firebasejs/${version}/firebase-messaging-compat.js`,
   ]);
   expect(onBackgroundMessage).toHaveBeenCalledTimes(1);
-  await onBackgroundMessage.mock.calls[0][0]({
-    notification: { title: "休憩", body: "水分補給" },
-    data: { routineId: "r1" },
-  });
+});
+
+it.each([undefined, { routineId: "r1" }])(
+  "SDK が表示済みなら再表示しない（data=%j）",
+  async (data) => {
+    const { showNotification, onBackgroundMessage } = setup();
+    const notification = { title: "休憩", body: "水分補給" };
+    await showNotification(notification.title, notification);
+    await onBackgroundMessage.mock.calls[0][0]({ notification, data });
+    expect(showNotification).toHaveBeenCalledTimes(1);
+  },
+);
+
+it("データだけなら手動で1回表示する", async () => {
+  const { showNotification, onBackgroundMessage } = setup();
+  await onBackgroundMessage.mock.calls[0][0]({ data: { routineId: "r1" } });
+  expect(showNotification).toHaveBeenCalledTimes(1);
   expect(showNotification).toHaveBeenCalledWith(
-    "休憩",
-    expect.objectContaining({ body: "水分補給", tag: "r1" }),
+    "ルーティンのリマインダー",
+    expect.objectContaining({ tag: "r1" }),
   );
+});
+
+it("既存のアプリに一度だけフォーカスする", async () => {
+  const { clients, click } = setup();
+  const focus = jest.fn();
+  clients.matchAll.mockResolvedValue([{ url: origin + "/", focus }]);
+  await click();
+  expect(focus).toHaveBeenCalledTimes(1);
+  expect(clients.openWindow).not.toHaveBeenCalled();
+});
+
+it("アプリが開いていなければルートを一度開く", async () => {
+  const { clients, click } = setup();
+  clients.matchAll.mockResolvedValue([]);
+  await click();
+  expect(clients.openWindow).toHaveBeenCalledTimes(1);
+  expect(clients.openWindow).toHaveBeenCalledWith(origin + "/");
 });
