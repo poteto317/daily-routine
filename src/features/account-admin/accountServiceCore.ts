@@ -1,5 +1,5 @@
 import { doc } from "firebase/firestore";
-import { getFirestoreInstance } from "@/lib/firebase";
+import { getFirestoreInstance } from "@/lib/firebaseFirestore";
 
 export const ACCOUNTS_COLLECTION = "accounts";
 export const ACCOUNT_ADMIN_GRANTS_COLLECTION = "accountAdminGrants";

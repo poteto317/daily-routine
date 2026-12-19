@@ -8,7 +8,6 @@ import {
   onForegroundMessage,
 } from "./firebase-modules/messaging";
 import { getOrCreateUser, getAuthInstance } from "./firebase-modules/auth";
-import { getFirestoreInstance } from "./firebase-modules/firestore";
 import { getStorageInstance } from "./firebase-modules/storage";
 import {
   initializeAppCheckIfBrowser,
@@ -24,7 +23,6 @@ export {
   getFCMToken,
   onForegroundMessage,
   getOrCreateUser,
-  getFirestoreInstance,
   getStorageInstance,
   getAuthInstance,
   isAppCheckReady,

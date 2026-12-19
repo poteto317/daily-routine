@@ -8,7 +8,7 @@ import {
   where,
   writeBatch,
 } from "firebase/firestore";
-import { getFirestoreInstance } from "@/lib/firebase";
+import { getFirestoreInstance } from "@/lib/firebaseFirestore";
 import { API_KEY_TTL_MS } from "./apiKeyTtl";
 
 const API_KEYS_COLLECTION = "apiKeys";

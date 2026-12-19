@@ -1,5 +1,5 @@
 import { runTransaction, writeBatch } from "firebase/firestore";
-import { getFirestoreInstance } from "@/lib/firebase";
+import { getFirestoreInstance } from "@/lib/firebaseFirestore";
 import { type CreateAccountInput, type UpdateAccountInput } from "./types";
 import {
   createTimestamp,

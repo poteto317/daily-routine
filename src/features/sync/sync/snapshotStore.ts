@@ -10,7 +10,7 @@ import {
   setDoc,
   writeBatch,
 } from "firebase/firestore";
-import { getFirestoreInstance } from "@/lib/firebase";
+import { getFirestoreInstance } from "@/lib/firebaseFirestore";
 import { resolveSnapshotPayload } from "./resolveSnapshotPayload";
 import type { SyncPayload, SyncSnapshot, SyncSnapshotMeta } from "./types";
 

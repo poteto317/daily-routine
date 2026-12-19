@@ -4,7 +4,7 @@ import {
   getDocsFromServer,
   type QueryDocumentSnapshot,
 } from "firebase/firestore";
-import { getFirestoreInstance } from "@/lib/firebase";
+import { getFirestoreInstance } from "@/lib/firebaseFirestore";
 import { type Account } from "./types";
 import {
   ACCOUNTS_COLLECTION,

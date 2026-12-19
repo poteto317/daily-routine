@@ -58,7 +58,9 @@ function mockFirebaseSdk(
     onMessage: jest.fn(),
     isSupported: jest.fn(async () => false),
   }));
-  jest.doMock("firebase/firestore", () => ({ getFirestore: jest.fn() }));
+  jest.doMock("firebase/firestore", () => ({
+    getFirestore: jest.fn(() => ({})),
+  }));
   jest.doMock("firebase/storage", () => ({ getStorage: jest.fn() }));
   jest.doMock("firebase/auth", () => ({
     getAuth: jest.fn(),
@@ -105,7 +107,7 @@ describe("lib/firebase", () => {
   it("設定不足時のgetFirestoreInstanceはfirestore-not-availableを投げる", async () => {
     mockFirebaseSdk();
 
-    const mod = await import("../firebase");
+    const mod = await import("../firebaseFirestore");
 
     expect(() => mod.getFirestoreInstance()).toThrow(
       "データベースが初期化されていません",
@@ -219,10 +221,14 @@ describe("initializeFirebaseIfConfigured の分岐", () => {
     });
 
     try {
-      await import("../firebase");
+      const mod = await import("../firebaseFirestore");
       const { initializeAppCheck } = await import("firebase/app-check");
       const { getAuth } = await import("firebase/auth");
       const { getFirestore } = await import("firebase/firestore");
+      expect(getFirestore).not.toHaveBeenCalled();
+      const db = mod.getFirestoreInstance();
+      expect(mod.getFirestoreInstance()).toBe(db);
+      expect(getFirestore).toHaveBeenCalledTimes(1);
       const { getStorage } = await import("firebase/storage");
 
       expect(initializeAppCheck).toHaveBeenCalledTimes(1);

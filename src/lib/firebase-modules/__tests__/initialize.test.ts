@@ -71,17 +71,17 @@ describe("initializeFirebaseIfConfigured", () => {
     expect(getFirebaseState().app).toBeNull();
   });
 
-  it("App・Firestore・Auth・Storage を初期化して状態に保存する", () => {
+  it("Firestore を遅延し、App・Auth・Storage を初期化して状態に保存する", () => {
     mockIsSupported.mockResolvedValue(false);
 
     initializeFirebaseIfConfigured();
 
     const state = getFirebaseState();
     expect(state.app).toBe(mockApp);
-    expect(getFirestore).toHaveBeenCalledWith(mockApp);
+    expect(getFirestore).not.toHaveBeenCalled();
     expect(getAuth).toHaveBeenCalledWith(mockApp);
     expect(getStorage).toHaveBeenCalledWith(mockApp);
-    expect(state.firestore).toEqual({ id: "firestore" });
+    expect(state.firestore).toBeNull();
     expect(state.auth).toEqual({ id: "auth" });
     expect(state.storage).toEqual({ id: "storage" });
   });

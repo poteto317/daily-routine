@@ -1,3 +1,4 @@
+import { getFirestoreInstance } from "@/lib/firebaseFirestore";
 import * as firestore from "firebase/firestore";
 import * as functions from "firebase/functions";
 import * as firebaseLib from "@/lib/firebase";
@@ -25,8 +26,11 @@ jest.mock("firebase/functions", () => ({
 
 const mockCallable = jest.fn();
 
-jest.mock("@/lib/firebase", () => ({
+jest.mock("@/lib/firebaseFirestore", () => ({
   getFirestoreInstance: jest.fn(),
+}));
+
+jest.mock("@/lib/firebase", () => ({
   getAuthInstance: jest.fn(),
   isAppCheckReady: jest.fn(() => true),
 }));
@@ -40,7 +44,7 @@ describe("submitBugReport", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    (firebaseLib.getFirestoreInstance as jest.Mock).mockReturnValue(
+    (getFirestoreInstance as jest.Mock).mockReturnValue(
       "firestore-instance",
     );
     (firebaseLib.getAuthInstance as jest.Mock).mockReturnValue({
