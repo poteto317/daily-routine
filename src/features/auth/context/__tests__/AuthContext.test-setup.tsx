@@ -27,7 +27,6 @@ jest.mock("@/lib/firebase", () => ({
   getFCMToken: jest.fn(),
   onForegroundMessage: jest.fn(),
   getOrCreateUser: jest.fn(),
-  getFirestoreInstance: jest.fn(),
   app: undefined,
 }));
 

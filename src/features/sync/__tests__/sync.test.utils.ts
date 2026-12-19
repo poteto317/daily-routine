@@ -1,3 +1,4 @@
+import { getFirestoreInstance } from "@/lib/firebaseFirestore";
 import * as firestore from "firebase/firestore";
 import * as firebaseLib from "@/lib/firebase";
 import { setCurrentUserId } from "@/lib/storage/core";
@@ -40,6 +41,10 @@ jest.mock("firebase/firestore", () => {
   };
 });
 
+jest.mock("@/lib/firebaseFirestore", () => ({
+  getFirestoreInstance: jest.fn(),
+}));
+
 jest.mock("@/lib/firebase", () => {
   class MockFirebaseError extends Error {
     code: string;
@@ -52,7 +57,6 @@ jest.mock("@/lib/firebase", () => {
   }
 
   return {
-    getFirestoreInstance: jest.fn(),
     getOrCreateUser: jest.fn(),
     getAuthInstance: jest.fn(() => ({ currentUser: null })),
     FirebaseError: MockFirebaseError,
@@ -100,9 +104,7 @@ export const mockServerTimestamp =
     typeof firestore.serverTimestamp
   >;
 export const mockGetFirestoreInstance =
-  firebaseLib.getFirestoreInstance as jest.MockedFunction<
-    typeof firebaseLib.getFirestoreInstance
-  >;
+  getFirestoreInstance as jest.MockedFunction<typeof getFirestoreInstance>;
 export const mockGetOrCreateUser =
   firebaseLib.getOrCreateUser as jest.MockedFunction<
     typeof firebaseLib.getOrCreateUser

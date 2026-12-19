@@ -121,10 +121,13 @@ jest.mock("firebase/firestore", () => {
   };
 });
 
+jest.mock("@/lib/firebaseFirestore", () => ({
+  getFirestoreInstance: () => ({}),
+}));
+
 jest.mock("@/lib/firebase", () => ({
   FirebaseError: jest.requireActual("@/lib/firebase-modules/error")
     .FirebaseError,
-  getFirestoreInstance: () => ({}),
   getOrCreateUser: async () => ({ uid: "user-1" }),
 }));
 

@@ -1,10 +1,7 @@
 import { collection, doc, serverTimestamp, setDoc } from "firebase/firestore";
 import { getFunctions, httpsCallable } from "firebase/functions";
-import {
-  getAuthInstance,
-  getFirestoreInstance,
-  isAppCheckReady,
-} from "@/lib/firebase";
+import { getAuthInstance, isAppCheckReady } from "@/lib/firebase";
+import { getFirestoreInstance } from "@/lib/firebaseFirestore";
 import { BUG_REPORTS_COLLECTION, isBugReportImagesEnabled } from "./constants";
 import { collectBugReportMeta } from "./collectBugReportMeta";
 import { buildBugReportPayload } from "./helpers";
@@ -52,7 +49,11 @@ export const submitBugReport = async (
     throw error;
   }
 
-  const payload = buildBugReportPayload(input, user.uid, collectBugReportMeta());
+  const payload = buildBugReportPayload(
+    input,
+    user.uid,
+    collectBugReportMeta(),
+  );
 
   if (images?.length) {
     const encoded = await encodeBugReportImages(images);

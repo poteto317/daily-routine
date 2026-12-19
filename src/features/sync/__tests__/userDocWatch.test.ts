@@ -10,11 +10,14 @@ jest.mock("firebase/firestore", () => ({
   onSnapshot: (...args: unknown[]) => mockOnSnapshot(...(args as [])),
 }));
 
+jest.mock("@/lib/firebaseFirestore", () => ({
+  getFirestoreInstance: (...args: unknown[]) =>
+    mockGetFirestoreInstance(...(args as [])),
+}));
+
 jest.mock("@/lib/firebase", () => ({
   getOrCreateUser: (...args: unknown[]) =>
     mockGetOrCreateUser(...(args as [])),
-  getFirestoreInstance: (...args: unknown[]) =>
-    mockGetFirestoreInstance(...(args as [])),
 }));
 
 import {

@@ -1,7 +1,7 @@
-import * as firebaseLib from "@/lib/firebase";
+import * as firebaseLib from "@/lib/firebaseFirestore";
 import * as firestore from "firebase/firestore";
 
-jest.mock("@/lib/firebase", () => ({
+jest.mock("@/lib/firebaseFirestore", () => ({
   getFirestoreInstance: jest.fn(),
 }));
 

@@ -9,7 +9,7 @@ const mockBatch = { set: jest.fn(), delete: jest.fn(), commit: jest.fn() };
 const mockGetDocs = jest.fn();
 const FIXED_NOW = 1_700_000_000_000;
 
-jest.mock("@/lib/firebase", () => ({
+jest.mock("@/lib/firebaseFirestore", () => ({
   getFirestoreInstance: () => ({ kind: "firestore" }),
 }));
 jest.mock("firebase/firestore", () => ({

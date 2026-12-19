@@ -5,7 +5,8 @@ import {
   type FirestoreError,
   type Unsubscribe,
 } from "firebase/firestore";
-import { getFirestoreInstance, getOrCreateUser } from "@/lib/firebase";
+import { getOrCreateUser } from "@/lib/firebase";
+import { getFirestoreInstance } from "@/lib/firebaseFirestore";
 
 type UserDocListener = {
   onData: (snapshot: DocumentSnapshot) => void;

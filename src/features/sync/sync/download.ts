@@ -1,9 +1,6 @@
 import { doc, getDoc } from "firebase/firestore";
-import {
-  FirebaseError,
-  getFirestoreInstance,
-  getOrCreateUser,
-} from "@/lib/firebase";
+import { FirebaseError, getOrCreateUser } from "@/lib/firebase";
+import { getFirestoreInstance } from "@/lib/firebaseFirestore";
 import {
   getCurrentUserId,
   getLocalChangeGeneration,
