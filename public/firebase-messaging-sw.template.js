@@ -1,6 +1,33 @@
 // This file is a template. `npm run generate:fcm-sw` injects environment values
 // into public/firebase-messaging-sw.js before dev/build/start.
 
+// SDK がリンクなしの通知クリックも消費するため、先にアプリ側で扱う。
+self.addEventListener("notificationclick", (event) => {
+  event.stopImmediatePropagation();
+  event.notification.close();
+
+  // アプリのURLを取得
+  const urlToOpen = new URL("/", self.location.origin).href;
+
+  event.waitUntil(
+    clients
+      .matchAll({ type: "window", includeUncontrolled: true })
+      .then((clientList) => {
+        // 既に開いているウィンドウがあればフォーカス
+        for (const client of clientList) {
+          if (
+            new URL(client.url).origin === self.location.origin &&
+            "focus" in client
+          ) {
+            return client.focus();
+          }
+        }
+        // なければ新しいウィンドウを開く
+        return clients.openWindow(urlToOpen);
+      }),
+  );
+});
+
 // Firebase SDK をインポート
 importScripts(
   "https://www.gstatic.com/firebasejs/__FIREBASE_SDK_VERSION__/firebase-app-compat.js",
@@ -30,10 +57,12 @@ if (hasFirebaseMessagingConfig) {
 
   // バックグラウンドでプッシュ通知を受信（FCM経由）
   messaging.onBackgroundMessage((payload) => {
-    const notificationTitle =
-      payload.notification?.title || "ルーティンのリマインダー";
+    // notification 付きは SDK がこのコールバックの前に表示済み。
+    if (payload.notification) return;
+
+    const notificationTitle = "ルーティンのリマインダー";
     const notificationOptions = {
-      body: payload.notification?.body || "",
+      body: "",
       icon: "/icon-192.png",
       badge: "/icon-192.png",
       tag: payload.data?.routineId || "routine-notification",
@@ -240,32 +269,6 @@ const getCacheValue = async (key) => {
 
   return null;
 };
-
-// 通知クリック時の処理
-self.addEventListener("notificationclick", (event) => {
-  event.notification.close();
-
-  // アプリのURLを取得
-  const urlToOpen = new URL("/", self.location.origin).href;
-
-  event.waitUntil(
-    clients
-      .matchAll({ type: "window", includeUncontrolled: true })
-      .then((clientList) => {
-        // 既に開いているウィンドウがあればフォーカス
-        for (const client of clientList) {
-          if (
-            client.url.startsWith(self.location.origin) &&
-            "focus" in client
-          ) {
-            return client.focus();
-          }
-        }
-        // なければ新しいウィンドウを開く
-        return clients.openWindow(urlToOpen);
-      }),
-  );
-});
 
 // Service Worker のインストール
 self.addEventListener("install", () => {
