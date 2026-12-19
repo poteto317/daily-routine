@@ -18,6 +18,10 @@
 @theme {
   --color-background: #ffffff;
   --color-foreground: #171717;
+}
+
+/* next/font の変数は body にあるため、使用する要素で解決する。 */
+@theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
