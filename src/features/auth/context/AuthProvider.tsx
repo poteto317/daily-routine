@@ -7,19 +7,21 @@ import "@/features/sync/sync/dateKeyMigrationRegistration";
 import { useAuthSync } from "@/hooks/useAuthSync";
 import type { AuthSyncDeps } from "@/hooks/authSyncDeps";
 import { isLocalAuthEnabled } from "@/features/auth/storage";
-import {
-  checkIsAdmin,
-  ensureAccountRecord,
-} from "@/features/account-admin/accountService";
 import { getNotificationBootstrapRoutines } from "@/features/routine/storageRoutinesCore";
 import { syncRoutinesToFirebase } from "@/features/routine/helpersSync";
 import { AuthContext } from "./AuthContextInstance";
 import { useAuthActions } from "./useAuthActions";
 
+const loadAccountService = () =>
+  import(
+    /* webpackChunkName: "authenticated-home" */ "@/features/account-admin/accountService"
+  );
+
 const authSyncDeps: AuthSyncDeps = {
   isLocalAuthEnabled,
-  checkIsAdmin,
-  ensureAccountRecord,
+  checkIsAdmin: async (uid) => (await loadAccountService()).checkIsAdmin(uid),
+  ensureAccountRecord: async (...args) =>
+    (await loadAccountService()).ensureAccountRecord(...args),
   getNotificationBootstrapRoutines,
   syncRoutinesToFirebase,
 };

@@ -1,11 +1,12 @@
 /**
- * 事前キャッシュに入れるホームのエントリ名（webpack の entrypoints のキー）。
- * Task 1 で実ビルドから確認した値を使う。
+ * 事前キャッシュに入れるホームのエントリ名（webpack の namedChunkGroups のキー）。
+ * 認証後に初めて読み込むホームも明示的に指定する。
  */
 export const HOME_ENTRY_NAMES: readonly string[] = [
   "main-app",
   "app/layout",
   "app/page",
+  "authenticated-home",
 ];
 
 type ChunkLike = {
@@ -20,18 +21,17 @@ type ChunkGroupLike = {
 
 /**
  * 指定したエントリの初期チャンク（files + auxiliaryFiles）だけを集める。
- * 非同期の子は含めない（ホームの遅延ページチャンクを事前キャッシュから外すため）。
- * Task 1 で、ホームの参照チャンクは初期ファイルに全て含まれることを確認済み。
- * 要求した名前のうち1つでも entrypoints に無い場合は throw する（空シェルで黙って通さない）。
+ * 他画面を含めないよう、指定グループの子はたどらない。
+ * 要求した名前のうち1つでも namedChunkGroups に無い場合は throw する（空シェルで黙って通さない）。
  */
 export const collectEntryInitialFiles = (
-  entrypoints: ReadonlyMap<string, ChunkGroupLike>,
+  namedChunkGroups: ReadonlyMap<string, ChunkGroupLike>,
   names: readonly string[],
 ): Set<string> => {
   const files = new Set<string>();
   const missing: string[] = [];
   for (const name of names) {
-    const entry = entrypoints.get(name);
+    const entry = namedChunkGroups.get(name);
     if (!entry) {
       missing.push(name);
       continue;
