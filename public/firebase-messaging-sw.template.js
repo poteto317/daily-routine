@@ -3,10 +3,10 @@
 
 // Firebase SDK をインポート
 importScripts(
-  "https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js",
+  "https://www.gstatic.com/firebasejs/__FIREBASE_SDK_VERSION__/firebase-app-compat.js",
 );
 importScripts(
-  "https://www.gstatic.com/firebasejs/10.7.1/firebase-messaging-compat.js",
+  "https://www.gstatic.com/firebasejs/__FIREBASE_SDK_VERSION__/firebase-messaging-compat.js",
 );
 
 const firebaseConfig = {
