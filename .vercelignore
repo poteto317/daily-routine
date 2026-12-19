@@ -1,5 +1,5 @@
 # Cloud Functions (not needed for Next.js build)
-functions/
+firebase-functions/
 
 # Firebase config
 .firebaserc
