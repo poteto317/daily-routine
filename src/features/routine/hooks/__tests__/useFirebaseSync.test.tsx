@@ -1,13 +1,13 @@
 import React from "react";
 import { render, waitFor } from "@testing-library/react";
 import { useFirebaseSync } from "../useFirebaseSync";
-import * as syncFeature from "@/features/sync";
+import * as syncFeature from "@/features/sync/homeSync";
 
 jest.mock("@/lib/firebase", () => ({
   isFirebaseConfigured: true,
 }));
 
-jest.mock("@/features/sync", () => ({
+jest.mock("@/features/sync/homeSync", () => ({
   watchRemoteChanges: jest.fn(),
 }));
 
