@@ -1,4 +1,5 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { buildFirebaseMessagingSw } from "./fcm-sw/buildFirebaseMessagingSw.js";
 
@@ -51,7 +52,14 @@ const env = {
   ...process.env,
 };
 
+// 依存範囲ではなく、アプリが実際に使用する SDK の版を CDN のパスに使う。
+const { version } = createRequire(import.meta.url)("firebase/package.json");
+if (typeof version !== "string" || !/^\d+\.\d+\.\d+$/.test(version)) {
+  throw new Error("Firebase SDK の安定版のバージョンを取得できません");
+}
+
 const replacements = {
+  __FIREBASE_SDK_VERSION__: version,
   __NEXT_PUBLIC_FIREBASE_API_KEY__: JSON.stringify(
     env.NEXT_PUBLIC_FIREBASE_API_KEY ?? "",
   ),
