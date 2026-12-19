@@ -56,3 +56,13 @@ PWA マニフェストおよび各種デバイス（iOS, Android）で必要と�
 
 - [セットアップチェックリスト](../docs/01-getting-started/SETUP_CHECKLIST.md)
 - [開発ガイドライン](../docs/02-development/README.md)
+
+## ログインとホームの LCP 比較
+
+同じ依存と Chromium で変更前後の本番ビルドを比較する。信頼できるローカルの2つの作業ディレクトリで、Firebase と Functions の接続設定を外し、`NEXT_PUBLIC_ENABLE_LOCAL_AUTH=true` を指定してそれぞれ `npm run build` する。実サービス向けの設定は使わない。
+
+1. 各ディレクトリで `npm run start -- -H 127.0.0.1 -p 39831` を起動する。変更後はポートを 39832 にする。各ルートを一度取得して起動待ちを除く。
+2. 本ツールがあるリポジトリのルートで `node tools/compare-login-lcp.mjs 39831 39832` を実行する。引数は変更前、変更後の順。計測中は他のビルドを避け、終了後は両サーバーを停止する。
+3. JSON 行の `summary` を確認する。未ログイン12組、疑似認証済み6組を毎回新しいコンテキストで測る。各版の LCP（ms）と LCP 前に取得開始した JS 転送量（バイト）は中央値。`delta` は各組の変更後から変更前を引いた値の中央値。`beforeFirst` と `afterFirst` は順序別の差の中央値。`slower` と `faster` は同値を除いた増減回数。
+
+幅390、高さ844、下り1.6 Mbps、上り0.75 Mbps、遅延150 ms、CPU 4倍減速。対象ボタンの表示から1.2秒後まで観測する。ローカル比較用であり、実端末や Firebase 認証の所要時間は含まない。テストは `node --test tools/__tests__/compare-login-lcp.test.mjs` で実行する。
