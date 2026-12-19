@@ -9,9 +9,11 @@ jest.mock("firebase-admin/auth", () => ({
   })),
 }));
 
-jest.mock("../handleBugReport", () => ({
-  handleBugReport: jest.fn().mockResolvedValue(undefined),
-}));
+const mockHandleBugReport = jest.fn().mockResolvedValue(undefined);
+const mockLoadHandler = jest.fn(() => ({ handleBugReport: mockHandleBugReport }));
+// 静的 import への退行と NodeNext の出力先の両方を監視する。
+jest.mock("../handleBugReport", () => mockLoadHandler());
+jest.mock("../handleBugReport.js", () => mockLoadHandler(), { virtual: true });
 
 const mockBucket = { name: "default-bucket", file: jest.fn() };
 const mockBucketFn = jest.fn().mockReturnValue(mockBucket);
@@ -32,7 +34,6 @@ jest.mock("../storageImageStore", () => ({
 
 import { createFakeFirestore } from "../../agentApi/__tests__/fakeFirestore";
 import { onBugReportCreated } from "../onBugReportCreated";
-import { handleBugReport } from "../handleBugReport";
 import { PROCESSING_LOCK_TIMEOUT_MS } from "../constants";
 import { CLAUDE_TIMEOUT_MS } from "../draftIssueWithClaude";
 import { SCRUM_BOARD_TIMEOUT_MS } from "../createScrumBoardItem";
@@ -51,6 +52,11 @@ const endpointOf = () =>
   (onBugReportCreated({} as never) as unknown as EndpointLike).__endpoint;
 
 describe("onBugReportCreated のトリガー設定", () => {
+  it("関数登録時は報告処理を読み込まない", () => {
+    endpointOf();
+    expect(mockLoadHandler).not.toHaveBeenCalled();
+  });
+
   it("Claude（再整形を含む最大 2 回）と かんばん API の呼び出しの上限を合わせても収まるタイムアウト（180秒）を指定する", () => {
     const timeoutSeconds = endpointOf().timeoutSeconds;
     expect(timeoutSeconds).toBe(180);
@@ -110,7 +116,7 @@ describe("onBugReportCreated のトリガー設定", () => {
 
       await fn.run({ data: {}, params: { reportId: "r1" } });
 
-      const [reportId, , deps] = (handleBugReport as jest.Mock).mock.calls[0];
+      const [reportId, , deps] = mockHandleBugReport.mock.calls[0];
       expect(reportId).toBe("r1");
       expect(deps.anthropicApiKey).toBe("anthropic-key");
       expect(deps.credentials).toBe("board-user:password");
@@ -142,7 +148,7 @@ describe("onBugReportCreated のトリガー設定", () => {
 
         await fn.run({ data: {}, params: { reportId: "r1" } });
 
-        const [, , deps] = (handleBugReport as jest.Mock).mock.calls[0];
+        const [, , deps] = mockHandleBugReport.mock.calls[0];
         await expect(deps.claimProcessing()).resolves.toBe(false);
         expect(get("bugReports/r1")).toMatchObject({
           status: "error",
@@ -168,7 +174,7 @@ describe("onBugReportCreated のトリガー設定", () => {
 
       await fn.run({ data: {}, params: { reportId: "r1" } });
 
-      const [, , deps] = (handleBugReport as jest.Mock).mock.calls[0];
+      const [, , deps] = mockHandleBugReport.mock.calls[0];
       expect(typeof deps.checkOwnerAllowed).toBe("function");
       expect(typeof deps.claimProcessing).toBe("function");
       await expect(deps.checkOwnerAllowed("anon-user")).resolves.toBe(
