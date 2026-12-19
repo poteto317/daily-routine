@@ -1,0 +1,1273 @@
+# 自動テスト対応表 — デイリールーティン
+
+[機能テストマトリクス](./test-matrix.md) の各項目について、その動きを確かめている自動テスト（Jest の単体・画面テスト、Playwright の E2E、Firestore ルールのテスト）を対応づけた表です。
+
+> 💡 2026-12-20 時点の `main` を読んで作成し、2026-12-26 時点の `main`（d746d8ca）に合わせて、変わった項目の判定と行番号を更新しました。テスト名だけでなく本文の `expect` を読み、項目の機能名と備考の動きを確かめているかで判定しています。行番号は更新時点のものです。ずれたときはテスト名で検索してください。
+
+## 判定の意味
+
+- **あり**: 項目の主な動き（備考の条件を含む）を確かめるテストがある
+- **一部**: 一部だけ確かめている、または実機でしか確かめられない（ソフトウェアキーボード、読み上げ、本番ビルドの Service Worker など）
+- **なし**: 確かめるテストがない
+- 優先度（一部・なしのみ）: **高** = データの消失・金額計算・権限・同期と復元・日付の境目、**中** = ふだん使う操作、**低** = 見た目だけ・実機のみ・BETA
+
+合計 294 項目: あり 233 / 一部 56 / なし 5
+
+## テストが足りない項目（優先度順）
+
+### 優先度 高（5 件）
+
+- **2-5 グループ単位の更新・削除**（一部）: グループ削除と週間目標の伝播は検証。他項目はグループ一括更新の実装も試験も無い。
+- **18-8 曜日・時刻がJST基準になる**（一部）: JST の曜日と日付は確認。CI の UTC 実行は家計簿だけで、ルーティンの表示は海外 TZ で未検証
+- **23-5 セキュリティルールによる不正入力拒否**（一部）: ルール文字列の静的確認のみ。文字数超過・他者uid拒否のエミュレータ試験なし
+- **23-13 Storage / Firestore ルールによる画像制限検証**（一部）: 今はStorageをクライアント全拒否にし関数側で制限。備考の本人作成/削除は旧仕様
+- **26-7 オンライン復帰後のクラウド同期**（一部）: ローカル変更のアップロードは確認。切断→復帰の流れを通す試験はない
+
+### 優先度 中（12 件）
+
+- **2-6 タイトル入力**（一部）: 入力と送信は検証。空タイトルで送れない（required）ことは未検証。
+- **2-7 カテゴリ選択（6種）**（一部）: カテゴリの状態更新とグループ表示のみ。6種のボタン表示と選択操作は未検証。
+- **2-21 ドラッグ&ドロップ並び替え**（一部）: 並び替えの計算・ハンドル表示・終了処理は検証。実際のドラッグ操作は未検証。
+- **3-2 日記の編集・更新**（一部）: 編集・更新は確認済み。ただし1日1件の制約は無く、同日追記を検証しており備考と食い違う
+- **12-2 プリセット一覧表示**（一部）: 保存済み一覧の読み込みとカード単体は検証。一覧画面(複数件・0件文言)は未検証。
+- **12-6 プリセット複製**（一部）: 複製の変更が元に影響しないことは検証。元を編集して複製が変わらないかは未検証。
+- **13-3 ポモドーロ集中時間（1〜90分）**（一部）: 保存とリロード後の保持は検証済み。1〜90分の範囲外を弾く検証は無い
+- **13-4 ポモドーロ休憩時間（1〜30分）**（一部）: 保存は検証済み。1〜30分の範囲外を弾く検証は無い
+- **15-3 初回同期（自動判定）**（一部）: 判定ロジックは検証済み。だがsyncLatestDataをアプリから呼ぶ箇所が無い
+- **todo-lists-12 アイテムのDnD並び替え**（一部）: ハンドルでの並び替えと保存は検証。備考の「完了非表示中は無効」は実装・テストともに無い
+- **23-10 画像つき報告の送信と添付リンクの確認**（一部）: 送信と本文のリンク節は確認。リンクは15分の署名URLで後から開けるかは未確認
+- **26-2 オフライン時の全機能データ操作**（一部）: 各機能のローカル保存は確認。通信を切った状態での操作試験はない
+
+### 優先度 低（44 件）
+
+- **1-5 ログインエラーメッセージ表示**（一部）: エラーコード別の文言変換は確認。フォームにエラー文が表示されるかは未確認
+- **1-6 ログイン中のローディング表示**（一部）: 処理中ラベルとloading状態の切替は確認。ボタン無効化の画面表示は未確認
+- **2-13 通知時間設定**（一部）: 値の保持・解釈と通知対象の抽出は検証。実機での通知到達は未検証（BETA）。
+- **2-22 スワイプ操作（削除/編集）**（一部）: 疑似イベントでのスワイプと編集/削除の振り分けは検証。実機タッチは未検証。
+- **4-5 直近30件の履歴表示**（一部）: 降順と件数指定での切り詰めは確認済み。既定の30件は検証していない
+- **5-2 休憩タイマー**（一部）: 5分を渡したときの休憩300秒は確認済み。設定の既定値5分そのものは未検証
+- **5-6 完了時のサウンド通知**（一部）: 完了時に play() を呼ぶことは確認。実機で音が鳴るかは未検証
+- **5-7 完了時のブラウザ通知**（一部）: 許可時に Notification を作ることは確認。実機の通知表示は未検証
+- **6-3 気分トラッキング（5段階）**（一部）: 気分を1つ選んで保存する流れは確認。5段階すべての選択肢の表示は未検証
+- **7-3 写真フィールド**（なし）: 入力UIが未実装で、写真を扱うテストは無い
+- **7-4 カロリー入力**（なし）: 入力UIが未実装で、カロリーを扱うテストは無い
+- **8-8 作成後にソフトウェアキーボードが閉じる**（一部）: 作成時に入力欄のフォーカスが外れることは検証。実機キーボードの開閉は対象外
+- **8-19 レシートの撮影と画像選択**（一部）: 3つの入力方法と読み取り結果の反映は模擬で確認。実際のカメラと読み取りは実機のみ
+- **9-2 24時間ごとの詳細予報**（一部）: 24件の抽出と4項目の取得は検証。画面上の湿度・風速の表示は未検証
+- **10-2 達成率のヒートマップ色分け**（一部）: 達成数の表示は検証。全達成/一部達成の色分けクラスは未検証
+- **10-4 ポモドーロ回数連携**（一部）: ポモドーロ履歴の読み込みと🍅表示は検証。回数の数値表示は未検証
+- **11-1 週次棒グラフ（達成率）**（一部）: 週次集計と棒グラフの描画は検証。グラフに渡すデータは未検証（モック）
+- **11-2 月次折れ線グラフ（達成率）**（一部）: 月次集計と折れ線グラフの描画は検証。グラフに渡すデータは未検証（モック）
+- **11-3 カテゴリ別ドーナツグラフ**（一部）: カテゴリ集計とドーナツの描画は検証。グラフに渡すデータは未検証（モック）
+- **13-8 通知テスト送信**（一部）: 送信処理と成否表示はモックで検証。実機での通知表示は未検証
+- **13-20 通知ログの表示・クリア**（一部）: ログの収集とクリアはフックで検証。画面へのログ表示は未検証
+- **14-4 Service Worker連携**（一部）: MessageChannelのやり取りはモックで検証。実SWとの連携は未検証
+- **todo-lists-10 インデント/アウトデント（0〜3階層）**（一部）: 0〜3の範囲はロジックで検証。画面のボタンは現在常時無効でUIからの操作は未検証
+- **todo-lists-13 任意位置へのアイテム挿入**（一部）: フォームと挿入ロジックは検証。画面ではフォームが常時開かない実装で挿入操作は未検証
+- **todo-lists-18 進捗バー（完了数/全体数・%表示）**（一部）: 件数・%表示は検証。実装は全体0件で非表示、完了0件では表示され備考と食い違う
+- **todo-lists-20 スワイプ操作によるインデント（SP）**（なし）: スワイプでのインデントは現在常時無効で、テストは無効であることのみ確認
+- **todo-lists-21 追加・作成後にソフトウェアキーボードが閉じる**（一部）: 3画面でフォーカスが外れる・空欄で外れないことを検証。実機キーボードは対象外
+- **todo-lists-23 Todoカテゴリの並び替え（カテゴリ管理）**（一部）: 並び替えと移動量の制限は検証。実ブラウザでページが伸びないことは未確認
+- **16-7 PWAインストール・SW登録**（一部）: SW登録はモックで確認。ホーム画面へのインストールは実機のみで未テスト
+- **16-13 トグルスイッチの読み上げ**（一部）: role=switchと名前・オンオフは確認。実際の読み上げは実機のみ
+- **17-1 Service Worker登録**（一部）: 登録先とスコープはモックで確認。本番ビルドの実SWは未確認
+- **17-2 プリキャッシュ（オフライン対応）**（一部）: 事前キャッシュと3秒でのキャッシュ切り替えの設定は確認。機内モードと遅い回線は実機のみ
+- **17-3 通知スケジューラ（1分間隔チェック）**（一部）: 1分ごとの再チェックと登録送信はモックで確認。実SW下の到達は未確認
+- **17-5 FCMトークン取得**（一部）: FCM用SWでのトークン取得と背景通知は確認。実際のプッシュ受信は未確認
+- **21-2 カテゴリカード表示・折りたたみ**（一部）: カード表示と折りたたみ状態は検証。ヘッダークリックで個別に畳む操作は未検証
+- **24-1 設定画面での API キーセクション表示**（一部）: 未発行/発行済みの表示は確認。作成日時・キー先頭の表示は実装もテストも無い
+- **25-2 直近スナップショット一覧表示（最大5件）**（一部）: 最大5件と端末IDの表示は検証。作成日時の表示は未検証
+- **25-3 スナップショット内データ件数サマリープレビュー**（なし）: 件数サマリーのプレビューは画面に実装が無く、テストも無い
+- **26-1 オフライン時のページ表示**（一部）: キャッシュ設定はモックで確認。切断時の実際の表示は実機のみ
+- **26-3 サービスワーカー（`public/sw.js`）登録**（一部）: 登録とWorkbox設定はモックで確認。本番ビルドでの稼働は未確認
+- **26-4 ドキュメント事前キャッシュ（`warmDocumentCache`）**（一部）: 有効化時に「/」をキャッシュすることは確認。オフライン再読込は実機のみ
+- **26-5 Web App Manifest（`manifest.json`）の適用**（一部）: アイコン定義は確認。テーマカラーとstandalone表示は未確認
+- **26-6 ホーム画面へのインストール（PWA追加）**（なし）: ホーム画面への追加を確かめるテストはない（実機確認のみ）
+- **26-8 新しい版の知らせと更新**（一部）: 更新の知らせと自動更新の条件は検証。実際のデプロイ後の切り替えは未確認
+
+## 項目ごとの対応
+
+### 1. 認証（Auth）✅
+
+- **1-1 メール/パスワードでログイン** — あり: メール/パスワードでsignInが呼ばれることを確認。画面操作の結合テストは無い
+  - `src/features/auth/context/__tests__/AuthContext.actions.test.tsx:17` メールとパスワードでログインできる
+  - `src/services/__tests__/authService.firebase.test.ts:26` Firebase経由でメールログインできる
+  - `src/features/auth/login/__tests__/loginPageStateActions.test.ts:26` submit handler が mode に応じて signIn/signUp を呼ぶ
+- **1-2 メール/パスワードで新規登録** — あり: 新規登録モードでsignUp（createUser）が呼ばれることを確認
+  - `src/features/auth/context/__tests__/AuthContext.actions.test.tsx:31` メールとパスワードで新規登録できる
+  - `src/services/__tests__/authService.firebase.test.ts:38` Firebase経由でサインアップできる
+  - `src/features/auth/login/__tests__/loginPageStateActions.test.ts:26` submit handler が mode に応じて signIn/signUp を呼ぶ
+- **1-3 匿名ログイン** — あり: 匿名ログインの呼び出しとE2Eでの匿名ログイン後の利用を確認
+  - `src/features/auth/context/__tests__/AuthContext.actions.test.tsx:55` 匿名ログインできる
+  - `src/services/__tests__/authService.firebase.test.ts:88` Firebase経由で匿名ログインできる
+  - `e2e/routine-creation.spec.ts:6`（E2E） 匿名ログイン後にルーティンを作成すると一覧に表示される
+- **1-4 テストアカウントでログイン** — あり: ローカル擬似認証のときだけボタンを表示し、押すとログインすることを確認
+  - `src/features/auth/login/__tests__/LoginPage.test.tsx:60` ローカル擬似認証では、ローカルモード案内とテストアカウントを表示し、どのログイン操作も可能にする
+  - `src/features/auth/login/__tests__/LoginPage.test.tsx:81` テストアカウントのボタンを押すと、テストログインを 1 回呼ぶ
+  - `src/features/auth/login/__tests__/LoginPage.test.tsx:110` Firebase 設定済みなら、ローカル認証のフラグが$labelでもローカルモード案内とテストアカウントを出さない
+- **1-5 ログインエラーメッセージ表示** — 一部・優先度 低: エラーコード別の文言変換は確認。フォームにエラー文が表示されるかは未確認
+  - `src/features/auth/login/__tests__/authErrorMessage.test.ts:15` auth/invalid-email の場合は invalidEmail メッセージを返す
+  - `src/features/auth/login/__tests__/authErrorMessage.test.ts:58` 未定義のエラーコードの場合はデフォルトの authFailed メッセージを返す
+  - `src/features/auth/login/__tests__/loginPageStateActions.test.ts:57` submit handler が認証エラー文言を使う
+- **1-6 ログイン中のローディング表示** — 一部・優先度 低: 処理中ラベルとloading状態の切替は確認。ボタン無効化の画面表示は未確認
+  - `src/features/auth/login/__tests__/helpers.test.ts:21` 読み込み中はモードに関わらず処理中
+  - `src/features/auth/login/__tests__/loginCases.ts:25` 共通 login action が loading/error lifecycle を管理する
+- **1-7 未認証時のリダイレクト（AuthGuard）** — あり: 未認証時にログイン画面を出し、前回ログインした端末では照会前に画面を出すことを確認
+  - `src/components/__tests__/AuthGuard.test.tsx:25` 未認証の場合はログインページを表示する
+  - `src/components/__tests__/AuthGuard.test.tsx:88` 照会中でも、前回ログインしていたユーザーが分かれば子要素を表示する
+  - `src/features/auth/context/__tests__/AuthContext.provisional.test.tsx:65` 前回のユーザーのデータを出し、同じユーザーなら画面の状態を保つ
+
+### 2. ルーティン管理（Routine）✅ コア機能
+
+- **2-1 ルーティン新規作成** — あり: E2Eで作成後に一覧表示を確認し、フォーム送信内容も単体で検証している。
+  - `e2e/routine-creation.spec.ts:6`（E2E） 匿名ログイン後にルーティンを作成すると一覧に表示される
+  - `src/features/routine/__tests__/RoutineForm.test.tsx:50` 追加ボタンで入力したタイトルと選択曜日を送信する
+  - `src/features/routine/__tests__/useRoutines.initial-and-mutations.test.ts:122` add/update/delete/toggleが反映される
+- **2-2 ルーティン編集** — あり: 編集フォームへの既存値表示と、更新が対象IDだけに反映されることを検証。
+  - `src/features/routine/__tests__/useRoutines.initial-and-mutations.test.ts:122` add/update/delete/toggleが反映される
+  - `src/features/routine/hooks/__tests__/routineCrudActions.test.ts:116` 単体更新で一致IDだけ buildUpdatedRoutine を適用する
+  - `src/features/routine/__tests__/RoutineForm.test.tsx:88` 編集モードでは既存データが表示される
+- **2-3 ルーティン削除** — あり: 確認OKで削除・NGで削除しないこと、削除後に一覧から消えることを検証。
+  - `src/features/routine/hooks/__tests__/useRoutineCrud.delete.test.tsx:16` 確認OKかつグループありならdeleteRoutineGroup
+  - `src/features/routine/hooks/__tests__/useRoutineCrud.delete.test.tsx:28` 確認NGなら削除しない
+  - `src/features/routine/__tests__/useRoutines.initial-and-mutations.test.ts:122` add/update/delete/toggleが反映される
+- **2-4 グループルーティン（複数曜日一括登録）** — あり: 複数曜日を曜日ごとに分け、同じgroupIdで作ることを検証。
+  - `src/features/routine/hooks/__tests__/routineStateModel.mutations.test.ts:11` createRoutinesForSingleInputは曜日ごと作成
+  - `src/features/routine/hooks/__tests__/useRoutineCrudMutationActions.test.ts:94` 一括追加を同期処理へ渡し、既存と曜日ごとの新規ルーティンを返す
+- **2-5 グループ単位の更新・削除** — 一部・優先度 高: グループ削除と週間目標の伝播は検証。他項目はグループ一括更新の実装も試験も無い。
+  - `src/features/routine/hooks/__tests__/routineCrudActions.test.ts:229` 単体削除とグループ削除を行える
+  - `src/features/routine/hooks/__tests__/routineCrudActions.test.ts:133` 週間目標だけを同一グループの全メンバーへ伝播する
+  - `src/features/routine/hooks/__tests__/deleteConfirm.test.ts:38` グループ削除時は曜日一覧付きメッセージを表示する
+- **2-6 タイトル入力** — 一部・優先度 中: 入力と送信は検証。空タイトルで送れない（required）ことは未検証。
+  - `src/features/routine/__tests__/RoutineForm.test.tsx:39` タイトルを入力できる
+  - `src/features/routine/__tests__/RoutineForm.test.tsx:50` 追加ボタンで入力したタイトルと選択曜日を送信する
+- **2-7 カテゴリ選択（6種）** — 一部・優先度 中: カテゴリの状態更新とグループ表示のみ。6種のボタン表示と選択操作は未検証。
+  - `src/features/routine/__tests__/useRoutineMetaFieldsState.test.tsx:5` title/category/description/weeklyGoalTarget を管理する
+  - `src/features/routine/components/__tests__/RoutineFormCoreFields.test.tsx:31` カテゴリグループも見出しの文字列で引ける
+- **2-8 曜日・祝日選択** — あり: 祝日(7)を含む複数選択の表示と、曜日の追加・解除を検証。
+  - `src/features/routine/components/__tests__/RoutineFormCoreFields.test.tsx:66` 全曜日を選択したとき全ボタンの aria-pressed が true
+  - `src/features/routine/components/__tests__/RoutineFormCoreFields.test.tsx:81` ボタンクリックで toggleDay が呼ばれる
+  - `src/features/routine/__tests__/routineFormModel.test.ts:92` 曜日トグルは追加/削除を行い昇順維持する
+- **2-9 曜日選択必須化** — あり: 曜日未選択で送信ボタンが無効になり送信されないことを検証。
+  - `src/features/routine/components/__tests__/useRoutineFormSubmitHandler.test.tsx:51` 曜日が選ばれていない場合は既定動作を止めて送信しない
+- **2-10 開始時間設定** — あり: 開始時刻の状態更新と送信値を検証。E2Eでも時刻入力して作成している。
+  - `src/features/routine/__tests__/useRoutineScheduleFieldsState.test.tsx:5` days/startTime/duration を管理する
+  - `src/features/routine/components/__tests__/useRoutineFormSubmitHandler.test.tsx:83` 正常な新規入力を設定値で補って送信する
+  - `e2e/preset-edit-sort.spec.ts:27`（E2E） 編集画面のルーティンは作成順ではなく開始時刻の昇順で並ぶ
+- **2-11 所要時間設定** — あり: 所要時間の値の解釈と、不正値で既定値になることを検証。
+  - `src/features/routine/components/__tests__/routineFormSubmitModel.test.ts:23` 正の整数はその値
+  - `src/features/routine/components/__tests__/routineFormSubmitModel.test.ts:27` 空文字・数値でない・0・負数は既定値
+  - `src/features/routine/__tests__/useRoutineScheduleFieldsState.test.tsx:5` days/startTime/duration を管理する
+- **2-12 説明入力** — あり: 説明ありで送信され、空なら未設定になること（任意）を検証。
+  - `src/features/routine/components/__tests__/routineFormSubmitModel.test.ts:78` 説明が空なら undefined にし、所要時間が不正なら既定値を使う
+  - `src/features/routine/components/__tests__/useRoutineFormSubmitHandler.test.tsx:83` 正常な新規入力を設定値で補って送信する
+- **2-13 通知時間設定** — 一部・優先度 低: 値の保持・解釈と通知対象の抽出は検証。実機での通知到達は未検証（BETA）。
+  - `src/features/routine/__tests__/useRoutineNotificationFieldState.test.tsx:5` notificationMinutes を管理する
+  - `src/features/routine/components/__tests__/routineFormSubmitModel.test.ts:48` 0・負数・数値でない値は undefined
+  - `src/features/routine/__tests__/routineHelpers.notificationFilter.test.ts:11` 通知時刻超過のみ返し、通知未設定と完了済みを除外する
+- **2-14 時間重複チェック** — あり: 時間と曜日が重なる時だけ重複とすることをフォーム統合でも検証。
+  - `src/lib/__tests__/storage.routine-conflict.test.ts:48` 曜日未選択または曜日不一致なら重複しない
+  - `src/lib/__tests__/storage.routine-conflict.test.ts:60` 曜日が重なる場合や祝日を含む場合は重複する
+  - `src/features/routine/__tests__/groupRoutineConflictCheck.integration.test.tsx:109` 土曜を追加（土曜に同時間の別ルーティン存在） → hasConflict = true（正当な検知）
+- **2-15 空き時間の自動算出** — あり: 空き時間の算出と、新規フォームの開始時刻に使われることを検証。
+  - `src/lib/__tests__/storage.routine-next-time.test.ts:9` 重複しない次の時間を見つける
+  - `src/lib/__tests__/storage.routine-next-time.test.ts:32` 途中に空き時間がある場合は空き時間を優先する
+  - `src/features/routine/__tests__/routineFormModel.test.ts:30` 初期状態を新規作成向けに解決する
+- **2-16 曜日別表示切り替え** — あり: 曜日ボタン押下で切り替わり、選んだ曜日のルーティンを出すことを検証。
+  - `src/features/routine/pages/__tests__/DaySelector.test.tsx:11` 曜日・祝日ボタンを表示し、クリックでonViewModeChangeを呼ぶ
+  - `src/features/routine/hooks/__tests__/routineDisplayActions.test.ts:37` view mode に応じた表示ルーティンを時刻順で返す
+- **2-17 祝日表示モード** — あり: 祝日は祝日用ルーティンだけを表示し、祝日タブを優先することを検証。
+  - `src/lib/__tests__/storage.routine-visibility.test.ts:45` 祝日は祝日フラグを含むルーティンのみ表示
+  - `src/features/routine/hooks/__tests__/useHomeViewState.test.tsx:19` 祝日ならviewMode初期値をholidayにする
+  - `src/features/routine/hooks/__tests__/useHomeViewSortedDays.test.tsx:5` 祝日なら holiday を先頭に並べる
+- **2-18 カテゴリフィルター** — あり: ボタン操作と、選んだカテゴリでの絞り込み結果を検証。
+  - `src/features/routine/pages/__tests__/CategoryFilter.test.tsx:5` すべてボタンとカテゴリボタンを表示し、クリックでonFilterChangeを呼ぶ
+  - `src/features/routine/hooks/__tests__/routineDisplayActions.test.ts:55` カテゴリで絞り込み、一覧順に並べ替える
+  - `src/features/routine/hooks/__tests__/useRoutineDisplayRoutines.test.tsx:107` filterCategory を filtered/sorted routines へ反映する
+- **2-19 曜日・カテゴリの選択状態保持** — あり: カテゴリは復元し、曜日は起動時に今日（祝日はholiday）になることを検証。
+  - `src/features/routine/hooks/__tests__/useHomeViewState.test.tsx:29` 祝日でない場合は保存済みviewMode/filterCategoryを復元する
+  - `src/features/routine/hooks/__tests__/useHomeViewState.test.tsx:19` 祝日ならviewMode初期値をholidayにする
+  - `src/features/routine/hooks/__tests__/homeViewControlStateActions.test.ts:8` 保存済みの filter/edit 状態から初期 state を構築する（選択中のタブは含めない）
+- **2-20 完了チェック切り替え** — あり: カード押下で完了が切り替わり、E2Eで100%完了表示まで確認。
+  - `src/features/routine/__tests__/RoutineItem.actions.test.tsx:15` 表示モードのカードクリックでonToggle
+  - `src/features/routine/hooks/__tests__/routineCompletionState.test.ts:36` 指定IDの完了状態だけを反転する
+  - `e2e/routine-creation.spec.ts:29`（E2E） 週間目標を設定するとホームと統計に進捗が表示される
+- **2-21 ドラッグ&ドロップ並び替え** — 一部・優先度 中: 並び替えの計算・ハンドル表示・終了処理は検証。実際のドラッグ操作は未検証。
+  - `src/features/routine/pages/__tests__/useRoutineDragState.test.ts:66` handleDragEnd を呼ぶと activeId が null に戻り onReorderAction が呼ばれる
+  - `src/features/routine/pages/__tests__/draggableRoutineListHelpers.test.ts:11` 前方に移動した場合は移動範囲を各ルーティンの長さで連続配置する
+  - `src/features/routine/components/__tests__/SortableRoutineEditModeItem.test.tsx:54` Todoと同じドラッグハンドル（⠿）を表示する
+- **2-22 スワイプ操作（削除/編集）** — 一部・優先度 低: 疑似イベントでのスワイプと編集/削除の振り分けは検証。実機タッチは未検証。
+  - `src/components/__tests__/SwipeableRoutineItem.swipe.test.tsx:19` 左に %i px タッチ移動したとき、100px以上で200ms後に一度だけ実行する
+  - `src/components/__tests__/SwipeableRoutineItem.swipe.test.tsx:34` マウスで要素外に移動しても120pxで止まり、マウスを離すと一度だけ実行する
+  - `src/features/routine/__tests__/helpers.presentation.test.ts:64` スワイプ設定に応じて編集/削除を呼ぶ
+- **2-23 編集モード/閲覧モード切り替え** — あり: ヘッダーボタンで切り替わり、モードごとに一覧の表示が変わることを検証。
+  - `src/layouts/__tests__/Header.mode-and-page.test.tsx:30` 編集モードのトグルが動作する
+  - `src/layouts/__tests__/Header.mode-and-page.test.tsx:39` 表示モードのトグルが動作する
+  - `src/features/routine/pages/__tests__/DraggableRoutineList.test.tsx:92` 編集モードで SortableRoutineItem が表示される
+- **2-24 ルーティンカード色分け（完了/超過/未完了）** — あり: 緑/黄/白の色と、復帰時・30分タイマーでの再評価を検証。
+  - `src/features/routine/components/__tests__/routineItemPastColor.wiring.test.tsx:157` %s: 開始時刻を過ぎてから復帰のイベントが来ると、超過の色（黄）になる
+  - `src/features/routine/components/__tests__/routineItemPastColor.wiring.test.tsx:176` 復帰のイベントが無くても、フォールバックのタイマーの回で超過の色（黄）になる
+  - `src/features/routine/__tests__/helpers.presentation.test.ts:52` カテゴリ情報とカードスタイルを返す
+- **2-25 空状態表示（RoutineEmptyState）** — あり: 0件時の表示と、曜日・カテゴリごとの文言切り替えを検証。
+  - `src/features/routine/pages/__tests__/RoutineEmptyState.test.tsx:5` 全体0件時は初回追加メッセージとボタンを表示する
+  - `src/features/routine/pages/__tests__/RoutineEmptyState.test.tsx:60` 表示はあるがカテゴリ絞り込みで0件時はカテゴリ文言を表示する
+  - `src/features/routine/pages/__tests__/RoutineList.test.tsx:49` ルーティンが 0 件の場合は RoutineEmptyState をレンダリングする
+- **2-29 0 時をまたいだ後の曜日の並び順** — あり: 0時をまたいだ再描画で新しい今日の曜日が先頭になることを検証。
+  - `src/features/routine/hooks/__tests__/useHomeViewState.test.tsx:48` 日をまたいだ後の再描画で、曜日の並び順の先頭が新しい今日の曜日になる
+  - `src/features/routine/hooks/__tests__/useHomeViewState.today.test.tsx:23` フックの曜日を並び順の先頭にし、再描画でフックの曜日が変わると先頭が追いつく
+- **2-30 0 時をまたいだ後の日付・祝日・選択中の曜日** — あり: 日付・祝日フラグ・未選択時の今日のタブ追従と、選択時の保持を検証。
+  - `src/features/routine/hooks/__tests__/useHomeViewState.test.tsx:68` 平日から祝日へ日をまたいだ後の再描画で、日付ラベル・祝日フラグ・「祝日」タブの位置が新しい今日になる
+  - `src/features/routine/hooks/__tests__/useHomeViewState.viewMode.test.tsx:36` 平日→祝日→平日と日をまたいだ後の再描画で、新しい今日のタブになり、ルーティン追加フォームの既定の曜日も変わる
+  - `src/features/routine/hooks/__tests__/useHomeViewState.viewMode.test.tsx:58` 日をまたいでも、選んだタブが保たれる
+- **2-26 日次進捗（プログレスバー）** — あり: 完了分/総分の計算とプログレスバー表示を検証。
+  - `src/features/routine/hooks/__tests__/routineDisplayActions.test.ts:68` 進捗を計算する
+  - `src/components/__tests__/ProgressBar.progress.test.tsx:17` 50%の進捗を正しく表示
+  - `src/features/routine/hooks/__tests__/useRoutineDisplayProgress.test.tsx:56` 当日ルーティンから進捗値を計算し result builder へ委譲する
+- **2-27 日次履歴保存** — あり: 進捗保存時に日次履歴が更新され、保存・読み戻しできることを検証。
+  - `src/features/routine/__tests__/storage.test.ts:38` saveDailyProgressは進捗保存後に日次履歴も更新する
+  - `src/features/routine/__tests__/storageDailyHistory.test.ts:147` 日次履歴エントリを組み立てる
+  - `src/features/routine/__tests__/storageHistoryQuery.test.ts:40` ユーザーごとのキーに保存し、読み戻せる
+- **2-28 データマイグレーション（旧形式対応）** — あり: 旧フィールドの読み替え・複数曜日の分割・起動時の移行を検証。
+  - `src/features/routine/__tests__/storageMigration.test.ts:141` 旧フィールドを取り除き、それ以外の項目は保つ
+  - `src/features/routine/hooks/__tests__/routineGroupMultiDayMigration.test.ts:45` 複数曜日は曜日ごとに分割し、2 件目以降は新しい id と全体の最大値に続く sortOrder を持つ
+  - `src/features/routine/__tests__/routineInitialization.integration.test.ts:72` 旧形式の複数曜日ルーティンを曜日ごとに分け、今日の完了状態を反映し、保存データには完了状態を残さない
+
+### 3. ジャーナル（Journal）✅
+
+- **3-1 日記の新規作成** — あり: タイトル・本文・日付で保存されることを storage と画面の結合テストで確認している
+  - `src/features/journal/__tests__/storage.test.ts:110` saveJournalEntryは新規エントリを作成して保存する
+  - `src/features/journal/__tests__/JournalPage.dateEdit.test.tsx:219` 新規追加で日付欄に過去の日付を選ぶと、見出しがその日付になり、その日付で保存される
+  - `src/features/journal/__tests__/journalMutationActions.test.ts:45` 入力があれば、渡された日付で保存して再読込しフォームを閉じる
+- **3-2 日記の編集・更新** — 一部・優先度 中: 編集・更新は確認済み。ただし1日1件の制約は無く、同日追記を検証しており備考と食い違う
+  - `src/features/journal/__tests__/storage.test.ts:174` updateJournalEntryは指定IDのtitle・contentとupdatedAtを更新する
+  - `src/features/journal/__tests__/JournalPage.dateEdit.test.tsx:76` 今日のエントリの日付を過去へ移すと、今日の欄が空になり、一覧に移した日付で出る
+  - `src/features/journal/__tests__/storage.test.ts:132` saveJournalEntryは同日の既存記録を上書きせず追記する
+- **3-3 今週の一覧と過去のカレンダー表示** — あり: 今週とそれより前の分け方と、カレンダーで選んだ日の記録の表示を確認
+  - `src/features/journal/__tests__/journalCalendar.test.ts:17` 今週の月曜以降とそれより前に分ける（今日が日曜でも同じ週）
+  - `src/features/journal/__tests__/JournalPastEntries.test.tsx:140` 今週より前の記録はカレンダーで日を選ぶと表示する
+  - `src/features/journal/__tests__/JournalPastEntries.test.tsx:152` 記録の無い日と今週の日は押せない
+- **3-4 日記の削除** — あり: 確認で同意したときだけ削除し、拒否なら何もしないことを確認している
+  - `src/features/journal/__tests__/journalDeletionCases.ts:7` 削除確認で同意したときだけ削除して再読込する
+  - `src/features/journal/__tests__/journalDeletionCases.ts:24` 削除確認で拒否したときは何もしない
+  - `src/features/journal/__tests__/JournalPage.dateEdit.test.tsx:294` カレンダーで選んだ過去の記録を削除すると、保存からも表示からも消える
+- **3-5 日付の日本語フォーマット表示** — あり: 「2026年3月7日(土)」形式の整形と見出しへの表示を確認している
+  - `src/features/journal/__tests__/journalDate.test.ts:139` 年月日と曜日を日本語で整形する
+  - `src/features/journal/__tests__/journalDate.test.ts:143` 月末・年末・うるう日を整形する
+  - `src/features/journal/__tests__/JournalPage.dateEdit.test.tsx:219` 新規追加で日付欄に過去の日付を選ぶと、見出しがその日付になり、その日付で保存される
+- **3-6 過去エントリの編集・日付の変更（JournalEditCard）** — あり: 履歴の編集ボタン、過去分と今日分の日付変更の保存を確認している
+  - `src/features/journal/__tests__/JournalPage.dateEdit.test.tsx:47` 過去のエントリの日付を変えて保存すると、一覧の位置と日付の表示が変わり、旧バケットが消える
+  - `src/features/journal/__tests__/JournalPage.dateEdit.test.tsx:76` 今日のエントリの日付を過去へ移すと、今日の欄が空になり、一覧に移した日付で出る
+  - `src/features/journal/__tests__/JournalPastEntries.test.tsx:63` 編集ボタンをクリックすると onEditEntry がエントリを引数にして呼ばれる
+
+### 4. 体重記録（Weight Tracker）🔶
+
+- **4-1 今日の体重記録** — あり: 今日の体重の保存と不正値の拒否、kg 表示を確認している
+  - `src/features/weight-tracker/__tests__/storage.test.ts:87` saveWeightRecordは新規記録を作成して保存する
+  - `src/features/weight-tracker/__tests__/pageStateActions.test.ts:106` 有効な体重なら保存して再読込しフォームを閉じる
+  - `src/features/weight-tracker/page/components/__tests__/WeightTrackerTodayCard.test.tsx:38` 当日の記録がある場合は体重、メモ、更新日時を表示し、編集ボタンを表示する
+- **4-2 体重の更新** — あり: 同じ日の記録を上書き更新し、前日分は上書きしないことを確認している
+  - `src/features/weight-tracker/__tests__/storage.test.ts:124` saveWeightRecordは既存記録を更新して保存する
+  - `src/features/weight-tracker/__tests__/todayDateKey.test.ts:21` 夜に記録した前日分を翌朝の記録が上書きしない
+- **4-3 メモ入力** — あり: メモ付き保存と空メモ時の保存、メモの表示を確認している
+  - `src/features/weight-tracker/__tests__/pageStateActions.test.ts:128` メモが空なら undefined で保存する
+  - `src/features/weight-tracker/__tests__/pageStateActions.test.ts:106` 有効な体重なら保存して再読込しフォームを閉じる
+  - `src/features/weight-tracker/page/components/__tests__/WeightTrackerTodayCard.test.tsx:38` 当日の記録がある場合は体重、メモ、更新日時を表示し、編集ボタンを表示する
+- **4-4 前回比の増減表示** — あり: 前回比の計算と「+0.5 kg」表示、前回なしで非表示を確認している
+  - `src/features/weight-tracker/page/components/__tests__/WeightTrackerHistoryItem.test.tsx:39` 当日の記録の場合、今日バッジを表示し、前回差分を計算して表示する
+  - `src/features/weight-tracker/page/components/__tests__/WeightTrackerHistoryItem.test.tsx:48` 前回の記録がない場合は差分を表示しない
+  - `src/features/weight-tracker/page/__tests__/weightRecordQueries.test.ts:24` 現在の体重と前回の体重の差分を計算する
+- **4-5 直近30件の履歴表示** — 一部・優先度 低: 降順と件数指定での切り詰めは確認済み。既定の30件は検証していない
+  - `src/features/weight-tracker/page/__tests__/weightRecordQueries.test.ts:32` 履歴オブジェクトを日付降順で配列に変換し制限件数で切り詰める
+  - `src/features/weight-tracker/page/components/__tests__/WeightTrackerHistoryList.test.tsx:41` 履歴がある場合はリストアイテムを表示する
+- **4-6 記録の削除** — あり: 確認で同意したときだけ削除することを確認している
+  - `src/features/weight-tracker/__tests__/pageStateActions.test.ts:146` 削除確認が通ったときだけ削除して再読込する
+  - `src/features/weight-tracker/__tests__/pageStateActions.test.ts:164` 削除確認が拒否されたら何もしない
+  - `src/features/weight-tracker/page/components/__tests__/WeightTrackerHistoryItem.test.tsx:63` 削除ボタンをクリックするとonDeleteが日付を引数に呼ばれる
+- **4-7 0 時をまたいだ後の保存の日付** — あり: 0時をまたいで保存すると保存時点の日付になることを確認している
+  - `src/features/weight-tracker/__tests__/useWeightTrackerMutationActions.saveDate.test.tsx:35` 23:59 に描画し、再描画せずに 0:01 で保存すると、保存を押した時点の新しい日付で保存する
+  - `src/features/weight-tracker/__tests__/useWeightTrackerDataState.test.tsx:63` 日をまたいだ後の再描画で、表示用の today が共通フックの新しい日付になる
+
+### 5. ポモドーロ（Pomodoro）🔶
+
+- **5-1 集中タイマー** — あり: 開始で25分(1500秒)の集中に入ることと、既定値25の表示を確認している
+  - `src/features/pomodoro/__tests__/pomodoroTimerActions.test.ts:47` idle から start で focus に遷移する
+  - `e2e/settings-persistence.spec.ts:5`（E2E） ポモドーロの集中時間を変更するとリロード後も保持される
+  - `src/features/pomodoro/__tests__/usePomodoroTimer.test.tsx:152` カウント完了時に completion 処理を呼ぶ
+- **5-2 休憩タイマー** — 一部・優先度 低: 5分を渡したときの休憩300秒は確認済み。設定の既定値5分そのものは未検証
+  - `src/features/pomodoro/__tests__/pomodoroCompletionTransition.test.ts:4` focus から break へ遷移し、ポモドーロ数を加算する
+  - `src/features/pomodoro/__tests__/pomodoroTimerActions.test.ts:63` 完了時に通知・遷移・完了数更新を実行する
+- **5-3 自動切り替え（集中→休憩→集中）** — あり: 集中→休憩→集中の切り替えを確認。切り替え後はタイマーが止まる作り
+  - `src/features/pomodoro/__tests__/pomodoroCompletionTransition.test.ts:4` focus から break へ遷移し、ポモドーロ数を加算する
+  - `src/features/pomodoro/__tests__/pomodoroCompletionTransition.test.ts:12` break から focus へ遷移し、ポモドーロ数を加算しない
+  - `src/features/pomodoro/__tests__/pomodoroTimerActions.test.ts:63` 完了時に通知・遷移・完了数更新を実行する
+- **5-4 開始/一時停止/リセット** — あり: 開始・一時停止・リセットのボタンと状態変化を確認している
+  - `src/features/pomodoro/__tests__/PomodoroTimerPanel.test.tsx:44` タイマー停止中にスタートボタンをクリックするとonStartが呼ばれる
+  - `src/features/pomodoro/__tests__/usePomodoroTimer.test.tsx:119` pauseTimer で停止する
+  - `src/features/pomodoro/__tests__/usePomodoroTimer.test.tsx:100` resetTimer と skipToBreak が action を使って状態更新する
+- **5-5 日毎の完了数カウント** — あり: 集中完了で当日件数が増え、未登録日は1から始まることを確認している
+  - `src/features/pomodoro/__tests__/storage.test.ts:70` incrementTodayPomodorosは当日件数を+1して保存する
+  - `src/features/pomodoro/__tests__/storage.test.ts:83` incrementTodayPomodorosは当日件数が未登録の場合1で初期化して保存する
+  - `src/features/pomodoro/__tests__/pomodoroTimerActions.test.ts:63` 完了時に通知・遷移・完了数更新を実行する
+- **5-6 完了時のサウンド通知** — 一部・優先度 低: 完了時に play() を呼ぶことは確認。実機で音が鳴るかは未検証
+  - `src/features/pomodoro/__tests__/pomodoroCompletionSound.test.ts:8` audio.play() を呼び出す
+  - `src/features/pomodoro/__tests__/pomodoroCompletionSound.test.ts:17` audio.play() が reject しても例外が伝播しない
+  - `src/features/pomodoro/__tests__/pomodoroTimerActions.test.ts:63` 完了時に通知・遷移・完了数更新を実行する
+- **5-7 完了時のブラウザ通知** — 一部・優先度 低: 許可時に Notification を作ることは確認。実機の通知表示は未検証
+  - `src/features/pomodoro/__tests__/pomodoroCompletionNotification.test.ts:39` timerState が focus の場合、正しいタイトル・本文・アイコンで通知する
+  - `src/features/pomodoro/__tests__/pomodoroCompletionNotification.test.ts:24` permission が granted でない場合は通知を生成しない
+  - `src/features/pomodoro/__tests__/pomodoroTimerActions.test.ts:63` 完了時に通知・遷移・完了数更新を実行する
+- **5-8 集中/休憩時間のカスタマイズ** — あり: 設定画面での変更保存とリロード後の保持、タイマーへの反映を確認している
+  - `src/features/settings/__tests__/SettingsPage.features.test.tsx:101` ポモドーロ設定は保存ボタンなしで即時保存される
+  - `e2e/settings-persistence.spec.ts:5`（E2E） ポモドーロの集中時間を変更するとリロード後も保持される
+  - `src/features/pomodoro/__tests__/usePomodoroTimerInitialState.test.tsx:32` settings と storage から初期 state を一度だけ組み立てる
+
+### 6. 作業記録（Work Tracker）🔶
+
+- **6-1 ストップウォッチ計測** — あり: 経過時間が1秒ずつ増え、停止で止まることを確認している
+  - `src/features/work-tracker/__tests__/useWorkTrackerTimer.test.tsx:114` 実際の state と組み合わせると経過時間が秒数どおり増える
+  - `src/features/work-tracker/__tests__/useWorkTrackerTimer.test.tsx:66` 実行中から停止に切り替えるとタイマーを解除する
+  - `src/features/work-tracker/__tests__/WorkTrackerPage.test.tsx:143` 実行中は停止ボタンを表示する
+- **6-2 作業セッション記録** — あり: 作業名・所要時間・開始終了時刻を含めて保存することを確認している
+  - `src/features/work-tracker/__tests__/sessionPersistence.test.ts:42` テンプレートを更新して作業セッションを保存する
+  - `src/features/work-tracker/__tests__/page.stateActions.test.ts:44` 有効な作業なら保存・再取得・リセットを行う
+  - `src/features/work-tracker/__tests__/page.stateActions.test.ts:19` 無効な作業名なら保存せず false を返す
+- **6-3 気分トラッキング（5段階）** — 一部・優先度 低: 気分を1つ選んで保存する流れは確認。5段階すべての選択肢の表示は未検証
+  - `src/features/work-tracker/__tests__/WorkTrackerPage.test.tsx:76` 主要コンポーネントを描画し入力イベントを委譲する
+  - `src/features/work-tracker/__tests__/sessionPersistence.test.ts:42` テンプレートを更新して作業セッションを保存する
+  - `src/features/work-tracker/__tests__/page.helpers.test.ts:103` 気分と新記録を判定する
+- **6-4 作業テンプレート自動作成・再利用** — あり: 同名なら再利用、無ければ作成し、最終利用日時を更新することを確認
+  - `src/features/work-tracker/__tests__/storageTemplates.test.ts:127` 既に同名のテンプレートが存在する場合はそれを返す
+  - `src/features/work-tracker/__tests__/storageTemplates.test.ts:142` 存在しない場合は新しく作成して返す
+  - `src/features/work-tracker/__tests__/sessionPersistence.test.ts:42` テンプレートを更新して作業セッションを保存する
+- **6-5 テンプレートからのクイック選択** — あり: 候補の絞り込み（最大5件）と候補クリックで選択しドロップダウンを閉じることを確認
+  - `src/features/work-tracker/__tests__/WorkTrackerPage.test.tsx:76` 主要コンポーネントを描画し入力イベントを委譲する
+  - `src/features/work-tracker/__tests__/page.helpers.test.ts:67` テンプレートを検索して最終利用順に最大5件返す
+- **6-6 テンプレート別統計** — あり: テンプレート別の件数・平均・最短の集計と表示を確認している
+  - `src/features/work-tracker/__tests__/storageStats.test.ts:18` 記録の所要時間を集計する
+  - `src/features/work-tracker/__tests__/workSessionStats.integration.test.tsx:123` 入力の画面を開いたまま削除すると、候補・選んだテンプレートの履歴・ほかの行が新しい件数になる
+  - `src/features/work-tracker/__tests__/page.helpers.test.ts:189` インサイトカードを構築できる
+- **6-7 セッションメモ入力** — あり: メモの入力・前後空白の除去・空メモ時に保存しないことを確認している
+  - `src/features/work-tracker/__tests__/sessionPersistence.test.ts:42` テンプレートを更新して作業セッションを保存する
+  - `src/features/work-tracker/__tests__/sessionPersistence.test.ts:68` 開始時刻なしと空メモにも対応する
+  - `src/features/work-tracker/__tests__/WorkTrackerPage.test.tsx:76` 主要コンポーネントを描画し入力イベントを委譲する
+- **6-8 今日のセッション一覧表示** — あり: 今日の分だけを取得し一覧に出すこと、空のときの表示を確認している
+  - `src/features/work-tracker/__tests__/storage.sessions-and-stats.test.ts:209` 今日の履歴があれば、今日の記録だけを返す
+  - `src/features/work-tracker/__tests__/WorkTrackerPage.test.tsx:76` 主要コンポーネントを描画し入力イベントを委譲する
+  - `src/features/work-tracker/__tests__/WorkTrackerPage.test.tsx:123` フォーム非表示時は開始ボタンと空履歴を表示する
+- **6-9 セッション削除** — あり: 確認後に削除して一覧を取り直すことを確認している
+  - `src/features/work-tracker/__tests__/page.stateActions.test.ts:104` 削除確認に応じて削除と再取得を切り替える
+  - `src/features/work-tracker/__tests__/workTrackerSessionMutationActions.test.ts:94` delete handler が確認と削除を束ねる
+  - `src/features/work-tracker/__tests__/storage.sessions-and-stats.test.ts:24` add/update/deleteWorkSessionが当日履歴を更新する
+
+### 7. 食事記録（Meal）🔶
+
+- **7-1 食事種類選択（朝食/昼食/夕食/間食）** — あり: 4種類の選択肢がそろうことと、選択変更が届くことを確認している
+  - `src/features/meal/__tests__/helpers.test.ts:41` MEAL_TYPE_OPTIONS の value は MealType の全値と過不足なく一致する
+  - `src/features/meal/components/__tests__/MealInputForm.test.tsx:42` 値の変更時に各コールバックが呼ばれる
+  - `src/features/meal/utils/__tests__/mealFormat.test.ts:28` 各食事種別のラベルを返す
+- **7-2 食事記録（時間・説明）** — あり: 時間と説明で保存し、説明が空なら保存しないことを確認している
+  - `src/features/meal/__tests__/pageStateActions.test.ts:114` 説明があれば追加して再読込しフォームを閉じる
+  - `src/features/meal/__tests__/pageStateActions.test.ts:91` 説明が空なら追加せず alert する
+  - `src/features/meal/__tests__/storage.mutations.test.ts:23` addMealRecordは新規追加できる
+- **7-3 写真フィールド** — なし・優先度 低: 入力UIが未実装で、写真を扱うテストは無い
+- **7-4 カロリー入力** — なし・優先度 低: 入力UIが未実装で、カロリーを扱うテストは無い
+- **7-5 今日の食事一覧** — あり: 今日の分を時間順に表示し、空のときの表示を確認している
+  - `src/features/meal/components/__tests__/MealTodaySection.test.tsx:47` 食事一覧を時間順でレンダリングする
+  - `src/features/meal/components/__tests__/MealTodaySection.test.tsx:91` 食事が空の場合は空メッセージを表示する
+  - `src/features/meal/__tests__/storage.data-and-queries.test.ts:52` 日付・今日・期間で記録取得できる
+- **7-6 直近20件の履歴表示** — あり: 新しい順で20件までに打ち切ることを確認している
+  - `src/features/meal/__tests__/pageStateActions.test.ts:40` recent meals は新しい順に最大20件までしか返さない
+  - `src/features/meal/__tests__/pageStateActions.test.ts:31` 履歴から新しい食事順に recent meals を作る
+  - `src/features/meal/components/__tests__/MealRecentSection.test.tsx:44` 最近の食事一覧と本日のバッジを正しくレンダリングする
+- **7-7 食事記録の削除** — あり: 確認で同意したときだけ削除することを確認している
+  - `src/features/meal/__tests__/pageStateActions.test.ts:148` 削除確認が通ったときだけ削除して再読込する
+  - `src/features/meal/__tests__/pageStateActions.test.ts:166` 削除確認が拒否されたら何もしない
+  - `src/features/meal/components/__tests__/MealRecentSection.test.tsx:54` 削除ボタンをクリックするとonDeleteMealが呼ばれる
+- **7-8 メモ入力** — あり: メモの入力・保存・表示を確認している
+  - `src/features/meal/__tests__/pageStateActions.test.ts:114` 説明があれば追加して再読込しフォームを閉じる
+  - `src/features/meal/components/__tests__/MealInputForm.test.tsx:42` 値の変更時に各コールバックが呼ばれる
+  - `src/features/meal/__tests__/helpers.test.ts:31` formatMealRecentMemo adds memo prefix
+- **7-9 0 時をまたいだ後の保存の日付** — あり: 0時をまたいで保存すると保存時点の日付になることを確認している
+  - `src/features/meal/__tests__/useMealAddAction.saveDate.test.tsx:36` 23:59 に描画し、再描画せずに 0:01 で保存すると、保存を押した時点の新しい日付で保存する
+  - `src/features/meal/__tests__/useMealPageDataState.test.tsx:51` 日をまたいだ後の再描画で、表示用の today が共通フックの新しい日付になる
+
+### 8. 家計簿（Budget）✅
+
+- **8-1 月間予算設定** — あり: 月予算はお小遣い額から導出され表示されることを検証（直接入力欄は現存しない）
+  - `src/features/budget/__tests__/useBudgetMonthAndMetricsState.test.tsx:63` monthState.currentDate/expenses と monthlyAllowance.allowance を useBudgetPageMetricsState へ渡す
+  - `src/features/budget/__tests__/BudgetMonthlySummaryCards.test.tsx:8` 「月に使える金額」をmonthlyAllowance.allowanceから導出して表示する
+- **8-2 支出記録（金額/日付/説明/カテゴリ）** — あり: 金額・日付・カテゴリでの追加を検証。説明欄は現在の実装に存在しない
+  - `src/features/budget/__tests__/useBudgetPageState.test.tsx:128` 有効な支出を追加してフォームをリセットする
+  - `src/features/budget/__tests__/storageExpenses.test.ts:41` addExpenseはcategoryIdを保持しdescriptionを持たない支出を追加する
+  - `src/features/budget/__tests__/budgetPageStateLogic.test.ts:6` 有効な支出入力からpayloadを作る
+- **8-3 支出削除** — あり: 確認ダイアログでOK時のみ削除し、一覧が更新されることを検証
+  - `src/features/budget/__tests__/BudgetPage.test.tsx:189` 削除確認の結果に応じて削除する
+  - `src/features/budget/__tests__/useBudgetPageState.test.tsx:209` 支出削除後に一覧を再取得する
+  - `src/features/budget/__tests__/storageExpenses.test.ts:148` deleteExpenseは指定したidの支出だけを取り除く
+- **8-4 月間ナビゲーション（前月/次月/当月）** — あり: 前月・次月・今月への移動と表示データの切り替えを検証
+  - `src/features/budget/__tests__/useBudgetPageState.test.tsx:224` 月移動でスナップショット(支出・デフォルト日付)を同期する
+  - `src/features/budget/__tests__/budgetViewStateActions.test.ts:33` 月移動先の日付を作る
+  - `src/features/budget/__tests__/BudgetSummaryPage.test.tsx:61` 月次サマリーの3カードと月ナビゲーションを表示する
+- **8-5 残高表示（予算 − 支出合計）** — あり: 予算−支出合計の残りの計算と表示、マイナス時の表示を検証
+  - `src/features/budget/__tests__/budgetMetrics.test.ts:13` 当月の各種メトリクスを正しく組み立てる
+  - `src/features/budget/__tests__/BudgetMonthlySummaryCards.test.tsx:25` 使った金額と残りを表示する
+  - `src/features/budget/__tests__/BudgetMonthlySummaryCards.test.tsx:41` 残りがマイナスのとき予算オーバーの表示をする
+- **8-6 1日あたりの予算表示** — あり: 未入力日数ベース・今日例外・過去の0円除外まで計算を検証
+  - `src/features/budget/__tests__/budgetMetrics.test.ts:196` 今日より前の 0 円の入力は、残り日数に含めず、1日あたり使える金額が増える
+  - `src/features/budget/__tests__/budgetMetrics.test.ts:149` 月末日（例: 3月31日）で今日以外の30日すべてに入力がある場合、今日例外ルールにより unenteredDays は 1 になり、dailyRemainingBudget は残り全額となる
+  - `src/features/budget/__tests__/unenteredMonthDays.test.ts:50` 今日付の支出があっても今日例外ルールにより未入力日数から引かれない（今日が日数に含まれる）
+- **8-7 月間支出一覧表示** — あり: 表示月の支出一覧の取得・並び順・描画を検証
+  - `src/features/budget/__tests__/BudgetPage.test.tsx:131` 通常表示でサマリーと支出一覧を表示する
+  - `src/features/budget/__tests__/BudgetExpenseList.test.tsx:347` 同じ日付・同じ分に追加された支出でも、時間（記録日時）の降順で描画する
+  - `src/features/budget/__tests__/storage.test.ts:43` getMonthlyExpensesは指定月の支出一覧を返す
+- **8-8 作成後にソフトウェアキーボードが閉じる** — 一部・優先度 低: 作成時に入力欄のフォーカスが外れることは検証。実機キーボードの開閉は対象外
+  - `src/features/budget/__tests__/BudgetAllowanceItemForm.test.tsx:138` 作成ボタンのクリックで入力欄からフォーカスが外れる（ソフトウェアキーボードを閉じるため）
+  - `src/features/budget/__tests__/BudgetAllowanceItemForm.test.tsx:159` 金額欄でのEnterでも名前入力欄からフォーカスが外れる
+  - `src/features/budget/__tests__/BudgetCategoryCreateForm.test.tsx:77` 作成ボタンのクリックで入力欄からフォーカスが外れる（ソフトウェアキーボードを閉じるため）
+- **8-9 カテゴリ管理（作成・編集・色変更・削除）** — あり: 作成・名前変更・削除と保存を検証。色変更は現在の実装に存在しない
+  - `src/features/budget/__tests__/budgetCategoryCrudPersistActions.test.ts:40` 追加が成功した場合はpersistして新しい配列を返す
+  - `src/features/budget/__tests__/budgetCategoryCrudPersistActions.test.ts:74` 有効な名前ならリネームしてpersistする
+  - `src/features/budget/__tests__/budgetCategoryCrudPersistActions.test.ts:146` 確認でOKされた場合は削除してpersistする
+- **8-10 収入項目管理（作成・編集・削除）** — あり: 収入項目の作成・編集・削除と保存を検証（E2Eでも作成を確認）
+  - `src/features/budget/__tests__/budgetIncomeItemCrudPersistActions.test.ts:39` 追加が成功した場合はpersistして新しい配列を返す
+  - `src/features/budget/__tests__/budgetIncomeItemCrudPersistActions.test.ts:79` 名前と金額が両方変わる場合は1回のpersistで両方反映する
+  - `src/features/budget/__tests__/budgetIncomeItemCrudPersistActions.test.ts:193` 確認でOKされた場合は削除してpersistする
+- **8-11 支出項目管理（固定費・変動費のCRUD）** — あり: 固定費・変動費の作成・編集・分類変更・削除と保存を検証
+  - `src/features/budget/__tests__/budgetExpenseItemCrudPersistActions.test.ts:51` 追加が成功した場合はpersistして新しい配列を返す
+  - `src/features/budget/__tests__/budgetExpenseItemCrudPersistActions.test.ts:211` 分類が変わる場合はpersistする
+  - `src/features/budget/__tests__/budgetExpenseItemCrudPersistActions.test.ts:251` 確認でOKされた場合は削除してpersistする
+- **8-12 お小遣い設定（収支シミュレーション）** — あり: 総収入−固定費−変動費の算出と月予算への反映を検証
+  - `src/features/budget/__tests__/monthlyAllowance.test.ts:90` 収入・固定費・変動費すべてある場合、正しく合算・按分する
+  - `src/features/budget/__tests__/useBudgetAllowanceState.test.tsx:23` 収入項目・支出項目からmonthlyAllowanceを計算する
+  - `src/features/budget/__tests__/useBudgetMonthAndMetricsState.test.tsx:63` monthState.currentDate/expenses と monthlyAllowance.allowance を useBudgetPageMetricsState へ渡す
+- **8-13 ノー出費デー記録（0円支出）** — あり: 0円は過去日のみ記録でき、日割りの残り日数から除くことを検証
+  - `src/features/budget/__tests__/useBudgetPageState.test.tsx:171` 今日より前の日付なら、0 円の支出（支出が無かった日）を追加できる
+  - `src/features/budget/__tests__/useBudgetPageState.test.tsx:190` 今日の日付では、0 円の支出を追加せず、フォームを開いたままにする
+  - `src/features/budget/__tests__/budgetMetrics.test.ts:196` 今日より前の 0 円の入力は、残り日数に含めず、1日あたり使える金額が増える
+- **8-14 収入・固定費・変動費のエクスポート／インポート** — あり: JSON書き出し・確認付き置き換え読み込み・往復一致を検証
+  - `src/features/budget/__tests__/useBudgetAllowanceTransfer.test.tsx:166` 件数つきで確認し、保存して onImported を呼び、成功のメッセージを出す
+  - `src/features/budget/__tests__/useBudgetAllowanceTransfer.test.tsx:97` 保存済みの項目を書き出し、成功のメッセージを出す
+  - `src/features/budget/__tests__/budgetAllowanceTransfer.test.ts:64` 書き出した内容を読み戻すと同じ項目が同じ順で返る
+- **8-15 未入力の日の表示（今月の過ぎた日）** — あり: 今日より前の未記録日の算出と、押すとその日付でフォームが開くことを検証
+  - `src/features/budget/__tests__/missingExpenseDates.test.ts:24` 記録が 0 件なら、1 日〜昨日を返す（今日は含めない）
+  - `src/features/budget/__tests__/missingExpenseDates.test.ts:55` 0 円の記録の日は入力済みとして除く。0 円と金額ありが同じ日でも 1 日分
+  - `src/features/budget/__tests__/BudgetPage.test.tsx:293` state の未入力の日を「➕」より前の欄に出し、日付を押すと startAddExpenseOnDate をその日付で呼ぶ
+- **8-16 0 時をまたいだ後の「今日の支出」「1日あたり使える金額」** — あり: 日をまたいだ再描画で今日の支出と残り日数を再計算することを検証
+  - `src/features/budget/__tests__/useBudgetPageMetricsState.test.tsx:104` 同じ入力のまま日をまたいだ後の再描画で、今日の支出と未入力の日数を新しい今日で計算し直す
+  - `src/features/budget/__tests__/jstTodayBoundary.test.ts:63` UTC 深夜付近でローカル日≠JST 日のとき、追加・更新の 0 円とメトリクスが getTodayString と一致する
+- **8-17 0 時をまたいだ後の支出フォームの 0 円の通知** — あり: 追加・編集フォームで日またぎ後のカテゴリ再選択時に0円通知を再判定
+  - `src/features/budget/__tests__/BudgetExpenseForm.test.tsx:228` 今日の日付で 0 円の通知が出たまま 0 時をまたぐと、再描画で通知が消える（またいだ後は「昨日」の 0 円は記録できる）
+  - `src/features/budget/__tests__/BudgetExpenseEditForm.test.tsx:150` 今日の日付の支出を 0 円にして通知が出たまま 0 時をまたぐと、再描画で通知が消える
+  - `src/features/budget/__tests__/useBudgetPageState.test.tsx:410` 今日の日付で 0 円を入れたまま、再描画せずに 0 時をまたいで追加すると、またいだ後の今日で判定して追加する
+- **8-18 表示月の支出エクスポート（JSON）** — あり: 表示月の保存済み支出のJSON出力と空月のボタン無効化を検証
+  - `src/features/budget/__tests__/BudgetPage.test.tsx:409` 表示月の保存済み支出と参照カテゴリを実部品から書き出し、未保存の値は含めない
+  - `src/features/budget/__tests__/BudgetMonthlyExport.test.tsx:22` 空月は理由を表示してボタンを実際に無効化する
+  - `src/features/budget/__tests__/budgetMonthlyExport.test.ts:22` 対象月の最初・最後の日のみを元の順序と全フィールドのまま含める
+- **8-19 レシートの撮影と画像選択** — 一部・優先度 低: 3つの入力方法と読み取り結果の反映は模擬で確認。実際のカメラと読み取りは実機のみ
+  - `src/features/budget/receipt/__tests__/BudgetReceipt.test.tsx:66` 写真の送信先を明示し、背面カメラと画像選択の両方を提供する
+  - `src/features/budget/receipt/__tests__/BudgetReceipt.test.tsx:80` 解析時点では保存せず、修正後の支出だけを1件、該当月の一覧に反映する
+  - `src/features/budget/receipt/__tests__/ReceiptPhotoPicker.test.tsx:60` 操作後に音声なしで開き、ボタンを押した1フレームだけを渡して停止する
+- **8-20 読み取りの確認・中止・修正** — あり: 確認前は未保存、修正後に該当月へ1件だけ登録、中止・別操作・アカウント切り替え後は反映しないことを確認
+  - `src/features/budget/receipt/__tests__/BudgetReceipt.test.tsx:80` 解析時点では保存せず、修正後の支出だけを1件、該当月の一覧に反映する
+  - `src/features/budget/receipt/__tests__/BudgetReceipt.test.tsx:216` 中止後に遅れて届いた結果では新しい写真を上書きしない
+  - `src/features/budget/receipt/__tests__/BudgetReceipt.test.tsx:246` A→B→A でも同じ読み取りは継続しない
+
+### 9. 天気予報（Weather）✅
+
+- **9-1 7日間天気予報** — あり: Open-Meteoから最大7日分を取得し、週間予報を表示することを検証
+  - `src/features/weather/__tests__/weather-api/fetchWeatherData.daily.test.ts:41` 東京座標で正しいエンドポイントを呼び出し最大7日分に制限する
+  - `src/features/weather/__tests__/weather-api/fetchWeatherData.daily.test.ts:15` Open-Meteoと地名APIから天気データを取得できる
+  - `src/features/weather/__tests__/WeatherDataView.test.tsx:9` 週間予報で日付を選ぶとその日の時間別予報を表示する
+- **9-2 24時間ごとの詳細予報** — 一部・優先度 低: 24件の抽出と4項目の取得は検証。画面上の湿度・風速の表示は未検証
+  - `src/features/weather/__tests__/hourlySelection.test.ts:111` 今日を選択した場合は現在時刻以降を24件まで返す
+  - `src/features/weather/__tests__/weather-api/fetchWeatherData.failures.test.ts:128` hourly の数値は丸め、降水確率の null / undefined は 0 として扱う
+  - `src/features/weather/__tests__/WeatherDataView.test.tsx:9` 週間予報で日付を選ぶとその日の時間別予報を表示する
+- **9-3 位置情報取得（Geolocation）** — あり: 現在地取得と、未設定・リセット時の東京フォールバックを検証
+  - `src/features/weather/__tests__/weather-page/WeatherPage.current-location.test.tsx:21` 現在地を使用ボタン押下時のみ位置情報を要求する
+  - `src/features/weather/__tests__/weather-page/WeatherPage.initial-load.test.tsx:19` 初期表示では位置情報を要求せず東京の天気を読み込む
+  - `src/features/weather/__tests__/useWeatherLocationState.test.tsx:76` 現在地取得失敗で locationError を設定する
+- **9-4 逆ジオコーディング（地名表示）** — あり: 地名を待たずに予報を出して後から差し替えることと、失敗時の座標表示を確認
+  - `src/features/weather/__tests__/useWeatherPageState.lateLocation.test.tsx:63` 地名を待たずに予報を表示し、届いたら表示と保存の両方を替える
+  - `src/features/weather/__tests__/weather-api/getLocationName.test.ts:41` 座標と日本語指定を含む URL を、ヘッダーを指定せず、時間切れだけを付けて呼び出す
+  - `src/features/weather/__tests__/weather-api/getLocationName.test.ts:64` address に地名の項目が 1 つも無ければ座標を返す
+- **9-5 天気データキャッシュ（30分。12時間以内は表示しながら更新）** — あり: 30分の期限と12時間の上限の境界、古い予報を表示しながらの更新を確認
+  - `src/features/weather/__tests__/cacheCore.test.ts:124` %s予報は返す
+  - `src/features/weather/__tests__/cacheCore.test.ts:131` 12 時間を過ぎた予報は返さないが、消しもしない
+  - `src/features/weather/__tests__/weather-page/WeatherPage.staleFirst.test.tsx:133` 古い予報を応答の前に表示し、届いたら差し替えて帯を消す
+- **9-6 バックグラウンドプリロード** — あり: ホーム表示時の先読みとキャッシュ保存・新鮮時のスキップを検証
+  - `src/features/weather/__tests__/usePreloadWeather.test.tsx:79` 保存された地点が無ければ、東京の座標で天気を取得してキャッシュする
+  - `src/features/weather/__tests__/usePreloadWeather.test.tsx:167` 新鮮な時間別キャッシュがあれば外部取得しない
+  - `src/features/routine/hooks/__tests__/useHomePageEffects.test.tsx:20` Home関連の副作用フックをまとめて実行する
+- **9-7 天気アイコン・説明文（日本語）** — あり: WMOコードの分類とアイコン・日本語ラベルの対応を検証
+  - `src/features/weather/__tests__/api.index.test.ts:32` 天気コード %i は %s に変換する
+  - `src/features/weather/__tests__/format.test.ts:31` %s のアイコンを返す
+  - `src/features/weather/__tests__/format.test.ts:47` %s のラベルを返す
+
+### 10. 達成カレンダー（Calendar）🔶
+
+- **10-1 月間カレンダー表示** — あり: 月間カレンダーの日付・曜日・凡例の表示を検証
+  - `src/features/calendar/__tests__/AchievementCalendar.render.test.tsx:11` 初期表示が正しくレンダリングされる
+  - `src/features/calendar/__tests__/AchievementCalendar.render.test.tsx:32` 当月の日付がすべて表示される
+  - `src/features/calendar/__tests__/AchievementCalendar.render.test.tsx:21` 曜日ヘッダーと凡例が表示される
+- **10-2 達成率のヒートマップ色分け** — 一部・優先度 低: 達成数の表示は検証。全達成/一部達成の色分けクラスは未検証
+  - `src/features/calendar/__tests__/AchievementCalendar.status.test.tsx:14` 全達成・一部達成・ポモドーロが表示される
+- **10-3 日付クリックで詳細表示** — あり: クリックで完了数/総数と達成率の詳細を表示。詳細欄にポモドーロ表示は無い
+  - `src/features/calendar/__tests__/AchievementCalendar.details.test.tsx:13` 過去日クリックで詳細を表示する
+  - `src/features/calendar/__tests__/AchievementCalendar.details.test.tsx:36` 記録なし/未完了/達成率を正しく表示する
+  - `src/features/calendar/__tests__/useAchievementCalendarState.test.tsx:97` 日付クリックで詳細履歴を読み込む
+- **10-4 ポモドーロ回数連携** — 一部・優先度 低: ポモドーロ履歴の読み込みと🍅表示は検証。回数の数値表示は未検証
+  - `src/features/calendar/__tests__/AchievementCalendar.status.test.tsx:14` 全達成・一部達成・ポモドーロが表示される
+  - `src/features/calendar/__tests__/useAchievementCalendarData.test.tsx:21` 指定年月の monthHistory と pomodoroHistory を返す
+- **10-5 祝日ハイライト** — あり: 祝日判定と、祝日の日付が赤表示になることを検証
+  - `src/features/calendar/__tests__/AchievementCalendar.status.test.tsx:59` 未来日はクリック不可・休日と週末は赤表示
+  - `src/lib/__tests__/holidays.test.ts:75` 振替休日（祝日が日曜日の場合の翌月曜日）を祝日として認識
+- **10-6 土日ハイライト** — あり: 土曜・日曜の日付が赤表示になることを検証
+  - `src/features/calendar/__tests__/AchievementCalendar.status.test.tsx:59` 未来日はクリック不可・休日と週末は赤表示
+- **10-7 月送りナビゲーション** — あり: 前月・翌月・今月への移動と選択解除を検証
+  - `src/features/calendar/__tests__/AchievementCalendar.navigation.test.tsx:15` 前月/翌月へ移動できる
+  - `src/features/calendar/__tests__/AchievementCalendar.navigation.test.tsx:25` 今月ボタンで現在月に戻る
+  - `src/features/calendar/__tests__/AchievementCalendar.navigation.test.tsx:34` 月移動時に選択状態がリセットされる
+- **10-8 未来日付の非表示** — あり: 未来日が押せない（無効化）ことを検証。実装は非表示ではなく無効化
+  - `src/features/calendar/__tests__/AchievementCalendar.status.test.tsx:59` 未来日はクリック不可・休日と週末は赤表示
+  - `src/features/calendar/__tests__/CalendarGrid.useToday.test.tsx:33` フックの日付を強調し、その日まで押せて翌日から押せない
+- **10-9 0 時をまたいだ後の今日の強調・未来日** — あり: 日またぎ後の再描画で今日の強調と押せる日が移ることを検証
+  - `src/features/calendar/__tests__/CalendarGrid.today.test.tsx:43` 日をまたいだ後の再描画で、強調と押せる日が新しい今日に移る
+  - `src/features/calendar/__tests__/CalendarGrid.useToday.test.tsx:41` 再描画でフックの日付が変わると、強調と押せる日が追いつく
+
+### 11. 統計・レポート（Statistics）🔶
+
+- **11-1 週次棒グラフ（達成率）** — 一部・優先度 低: 週次集計と棒グラフの描画は検証。グラフに渡すデータは未検証（モック）
+  - `src/features/statistics/__tests__/StatisticsPage.initial-weekly.test.tsx:10` 初期表示で週次情報と棒グラフを表示する
+  - `src/features/statistics/__tests__/statistics.weekly.test.ts:32` 履歴データがある場合、正しく集計する
+- **11-2 月次折れ線グラフ（達成率）** — 一部・優先度 低: 月次集計と折れ線グラフの描画は検証。グラフに渡すデータは未検証（モック）
+  - `src/features/statistics/__tests__/StatisticsPage.monthly.test.tsx:13` 月次表示で統計・グラフ・文言を表示する
+  - `src/features/statistics/__tests__/statistics.monthly.test.ts:24` bestDay/worstDayと平均達成率を正しく計算する
+- **11-3 カテゴリ別ドーナツグラフ** — 一部・優先度 低: カテゴリ集計とドーナツの描画は検証。グラフに渡すデータは未検証（モック）
+  - `src/features/statistics/__tests__/StatisticsPage.category.test.tsx:10` カテゴリ別表示でドーナツと詳細を表示する
+  - `src/features/statistics/__tests__/statistics.category.test.ts:13` カテゴリ別統計を正しく計算する
+- **11-4 期間ナビゲーション（前後移動）** — あり: 週・月の前後移動と今日への移動で再計算されることを検証
+  - `src/features/statistics/__tests__/StatisticsPage.initial-weekly.test.tsx:31` 前週・翌週移動で再計算される
+  - `src/features/statistics/__tests__/StatisticsPage.monthly.test.tsx:37` 前月移動で再計算される
+  - `src/features/statistics/__tests__/useStatisticsPeriodState.test.tsx:21` 週表示で前後移動と今日移動を扱う
+- **11-5 表示モード切り替え（週/月/カテゴリ）** — あり: 週/月/カテゴリの切り替えと選択中表示を検証
+  - `src/features/statistics/__tests__/StatisticsPage.mode-switch.test.tsx:10` 週次→月次→カテゴリ別→週次と切り替えられる
+  - `src/features/statistics/__tests__/StatisticsPage.mode-switch.test.tsx:21` 選択中モードのボタンにアクティブスタイルが付く
+- **11-6 平均達成率の算出** — あり: 週・月の平均達成率の計算を検証
+  - `src/features/statistics/__tests__/dailyAggregation.test.ts:132` 日別統計を合算して総数と平均達成率を返す
+  - `src/features/statistics/__tests__/monthlyAggregation.test.ts:42` 月次の合計値と平均達成率を集計する
+  - `src/features/statistics/__tests__/statistics.monthly.test.ts:24` bestDay/worstDayと平均達成率を正しく計算する
+- **11-7 最高/最低達成日の表示** — あり: 最高/最低達成日の算出と表示、データなし表示を検証
+  - `src/features/statistics/__tests__/monthlyAggregation.test.ts:65` 実データがある日の best/worst を選ぶ
+  - `src/features/statistics/__tests__/StatisticsPage.monthly.test.tsx:13` 月次表示で統計・グラフ・文言を表示する
+  - `src/features/statistics/__tests__/StatisticsPage.monthly.test.tsx:26` best/worstがない場合はデータなしを表示する
+- **11-8 0 時（月曜）をまたいだ後の週間目標の連続週** — あり: 月曜0時またぎ後の再描画で新しい週の今日を基準に連続週を再計算
+  - `src/features/statistics/__tests__/useWeeklyGoalProgress.test.tsx:75` JST の月曜 0 時をまたいだ後の再描画で、同じ選択日のまま新しい週の今日で計算し直す
+  - `src/features/statistics/__tests__/useWeeklyGoalProgress.useToday.test.tsx:47` 再描画でフックの日付が変わると、同じ選択日のまま計算し直す
+  - `src/features/statistics/__tests__/statistics.weekly-goals.test.ts:129` 進行中の未達週は直前までのストリークを切断しない
+- **11-9 日曜日に開いた週次表示の期間** — あり: 日曜日はその日を含む月〜日の週になり、週間目標の週と一致する
+  - `src/features/statistics/__tests__/statistics.weekly.test.ts:85` 日曜日に開いても、翌週（11/16〜11/22）にならない
+  - `src/features/statistics/__tests__/statistics.weekly.test.ts:117` 週の開始日は、週間目標の週（getWeekStartKey）と一致する
+  - `src/features/statistics/__tests__/statistics.weekly-goals.test.ts:212` 日曜日を当週、翌月曜日を次週として扱う
+
+### 12. プリセット管理（Preset）✅
+
+- **12-1 既存ルーティンからプリセット作成** — あり: 選んだ曜日の全ルーティンからプリセットを作り保存することを検証。
+  - `src/features/preset/__tests__/usePresetManagerState.test.tsx:78` 選択曜日の全ルーティンからプリセットを作成して状態をリセットする
+  - `src/features/preset/__tests__/presetSourceDayStorageIntegration.test.ts:67` 作成時に有効・不正ルーティンが混在すると有効分だけを保存し再読込後も維持する
+  - `e2e/preset-edit-sort.spec.ts:27`（E2E） 編集画面のルーティンは作成順ではなく開始時刻の昇順で並ぶ
+- **12-2 プリセット一覧表示** — 一部・優先度 中: 保存済み一覧の読み込みとカード単体は検証。一覧画面(複数件・0件文言)は未検証。
+  - `src/features/preset/__tests__/usePresetManagerPresetsState.test.tsx:20` initial presets list を保持する
+  - `src/features/preset/__tests__/storage.data-and-factory.test.ts:19` saves and loads presets
+  - `src/features/preset/__tests__/PresetCard.test.tsx:84` カード本体クリックで onSelect が呼ばれる
+- **12-3 プリセットを曜日に適用（一括追加）** — あり: 消えるルーティンがあるときの確認と、選んだ曜日への反映を確認。実装は追加でなく曜日の置き換え
+  - `src/features/preset/__tests__/presetApplyStateActions.test.ts:72` 消えるルーティンがあるときは、その曜日と件数を添えて確認してから適用する
+  - `src/features/preset/__tests__/presetApplyStateActions.test.ts:88` 確認を取り消したら適用しない
+  - `src/features/preset/__tests__/usePresetManagerState.test.tsx:136` プリセットを適用し、callbackへ生成結果を渡して選択状態をリセットする
+- **12-4 プリセット削除** — あり: 確認ダイアログでOK時のみ削除し、保存値からも消えることを検証。
+  - `src/features/preset/__tests__/presetDeleteActions.test.ts:21` 削除確認後にworkflowの保存結果でstateを更新する
+  - `src/features/preset/__tests__/presetDeleteActions.test.ts:31` 削除確認を拒否した場合はworkflowを呼ばない
+  - `src/features/preset/__tests__/usePresetManagerState.test.tsx:102` 確認後にプリセットを削除して公開stateと保存値を更新する
+- **12-5 プリセット説明入力** — あり: 説明の入力・保存と、空なら未設定（任意）になることを検証。
+  - `src/features/preset/__tests__/presetTemplateBuilder.test.ts:44` 説明が空白のみならundefinedにする
+  - `src/features/preset/__tests__/PresetNameDescriptionFields.test.tsx:56` 説明を編集すると onChangeDescription に入力値を渡す
+  - `src/features/preset/__tests__/storage.data-and-factory.test.ts:226` 作成時にプリセット名と説明の前後空白を正規化する
+- **12-6 プリセット複製** — 一部・優先度 中: 複製の変更が元に影響しないことは検証。元を編集して複製が変わらないかは未検証。
+  - `src/features/preset/__tests__/storage.data-and-factory.test.ts:283` 複製後にroutineTemplates配列を書き換えても元プリセットに影響しない
+  - `src/features/preset/__tests__/storage.data-and-factory.test.ts:253` プリセットを複製し、新しいidと「のコピー」を付けた名前を発行する
+  - `src/features/preset/__tests__/usePresetManagerState.test.tsx:113` プリセットを複製して公開stateと保存値へ追加する
+- **12-7 プリセット編集時のルーティン表示順** — あり: 時刻がバラバラな3件で編集画面が開始時刻の昇順になることをE2Eで検証。
+  - `e2e/preset-edit-sort.spec.ts:27`（E2E） 編集画面のルーティンは作成順ではなく開始時刻の昇順で並ぶ
+  - `src/features/preset/__tests__/PresetSourceDaySelection.test.tsx:77` 選んだ曜日のルーティンを時刻順の読み取り専用プレビューで表示する
+  - `src/features/preset/__tests__/presetSourceRoutineSelection.test.ts:6` 選択曜日に属する全ルーティンを開始時刻順で返す
+
+### 13. 設定（Settings）✅
+
+- **13-1 デフォルト所要時間（1〜1440分）** — あり: 値の保存と0での範囲エラー表示を検証。上限1441の境界は未検証
+  - `src/features/settings/__tests__/SettingsPage.render-and-save.test.tsx:70` 不正入力でバリデーションエラーが表示される
+  - `src/features/settings/__tests__/SettingsPage.render-and-save.test.tsx:53` 入力変更は即時保存される
+  - `src/features/settings/__tests__/settingsPageStateActions.test.ts:56` 不正な数値設定は settings を組み立てない
+- **13-2 デフォルト通知時間（0〜120分）** — あり: 値の保存と200での範囲エラーを検証。下限-1の境界は未検証
+  - `src/features/settings/__tests__/SettingsPage.render-and-save.test.tsx:70` 不正入力でバリデーションエラーが表示される
+  - `src/features/settings/__tests__/settingsPageStateActions.test.ts:75` いずれかが不正ならまとめて null を返す
+  - `src/features/settings/__tests__/settingsPageStateActions.test.ts:65` 5項目の設定値をまとめて組み立てる
+- **13-3 ポモドーロ集中時間（1〜90分）** — 一部・優先度 中: 保存とリロード後の保持は検証済み。1〜90分の範囲外を弾く検証は無い
+  - `src/features/settings/__tests__/SettingsPage.features.test.tsx:101` ポモドーロ設定は保存ボタンなしで即時保存される
+  - `e2e/settings-persistence.spec.ts:5`（E2E） ポモドーロの集中時間を変更するとリロード後も保持される
+- **13-4 ポモドーロ休憩時間（1〜30分）** — 一部・優先度 中: 保存は検証済み。1〜30分の範囲外を弾く検証は無い
+  - `src/features/settings/__tests__/SettingsPage.features.test.tsx:101` ポモドーロ設定は保存ボタンなしで即時保存される
+  - `src/features/settings/__tests__/SettingsPage.features.test.tsx:123` 保存済み設定が初期値として反映される
+- **13-21 表示中の定期リフレッシュ間隔（0〜60分）設定** — あり: 0で無効、既定30分、設定反映、復帰時の即再評価を検証
+  - `src/features/routine/hooks/__tests__/useRoutineFallbackTimer.test.ts:39` intervalMs が 0 のとき start を呼んでもタイマーは開始しない
+  - `src/features/routine/hooks/__tests__/useRoutines.test.tsx:175` SETTINGS_UPDATED_EVENT 発火後に backgroundRefreshIntervalMs が更新される
+  - `src/features/routine/hooks/__tests__/useRoutineForegroundSync.test.tsx:71` visibilitychange(visible) で refreshRoutineState をスケジュールする
+- **13-5 テーマ切り替え（ライト/ダーク/自動）** — あり: ライト/ダーク/自動の適用と設定画面からの保存を検証
+  - `src/features/settings/__tests__/theme.test.ts:39` auto で OS がダークなら dark クラスを付ける
+  - `src/features/settings/__tests__/theme.test.ts:20` dark なら dark クラスを付ける（OS 設定は見ない）
+  - `src/features/settings/__tests__/SettingsPage.render-and-save.test.tsx:89` テーマを変更すると即時保存される
+- **13-6 スワイプアクション設定（削除/無効）** — あり: 削除/編集の切替がカードに反映されることを検証。選択肢は無効ではなく編集
+  - `src/features/settings/__tests__/AppearanceSection.test.tsx:5` テーマとスワイプ操作の選択をそれぞれの更新先だけに渡す
+  - `src/features/routine/components/__tests__/routineItemSwipeActionSetting.wiring.test.tsx:74` %s: props を変えずに、同じタブで設定を保存すると、スワイプの背景が編集の色（青）になる
+  - `src/components/__tests__/SwipeableRoutineItem.swipe.test.tsx:19` 左に %i px タッチ移動したとき、100px以上で200ms後に一度だけ実行する
+- **13-7 機能の表示/非表示設定** — あり: トグル操作と、非表示にした項目がメニューから消えることを検証
+  - `src/hooks/__tests__/headerMenuItemsBuilder.test.ts:51` feature を false にした項目はメニュー展開時に除外される
+  - `src/features/settings/components/__tests__/FeatureVisibilitySection.test.tsx:193` 「業務日誌」のトグルを操作すると weeklyLog だけが変わる（キーの取り違えの検出）
+  - `src/hooks/__tests__/headerMenuItemHelpers.test.ts:84` 静的メニューは feature 設定と管理者状態で絞り込む
+- **13-19 メニュー順序変更（ドラッグ&ドロップ）** — あり: ドラッグでの並び替え後の順序と、その保存を検証
+  - `src/features/settings/components/__tests__/FeatureVisibilitySection.test.tsx:109` ドラッグで並び替えた順を保存する
+  - `src/features/settings/components/__tests__/MenuOrderSection.test.tsx:194` 並び替えても非表示の項目は位置を保つ
+  - `src/features/settings/__tests__/storage.test.ts:64` 保存済みの他の設定を保ったまま menuOrder だけを置き換える
+- **13-8 通知テスト送信** — 一部・優先度 低: 送信処理と成否表示はモックで検証。実機での通知表示は未検証
+  - `src/features/settings/__tests__/notificationTestStateActions.test.ts:102` 通知送信成功時は success 結果を返す
+  - `src/features/settings/__tests__/useNotificationTestAction.test.tsx:69` 通知権限がdefaultなら明示的に許可を要求してから通知する
+  - `src/features/settings/__tests__/notificationTestStateActions.test.ts:86` FCMトークンがなければ error 結果を返す
+- **13-20 通知ログの表示・クリア** — 一部・優先度 低: ログの収集とクリアはフックで検証。画面へのログ表示は未検証
+  - `src/features/settings/__tests__/useNotificationLogState.test.tsx:34` service worker log を収集して clear できる
+  - `src/features/settings/__tests__/notificationTestStateActions.test.ts:10` service worker log を末尾20件以内で追加する
+- **13-9 データエクスポート（JSON）** — あり: JSONの内容、ファイル名、実ブラウザでのダウンロードを検証
+  - `e2e/data-transfer.spec.ts:12`（E2E） 書き出したファイルを読み込むとデータが戻る
+  - `src/features/settings/__tests__/dataTransferHelpers.test.ts:46` 書き出した日時とバージョンを含める
+  - `src/features/settings/__tests__/exportFileDownload.test.ts:30` 選択したグループ名と日付をファイル名に入れる
+- **13-10 データインポート（JSON）** — あり: 選択グループのみ復元、壊れたファイルで書き換えないことを検証
+  - `src/features/settings/__tests__/dataTransferHelpers.test.ts:110` 選択したグループだけを復元する
+  - `src/features/settings/__tests__/dataTransferHelpers.test.ts:197` 途中の項目が壊れていたら1件も書き換えない
+  - `e2e/data-transfer.spec.ts:12`（E2E） 書き出したファイルを読み込むとデータが戻る
+- **13-11 エクスポート/インポート項目選択** — あり: 9グループの定義と、選択に応じた書き出し・取り込みを検証
+  - `src/features/settings/__tests__/dataTransferHelpers.test.ts:53` 選択したグループのデータだけを含める
+  - `src/features/settings/__tests__/dataTransferGroups.test.ts:9` TransferOptions の全キーを過不足なく持つ
+  - `src/features/settings/__tests__/dataTransferHelpers.test.ts:399` 選んだグループだけが戻り、選ばなかったグループは消えたままになる
+- **13-12 拡張グループのエクスポート/インポート** — あり: Todo・プリセット・記録の往復を検証。家計簿の中身の往復は明示されていない
+  - `src/features/settings/__tests__/dataTransferHelpers.test.ts:326` 全グループを書き出して取り込むと元の内容に戻る
+  - `src/features/settings/__tests__/recordGroup.test.ts:46` 取り込みで weeklyLogHistory を保存する
+  - `e2e/data-transfer.spec.ts:12`（E2E） 書き出したファイルを読み込むとデータが戻る
+- **13-13 旧バージョンのファイルの読み込み** — あり: 新グループのキーが無いファイルで手元のTodoが残ることを検証
+  - `src/features/settings/__tests__/dataTransferHelpers.test.ts:125` ファイルに該当データが無いグループは手元のデータを残す
+  - `src/features/settings/__tests__/dataTransferHelpers.test.ts:185` 取り込む対象が1つも無ければ更新時刻を進めない
+- **13-12 電車遅延通知ON/OFF** — あり: ON/OFFの保存と、OFFで遅延表示が出ないことを検証
+  - `src/features/routine/hooks/__tests__/useTrainDelays.test.tsx:18` 遅延設定が無効なら空配列を返す
+  - `src/features/settings/__tests__/settingsPageStateActions.test.ts:81` 保存用settingsを組み立てる
+  - `src/features/settings/__tests__/toggleAccessibility.test.tsx:43` 電車遅延トグルが名前と状態を持つ
+- **13-13 監視路線の選択** — あり: 路線の追加・重複防止・削除を検証
+  - `src/features/settings/__tests__/useTrainDelayState.test.tsx:86` 路線追加で監視対象に入り入力が空になる
+  - `src/features/settings/__tests__/useTrainDelayState.test.tsx:119` 重複路線追加時は alert して追加しない
+  - `src/features/settings/__tests__/useTrainDelayState.test.tsx:166` 路線を削除できる
+- **13-14 クラウドへアップロード** — あり: アップロードはヘッダーのボタンで検証。設定画面の同期UIは使われていない
+  - `src/layouts/__tests__/Header.sync.test.tsx:19` アップロード押下でアップロードを実行する
+  - `src/features/sync/__tests__/sync.upload.test.ts:69` uploadToFirestoreが指定された同期対象をすべてFirestoreへ送信する
+  - `src/hooks/__tests__/useHeaderSyncFeedbackActions.test.tsx:101` 確認ダイアログでキャンセルするとアップロードを実行しない
+- **13-15 クラウドからダウンロード** — あり: ダウンロードはヘッダーのボタンで検証。設定画面の同期UIは使われていない
+  - `src/layouts/__tests__/Header.sync.test.tsx:48` ダウンロード押下でクラウドから反映する
+  - `src/features/sync/__tests__/sync.download.test.ts:38` downloadFromFirestoreが指定された同期対象をすべてローカルへ復元する
+  - `src/features/sync/__tests__/sync.download.test.ts:83` downloadFromFirestoreはリモートに存在しない項目のローカルデータを保持する
+- **13-16 同期ステータス表示** — あり: 状態表示はヘッダーのボタンで検証。設定画面には表示されない
+  - `src/layouts/__tests__/HeaderSyncButton.test.tsx:5` ローカルに新しい更新があるときアップロードボタンを強調表示する
+  - `src/layouts/__tests__/HeaderSyncButton.test.tsx:31` クラウドに新しい更新があるときダウンロードボタンを強調表示する
+  - `src/hooks/__tests__/useHeaderSyncStatus.test.tsx:72` sync-status-changed イベントで状態を更新する
+- **13-17 リアルタイム同期監視** — あり: onSnapshotの購読と他端末の変更検出を検証
+  - `src/features/sync/__tests__/watchRemote.test.ts:165` 別デバイスからの変更は callback(true) を呼ぶ
+  - `src/features/sync/__tests__/userDocWatch.test.ts:48` 2 回 subscribe しても onSnapshot は 1 回で、snapshot は両方に届く
+  - `src/hooks/__tests__/useHeaderSyncStatus.test.tsx:16` 初期状態を読み取り、mount 時に共有のリモート購読を張る
+- **13-18 入力バリデーション** — あり: 範囲外でエラー表示し保存しないことを検証。ポモドーロ等の範囲は個別に未検証
+  - `src/features/settings/__tests__/SettingsPage.render-and-save.test.tsx:70` 不正入力でバリデーションエラーが表示される
+  - `src/features/settings/__tests__/NumberInputField.test.tsx:63` 範囲外の値ならエラー文言を表示する
+  - `src/features/settings/__tests__/useSettingsPersistenceEffect.test.tsx:105` 不正な入力なら保存しない
+
+### 14. 通知（Notification）🔶 BETA版・不安定
+
+- **14-1 ルーティンからの通知スケジュール生成** — あり: ルーティンから通知予定を作り登録する処理を検証
+  - `src/features/notification/__tests__/notification-helpers.test.ts:34` 通常曜日と祝日で適切なスケジュールを生成する
+  - `src/features/notification/__tests__/notification-helpers.test.ts:64` notificationMinutesが0のルーティンはスキップする
+  - `src/hooks/__tests__/routineNotificationScheduling.test.ts:33` 許可があれば保存済みルーティンから予定を作って登録する
+- **14-2 曜日別通知スケジューリング** — あり: 曜日一致時だけ通知することをSWとサーバー側で検証
+  - `src/service-worker/custom-sw/__tests__/checkAndSendNotifications.test.js:86` 曜日が一致しないスケジュールは通知しない
+  - `firebase-functions/src/notification-helpers/__tests__/process-notifications.test.ts:33` 曜日と通知時刻が一致するルーティンだけ送信する
+  - `src/features/notification/__tests__/notification-helpers.test.ts:34` 通常曜日と祝日で適切なスケジュールを生成する
+- **14-3 祝日対応通知** — あり: 祝日指定の通知と祝日判定を検証
+  - `firebase-functions/src/notification-helpers/__tests__/process-notifications.test.ts:89` 祝日は祝日指定のあるルーティンだけ送信する
+  - `src/service-worker/custom-sw/__tests__/checkAndSendNotifications.test.js:100` 平日にisHolidayが設定されているスケジュールはスキップする
+  - `src/lib/__tests__/holidays.test.ts:75` 振替休日（祝日が日曜日の場合の翌月曜日）を祝日として認識
+- **14-4 Service Worker連携** — 一部・優先度 低: MessageChannelのやり取りはモックで検証。実SWとの連携は未検証
+  - `src/features/notification/__tests__/notification-messaging.test.ts:42` 成功応答を受け取るとtrueを返し、正しいpayloadを送る
+  - `src/features/notification/__tests__/notification-messaging.test.ts:83` 応答がないままタイムアウトするとfalseを返す
+  - `src/service-worker/custom-sw/__tests__/schedulerControl.test.js:37` SCHEDULE_NOTIFICATIONS でスケジュール登録とチェックを開始する
+- **14-5 スケジュールクリア** — あり: クリア指示の送信とSW側の消去・停止を検証
+  - `src/features/notification/__tests__/notification-messaging.test.ts:117` 成功応答を受け取るとtrueを返し、CLEAR_SCHEDULESを送る
+  - `src/service-worker/custom-sw/__tests__/schedulerControl.test.js:79` CLEAR_SCHEDULES でスケジュールを消去しインターバルを停止する
+- **14-6 通知権限チェック** — あり: 権限の確認・要求と、未許可時に予定を登録しないことを検証
+  - `src/features/notification/__tests__/notification-permission.test.ts:30` permissionがdefaultの場合はrequestPermissionを呼びその結果を返す
+  - `src/features/notification/__tests__/notification-permission.test.ts:105` permissionがgrantedの場合はtrueを返す
+  - `src/hooks/__tests__/routineNotificationScheduling.test.ts:23` 許可が無ければ何もしない
+
+### 15. クラウド同期（Sync）✅
+
+- **15-1 Firestoreへアップロード** — あり: 送信内容、成功後の状態、履歴への書き込みを検証
+  - `src/features/sync/__tests__/sync.upload.test.ts:69` uploadToFirestoreが指定された同期対象をすべてFirestoreへ送信する
+  - `src/features/sync/__tests__/sync.upload.test.ts:215` アップロード成功後に isSyncing: false・hasLocalChanges: false のステータスを設定する
+  - `src/features/sync/__tests__/snapshotRoundTrip.integration.test.ts:322` ログイン前に保存したルーティンをアップロードすると、ユーザー別のキーに移したうえで最新データと履歴の両方に書く
+- **15-2 Firestoreからダウンロード** — あり: 復元と、時間切れの失敗後に端末のデータを変えないことを確認
+  - `src/features/sync/__tests__/sync.download.test.ts:38` downloadFromFirestoreが指定された同期対象をすべてローカルへ復元する
+  - `src/features/sync/__tests__/sync.download.test.ts:327` Firebase操作がタイムアウトした場合に isSyncing を false にリセットする
+  - `src/features/sync/__tests__/sync.download.test.ts:412` 読み直しが時間切れの後に終わっても、端末のデータを変えない
+- **15-3 初回同期（自動判定）** — 一部・優先度 中: 判定ロジックは検証済み。だがsyncLatestDataをアプリから呼ぶ箇所が無い
+  - `src/features/sync/__tests__/syncLatestDecision.test.ts:39` クラウドが新しければ download を返す
+  - `src/features/sync/__tests__/syncLatestDecision.test.ts:24` リモートがなくローカルがあれば upload を返す
+  - `src/features/sync/__tests__/sync.syncLatest.test.ts:55` syncLatestDataはクラウドが新しい場合にダウンロードを選択する
+- **15-4 リアルタイム監視（onSnapshot）** — あり: onSnapshotの購読・解除・エラー処理を検証
+  - `src/features/sync/__tests__/watchRemote.test.ts:98` 2 回呼んでも onSnapshot は 1 回、全解除後の再購読で 2 回目
+  - `src/features/sync/__tests__/watchRemote.test.ts:267` onSnapshot エラー時は setSyncStatus にエラーメッセージを設定する
+  - `src/features/sync/__tests__/userDocWatch.test.ts:48` 2 回 subscribe しても onSnapshot は 1 回で、snapshot は両方に届く
+- **15-5 デバイスID管理** — あり: ID生成・旧形式移行・自端末の変更を無視することを検証
+  - `src/features/sync/__tests__/localData.deviceId.test.ts:77` 新規生成した ID を返す
+  - `src/features/sync/__tests__/localData.deviceId.test.ts:37` JSON 形式に移行して上書きする
+  - `src/features/sync/__tests__/watchRemote.test.ts:145` 同じデバイスからの変更は callback(false) を呼び notifyRemoteChange を呼ばない
+- **15-6 同期ステータス管理** — あり: 状態の保存・変更有無の判定・残留同期中の解除を検証
+  - `src/features/sync/__tests__/statusStore.test.ts:71` 現在の状態を部分的に上書きして保存する
+  - `src/features/sync/__tests__/remoteStatus.test.ts:126` localLastModified > remoteLastModified のとき hasLocalChanges = true
+  - `src/features/sync/__tests__/statusStore.test.ts:165` isSyncing: true が残留している場合に false にリセットする
+- **15-7 リモート変更通知** — あり: 他端末の変更でブラウザ通知を出し、未許可時は出さないことを検証
+  - `src/features/sync/__tests__/remoteChangeNotification.test.ts:55` permission が granted の場合は正しいタイトルとボディで Notification を生成する
+  - `src/features/sync/__tests__/watchRemote.test.ts:184` 別デバイスからの変更は notifyRemoteChange を購読数に関わらず 1 回呼ぶ
+  - `src/features/sync/__tests__/remoteChangeNotification.test.ts:25` permission が denied の場合は Notification を生成しない
+
+### 16. Todoリスト（Todo Lists）🔶
+
+- **todo-lists-1 Todoリストの作成** — あり: 管理画面でのリスト作成と保存、E2EでEnter作成を確認
+  - `src/features/todo-lists/__tests__/TodoListManagementPage.test.tsx:67` 新しいリストを追加できる
+  - `e2e/todo-list.spec.ts:89`（E2E） Enterキーでリストを作成できる
+  - `src/features/todo-lists/__tests__/management.test.ts:31` タイトルを trim してリストを追加する
+- **todo-lists-2 Todoリストの削除** — あり: 確認後の削除と、拒否時に削除・保存しないことを検証
+  - `src/features/todo-lists/__tests__/TodoListManagementPage.test.tsx:136` 確認後にリストを削除できる
+  - `src/features/todo-lists/__tests__/todoListCrudPersistActions.test.ts:99` 確認キャンセル時は何もしない
+  - `src/features/todo-lists/__tests__/managementPageStateActions.test.ts:92` 削除キャンセル時は何もしない
+- **todo-lists-3 Todoリストタイトルの編集** — あり: Enter確定・Escapeキャンセルと空文字で保存しないことを検証
+  - `src/features/todo-lists/__tests__/TodoListHeader.test.tsx:78` Enter キーで onCommitEditListTitleAction が呼ばれる
+  - `src/features/todo-lists/__tests__/TodoListHeader.test.tsx:84` Escape キーで onCancelEditListTitleAction が呼ばれる
+  - `src/features/todo-lists/__tests__/todoListDetailListHandlers.test.ts:72` normalizeTitle が null を返すと updateTodoListTitleAndPersist を呼ばない
+- **todo-lists-4 リスト選択・切り替え** — あり: 選択リストの表示・遷移・不正IDのフォールバックを検証
+  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:166` 選択中のリストを表示する
+  - `src/features/todo-lists/__tests__/TodoListManagementPage.test.tsx:116` リストタイトルをクリックするとそのリストに遷移する
+  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:177` 選択IDが不正なら先頭の表示可能リストへフォールバックする
+- **todo-lists-5 Todoアイテムの追加** — あり: ボタン・Enterでの追加と保存、空入力で追加しないことを検証
+  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:188` Todoを追加できる
+  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:212` EnterキーでもTodoを追加でき、空入力では追加しない
+  - `e2e/todo-list.spec.ts:13`（E2E） リストを作成してTodoを追加し、完了にできる
+- **todo-lists-6 Todoアイテムの編集** — あり: Enter確定・Escapeキャンセルと確定時の更新通知を検証
+  - `src/features/todo-lists/__tests__/TodoItemTitleArea.test.tsx:127` Enter キーで onCommitEditAction が呼ばれる
+  - `src/features/todo-lists/__tests__/TodoItemTitleArea.test.tsx:141` Escape キーで onCancelEditAction が呼ばれる
+  - `src/features/todo-lists/__tests__/useTodoListDetailViewState.test.tsx:72` アイテム編集状態を管理し、確定時に更新を通知する
+- **todo-lists-7 Todoアイテムの削除** — あり: 確認後の削除と、拒否時に削除・保存しないことを検証
+  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:343` 確認後にTodoを削除できる
+  - `src/features/todo-lists/__tests__/todoListConfirmDeleteActions.test.ts:6` confirmDelete が false を返すと null を返す
+  - `src/features/todo-lists/__tests__/todoListDeletePersistActions.test.ts:41` 確認キャンセルなら persist を呼ばず null を返す
+- **todo-lists-8 完了/未完了のチェック切り替え** — あり: タイトルクリックで完了/未完了が切り替わり保存されることを検証
+  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:459` タイトルをクリックしてTodoを完了/未完了にできる
+  - `src/features/todo-lists/__tests__/helpers.test.ts:170` 指定アイテムの完了状態を切り替える
+  - `e2e/todo-list.spec.ts:13`（E2E） リストを作成してTodoを追加し、完了にできる
+- **todo-lists-9 完了アイテムの表示/非表示** — あり: 表示切替と、完了0件でボタンを出さないことを検証
+  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:236` 完了済みの表示を切り替えられる
+  - `src/features/todo-lists/__tests__/TodoListCompletedVisibilityControls.test.tsx:17` 何も表示しない
+  - `src/features/todo-lists/__tests__/useTodoListDetailHideCompleted.test.tsx:31` toggleHideCompleted は現在値(false)を反転させて onUpdateListHideCompleted を呼ぶ
+- **todo-lists-10 インデント/アウトデント（0〜3階層）** — 一部・優先度 低: 0〜3の範囲はロジックで検証。画面のボタンは現在常時無効でUIからの操作は未検証
+  - `src/features/todo-lists/__tests__/helpers.test.ts:252` インデントは 0-3 の範囲に収まる
+  - `src/features/todo-lists/__tests__/TodoListSortableItems.test.tsx:266` sortModeActive=true のとき、デスクトップのインデント上げ/下げボタンも disabled になる
+  - `src/features/todo-lists/__tests__/TodoItemIndentButtons.test.tsx:31` currentIndent >= maxIndent のとき「上げる」ボタンが disabled になる
+- **todo-lists-11 複数リストの一覧管理** — あり: 一覧表示・表示切替・遷移・作成・削除を管理画面で検証
+  - `src/features/todo-lists/__tests__/TodoListManagementPage.test.tsx:84` 表示切替で非表示状態にできる
+  - `src/features/todo-lists/__tests__/TodoListManagementSortableList.test.tsx:96` lists の順に行を表示し、各行に並び替えのボタンがある（非表示のリストも含む）
+  - `src/features/todo-lists/__tests__/TodoListManagementPage.test.tsx:116` リストタイトルをクリックするとそのリストに遷移する
+- **todo-lists-12 アイテムのDnD並び替え** — 一部・優先度 中: ハンドルでの並び替えと保存は検証。備考の「完了非表示中は無効」は実装・テストともに無い
+  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:1163` onDragEnd で異なるアイテム間なら onReorderItemsAction が呼ばれ永続化される
+  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:1222` onDragEnd で完了状態が異なるアイテム間（セクションを跨ぐ）へのドロップでは永続化されない（意図しない再親子付けの防止）
+  - `src/features/todo-lists/__tests__/helpers.test.ts:298` 親アイテムの並び替え時は子要素も一緒に移動する
+- **todo-lists-13 任意位置へのアイテム挿入** — 一部・優先度 低: フォームと挿入ロジックは検証。画面ではフォームが常時開かない実装で挿入操作は未検証
+  - `src/features/todo-lists/__tests__/InlineInsertForm.test.tsx:54` Enter キーで onAddAction が呼ばれる
+  - `src/features/todo-lists/__tests__/useTodoListInlineInsert.test.tsx:95` handleInlineAdd は有効なテキストのとき onAddItem を呼んで状態をリセットする
+  - `src/features/todo-lists/__tests__/TodoListSortableItems.test.tsx:204` onOpenInlineInsertAction が no-op のとき insertAfterId は変わらずフォームが開かない
+- **todo-lists-14 アイテムの背景色設定** — あり: 色選択で背景色が保存されメニューが閉じることを検証
+  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:982` カラーピッカーで色を選択するとbgColorが保存されアクションメニューが閉じる
+  - `src/features/todo-lists/__tests__/todoItemBgColorHelpers.test.ts:31` 指定アイテムの bgColor を更新し updatedAt を変える
+  - `src/features/todo-lists/__tests__/TodoItemActionMenu.test.tsx:207` 背景色スウォッチ選択で onUpdateItemBgColorAction と closeItemMenuAction が呼ばれる
+- **todo-lists-15 一括背景色設定** — あり: 一括ピッカーで全アイテムの色が更新・保存されることを検証
+  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:1030` 一括カラーピッカーで色を選択するとすべてのアイテムのbgColorが更新されピッカーが閉じる
+  - `src/features/todo-lists/__tests__/todoItemBgColorHelpers.test.ts:109` リスト内の全アイテムの bgColor を一括更新し、defaultItemBgColor も更新する
+  - `src/features/todo-lists/__tests__/TodoListBulkColorPicker.test.tsx:95` 色が混在する場合どのスウォッチも aria-checked="true" にならない
+- **todo-lists-16 カット＆ペースト** — あり: 切り取り・貼り付け・クリップボード取消と複数選択の切り取りを検証
+  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:909` 切り取りするとアイテムがリストから消えクリップボードバーが表示される
+  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:931` クリップボードキャンセルボタンでクリップボードバーが消える
+  - `src/features/todo-lists/__tests__/useTodoListDetailSelection.test.ts:84` 複数アイテム選択後の handleCut で全選択済み ID が Set ごと onCutItems に渡る
+- **todo-lists-17 子Todoの折りたたみ/展開** — あり: 親の折りたたみで子が消え、展開で戻ることを検証
+  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:706` 折りたたみボタンを押すと子Todoが非表示になる
+  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:746` 展開ボタンを押すと子Todoが再び表示される
+  - `src/features/todo-lists/__tests__/todoListCollapsedItemsFilter.test.ts:55` 3階層ネストを折りたたむと全子孫が非表示になる
+- **todo-lists-18 進捗バー（完了数/全体数・%表示）** — 一部・優先度 低: 件数・%表示は検証。実装は全体0件で非表示、完了0件では表示され備考と食い違う
+  - `src/features/todo-lists/__tests__/TodoListProgressBar.test.tsx:11` total = 0 のときは何もレンダリングしない
+  - `src/features/todo-lists/__tests__/TodoListProgressBar.test.tsx:23` completed/total のテキストが正しくフォーマットされる
+  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:166` 選択中のリストを表示する
+- **todo-lists-19 アイテムの複数選択** — あり: 選択で選択バー表示・複数選択・件数表示を検証。選択は長押しでチェックボックスは無い
+  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:873` アイテムを選択すると選択バーが表示される
+  - `src/features/todo-lists/__tests__/useTodoListDetailSelectedItems.test.ts:37` 複数アイテムを独立して選択できる
+  - `src/features/todo-lists/__tests__/TodoListSelectionBar.test.tsx:15` 選択件数を表示する
+- **todo-lists-20 スワイプ操作によるインデント（SP）** — なし・優先度 低: スワイプでのインデントは現在常時無効で、テストは無効であることのみ確認
+  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:536` スワイプではインデントできない（表示順が常に固定ソートされ生配列と乖離しうるため常時無効）
+- **todo-lists-21 追加・作成後にソフトウェアキーボードが閉じる** — 一部・優先度 低: 3画面でフォーカスが外れる・空欄で外れないことを検証。実機キーボードは対象外
+  - `e2e/todo-list.spec.ts:33`（E2E） Todo追加後は入力欄からフォーカスが外れる（ソフトウェアキーボードを閉じるため）
+  - `src/features/todo-lists/__tests__/TodoListCreateForm.test.tsx:102` 作成ボタンのクリックで入力欄からフォーカスが外れる（ソフトウェアキーボードを閉じるため）
+  - `src/features/todo-lists/__tests__/TodoCategoryCreateForm.test.tsx:150` 空欄でEnterを押しても作成されず、フォーカスも外れない
+- **todo-lists-22 Todoリストの並び替え（Todoリスト管理）** — あり: ドラッグで順が変わりメニュー順として保存されることを検証
+  - `src/features/todo-lists/__tests__/TodoListManagementPage.reorder.test.tsx:111` 末尾のリストを先頭のリストへドラッグすると、行の順が変わり、menuOrder だけを保存する（非表示のリストも残る）
+  - `src/features/todo-lists/__tests__/useTodoDndSensors.test.ts:7` Pointer・Touch・Keyboard の順にセンサーを返す
+  - `src/features/todo-lists/__tests__/todoListManagementReorder.test.ts:64` menuOrder が空: 末尾のリストを先頭へ移すと、リストの枠だけが入れ替わり他のメニュー項目の順は変わらない
+- **todo-lists-23 Todoカテゴリの並び替え（カテゴリ管理）** — 一部・優先度 低: 並び替えと移動量の制限は検証。実ブラウザでページが伸びないことは未確認
+  - `src/features/todo-lists/__tests__/useTodoCategoryDragAndDrop.test.ts:61` handleDragEnd で onReorderCategories が正しい引数で呼ばれる
+  - `src/features/todo-lists/__tests__/TodoCategorySortableList.test.tsx:146` DndContext に、行の中心を一覧の枠の中に制限する modifier を渡す（下端までのドラッグでページが伸び続けるのを防ぐ）
+  - `src/features/todo-lists/__tests__/restrictToSortableListBounds.test.ts:47` 下へはみ出す移動量は、一覧の下端に行の中心が届く値に丸める
+
+### 17. 共通UI・レイアウト
+
+- **16-1 ヘッダー（ハンバーガーメニュー）** — あり: メニュー開閉と各ページへの遷移をE2Eと単体で確認している
+  - `e2e/menu-navigation.spec.ts:13`（E2E） 「${menuItem}」に遷移できる
+  - `src/layouts/__tests__/Header.menu.test.tsx:67` メニューから設定に遷移できる
+  - `src/layouts/__tests__/Header.menu.test.tsx:36` メニュー開閉でaria-expandedが更新される
+- **16-2 編集/閲覧モード切り替えボタン** — あり: ヘッダーの切替ボタン押下で切替処理が呼ばれることを確認
+  - `src/layouts/__tests__/Header.mode-and-page.test.tsx:30` 編集モードのトグルが動作する
+  - `src/layouts/__tests__/Header.mode-and-page.test.tsx:39` 表示モードのトグルが動作する
+- **16-3 機能表示/非表示のメニューフィルタ** — あり: 表示設定がfalseの項目がメニューから消えることを確認
+  - `src/hooks/__tests__/headerMenuItemsBuilder.test.ts:51` feature を false にした項目はメニュー展開時に除外される
+  - `src/hooks/__tests__/headerMenuItemHelpers.test.ts:84` 静的メニューは feature 設定と管理者状態で絞り込む
+  - `src/hooks/__tests__/headerMenuItemHelpers.test.ts:124` weeklyLog が false（他はオン）のとき、weekly-log だけがメニューから消える
+- **16-4 プログレスバー（今日の進捗）** — あり: 進捗%表示と0%から実値への変化を確認（CSSの動き自体は見ていない）
+  - `src/components/__tests__/ProgressBar.progress.test.tsx:17` 50%の進捗を正しく表示
+  - `src/components/__tests__/ProgressBar.initial.test.tsx:16` マウント後は実際の進捗を表示
+  - `src/components/__tests__/ProgressBar.initial.test.tsx:6` マウント前は0%を表示
+- **16-5 電車遅延通知バナー** — あり: 遅延分ごとの色・アイコンとバナー表示を確認
+  - `src/components/__tests__/trainDelayHelpers.test.ts:17` %i分の遅延に対応する色とアイコンを返す
+  - `src/components/__tests__/TrainDelayNotification.test.tsx:10` 路線ごとに異なる遅延レベルを表示する
+  - `src/components/__tests__/TrainDelayNotification.test.tsx:5` 遅延がなければ何も表示しない
+- **16-6 テーマ適用（ライト/ダーク/自動）** — あり: ライト/ダーク/自動とOS設定変更への追従を確認
+  - `src/features/settings/__tests__/theme.test.ts:39` auto で OS がダークなら dark クラスを付ける
+  - `src/hooks/__tests__/useThemeAutoListenerEffect.test.tsx:23` auto theme のときだけ media query change を反映する
+  - `src/features/settings/__tests__/theme.test.ts:20` dark なら dark クラスを付ける（OS 設定は見ない）
+- **16-7 PWAインストール・SW登録** — 一部・優先度 低: SW登録はモックで確認。ホーム画面へのインストールは実機のみで未テスト
+  - `src/hooks/__tests__/serviceWorkerRegistration.test.ts:70` 本番ではアプリ本体のSWとFCMのSWを別々のスコープで登録する
+  - `src/hooks/__tests__/usePWAInstaller.test.tsx:19` registration hook と notification scheduling hook を compose する
+- **16-8 ページ遷移（ブラウザ戻るボタン対応）** — あり: popstateでページ復元・フォームを閉じる動作と履歴pushを確認
+  - `src/features/routine/hooks/__tests__/useHomePopState.test.tsx:31` フォーム非表示時の戻る操作でページを復元する
+  - `src/features/routine/hooks/__tests__/useHomePopState.test.tsx:9` フォーム表示中の戻る操作ではフォームを閉じる
+  - `src/features/routine/hooks/__tests__/usePageNavigation.test.tsx:37` onPageChangeActionはhome以外で履歴pushし、localStorageも更新する
+- **16-9 ヘッダー同期ボタン（アップロード/ダウンロード）** — あり: アップロード/ダウンロード押下と強調表示を確認
+  - `src/layouts/__tests__/Header.sync.test.tsx:19` アップロード押下でアップロードを実行する
+  - `src/layouts/__tests__/Header.sync.test.tsx:48` ダウンロード押下でクラウドから反映する
+  - `src/layouts/__tests__/HeaderSyncButton.test.tsx:5` ローカルに新しい更新があるときアップロードボタンを強調表示する
+- **16-10 メニューキーボードナビゲーション** — あり: Escapeで閉じフォーカスが戻ること、矢印キーの移動先を確認
+  - `src/layouts/__tests__/Header.menu.test.tsx:56` Escapeキーでメニューが閉じる
+  - `src/hooks/header-menu-interaction/__tests__/handleMenuItemNavigationKey.test.ts:41` ArrowDownキーで次のインデックスにフォーカスする
+  - `src/hooks/header-menu-interaction/__tests__/handleMenuItemNavigationKey.test.ts:55` ArrowUpキーで前のインデックスにフォーカスする
+- **16-11 管理者メニュー項目の表示/非表示** — あり: 管理者かどうかで管理者向け項目の有無が変わることを確認
+  - `src/hooks/__tests__/headerMenuItemsBuilder.test.ts:67` account-admin 項目は管理者のみ表示される
+  - `src/hooks/__tests__/headerMenuItemHelpers.test.ts:177` test-matrix は管理者のみ表示される
+- **16-12 保存失敗の警告バナー** — あり: 容量超過の文言・対処案内と、閉じた後の再表示を確認
+  - `e2e/storage-write-failure.spec.ts:32`（E2E） 保存に失敗すると警告バナーが見える状態で表示される
+  - `src/components/__tests__/StorageWriteFailureNotifier.test.tsx:46` 閉じたあとに再び失敗すると再表示される
+  - `src/components/__tests__/StorageWriteFailureBanner.test.tsx:14` 容量超過のときは対処方法まで含めて伝える
+- **16-13 トグルスイッチの読み上げ** — 一部・優先度 低: role=switchと名前・オンオフは確認。実際の読み上げは実機のみ
+  - `src/components/__tests__/ToggleSwitch.test.tsx:5` スイッチとして読み上げられる
+  - `src/components/__tests__/ToggleSwitch.test.tsx:11` オフの状態を伝える
+
+### 18. PWA・Service Worker
+
+- **17-1 Service Worker登録** — 一部・優先度 低: 登録先とスコープはモックで確認。本番ビルドの実SWは未確認
+  - `src/hooks/__tests__/serviceWorkerRegistration.test.ts:70` 本番ではアプリ本体のSWとFCMのSWを別々のスコープで登録する
+  - `src/hooks/__tests__/serviceWorkerRegistration.test.ts:134` 本番でなければFCMのSWだけを登録する
+- **17-2 プリキャッシュ（オフライン対応）** — 一部・優先度 低: 事前キャッシュと3秒でのキャッシュ切り替えの設定は確認。機内モードと遅い回線は実機のみ
+  - `src/service-worker/__tests__/custom-sw.test.js:70` ルートの事前キャッシュとルーティングを設定し各イベントリスナーを登録する
+  - `src/lib/__tests__/swPrecacheFilter.test.ts:23` 認証後のチャンクも必須とし、別画面は除く
+  - `tools/__tests__/verify-sw-precache.test.mjs:53` evaluatePrecache は充足時に合格
+- **17-3 通知スケジューラ（1分間隔チェック）** — 一部・優先度 低: 1分ごとの再チェックと登録送信はモックで確認。実SW下の到達は未確認
+  - `src/service-worker/custom-sw/__tests__/schedulerControl.test.js:37` SCHEDULE_NOTIFICATIONS でスケジュール登録とチェックを開始する
+  - `src/features/notification/__tests__/notification-messaging.test.ts:42` 成功応答を受け取るとtrueを返し、正しいpayloadを送る
+- **17-4 テスト通知** — あり: SWのshowNotificationでテスト通知を出すことを確認
+  - `src/features/settings/__tests__/useNotificationTestAction.test.tsx:95` 通知成功なら success 後に idle へ戻り debugMessage を消す
+  - `src/features/settings/__tests__/useNotificationTestAction.test.tsx:69` 通知権限がdefaultなら明示的に許可を要求してから通知する
+- **17-5 FCMトークン取得** — 一部・優先度 低: FCM用SWでのトークン取得と背景通知は確認。実際のプッシュ受信は未確認
+  - `src/lib/firebase-modules/__tests__/messaging.test.ts:83` FCM用Service Workerでトークンを取得する
+  - `src/hooks/__tests__/serviceWorkerRegistration.test.ts:194` FCM の Service Worker を読み込んでいる登録だけを返す
+  - `tools/fcm-sw/__tests__/generatedWorker.test.ts:122` データだけなら手動で1回表示する
+
+### 19. 共通ライブラリ（lib）
+
+- **18-1 Firebase初期化（Auth/Firestore/FCM）** — あり: Auth・Firestore・Messagingの初期化と設定不足時の挙動を確認
+  - `src/lib/firebase-modules/__tests__/initialize.test.ts:67` Firestore を遅延し、App・Auth を初期化して状態に保存する
+  - `src/lib/firebase-modules/__tests__/messaging.test.ts:97` Messaging の初期化が完了してからトークンを取得する
+  - `src/lib/__tests__/firebase.test.ts:123` getApps()が空の場合はinitializeAppが呼ばれること
+- **18-2 FCMトークン取得** — あり: トークン取得と権限なし・空トークン等の失敗を確認
+  - `src/lib/firebase-modules/__tests__/messaging.test.ts:83` FCM用Service Workerでトークンを取得する
+  - `src/lib/firebase-modules/__tests__/messaging.test.ts:64` 通知権限が%sなら許可を要求せずpermission-deniedを投げる
+  - `src/lib/firebase-modules/__tests__/messaging.test.ts:125` Firebase SDKが空トークンを返したらtoken-not-generatedを投げる
+- **18-3 日本の祝日判定** — あり: 固定祝日・ハッピーマンデー・春分秋分・振替休日を確認
+  - `src/lib/__tests__/holidays.test.ts:5` 元日（1月1日）を祝日として認識
+  - `src/lib/__tests__/holidays.test.ts:70` 成人の日（ハッピーマンデー）を祝日として認識
+  - `src/lib/__tests__/holidays.test.ts:75` 振替休日（祝日が日曜日の場合の翌月曜日）を祝日として認識
+- **18-4 localStorage汎用操作** — あり: ユーザー別キーでの読み書き・削除を確認
+  - `src/lib/storage/__tests__/core.user-storage.test.ts:51` getStorageItem/setStorageItemはユーザースコープ付きキーで読み書きする
+  - `src/lib/storage/__tests__/core.user-storage.test.ts:99` removeStorageItemはユーザースコープ付きキーを削除する
+- **18-5 時間ユーティリティ** — あり: 時刻の変換・表示形式・経過判定を確認
+  - `src/lib/__tests__/storage.time-utils.test.ts:18` timeToMinutes/minutesToTimeを相互変換できる
+  - `src/lib/storage/__tests__/core.utils.test.ts:22` formatDuration/formatTimer/formatTimerLongが表示形式を返す
+  - `src/lib/__tests__/storage.time-utils.test.ts:25` isTimePassedはminutesAfterを考慮して判定する
+- **18-6 日付キーがJST基準になる** — あり: 日本時間の朝の体重・食事が当日キーで保存されることを確認
+  - `src/features/weight-tracker/__tests__/todayDateKey.test.ts:21` 夜に記録した前日分を翌朝の記録が上書きしない
+  - `src/features/meal/__tests__/todayDateKey.test.ts:17` 朝食が前日の記録として保存されない
+  - `src/lib/__tests__/storage.jst-date-time.test.ts:22` JST の日付が変わる境目で切り替わる
+- **18-7 既存記録の日付キー移行** — あり: 前日キーの記録の移動、ログイン時の実行、2回目は動かないことを確認
+  - `src/features/weight-tracker/__tests__/migrateWeightDateKeys.test.ts:22` 朝に記録された分を正しい日付へ移す
+  - `src/lib/__tests__/dateKeyMigration.test.ts:30` 2 度目以降は実行しない
+  - `src/hooks/__tests__/authSyncStateActions.test.ts:29` ユーザースコープを確定させてから日付キーを移行する
+- **18-8 曜日・時刻がJST基準になる** — 一部・優先度 高: JST の曜日と日付は確認。CI の UTC 実行は家計簿だけで、ルーティンの表示は海外 TZ で未検証
+  - `src/features/routine/__tests__/jstToday.test.ts:20` 日本時間の朝でも当日の曜日で表示を判定する
+  - `src/lib/__tests__/storage.jst-date-time.test.ts:34` 実行環境のタイムゾーンに依存しない
+  - `src/features/budget/__tests__/jstTodayBoundary.test.ts:63` UTC 深夜付近でローカル日≠JST 日のとき、追加・更新の 0 円とメトリクスが getTodayString と一致する
+
+### 20. アカウント管理（Account Admin）✅
+
+- **20-1 管理者権限チェック（アクセス制御）** — あり: 権限レコードでの判定とFirestoreルールでのアクセス制御を確認
+  - `src/features/account-admin/__tests__/accountService.queries.test.ts:78` 権限レコードの存在で管理者を判定する（%s）
+  - `tools/firestore/account-admin.rules.test.mjs:159`（ルール） 確認済み管理者からの付与と剥奪がアクセスに反映される
+  - `src/features/account-admin/__tests__/accountAdminLogic.test.tsx:79` useAccountAdminDataが非管理者や取得失敗を扱う
+- **20-2 非管理者アクセス拒否画面** — あり: 非管理者に「アクセス権限がありません」を表示することを確認
+  - `src/features/account-admin/__tests__/AccountAdminPage.test.tsx:32` 管理者権限がない場合はアクセス拒否コンポーネントを表示する
+  - `src/features/account-admin/__tests__/accountAdminComponents.test.tsx:72` access deniedとlegendを表示する
+- **20-3 アカウント一覧表示（テーブル）** — あり: 一覧の件数表示（1件）と空状態の文言を確認
+  - `src/features/account-admin/__tests__/accountAdminForms.test.tsx:131` AccountsTableの空状態と行操作を扱う
+  - `src/features/account-admin/__tests__/accountAdminLogic.test.tsx:55` useAccountAdminDataが管理者なら一覧を読み込む
+- **20-4 アカウント新規作成（メール/パスワード/権限）** — あり: 入力欄・権限チェックと作成処理、作成後の再読込を確認
+  - `src/features/account-admin/__tests__/accountAdminForms.test.tsx:10` AccountCreateFormの入力と操作を委譲する
+  - `src/features/account-admin/__tests__/accountAdminLogic.test.tsx:104` create/update/delete action helperを実行する
+  - `src/features/account-admin/__tests__/accountAdminPageActionHandlers.test.ts:42` アカウント作成後に一覧を再読込する
+- **20-5 アカウント情報編集（ユーザー名/権限）** — あり: 表示名・権限の編集と更新内容を確認
+  - `src/features/account-admin/__tests__/accountAdminForms.test.tsx:77` AccountEditFormの入力とself制御を扱う
+  - `src/features/account-admin/__tests__/accountAdminLogic.test.tsx:104` create/update/delete action helperを実行する
+  - `src/features/account-admin/__tests__/accountAdminLogic.test.tsx:146` 表示名だけを変更した場合は権限変更を送らない
+- **20-6 アカウント削除（確認ダイアログ）** — あり: 確認ダイアログでのキャンセルと自分自身の削除禁止を確認
+  - `src/features/account-admin/__tests__/accountAdminPageActionHandlers.test.ts:149` 自己削除禁止と confirm キャンセルを扱う
+  - `src/features/account-admin/__tests__/accountAdminForms.test.tsx:172` AccountsTableはselfの削除を無効にし、busyの間は編集・削除を押しても呼ばない
+  - `src/features/account-admin/__tests__/AccountAdminPage.refresh.integration.test.tsx:184` 削除の間も一覧を残し、行が消えたらフォーカスを見出しへ移す
+- **20-7 自分自身の管理者権限変更不可** — あり: 自分の編集時は権限チェックが無効で、ルールでも自分の権限剥奪を拒否
+  - `src/features/account-admin/__tests__/accountAdminForms.test.tsx:77` AccountEditFormの入力とself制御を扱う
+  - `tools/firestore/account-admin.rules.test.mjs:159`（ルール） 確認済み管理者からの付与と剥奪がアクセスに反映される
+- **20-8 Firebaseエラーハンドリング** — あり: メール重複・弱いパスワード等の文言と失敗時のエラー報告を確認
+  - `src/features/account-admin/__tests__/accountAdminLogic.test.tsx:157` create error messageをコード別に返す
+  - `src/features/account-admin/__tests__/accountAdminPageActionHandlers.test.ts:67` 作成に失敗した場合はフォームを保持しエラーを表示する
+- **20-9 ローディング/エラー/空状態表示** — あり: 読み込み中・エラー・空状態の表示を確認
+  - `src/features/account-admin/__tests__/AccountAdminPage.test.tsx:44` 読み込み中の場合はローディングコンポーネントを表示する
+  - `src/features/account-admin/__tests__/AccountAdminPage.test.tsx:78` エラーが存在する場合はエラーアラートを表示する
+  - `src/features/account-admin/__tests__/accountAdminForms.test.tsx:131` AccountsTableの空状態と行操作を扱う
+- **20-10 一覧の手動リフレッシュ** — あり: 更新ボタンで再取得が呼ばれ、一覧が更新されることを確認
+  - `src/features/account-admin/__tests__/accountAdminComponents.test.tsx:25` toolbarの操作を呼び出す
+  - `src/features/account-admin/__tests__/AccountAdminPage.refresh.integration.test.tsx:125` 「更新」の間も一覧を残し、終わると新しい内容になって、フォーカスは「更新」に残る
+
+### 21. テストマトリクス（Test Matrix）✅
+
+- **21-1 サマリーバー（全体進捗率）表示** — あり: 進捗率・件数表示とバー幅を検証
+  - `src/features/test-matrix/__tests__/TestMatrixPage.test.tsx:187` 進捗の割合と ok / ng / 未確認 / 全件を表示し、バーの幅に反映する
+  - `src/features/test-matrix/__tests__/logic.test.ts:100` カテゴリと全体の集計値を計算する
+- **21-2 カテゴリカード表示・折りたたみ** — 一部・優先度 低: カード表示と折りたたみ状態は検証。ヘッダークリックで個別に畳む操作は未検証
+  - `src/features/test-matrix/__tests__/MatrixCategoryCard.test.tsx:71` 折りたたみ中は表を描画しない
+  - `src/features/test-matrix/__tests__/useTestMatrixCollapseState.test.tsx:36` collapse 状態と操作を管理する
+  - `src/features/test-matrix/__tests__/TestMatrixPage.test.tsx:86` 一覧でステータス変更・メモ更新・折りたたみができる
+- **21-3 ステータストグル（PC/SP: OK/NG/対象外）** — あり: 未確認→OK→NG→対象外の循環とPC/SPボタン操作を検証
+  - `src/features/test-matrix/__tests__/logic.test.ts:45` ステータスを循環させる
+  - `src/features/test-matrix/__tests__/MatrixCategoryCard.test.tsx:78` 詳細なしの項目は PC / SP のボタンがそれぞれ対応する field で onToggleStatus を呼ぶ
+  - `src/features/test-matrix/__tests__/TestMatrixPage.test.tsx:86` 一覧でステータス変更・メモ更新・折りたたみができる
+- **21-4 メモ入力・保存** — あり: メモ入力が反映され、保存済みメモが復元されることを検証
+  - `src/features/test-matrix/__tests__/TestMatrixPage.test.tsx:86` 一覧でステータス変更・メモ更新・折りたたみができる
+  - `src/features/test-matrix/__tests__/MatrixCategoryCard.test.tsx:118` 備考の入力が onUpdateNote を呼ぶ
+  - `src/features/test-matrix/__tests__/TestMatrixPage.test.tsx:65` 保存済みデータをマージして表示する
+- **21-5 ステータスフィルター** — あり: フィルター切替で表示項目が絞り込まれることを検証
+  - `src/features/test-matrix/__tests__/TestMatrixPage.test.tsx:213` フィルターの変更が表示に届き、select の値が選択中のフィルターになる
+  - `src/features/test-matrix/__tests__/logic.test.ts:92` フィルター条件に一致するアイテムだけを判定する
+- **21-6 全展開/全折りたたみ** — あり: すべて折りたたみ・すべて展開のボタン切替を検証
+  - `src/features/test-matrix/__tests__/TestMatrixPage.test.tsx:86` 一覧でステータス変更・メモ更新・折りたたみができる
+  - `src/features/test-matrix/__tests__/useTestMatrixPageState.test.tsx:130` 一括折りたたみ状態を更新できる
+- **21-7 詳細テストケースパネル** — あり: 詳細パネルの表示・ケース更新・閉じる操作を検証
+  - `src/features/test-matrix/__tests__/TestMatrixPage.test.tsx:107` 詳細パネルを開いて詳細ケースを更新し、リセットできる
+  - `src/features/test-matrix/__tests__/DetailPanel.test.tsx:75` PC / SP のボタンがそれぞれ対応する field で onToggleStatus を呼ぶ
+  - `src/features/test-matrix/__tests__/DetailPanel.a11y.test.tsx:46` Escapeキーで閉じられる（aria-modal の宣言に見合う挙動）
+- **21-8 データのLocalStorage永続化** — あり: LocalStorageへの保存・読込と画面への復元を検証
+  - `src/features/test-matrix/__tests__/storage.test.ts:135` storage からカテゴリと詳細を読み書きする
+  - `src/features/test-matrix/__tests__/TestMatrixPage.test.tsx:65` 保存済みデータをマージして表示する
+  - `src/features/test-matrix/__tests__/useTestMatrixPersistence.test.tsx:15` categories と detailData を永続化する
+- **21-9 リセット機能（確認ダイアログ）** — あり: 確認OKでリセット、キャンセルで変更しないことを検証
+  - `src/features/test-matrix/__tests__/useTestMatrixDataState.test.tsx:181` 確認時のみリセットする
+  - `src/features/test-matrix/__tests__/useTestMatrixDataState.test.tsx:201` リセット確認をキャンセルしたら状態を変更しない
+  - `src/features/test-matrix/__tests__/TestMatrixPage.test.tsx:107` 詳細パネルを開いて詳細ケースを更新し、リセットできる
+
+### 22. 運動記録（Workout Tracker）✅
+
+- **22-1 筋トレ記録の作成（日付・種目・重量・回数・セット数）** — あり: 筋トレ記録の追加とセット数1〜5・初期値1を確認
+  - `src/features/workout-tracker/__tests__/useWorkoutTrackerPageState.test.tsx:58` strengthの入力を揃えてsubmitすると記録が追加され一覧に反映される
+  - `src/features/workout-tracker/__tests__/WorkoutStrengthFields.test.tsx:68` セット数欄は1〜5を選択できるセレクトボックスとして表示され渡されたvalueを反映する
+  - `src/features/workout-tracker/__tests__/useWorkoutRecordFormValuesState.test.tsx:6` 初期値はstrengthラベル・今日の日付・setsは1でその他の入力は空
+- **22-2 ランニング記録の作成（日付・種目・消費カロリー）** — あり: ランニング記録の作成内容とカロリーの正数チェックを確認
+  - `src/features/workout-tracker/__tests__/WorkoutExerciseFlow.test.tsx:120` 保存に失敗した記録の入力を残す
+  - `src/features/workout-tracker/__tests__/workoutRecordFormValidation.test.ts:35` ランニングの記録に筋トレ項目を混ぜない
+  - `src/features/workout-tracker/__tests__/workoutRecordFormValidation.test.ts:69` 必須の正数項目の不正入力を拒否: %s
+- **22-3 種目マスターの管理（設定画面で追加・名前変更・削除）** — あり: 種目の追加・改名・削除と種別ごとの重複判定を確認
+  - `src/features/workout-tracker/__tests__/WorkoutExerciseSettingsSection.test.tsx:20` 種目を追加・改名・削除できる
+  - `src/features/workout-tracker/__tests__/storageExercises.test.ts:47` 同種別の重複を拒否し、別種別の同名と自分自身の改名は許可する
+  - `src/features/workout-tracker/__tests__/WorkoutExerciseFlow.test.tsx:33` 設定欄の追加・改名・削除が記録画面へ反映し、記録時の名前が残る
+- **22-4 種目改名・削除時の過去記録保持** — あり: 改名・削除後も過去記録の種目名が変わらないことを確認
+  - `src/features/workout-tracker/__tests__/storageExercises.test.ts:19` 種目の改名と削除で過去記録の名前を変えない
+  - `src/features/workout-tracker/__tests__/WorkoutExerciseFlow.test.tsx:33` 設定欄の追加・改名・削除が記録画面へ反映し、記録時の名前が残る
+  - `firebase-functions/src/agentApi/__tests__/workoutExercises.test.ts:16` 追加・改名・削除は記録を変更しない
+- **22-5 種別切替・選択種目削除時の選択解除** — あり: 種別切替・選択中種目削除で選択解除し、無効な種目を拒否
+  - `src/features/workout-tracker/__tests__/WorkoutExerciseFlow.test.tsx:106` 種別の切替で選択を解除し候補を絞る
+  - `src/features/workout-tracker/__tests__/WorkoutExerciseFlow.test.tsx:92` 選択中の種目が削除されたら未選択になる
+  - `src/features/workout-tracker/__tests__/workoutRecordFormValidation.test.ts:53` 未選択・削除済み・別種別を拒否: %s
+- **22-6 記録履歴の日付別グループ表示・サマリー表示** — あり: 日付降順のグループ化と種別ごとのサマリー書式を確認
+  - `src/features/workout-tracker/__tests__/workoutRecordGrouping.test.ts:37` 日付の新しい順にグループを並べる
+  - `src/features/workout-tracker/__tests__/workoutRecordSummary.test.ts:20` strengthはセット数ありなら「重量×回数×セット数」の形式
+  - `src/features/workout-tracker/__tests__/WorkoutRecordHistoryList.test.tsx:17` 日付ごとに見出しと記録一覧を表示する
+- **22-7 個別記録の削除（確認ダイアログ付き）** — あり: 確認OKで削除、キャンセルで中止することを確認
+  - `src/features/workout-tracker/__tests__/useWorkoutTrackerActions.test.tsx:103` 確認OKならdeleteWorkoutRecordとreloadを呼ぶ
+  - `src/features/workout-tracker/__tests__/useWorkoutTrackerActions.test.tsx:123` 確認キャンセルなら何もしない
+- **22-8 フォーム入力バリデーション** — あり: 実在日付・種目必須・正数のバリデーションを確認
+  - `src/features/workout-tracker/__tests__/workoutRecordFormValidation.test.ts:61` 不正な日付を拒否: %s
+  - `src/features/workout-tracker/__tests__/workoutRecordFormValidation.test.ts:53` 未選択・削除済み・別種別を拒否: %s
+  - `src/features/workout-tracker/__tests__/workoutRecordFormValidation.test.ts:69` 必須の正数項目の不正入力を拒否: %s
+- **22-9 ストレージ永続化（`workout-records`, `workout-exercises`）** — あり: 保存キーと、保存失敗時のエラー表示・入力保持を確認
+  - `src/features/workout-tracker/__tests__/WorkoutExerciseFlow.test.tsx:120` 保存に失敗した記録の入力を残す
+  - `src/features/workout-tracker/__tests__/storageData.test.ts:46` saveWorkoutRecordHistoryは履歴を保存する
+  - `src/features/workout-tracker/__tests__/storageExercises.test.ts:68` 保存失敗を成功扱いせず呼び出し元へ伝える
+- **22-10 クラウド同期・スナップショット対応** — あり: 種目ID維持・欠損時のローカル維持・空配列での全削除を確認
+  - `src/features/sync/__tests__/workoutExercises.integration.test.ts:19` 種目だけのデータを同期・バックアップに含め、復元してもIDを維持する
+  - `src/features/sync/__tests__/workoutExercises.integration.test.ts:46` 古い同期やバックアップでは維持し、明示的な空なら削除する
+  - `src/features/sync/__tests__/workoutSyncData.test.ts:56` 片方だけ欠損している場合も独立して補完する
+- **22-11 AI エージェント API CRUD・AND 絞り込み** — あり: 2リソースの8操作と日付・種別・種目IDのAND絞り込みを確認
+  - `firebase-functions/src/agentApi/__tests__/workoutEndToEnd.test.ts:71` 8操作とスナップショット、アカウント分離を通して検証する
+  - `firebase-functions/src/agentApi/__tests__/workoutRecords.test.ts:126` フィルタはAND、日付未指定はcreatedAt降順・ID昇順
+  - `firebase-functions/src/agentApi/__tests__/workoutExercises.test.ts:5` 種別フィルタを適用して保存順で返す
+- **22-12 API 記録の部分更新** — あり: 名前保持・同種別のみ付替え・日付移動・sets解除を確認
+  - `firebase-functions/src/agentApi/__tests__/workoutRecords.test.ts:53` ID省略・同じIDを明示した数値更新で名前を変更しない
+  - `firebase-functions/src/agentApi/__tests__/workoutRecords.test.ts:92` 別の同種別へ付替えでき、別種別や存在しない種目は拒否する
+  - `firebase-functions/src/agentApi/__tests__/workoutRecords.test.ts:111` 日付の変更はバケット移動し、sets:nullで解除する
+- **22-13 一般的な種目の表示・改名・削除と再読込** — あり: 改名の表示、削除後の非表示、同期とバックアップの往復後も復活しないことを確認
+  - `src/features/sync/__tests__/workoutExercises.integration.test.ts:32` 削除した初期種目は同期とバックアップの往復後も出ない
+  - `src/features/workout-tracker/__tests__/defaultWorkoutExercises.test.ts:53` 初期種目の改名は差分だけを保存し、定義順の位置に残る
+  - `src/features/workout-tracker/__tests__/defaultWorkoutExercises.test.ts:64` 削除した初期種目は出ず、同じ名前で追加し直せる
+- **22-14 設定画面「運動の種目」での追加・改名・削除・種別切替** — あり: 設定画面での追加・改名・削除・種別の切替、運動記録OFFでの非表示、記録画面は案内だけであることを確認
+  - `src/features/workout-tracker/__tests__/WorkoutExerciseSettingsSection.test.tsx:20` 種目を追加・改名・削除できる
+  - `src/features/settings/__tests__/SettingsPage.features.test.tsx:72` 運動の種目の欄は運動記録が %s のとき %d 件出す
+  - `src/features/workout-tracker/__tests__/WorkoutExerciseFlow.test.tsx:83` 記録画面には管理の操作がなく、設定画面を案内する
+- **22-15 写真からの種目判定と中止** — あり: 種目名への反映、中止後の撮り直し、遅れて届いた結果を使わないことを確認。判定のAPIはモック
+  - `src/features/workout-tracker/__tests__/WorkoutPhotoIdentify.test.tsx:351` 応答を待たずに写真を選べるようにし、中止したことを知らせて送信を止める
+  - `src/features/workout-tracker/__tests__/WorkoutPhotoIdentify.test.tsx:373` 後から届いた%sを反映しない
+  - `src/features/workout-tracker/__tests__/WorkoutTrackerPagePhoto.test.tsx:71` 判定した種目を種目名の欄にセットする
+
+### 23. 報告・問い合わせ ✅
+
+- **23-1 報告・問い合わせページ表示** — あり: メニュー「報告・問い合わせ」から開けてフォームが出ることを確認
+  - `src/features/bug-report/__tests__/BugReportPage.test.tsx:54` ページのタイトルとフォームを表示する
+  - `e2e/menu-navigation.spec.ts:13`（E2E） 「${menuItem}」に遷移できる
+- **23-2 報告内容の入力（詳細必須 1〜2000文字、タイトル・手順）** — あり: 詳細必須・各文字数上限と境界値を確認
+  - `src/features/bug-report/__tests__/helpers.test.ts:21` 説明が2000文字を超えると descriptionTooLong を返す
+  - `src/features/bug-report/__tests__/helpers.test.ts:27` タイトルが100文字を超えると titleTooLong を返す
+  - `src/features/bug-report/__tests__/BugReportPage.test.tsx:100` 内容未入力で送信するとバリデーションエラーを表示する
+- **23-3 クライアント環境メタデータの自動収集** — あり: appVersion等5項目の収集と取得失敗時の空文字を確認
+  - `src/features/bug-report/__tests__/collectBugReportMeta.test.ts:13` ブラウザ環境からメタ情報を収集する
+  - `src/features/bug-report/__tests__/collectBugReportMeta.test.ts:31` url は location.pathname を反映する
+- **23-4 Firestore `bugReports` への安全な保存（status: pending）** — あり: bugReportsへuid・pending・serverTimestamp付きで保存することを確認
+  - `src/features/bug-report/__tests__/api.test.ts:71` bugReports コレクションへ採番した docRef に対して uid・status:pending を付与して保存する
+  - `src/features/bug-report/__tests__/api.test.ts:109` サーバ専用フィールドは書き込まない
+- **23-5 セキュリティルールによる不正入力拒否** — 一部・優先度 高: ルール文字列の静的確認のみ。文字数超過・他者uid拒否のエミュレータ試験なし
+  - `src/features/bug-report/__tests__/rulesConsistency.test.ts:35` Firestore のクライアント報告では画像参照を受け付けない
+  - `src/features/bug-report/__tests__/rulesConsistency.test.ts:50` Firestore の bugReports create と read は App Check を要求する
+- **23-6 Cloud Functions（`onBugReportCreated`）連携** — あり: daily-routineのかんばんの受付列に起票し状態を更新することを確認
+  - `firebase-functions/src/bugReport/__tests__/createScrumBoardItem.test.ts:127` Todo 列と受付の列がある場合は受付の列に作成する
+  - `firebase-functions/src/bugReport/__tests__/config.test.ts:5` 未指定時は daily-routine のスクラムかんばんを使用する
+  - `firebase-functions/src/bugReport/__tests__/processBugReport.test.ts:17` pending 報告を claimProcessing → createIssue → issued の順に処理する
+- **23-7 送信中ローディング表示・送信完了・エラー表示** — あり: 成功時のクリア、失敗時の入力・画像の保持、時間切れ後の送り直しが同じIDになることを確認
+  - `src/features/bug-report/__tests__/BugReportPage.test.tsx:258` 画像を選択して外し、残った画像とともに送信すると submitBugReport の第2引数に渡り、成功後にサムネイルが消える
+  - `src/features/bug-report/__tests__/useBugReportForm.test.tsx:107` 送信失敗時は対応する案内を表示し、入力と画像選択を保持する
+  - `src/features/bug-report/__tests__/api.test.ts:256` 時間切れの後に確認が成功しても、送り直しは同じ ID にする
+- **23-8 スクリーンショット画像の選択・プレビュー・個別削除** — あり: 4形式の受付、プレビューと個別削除、3枚で入力無効を確認
+  - `src/features/bug-report/__tests__/BugReportImagePicker.test.tsx:66` 画像があるときサムネイルと外すボタンが表示され、押すと onRemove(index) を呼ぶ
+  - `src/features/bug-report/__tests__/BugReportImagePicker.test.tsx:89` 画像が MAX_BUG_REPORT_IMAGES (3枚) に達するとファイル入力が disabled になる（外すボタンは押せる）
+  - `src/features/bug-report/__tests__/imageSelection.test.ts:11` 許可された 4 形式（PNG・JPEG・WebP・GIF）を受け付ける
+- **23-9 画像の形式・サイズ・枚数超過の拒否と理由表示** — あり: 形式・5MB超・枚数超過の除外と理由のアラート表示を確認
+  - `src/features/bug-report/__tests__/imageSelection.test.ts:26` 許可外の形式（SVG・BMP・PDF・空 type）および 0 バイトファイルを取り除き unsupportedType を返す
+  - `src/features/bug-report/__tests__/imageSelection.test.ts:59` 現在 2 枚に 2 枚追加すると先頭 1 枚だけ加わり tooMany を返し、現在 3 枚に 1 枚追加すると加わらず tooMany を返す
+  - `src/features/bug-report/__tests__/BugReportImagePicker.test.tsx:126` errors ごとの文言が role='alert' に表示され、空のときは表示されない
+- **23-10 画像つき報告の送信と添付リンクの確認** — 一部・優先度 中: 送信と本文のリンク節は確認。リンクは15分の署名URLで後から開けるかは未確認
+  - `firebase-functions/src/bugReport/__tests__/buildIssueContent.test.ts:482` 従来の本文（draft なし）で画像 2 件がある場合、再現手順の後・環境情報の前に順番通り含まれる
+  - `firebase-functions/src/bugReport/imageIntake/__tests__/imageReportFunctions.test.ts:231` 既定のバケットへ、予約の順に上書き禁止で保存し、報告を確定して reportId を返す
+  - `firebase-functions/src/bugReport/__tests__/storageImageStore.test.ts:100` 既存トークンを条件付きで削除し、再確認後、同じ世代に15分の読み取り署名を発行する
+- **23-11 Claude への添付画像の受け渡しと失敗時の再整形** — あり: 画像付きでClaudeへ渡し、失敗時に画像なしで1回再整形することを確認
+  - `firebase-functions/src/bugReport/__tests__/createIssueDrafter.test.ts:175` 画像あり・1 回目成功時は requestDraft を 1 回だけ画像付きで呼び、contentSource は claude になる
+  - `firebase-functions/src/bugReport/__tests__/createIssueDrafter.test.ts:191` 画像あり・1 回目が API エラーで失敗・2 回目成功時は画像なしで再整形し、createDraftRequester は 1 回だけ呼び、claude にする
+  - `firebase-functions/src/bugReport/__tests__/draftIssueWithClaude.test.ts:114` 画像があるとき buildDraftRequest は先頭に base64 画像ブロック、末尾にテキストブロックを並べる
+- **23-12 添付画像取得失敗時の本文注記** — あり: 取得できなかった枚数を本文に注記して起票することを確認
+  - `firebase-functions/src/bugReport/__tests__/buildIssueContent.test.ts:530` skippedCount が 1 以上で画像 0 件の場合は取得失敗の注記のみを含める
+  - `firebase-functions/src/bugReport/__tests__/processBugReport.test.ts:572` resolveImages の skippedCount が本文の注記に反映される
+  - `firebase-functions/src/bugReport/__tests__/processBugReport.test.ts:620` resolveImages が例外を投げた場合でも起票は続行し、参照されていた枚数分の取得失敗注記を出す
+- **23-13 Storage / Firestore ルールによる画像制限検証** — 一部・優先度 高: 今はStorageをクライアント全拒否にし関数側で制限。備考の本人作成/削除は旧仕様
+  - `src/features/bug-report/__tests__/rulesConsistency.test.ts:28` Storage はクライアントの画像書き込みを拒否する
+  - `firebase-functions/src/bugReport/imageIntake/__tests__/imageReportFunctions.test.ts:168` 匿名サインインなら permission-denied にし、予約・利用枠・報告を作らず、保存もしない
+  - `firebase-functions/src/bugReport/__tests__/resolveReportImages.test.ts:240` getSize が 5MB + 1 の場合は download を呼ばず skippedCount に数える
+- **23-14 画像添付が無効のとき、画像の入力欄が出ず、本文だけ送れる** — あり: フラグ未設定・true以外で画像欄が出ず本文だけ送れることを確認
+  - `src/features/bug-report/__tests__/BugReportPage.test.tsx:226` 画像添付が無効（フラグ未設定）なら画像の入力欄を出さず、本文だけで送信すると第2引数が空の配列になる
+  - `src/features/bug-report/__tests__/constants.test.ts:17` 未設定なら無効
+  - `src/features/bug-report/__tests__/BugReportForm.test.tsx:145` 画像添付が無効なとき、画像の入力欄を出さず、画像に触れない注意書きを表示する
+
+### 24. APIキー管理（API Key Management）✅
+
+- **24-1 設定画面での API キーセクション表示** — 一部・優先度 低: 未発行/発行済みの表示は確認。作成日時・キー先頭の表示は実装もテストも無い
+  - `src/features/api-key/components/__tests__/ApiKeyPanel.test.tsx:24` 未発行なら「キーを発行」だけを出す
+  - `src/features/api-key/components/__tests__/ApiKeyPanel.test.tsx:36` 発行済みなら再発行と失効を出す
+  - `src/features/api-key/__tests__/helpers.test.ts:5` null は確認中、true は発行済み、false は未発行
+- **24-2 API キー新規発行（ワンタイム平文表示・クリップボード）** — あり: キー形式、再表示不可の注意文、クリップボードへのコピーを確認
+  - `src/features/api-key/components/__tests__/IssuedApiKeyPanel.test.tsx:6` 注意文と、読み取り専用のキー入力を表示する
+  - `src/features/api-key/__tests__/apiKeyGenerator.test.ts:38` drk_ + base64url 43 文字（サーバーの API_KEY_PATTERN と同じ形式）
+  - `src/features/api-key/__tests__/useCopyApiKey.test.ts:26` キーをクリップボードへ書き込み、copied を true にする
+- **24-3 API キーの再発行** — あり: 再発行時に旧キーを同時に削除し、削除済みキーが拒否されることを確認
+  - `src/features/api-key/__tests__/apiKeyService.test.ts:51` 旧キーがあれば、新キーの保存と旧キーの削除を同じ呼び出しで行う（原子的）
+  - `src/features/api-key/__tests__/useApiKeyCommands.test.ts:65` 発行済みなら再発行を確認し、承諾すれば発行する
+  - `firebase-functions/src/agentApi/__tests__/apiKeyLookup.test.ts:86` 未登録（失効＝ドキュメント削除を含む）は null
+- **24-4 API キーの失効** — あり: 確認後の失効、キャンセル時に何もしないこと、30秒で応答が無いときの扱いを確認
+  - `src/features/api-key/__tests__/useApiKeyCommands.test.ts:110` 確認後に失効し、キーの表示を消して未発行にする
+  - `src/features/api-key/__tests__/useApiKeyCommands.test.ts:121` 確認をキャンセルしたら何もしない
+  - `src/features/api-key/__tests__/apiKeyService.test.ts:180` 書き込みの途中なら、発行も失効も結果不明にする
+- **24-5 Firestore `apiKeys` への SHA-256 ハッシュ保存** — あり: SHA-256ハッシュを文書IDに保存し、平文を含まないことを確認
+  - `src/features/api-key/__tests__/apiKeyRepository.test.ts:61` 新しいハッシュの作成と旧ハッシュの削除を 1 回のトランザクションでコミットする
+  - `src/features/api-key/__tests__/apiKeyGenerator.test.ts:50` Node の SHA-256 小文字 hex と一致する（サーバーと同値）
+  - `src/features/api-key/__tests__/apiKeyService.test.ts:83` 生成したキーをハッシュ化する
+- **24-6 読み取り専用キーの発行と書き込みの拒否（403）** — あり: 読み取り専用キーで一覧は可、書き込みは403 read_only_keyを確認
+  - `firebase-functions/src/agentApi/__tests__/handler.test.ts:193` %s %s は不正な body でも 403 で、読み書きしない
+  - `firebase-functions/src/agentApi/__tests__/endToEnd.test.ts:18` 読み取り専用キーの書き込みは 403 で、同期データが変わらない
+  - `firebase-functions/src/agentApi/__tests__/handler.test.ts:183` GET は通る
+- **24-7 書き込みの回数制限（キーごとに 1 分間に 60 回）** — あり: 1分60回の上限、超過時の429 rate_limitedとRetry-Afterを確認
+  - `firebase-functions/src/agentApi/__tests__/handler.test.ts:244` %s %s は上限超過なら 429 と Retry-After で、runWrite を呼ばない
+  - `firebase-functions/src/agentApi/__tests__/writeRateLimit.test.ts:44` 61 回目は開始から %i ms で拒否し、残り %i 秒（切り上げ）
+  - `firebase-functions/src/agentApi/__tests__/firestoreDeps.test.ts:114` consumeWriteQuota は注入時計で数え、61 回目は 429
+- **24-10 発行キーによるエージェント API 認証** — あり: Bearer認証、未知入力の拒否、古い同期データの保護を確認
+  - `firebase-functions/src/agentApi/__tests__/authenticate.test.ts:12` Bearer キーから解決した uid と権限を返す
+  - `firebase-functions/src/agentApi/__tests__/handler.test.ts:121` クエリの打ち間違い（?mont=2026-10）は 400 invalid_query で、全件を返さない
+  - `firebase-functions/src/agentApi/__tests__/endToEnd.test.ts:328` 対象フィールドが無いドキュメントへの作成は 409 で、ドキュメントを変更しない
+
+### 25. 同期履歴管理（Sync Management）✅
+
+- **25-1 メニューからの同期履歴管理画面遷移** — あり: E2Eでメニューから同期履歴管理画面へ遷移し見出しを確認
+  - `e2e/menu-navigation.spec.ts:13`（E2E） 「${menuItem}」に遷移できる
+- **25-2 直近スナップショット一覧表示（最大5件）** — 一部・優先度 低: 最大5件と端末IDの表示は検証。作成日時の表示は未検証
+  - `src/features/sync/__tests__/SyncManagementPage.test.tsx:45` 同期履歴一覧を表示する
+  - `src/features/sync/__tests__/snapshotRoundTrip.integration.test.ts:492` 6 回アップロードすると、履歴は新しい 5 件だけが新しい順に残る
+  - `src/features/sync/__tests__/snapshots.test.ts:165` snapshot 一覧を新しい順でメタのみ取得する
+- **25-3 スナップショット内データ件数サマリープレビュー** — なし・優先度 低: 件数サマリーのプレビューは画面に実装が無く、テストも無い
+- **25-4 選択したスナップショットからのデータ復元** — あり: 確認後の復元と、取り消し時に適用しないことを検証
+  - `src/features/sync/__tests__/useSyncSnapshotActionHandlers.test.tsx:146` 履歴適用は確認してから行う
+  - `src/features/sync/__tests__/useSyncSnapshotActionHandlers.test.tsx:163` 履歴適用をキャンセルした場合は、復元もリロードもしない
+  - `src/features/sync/__tests__/snapshotRoundTrip.integration.test.ts:350` ローカルを書き換えた後に履歴を復元すると、アップロード時の内容に戻り変更ありの表示が消える
+- **25-5 復元時のデータ保護（欠損フィールドはローカル維持）** — あり: 履歴に無い項目は手元のデータを残すことを検証
+  - `src/features/sync/__tests__/snapshots.test.ts:221` snapshot に含まれない項目のローカルデータを保持する（ダウンロードと同じ扱い）
+  - `src/features/sync/__tests__/syncDataNormalizer.test.ts:118` 各エントリは欠損フィールドをローカルの値にする
+  - `src/features/sync/__tests__/syncDataNormalizer.test.ts:197` 明示的な空配列/空オブジェクトはそのまま採用する（ユーザーが全削除した結果を尊重する）
+- **25-6 復元後のローカルストレージ反映と自動リロード** — あり: ローカルへの保存と適用後のリロードを検証
+  - `src/features/sync/__tests__/snapshots.test.ts:197` snapshot を適用するとローカルへ保存する
+  - `src/features/sync/__tests__/useSyncSnapshotActionHandlers.test.tsx:31` 履歴適用成功時に通知とリロードを実行し、失敗の alert は出さず、true を返す
+  - `src/features/sync/__tests__/snapshotRoundTrip.integration.test.ts:350` ローカルを書き換えた後に履歴を復元すると、アップロード時の内容に戻り変更ありの表示が消える
+- **25-7 履歴の削除と、オフライン時の一覧・復元・削除の失敗** — あり: 履歴の削除と、一覧・復元・削除が30秒で失敗し、つながった後も実行されないことを確認
+  - `src/features/sync/__tests__/SyncManagementPage.test.tsx:67` 任意の同期履歴を削除できる
+  - `src/features/sync/__tests__/snapshots.edgeCases.test.ts:279` %sの認証待ちで時間切れなら読み込みを始めない
+  - `src/features/sync/__tests__/snapshots.edgeCases.test.ts:300` 適用は 30 秒で終わり、後から届いた履歴を端末に保存しない
+
+### 26. PWA・オフライン対応（PWA & Offline）✅
+
+- **26-1 オフライン時のページ表示** — 一部・優先度 低: キャッシュ設定はモックで確認。切断時の実際の表示は実機のみ
+  - `src/service-worker/__tests__/custom-sw.test.js:70` ルートの事前キャッシュとルーティングを設定し各イベントリスナーを登録する
+  - `src/service-worker/custom-sw/__tests__/warmDocumentCache.test.js:19` トップページを document-cache に入れる
+- **26-2 オフライン時の全機能データ操作** — 一部・優先度 中: 各機能のローカル保存は確認。通信を切った状態での操作試験はない
+  - `src/features/routine/__tests__/storage.test.ts:38` saveDailyProgressは進捗保存後に日次履歴も更新する
+  - `src/features/budget/__tests__/storageExpenses.test.ts:148` deleteExpenseは指定したidの支出だけを取り除く
+  - `e2e/todo-list.spec.ts:13`（E2E） リストを作成してTodoを追加し、完了にできる
+- **26-3 サービスワーカー（`public/sw.js`）登録** — 一部・優先度 低: 登録とWorkbox設定はモックで確認。本番ビルドでの稼働は未確認
+  - `src/hooks/__tests__/serviceWorkerRegistration.test.ts:70` 本番ではアプリ本体のSWとFCMのSWを別々のスコープで登録する
+  - `src/service-worker/__tests__/custom-sw.test.js:70` ルートの事前キャッシュとルーティングを設定し各イベントリスナーを登録する
+  - `tools/__tests__/verify-sw-precache.test.mjs:53` evaluatePrecache は充足時に合格
+- **26-4 ドキュメント事前キャッシュ（`warmDocumentCache`）** — 一部・優先度 低: 有効化時に「/」をキャッシュすることは確認。オフライン再読込は実機のみ
+  - `src/service-worker/custom-sw/__tests__/warmDocumentCache.test.js:19` トップページを document-cache に入れる
+  - `src/service-worker/custom-sw/__tests__/warmDocumentCache.test.js:26` 取得に失敗しても例外を投げない
+  - `src/service-worker/__tests__/custom-sw.test.js:70` ルートの事前キャッシュとルーティングを設定し各イベントリスナーを登録する
+- **26-5 Web App Manifest（`manifest.json`）の適用** — 一部・優先度 低: アイコン定義は確認。テーマカラーとstandalone表示は未確認
+  - `src/app/__tests__/manifest.test.ts:84` 参照している全アイコンファイルが存在し、実サイズが宣言と一致する
+  - `src/app/__tests__/manifest.test.ts:48` スプラッシュ画面用に512x512のpurpose=anyアイコンがある
+- **26-6 ホーム画面へのインストール（PWA追加）** — なし・優先度 低: ホーム画面への追加を確かめるテストはない（実機確認のみ）
+- **26-7 オンライン復帰後のクラウド同期** — 一部・優先度 高: ローカル変更のアップロードは確認。切断→復帰の流れを通す試験はない
+  - `src/features/sync/__tests__/sync.syncLatest.test.ts:84` syncLatestDataはローカルが新しい場合にアップロードを選択する
+  - `src/features/sync/__tests__/sync.upload.test.ts:69` uploadToFirestoreが指定された同期対象をすべてFirestoreへ送信する
+  - `src/layouts/__tests__/HeaderSyncButton.test.tsx:5` ローカルに新しい更新があるときアップロードボタンを強調表示する
+- **26-8 新しい版の知らせと更新** — 一部・優先度 低: 更新の知らせと自動更新の条件は検証。実際のデプロイ後の切り替えは未確認
+  - `src/features/app-update/__tests__/useAppUpdate.test.tsx:139` 操作済みなら再読み込みせずに知らせる
+  - `src/features/app-update/__tests__/useAppUpdate.test.tsx:146` 操作前なら HTML を取り直してから自動で再読み込みする
+  - `src/features/app-update/__tests__/AppUpdateNotifier.test.tsx:41` 新しい版があれば、入力とタイマーが消えることを添えて知らせる
+- **26-9 更新の失敗** — あり: 更新に失敗したら再読み込みせずに知らせ、再試行できることを確認。入力が残る点は再読み込みしないことで確認
+  - `src/features/app-update/__tests__/useAppUpdate.test.tsx:230` 取り直せなければ再読み込みせずに失敗を知らせ、もう一度試せる
+  - `src/features/app-update/__tests__/AppUpdateNotifier.test.tsx:48` 失敗を知らせ、もう一度押せる
+  - `src/features/app-update/__tests__/documentCache.test.ts:59` %s は保存せず false にする
+
+### 27. 業務日誌（Weekly Log）✅
+
+- **27-1 週ごとの業務日誌を書く・編集する** — あり: 週1件で上書き更新し、空白だけの本文は保存しないことを確認している
+  - `src/features/journal/weekly/__tests__/weeklyLogStorage.test.ts:81` 有れば本文と updatedAt だけを変え、id と createdAt は据え置く
+  - `src/features/journal/weekly/__tests__/useWeeklyLogState.test.tsx:99` 空白だけの本文では保存しない
+  - `src/features/journal/weekly/__tests__/WeeklyLogPage.test.tsx:60` 保存すると、その週の月曜のキーで weekly-log-history に保存される
+- **27-2 業務日誌の週の切り替え** — あり: 月曜開始、未来へ進めない、入力中は切り替え不可をすべて確認している
+  - `src/features/journal/weekly/__tests__/useWeeklyLogState.test.tsx:50` 最初は今週（月曜開始）を表示する
+  - `src/features/journal/weekly/__tests__/useWeeklyLogState.test.tsx:58` 前の週へ移り、今週までは次の週へ戻れるが未来へは進めない
+  - `src/features/journal/weekly/__tests__/useWeeklyLogState.test.tsx:71` フォームを開いている間は週を切り替えない
+- **27-3 これまでの業務日誌の一覧・削除** — あり: 新しい週順の一覧、「開く」、確認つき削除を確認している
+  - `src/features/journal/weekly/__tests__/weeklyLogHistoryData.test.ts:76` 週の開始日の降順に並べる
+  - `src/features/journal/weekly/__tests__/WeeklyLogCard.test.tsx:115` 一覧は表示中の週に「表示中」、ほかに「開く」を出す
+  - `src/features/journal/weekly/__tests__/useWeeklyLogState.test.tsx:234` 削除の確認で OK なら消して読み直す
+
+### 28. 買い物リスト（Shopping List）✅
+
+- **28-1 空のリストと買うものの追加** — あり: 空の状態から品名だけで追加でき、購入しても既存のTodoが変わらないことを確認
+  - `e2e/shopping-list.spec.ts:221`（E2E） 既存のTodoがあっても空から始まり、買い物の登録や購入はTodoを変えない
+  - `src/features/shopping/__tests__/ShoppingPage.test.tsx:46` 初回は空で、Todoの操作は表示しない
+- **28-2 買い時の提案と見送り** — あり: ホームに提案が出ず、見送り後は17日間隔・3日後になり、期日まで再提案しないことを確認
+  - `e2e/shopping-list.spec.ts:18`（E2E） 買い時はリストの中でだけ提案し、見送り後の購入と訂正を家計簿に一度だけ反映する
+  - `src/features/shopping/__tests__/ShoppingPage.test.tsx:134` 最後の見送り後は画面を開き直しても新しい期日まで買うものに出ない
+  - `src/features/shopping/__tests__/schedule.test.ts:25` 見送り後は延長した期限まで提案を抑える
+- **28-3 購入間隔の調整と手動変更** — あり: 2回目の購入で12日ごとに変わり、自動調整を切ると見送りでも間隔が変わらないことを確認
+  - `e2e/shopping-list.spec.ts:310`（E2E） 早く買うと間隔が短くなり、手動で固定した後は見送りでも変わらない
+  - `src/features/shopping/__tests__/schedule.test.ts:59` %sに買った時の次回を実績から求める
+  - `src/features/shopping/__tests__/schedule.test.ts:64` 初回と手動固定では間隔を変えず、うるう日を含める
+- **28-4 いつか買う製品の比較** — あり: 候補の比較、製品名と購入先の引き継ぎ、購入金額が空欄から始まることを確認
+  - `e2e/shopping-list.spec.ts:154`（E2E） スマホ幅で候補の比較から購入まで進める
+  - `src/features/shopping/__tests__/ShoppingPage.test.tsx:185` いつか買う品に複数の製品候補を保存し、比較した候補から記録する
+- **28-5 価格履歴の確認・訂正と取り消し** — あり: 訂正と取り消しの価格履歴・支出への反映と、0円・未入力を含む集計を確認。備考と同じ金額の例は無い
+  - `src/features/shopping/__tests__/ShoppingPage.test.tsx:153` 購入日の時点で次回を調整し、訂正と取消が価格履歴に反映される
+  - `src/features/shopping/__tests__/purchases.test.ts:93` 未入力を除いて0円を含め最終価格、最安値、平均を計算し、後から訂正できる
+  - `src/features/shopping/__tests__/purchaseExpense.test.ts:96` 購入日のみ任意カテゴリで計上し、同日同額の別購入と区別して更新・取り消す
+- **28-6 家計簿への反映とレシートの照合** — あり: レシートの先行と後の照合、複数品の合算、旧履歴の除外を確認
+  - `src/features/shopping/__tests__/ShoppingPage.test.tsx:340` 先に撮ったレシートに同額の購入を含め、取り消し後も支出を残す
+  - `src/features/budget/receipt/__tests__/shoppingReceipt.test.tsx:83` 2品をまとめ、後から残りの品を同じレシートに含める。使い切った後の購入は独立する
+  - `src/features/shopping/__tests__/ShoppingPage.test.tsx:395` 連携前の購入は金額を訂正しても支出にしない
