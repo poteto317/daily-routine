@@ -6,6 +6,8 @@ import { resolveApiKey } from "../apiKeyLookup";
 
 jest.mock("firebase-functions/logger", () => ({ error: jest.fn() }));
 
+jest.mock("../accountStatus", () => ({ isAccountActive: async () => true }));
+
 const VALID_KEY = `drk_${"A".repeat(43)}`;
 const NOW = 1_700_000_000_000;
 const futureExpires = { toMillis: () => NOW + 60_000 };

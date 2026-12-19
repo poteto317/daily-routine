@@ -3,6 +3,7 @@ import type { Firestore } from "../adminSdk";
 import { FieldValue } from "../adminSdk";
 import { API_KEY_PATTERN, hashApiKey } from "./apiKey";
 import { API_KEYS_COLLECTION } from "../constants";
+import { isAccountActive } from "./accountStatus";
 
 type TimestampLike = { toMillis: () => number };
 
@@ -51,6 +52,7 @@ export const resolveApiKey = async (
   if (!isTimestampLike(expiresAt)) return null;
   const nowMs = options.nowMs ?? Date.now();
   if (nowMs >= expiresAt.toMillis()) return null;
+  if (!(await isAccountActive(uid))) return null;
 
   const serverTimestamp =
     options.serverTimestamp ?? (() => FieldValue.serverTimestamp());

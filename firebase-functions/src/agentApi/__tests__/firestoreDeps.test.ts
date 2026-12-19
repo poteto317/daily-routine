@@ -3,6 +3,8 @@ import { hashApiKey } from "../apiKey";
 import { createFirestoreHandlerDeps } from "../firestoreDeps";
 import { createFakeFirestore } from "./fakeFirestore";
 
+jest.mock("../accountStatus", () => ({ isAccountActive: async () => true }));
+
 const KEY = `drk_${"A".repeat(43)}`;
 
 const writeDeps = {

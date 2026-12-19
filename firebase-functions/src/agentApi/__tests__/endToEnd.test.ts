@@ -10,6 +10,8 @@ import { createFakeFirestore } from "./fakeFirestore";
 
 jest.mock("firebase-functions/logger", () => ({ error: jest.fn() }));
 
+jest.mock("../accountStatus", () => ({ isAccountActive: async () => true }));
+
 const KEY = `drk_${"A".repeat(43)}`;
 
 describe("agentApi end-to-end（フェイク Firestore）", () => {
