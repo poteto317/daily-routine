@@ -17,7 +17,7 @@ jest.mock("firebase-admin/firestore", () => ({
   getFirestore: mockGetFirestore,
 }));
 jest.mock("firebase-admin/messaging", () => ({}));
-jest.mock("firebase-functions", () => ({ setGlobalOptions: mockOptions }));
+jest.mock("firebase-functions/options", () => ({ setGlobalOptions: mockOptions }));
 jest.mock("../sync", () => ({ syncRoutines: mockSync }));
 jest.mock("../notificationCleanup", () => ({
   cleanupNotifications: mockCleanup,
