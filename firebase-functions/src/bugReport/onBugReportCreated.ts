@@ -13,7 +13,6 @@ import {
   scrumBoardOrigin,
   scrumBoardProjectId,
 } from "./config";
-import { handleBugReport } from "./handleBugReport";
 import { claimBugReportProcessing } from "./claimBugReportProcessing";
 import { resolveBugReportOwnerAccess } from "./isAnonymousBugReportOwner";
 import { createStorageImageStore } from "./storageImageStore";
@@ -36,6 +35,8 @@ export const onBugReportCreated = (db: Firestore) =>
       if (!event.data) {
         return;
       }
+      // 他の関数のコールドスタート時に Claude SDK を読み込まない。
+      const { handleBugReport } = await import("./handleBugReport.js");
       const reportId = event.params.reportId;
       const projectId = scrumBoardProjectId.value();
 
