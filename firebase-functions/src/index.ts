@@ -1,4 +1,4 @@
-import { setGlobalOptions } from "firebase-functions";
+import { setGlobalOptions } from "firebase-functions/options";
 import { initializeFirebase } from "./firebase-init";
 import { syncRoutines as createSyncRoutines } from "./sync";
 import { cleanupNotifications as createCleanupNotifications } from "./notificationCleanup";
