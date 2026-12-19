@@ -1,28 +1,23 @@
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import type { HeaderSyncDeps } from "@/hooks/headerSyncDeps";
 import {
+  getServerHeaderSyncStatus,
   initializeHeaderSyncState,
-  getInitialHeaderSyncStatus,
   registerHeaderSyncListeners,
   type HeaderSyncStatus,
 } from "./headerSyncState";
 
-export const useHeaderSyncStatus = (
-  deps: HeaderSyncDeps,
-): HeaderSyncStatus => {
-  const [syncStatus, setSyncStatus] = useState(() =>
-    getInitialHeaderSyncStatus(deps),
+export const useHeaderSyncStatus = (deps: HeaderSyncDeps): HeaderSyncStatus => {
+  const syncStatus = useSyncExternalStore(
+    deps.subscribeSyncStatus,
+    deps.getSyncStatusSnapshot,
+    getServerHeaderSyncStatus,
   );
 
   useEffect(() => {
-    // リスナーを先に登録し、initializeHeaderSyncState が発火する
-    // sync-status-changed イベントを確実に受け取れるようにする
-    const cleanupListeners = registerHeaderSyncListeners({
-      setSyncStatus,
-      deps,
-    });
+    const cleanupListeners = registerHeaderSyncListeners({ deps });
 
-    // 残留 isSyncing をクリアし、sync-status-changed イベント経由で状態を更新する
+    // 残留 isSyncing をクリアする。結果はストア経由で syncStatus に届く
     initializeHeaderSyncState(deps);
     const unsubscribeRemote = deps.watchRemoteChanges(() => {});
 

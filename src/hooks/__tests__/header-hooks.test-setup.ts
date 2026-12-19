@@ -1,3 +1,4 @@
+import { createStore } from "zustand/vanilla";
 import type { HeaderSyncDeps, HeaderSyncStatus } from "@/hooks/headerSyncDeps";
 
 const emptyStatus: HeaderSyncStatus = {
@@ -10,8 +11,23 @@ const emptyStatus: HeaderSyncStatus = {
   error: null,
 };
 
+/** テスト用の同期状態ストア。本物と同じ zustand の vanilla store */
+const headerSyncStatusStore = createStore<HeaderSyncStatus>()(
+  () => emptyStatus,
+);
+
+/** テストから同期状態を変える（本物では setSyncStatus がストアを更新する） */
+export const setHeaderSyncStatusForTest = (status: HeaderSyncStatus) => {
+  headerSyncStatusStore.setState(status, true);
+};
+
+const subscribeToTestStore = (listener: () => void) =>
+  headerSyncStatusStore.subscribe(() => listener());
+const getTestStoreSnapshot = () => headerSyncStatusStore.getState();
+
 export const headerSyncDeps: HeaderSyncDeps = {
-  getSyncStatus: jest.fn(() => emptyStatus),
+  subscribeSyncStatus: jest.fn(subscribeToTestStore),
+  getSyncStatusSnapshot: jest.fn(getTestStoreSnapshot),
   resetStaleSyncingState: jest.fn(),
   scheduleRefreshSyncStatusFromStoredRemote: jest.fn(),
   watchRemoteChanges: jest.fn(() => jest.fn()),
@@ -25,9 +41,15 @@ export const headerSyncDeps: HeaderSyncDeps = {
   ),
 };
 
-export const mockGetSyncStatus = headerSyncDeps.getSyncStatus as jest.MockedFunction<
-  HeaderSyncDeps["getSyncStatus"]
->;
+export const mockSubscribeSyncStatus =
+  headerSyncDeps.subscribeSyncStatus as jest.MockedFunction<
+    HeaderSyncDeps["subscribeSyncStatus"]
+  >;
+
+export const mockGetSyncStatusSnapshot =
+  headerSyncDeps.getSyncStatusSnapshot as jest.MockedFunction<
+    HeaderSyncDeps["getSyncStatusSnapshot"]
+  >;
 
 export const mockUploadToFirestore =
   headerSyncDeps.uploadToFirestore as jest.MockedFunction<
@@ -58,6 +80,8 @@ export const setupHeaderHooksMocks = () => {
   jest.restoreAllMocks();
   jest.clearAllMocks();
 
-  mockGetSyncStatus.mockReturnValue({ ...emptyStatus });
+  setHeaderSyncStatusForTest({ ...emptyStatus });
+  mockSubscribeSyncStatus.mockImplementation(subscribeToTestStore);
+  mockGetSyncStatusSnapshot.mockImplementation(getTestStoreSnapshot);
   mockWatchRemoteChanges.mockReturnValue(jest.fn());
 };

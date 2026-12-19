@@ -3,10 +3,11 @@
 import { useAuth } from "@/features/auth";
 import {
   downloadFromFirestore,
-  getSyncStatus,
+  getSyncStatusSnapshot,
   isSyncUploadCancelledError,
   resetStaleSyncingState,
   scheduleRefreshSyncStatusFromStoredRemote,
+  subscribeSyncStatus,
   uploadToFirestore,
   watchRemoteChanges,
 } from "@/features/sync/homeSync";
@@ -27,7 +28,8 @@ import { HeaderEditModeButton } from "@/layouts/HeaderEditModeButton";
 import { HeaderMenu } from "@/layouts/HeaderMenu";
 
 const headerSyncDeps: HeaderSyncDeps = {
-  getSyncStatus,
+  subscribeSyncStatus,
+  getSyncStatusSnapshot,
   resetStaleSyncingState,
   scheduleRefreshSyncStatusFromStoredRemote,
   watchRemoteChanges,

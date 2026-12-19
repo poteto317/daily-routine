@@ -56,9 +56,9 @@ describe("useHeaderSync", () => {
     const { result } = renderHook(() => useHeaderSync(headerSyncDeps));
 
     expect(mockUseHeaderSyncStatus.mock.calls[0]?.[0]).toBe(headerSyncDeps);
-    expect(mockUseHeaderSyncStatus.mock.calls[0]?.[0].getSyncStatus).toBe(
-      headerSyncDeps.getSyncStatus,
-    );
+    expect(
+      mockUseHeaderSyncStatus.mock.calls[0]?.[0].getSyncStatusSnapshot,
+    ).toBe(headerSyncDeps.getSyncStatusSnapshot);
     expect(mockUseHeaderSyncActions.mock.calls[0]?.[0]).toBe(false);
     expect(mockUseHeaderSyncActions.mock.calls[0]?.[1]).toBe(headerSyncDeps);
     expect(mockUseHeaderSyncActions.mock.calls[0]?.[1].uploadToFirestore).toBe(

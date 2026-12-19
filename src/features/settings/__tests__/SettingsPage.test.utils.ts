@@ -27,12 +27,17 @@ jest.mock("@/lib/firebase", () => ({
   getFCMToken: jest.fn(),
 }));
 
-jest.mock("@/features/sync/sync", () => ({
-  uploadToFirestore: jest.fn(),
-  downloadFromFirestore: jest.fn(),
-  getSyncStatus: jest.fn(),
-  watchRemoteChanges: jest.fn(() => jest.fn()),
-}));
+jest.mock("@/features/sync/sync", () => {
+  const getSyncStatus = jest.fn();
+  return {
+    uploadToFirestore: jest.fn(),
+    downloadFromFirestore: jest.fn(),
+    getSyncStatus,
+    // 画面はストアを購読する。テストでは getSyncStatus のモック値をそのまま返す
+    useSyncStatus: () => getSyncStatus(),
+    watchRemoteChanges: jest.fn(() => jest.fn()),
+  };
+});
 
 jest.mock("@/features/api-key", () => ({
   ApiKeySection: () =>

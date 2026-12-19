@@ -2,7 +2,10 @@ import type { ComponentProps } from "react";
 import { render } from "@testing-library/react";
 import { Header } from "../Header";
 import { AuthProvider } from "@/features/auth";
-import { downloadFromFirestore, uploadToFirestore } from "@/features/sync/homeSync";
+import {
+  downloadFromFirestore,
+  uploadToFirestore,
+} from "@/features/sync/homeSync";
 
 type HeaderProps = ComponentProps<typeof Header>;
 
@@ -13,15 +16,6 @@ jest.mock("@/hooks/headerSyncReload", () => ({
 jest.mock("@/features/sync/homeSync", () => ({
   ...jest.requireActual("@/features/sync/homeSync"),
   downloadFromFirestore: jest.fn(),
-  getSyncStatus: jest.fn(() => ({
-    isSyncing: false,
-    lastSyncTime: null,
-    localLastModified: null,
-    remoteLastModified: null,
-    hasRemoteChanges: false,
-    hasLocalChanges: false,
-    error: null,
-  })),
   watchRemoteChanges: jest.fn(() => jest.fn()),
   uploadToFirestore: jest.fn(),
 }));

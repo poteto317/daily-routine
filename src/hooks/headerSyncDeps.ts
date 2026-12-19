@@ -11,7 +11,10 @@ export type HeaderSyncStatus = {
 
 /** ヘッダー同期が features から受け取る操作 */
 export type HeaderSyncDeps = {
-  getSyncStatus: () => HeaderSyncStatus;
+  /** 同期状態の変化を購読し、解除関数を返す */
+  subscribeSyncStatus: (listener: () => void) => () => void;
+  /** 画面向けの同期状態。中身が同じ間は同じ参照を返す */
+  getSyncStatusSnapshot: () => HeaderSyncStatus;
   resetStaleSyncingState: () => void;
   scheduleRefreshSyncStatusFromStoredRemote: () => void;
   watchRemoteChanges: (callback: (hasChanges: boolean) => void) => () => void;

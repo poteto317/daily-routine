@@ -2,7 +2,11 @@ import { isFirebaseConfigured } from "@/lib/firebase";
 import { setSyncStatus } from "./sync/statusStore";
 import texts from "./locales/ja.json";
 
-export { getSyncStatus, resetStaleSyncingState } from "./sync/statusStore";
+export {
+  getSyncStatusSnapshot,
+  resetStaleSyncingState,
+  subscribeSyncStatus,
+} from "./sync/statusStore";
 export { scheduleRefreshSyncStatusFromStoredRemote } from "./sync/scheduleRefreshSyncStatus";
 export { isSyncUploadCancelledError } from "./sync/uploadSize";
 

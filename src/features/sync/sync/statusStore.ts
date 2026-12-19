@@ -1,16 +1,11 @@
+import { createStore, type StoreApi } from "zustand/vanilla";
 import { DEFAULT_SYNC_STATUS, SYNC_STATUS_KEY } from "./constants";
 import type { SyncStatus } from "./types";
 
-declare global {
-  interface WindowEventMap {
-    /**
-     * setSyncStatus が発火する同期状態の変更通知。
-     * window.addEventListener で受け取るとき、detail の型をキャストなしで得るための宣言。
-     */
-    "sync-status-changed": CustomEvent<SyncStatus>;
-  }
-}
-
+/**
+ * localStorage に保存された同期状態を読む。
+ * 保存値が無い・壊れている・読めないときはデフォルト値を返す。
+ */
 export const getSyncStatus = (): SyncStatus => {
   if (typeof window === "undefined") return DEFAULT_SYNC_STATUS;
 
@@ -27,8 +22,42 @@ export const getSyncStatus = (): SyncStatus => {
 };
 
 /**
- * localStorage にのみ保存する（イベント発火なし）。
- * setSyncStatus のように呼び出し元に通知が不要な内部更新に使う。
+ * 画面が読む同期状態のストア（zustand）。
+ *
+ * 保存先は従来どおり localStorage で、このストアは画面向けの写し。
+ * ヘッダーと設定画面が同じ値を購読できるよう、アプリ全体で 1 つだけ持つ。
+ * 以前は window の sync-status-changed イベントで配っていたが、
+ * 購読する側がそれぞれ「初期値の読み込み」と「イベントの購読」を書く必要があった。
+ *
+ * 初期状態はデフォルト値にし、作成直後に保存値を入れる。
+ * zustand の useStore はサーバー描画とハイドレーションで getInitialState() を使うため、
+ * 初期状態をデフォルト値にしておくとサーバーの描画と食い違わない。
+ *
+ * モジュールの読み込み時ではなく最初に使われたときに作る。
+ * 読み込み時に作ると、それより後に書かれた localStorage を拾えないため。
+ */
+let syncStatusStore: StoreApi<SyncStatus> | undefined;
+
+export const getSyncStatusStore = (): StoreApi<SyncStatus> => {
+  if (!syncStatusStore) {
+    syncStatusStore = createStore<SyncStatus>()(() => DEFAULT_SYNC_STATUS);
+    if (typeof window !== "undefined") {
+      syncStatusStore.setState(getSyncStatus(), true);
+    }
+  }
+  return syncStatusStore;
+};
+
+/** 画面向けの同期状態。同じ状態なら同じ参照を返す（useSyncExternalStore の snapshot に使える） */
+export const getSyncStatusSnapshot = (): SyncStatus =>
+  getSyncStatusStore().getState();
+
+/** 同期状態の変化を購読し、解除関数を返す */
+export const subscribeSyncStatus = (listener: () => void): (() => void) =>
+  getSyncStatusStore().subscribe(() => listener());
+
+/**
+ * localStorage にのみ保存する（ストアは更新しない）。
  * SSR 環境では localStorage へのアクセスを行わず、計算後の値を返す。
  */
 const setSyncStatusToStorage = (status: Partial<SyncStatus>): SyncStatus => {
@@ -58,27 +87,35 @@ const isSameSyncStatus = (a: SyncStatus, b: SyncStatus): boolean =>
     (key) => a[key] === b[key],
   );
 
+/**
+ * ストアを保存後の状態に合わせる。
+ * 中身が同じなら更新しない（購読側の再描画を起こさない）。
+ */
+const publishSyncStatus = (status: SyncStatus): void => {
+  const store = getSyncStatusStore();
+  if (isSameSyncStatus(store.getState(), status)) return;
+  store.setState(status, true);
+};
+
 export const setSyncStatus = (status: Partial<SyncStatus>): void => {
   const current = getSyncStatus();
   const updated = { ...current, ...status };
-  if (isSameSyncStatus(current, updated)) return;
-
-  setSyncStatusToStorage(status);
+  if (!isSameSyncStatus(current, updated)) {
+    setSyncStatusToStorage(status);
+  }
   if (typeof window === "undefined") return;
-  window.dispatchEvent(
-    new CustomEvent("sync-status-changed", { detail: updated }),
-  );
+  publishSyncStatus(updated);
 };
 
 /**
- * ページロード時に localStorage へ残留した isSyncing: true をサイレントにリセットする。
- * イベントを発火しないため、呼び出し元（initializeHeaderSyncState）で
- * 1 回だけ sync-status-changed を dispatch する責任を持つ。
+ * ページロード時に localStorage へ残留した isSyncing: true をリセットし、
+ * ストアを保存値に合わせる（別タブなどで保存値が変わっていた場合も拾う）。
  */
 export const resetStaleSyncingState = (): void => {
   if (typeof window === "undefined") return;
   const current = getSyncStatus();
-  if (current.isSyncing) {
-    setSyncStatusToStorage({ isSyncing: false });
-  }
+  const updated = current.isSyncing
+    ? setSyncStatusToStorage({ isSyncing: false })
+    : current;
+  publishSyncStatus(updated);
 };
