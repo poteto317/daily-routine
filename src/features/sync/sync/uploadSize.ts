@@ -22,7 +22,7 @@ const utf8ByteLength = (text: string): number => {
   if (typeof TextEncoder !== "undefined") {
     return new TextEncoder().encode(text).byteLength;
   }
-  return Buffer.byteLength(text, "utf8");
+  return new Blob([text]).size;
 };
 
 const measureSyncUploadBytes = (syncData: SyncData): number => {

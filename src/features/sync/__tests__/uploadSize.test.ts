@@ -77,3 +77,21 @@ describe("uploadSize", () => {
     confirm.mockRestore();
   });
 });
+
+it("TextEncoder がない環境でも日本語の UTF-8 バイト数で判定する", () => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, "TextEncoder");
+  const confirm = jest.spyOn(window, "confirm").mockReturnValue(true);
+  try {
+    Object.defineProperty(globalThis, "TextEncoder", {
+      configurable: true,
+      value: undefined,
+    });
+    const pad = "あ".repeat(SYNC_UPLOAD_WARN_BYTES / 3);
+    confirmLargeSyncUploadOrThrow({ pad } as unknown as SyncData);
+    expect(confirm).toHaveBeenCalledTimes(1);
+  } finally {
+    confirm.mockRestore();
+    if (original) Object.defineProperty(globalThis, "TextEncoder", original);
+    else Reflect.deleteProperty(globalThis, "TextEncoder");
+  }
+});
