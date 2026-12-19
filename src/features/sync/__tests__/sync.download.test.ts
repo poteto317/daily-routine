@@ -12,7 +12,11 @@ import {
 } from "./sync.test.utils";
 import { downloadFromFirestore } from "../sync";
 import { expectUploadEcho } from "../sync/pendingUploadEcho";
-import { getSyncStatus, setSyncStatus } from "../sync/statusStore";
+import {
+  getSyncStatus,
+  setSyncStatus,
+  subscribeSyncStatus,
+} from "../sync/statusStore";
 import { SYNC_TIMEOUT_MS } from "../sync/constants";
 import { getSyncedContentHash } from "../sync/syncedContentHash";
 import * as syncedContentHashModule from "../sync/syncedContentHash";
@@ -306,7 +310,7 @@ describe("sync download", () => {
     });
   });
 
-  it("ダウンロード完了時に sync-status-changed イベントを 1 回だけ発火する", async () => {
+  it("ダウンロードで同期状態のストアへの通知は開始時と完了時の 2 回だけ", async () => {
     const remoteData = {
       routines: [],
       deviceId: "device-1",
@@ -315,13 +319,16 @@ describe("sync download", () => {
     mockExistingSyncDocument(remoteData);
 
     const handler = jest.fn();
-    window.addEventListener("sync-status-changed", handler);
+    const unsubscribe = subscribeSyncStatus(handler);
 
-    await downloadFromFirestore({ reload: false });
+    try {
+      await downloadFromFirestore({ reload: false });
 
-    // isSyncing: true の設定（開始時）と isSyncing: false の設定（完了時）の 2 回のみ
-    expect(handler).toHaveBeenCalledTimes(2);
-    window.removeEventListener("sync-status-changed", handler);
+      // isSyncing: true の設定（開始時）と isSyncing: false の設定（完了時）の 2 回のみ
+      expect(handler).toHaveBeenCalledTimes(2);
+    } finally {
+      unsubscribe();
+    }
   });
 
   it("Firebase操作がタイムアウトした場合に isSyncing を false にリセットする", async () => {

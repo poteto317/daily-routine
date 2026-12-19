@@ -2,10 +2,11 @@ import { render, screen } from "@testing-library/react";
 import { Header } from "../Header";
 import {
   downloadFromFirestore,
-  getSyncStatus,
+  getSyncStatusSnapshot,
   isSyncUploadCancelledError,
   resetStaleSyncingState,
   scheduleRefreshSyncStatusFromStoredRemote,
+  subscribeSyncStatus,
   uploadToFirestore,
   watchRemoteChanges,
 } from "@/features/sync/homeSync";
@@ -65,7 +66,8 @@ describe("Header wiring", () => {
     );
 
     const syncDeps = (useHeaderSyncController as jest.Mock).mock.calls[0][0];
-    expect(syncDeps.getSyncStatus).toBe(getSyncStatus);
+    expect(syncDeps.subscribeSyncStatus).toBe(subscribeSyncStatus);
+    expect(syncDeps.getSyncStatusSnapshot).toBe(getSyncStatusSnapshot);
     expect(syncDeps.resetStaleSyncingState).toBe(resetStaleSyncingState);
     expect(syncDeps.scheduleRefreshSyncStatusFromStoredRemote).toBe(
       scheduleRefreshSyncStatusFromStoredRemote,

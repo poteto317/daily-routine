@@ -1,9 +1,22 @@
 import { DEFAULT_SYNC_STATUS, SYNC_STATUS_KEY } from "../sync/constants";
 import {
   getSyncStatus,
+  getSyncStatusSnapshot,
   setSyncStatus,
   resetStaleSyncingState,
+  subscribeSyncStatus,
 } from "../sync/statusStore";
+
+/** ストアの購読を張り、テスト本体を実行してから外す */
+const withSubscriber = (run: (listener: jest.Mock) => void) => {
+  const listener = jest.fn();
+  const unsubscribe = subscribeSyncStatus(listener);
+  try {
+    run(listener);
+  } finally {
+    unsubscribe();
+  }
+};
 
 describe("statusStore", () => {
   beforeEach(() => {
@@ -76,58 +89,56 @@ describe("statusStore", () => {
       expect(status.error).toBe("テストエラー");
     });
 
-    it("sync-status-changed イベントを発火する", () => {
+    it("ストアの購読者に 1 回だけ通知する", () => {
+      withSubscriber((listener) => {
+        setSyncStatus({ isSyncing: true });
+        expect(listener).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    it("ストアには保存後の状態全体が入る", () => {
+      setSyncStatus({ error: "失敗" });
+      expect(getSyncStatusSnapshot()).toEqual({
+        ...DEFAULT_SYNC_STATUS,
+        error: "失敗",
+      });
+    });
+
+    it("sync-status-changed イベントはもう発火しない", () => {
       const handler = jest.fn();
       window.addEventListener("sync-status-changed", handler);
 
       try {
-        setSyncStatus({ isSyncing: true });
-        expect(handler).toHaveBeenCalledTimes(1);
+        setSyncStatus({ isSyncing: true, error: "イベントなし" });
+        expect(handler).not.toHaveBeenCalled();
       } finally {
         window.removeEventListener("sync-status-changed", handler);
       }
     });
 
-    it("イベントの detail には保存後の状態全体が入る", () => {
-      const details: unknown[] = [];
-      // WindowEventMap の宣言により、event は CustomEvent<SyncStatus> として受け取れる
-      const handler = (event: WindowEventMap["sync-status-changed"]) => {
-        details.push(event.detail);
-      };
-      window.addEventListener("sync-status-changed", handler);
-
-      try {
-        setSyncStatus({ error: "失敗" });
-        expect(details).toEqual([{ ...DEFAULT_SYNC_STATUS, error: "失敗" }]);
-      } finally {
-        window.removeEventListener("sync-status-changed", handler);
-      }
-    });
-
-    it("マージ結果が現状と同じならイベントを発火せずストレージも変えない", () => {
+    it("マージ結果が現状と同じなら通知せずストレージも変えない", () => {
       setSyncStatus({ isSyncing: true, error: "同一" });
       const before = localStorage.getItem(SYNC_STATUS_KEY);
-      const handler = jest.fn();
-      window.addEventListener("sync-status-changed", handler);
+      const snapshot = getSyncStatusSnapshot();
 
-      try {
+      withSubscriber((listener) => {
         setSyncStatus({ isSyncing: true, error: "同一" });
-        expect(handler).not.toHaveBeenCalled();
+        expect(listener).not.toHaveBeenCalled();
         expect(localStorage.getItem(SYNC_STATUS_KEY)).toBe(before);
-      } finally {
-        window.removeEventListener("sync-status-changed", handler);
-      }
+        expect(getSyncStatusSnapshot()).toBe(snapshot);
+      });
+    });
+
+    it("変更がない間は同じ参照を返す（useSyncExternalStore の snapshot に使えるように）", () => {
+      setSyncStatus({ lastSyncTime: 7 });
+      expect(getSyncStatusSnapshot()).toBe(getSyncStatusSnapshot());
     });
 
     it.each([
       ["isSyncing", { isSyncing: true }, { isSyncing: false }],
       ["error", { error: "a" }, { error: "b" }],
       ["lastSyncTime", { lastSyncTime: 1 }, { lastSyncTime: 2 }],
-      [
-        "localLastModified",
-        { localLastModified: 1 },
-        { localLastModified: 2 },
-      ],
+      ["localLastModified", { localLastModified: 1 }, { localLastModified: 2 }],
       [
         "remoteLastModified",
         { remoteLastModified: 1 },
@@ -143,22 +154,16 @@ describe("statusStore", () => {
         { hasLocalChanges: true },
         { hasLocalChanges: false },
       ],
-    ] as const)(
-      "%s が違えば 2 回目も発火する",
-      (_field, first, second) => {
-        localStorage.clear();
-        const handler = jest.fn();
-        window.addEventListener("sync-status-changed", handler);
+    ] as const)("%s が違えば 2 回目も通知する", (_field, first, second) => {
+      localStorage.clear();
+      resetStaleSyncingState();
 
-        try {
-          setSyncStatus(first);
-          setSyncStatus(second);
-          expect(handler).toHaveBeenCalledTimes(2);
-        } finally {
-          window.removeEventListener("sync-status-changed", handler);
-        }
-      },
-    );
+      withSubscriber((listener) => {
+        setSyncStatus(first);
+        setSyncStatus(second);
+        expect(listener).toHaveBeenCalledTimes(2);
+      });
+    });
   });
 
   describe("resetStaleSyncingState", () => {
@@ -187,35 +192,52 @@ describe("statusStore", () => {
       });
     });
 
-    it("isSyncing: true の場合も sync-status-changed イベントを発火しない（サイレント更新）", () => {
+    it("isSyncing: true が残留している場合、ストアにもリセット後の状態が入る", () => {
+      localStorage.setItem(
+        SYNC_STATUS_KEY,
+        JSON.stringify({ isSyncing: true, lastSyncTime: 5 }),
+      );
+
+      resetStaleSyncingState();
+
+      expect(getSyncStatusSnapshot()).toEqual({
+        ...DEFAULT_SYNC_STATUS,
+        lastSyncTime: 5,
+      });
+    });
+
+    it("ストアが保存値と違えば保存値に合わせる（別タブで変わった場合など）", () => {
+      setSyncStatus({ lastSyncTime: 1 });
+      localStorage.setItem(
+        SYNC_STATUS_KEY,
+        JSON.stringify({ lastSyncTime: 99 }),
+      );
+
+      withSubscriber((listener) => {
+        resetStaleSyncingState();
+        expect(listener).toHaveBeenCalledTimes(1);
+      });
+      expect(getSyncStatusSnapshot().lastSyncTime).toBe(99);
+    });
+
+    it("保存値とストアが同じなら通知しない", () => {
+      localStorage.setItem(
+        SYNC_STATUS_KEY,
+        JSON.stringify({ isSyncing: false, lastSyncTime: 3 }),
+      );
+      resetStaleSyncingState();
+
+      withSubscriber((listener) => {
+        resetStaleSyncingState();
+        expect(listener).not.toHaveBeenCalled();
+      });
+    });
+
+    it("sync-status-changed イベントは発火しない", () => {
       localStorage.setItem(
         SYNC_STATUS_KEY,
         JSON.stringify({ isSyncing: true }),
       );
-      const handler = jest.fn();
-      window.addEventListener("sync-status-changed", handler);
-
-      resetStaleSyncingState();
-
-      expect(handler).not.toHaveBeenCalled();
-      window.removeEventListener("sync-status-changed", handler);
-    });
-
-    it("isSyncing: false の場合は sync-status-changed イベントを発火しない", () => {
-      localStorage.setItem(
-        SYNC_STATUS_KEY,
-        JSON.stringify({ isSyncing: false }),
-      );
-      const handler = jest.fn();
-      window.addEventListener("sync-status-changed", handler);
-
-      resetStaleSyncingState();
-
-      expect(handler).not.toHaveBeenCalled();
-      window.removeEventListener("sync-status-changed", handler);
-    });
-
-    it("localStorage が空の場合（デフォルト isSyncing: false）は何もしない", () => {
       const handler = jest.fn();
       window.addEventListener("sync-status-changed", handler);
 

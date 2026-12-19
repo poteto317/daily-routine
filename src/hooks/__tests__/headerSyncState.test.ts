@@ -1,14 +1,13 @@
 import { LOCAL_DATA_UPDATED_AT_EVENT } from "@/lib/storage/core";
 import {
   headerSyncDeps,
-  mockGetSyncStatus,
   mockResetStaleSyncingState,
   mockScheduleRefreshSyncStatusFromStoredRemote,
   setupHeaderHooksMocks,
 } from "./header-hooks.test-setup";
 import {
+  getServerHeaderSyncStatus,
   initializeHeaderSyncState,
-  getInitialHeaderSyncStatus,
   registerHeaderSyncListeners,
 } from "@/hooks/headerSyncState";
 
@@ -17,18 +16,21 @@ describe("headerSyncState", () => {
     setupHeaderHooksMocks();
   });
 
-  describe("getInitialHeaderSyncStatus", () => {
-    it("初期状態はgetSyncStatusから取得する", () => {
-      expect(getInitialHeaderSyncStatus(headerSyncDeps)).toEqual(
-        mockGetSyncStatus.mock.results[0]?.value,
-      );
-      expect(headerSyncDeps.getSyncStatus).toBe(mockGetSyncStatus);
+  describe("getServerHeaderSyncStatus", () => {
+    it("サーバー描画用に未同期のデフォルト値を返す", () => {
+      expect(getServerHeaderSyncStatus()).toEqual({
+        isSyncing: false,
+        lastSyncTime: null,
+        localLastModified: null,
+        remoteLastModified: null,
+        hasRemoteChanges: false,
+        hasLocalChanges: false,
+        error: null,
+      });
     });
 
-    it("resetStaleSyncingState を呼び出さない（副作用なし）", () => {
-      getInitialHeaderSyncStatus(headerSyncDeps);
-
-      expect(mockResetStaleSyncingState).not.toHaveBeenCalled();
+    it("毎回同じ参照を返す（useSyncExternalStore の server snapshot に使うため）", () => {
+      expect(getServerHeaderSyncStatus()).toBe(getServerHeaderSyncStatus());
     });
   });
 
@@ -42,67 +44,44 @@ describe("headerSyncState", () => {
       expect(mockResetStaleSyncingState).toHaveBeenCalledTimes(1);
     });
 
-    it("実行後に sync-status-changed イベントを発火してリスナーに通知する", () => {
+    it("sync-status-changed イベントはもう発火しない（状態はストアで配る）", () => {
       const handler = jest.fn();
       window.addEventListener("sync-status-changed", handler);
 
       initializeHeaderSyncState(headerSyncDeps);
 
-      expect(handler).toHaveBeenCalledTimes(1);
-      const event = handler.mock.calls[0]?.[0] as CustomEvent;
-      expect(event.detail).toEqual(mockGetSyncStatus.mock.results[0]?.value);
-
+      expect(handler).not.toHaveBeenCalled();
       window.removeEventListener("sync-status-changed", handler);
     });
   });
 
-  it("sync-status-changedイベントで状態更新を通知する", () => {
-    const setSyncStatus = jest.fn();
-    const dispose = registerHeaderSyncListeners({
-      setSyncStatus,
-      deps: headerSyncDeps,
-    });
-
-    const nextStatus = {
-      isSyncing: false,
-      lastSyncTime: "2026-02-13T00:00:00.000Z",
-      localLastModified: null,
-      remoteLastModified: null,
-      hasRemoteChanges: true,
-      hasLocalChanges: false,
-      error: null,
-    };
-
-    window.dispatchEvent(
-      new CustomEvent("sync-status-changed", { detail: nextStatus }),
-    );
-
-    expect(setSyncStatus).toHaveBeenCalledWith(nextStatus);
-    dispose();
-  });
-
   it("ローカル更新イベントで scheduleRefresh を呼ぶ", () => {
-    const dispose = registerHeaderSyncListeners({
-      setSyncStatus: jest.fn(),
-      deps: headerSyncDeps,
-    });
+    const dispose = registerHeaderSyncListeners({ deps: headerSyncDeps });
 
     window.dispatchEvent(new CustomEvent(LOCAL_DATA_UPDATED_AT_EVENT));
 
     expect(headerSyncDeps.scheduleRefreshSyncStatusFromStoredRemote).toBe(
       mockScheduleRefreshSyncStatusFromStoredRemote,
     );
-    expect(
-      mockScheduleRefreshSyncStatusFromStoredRemote,
-    ).toHaveBeenCalledTimes(1);
+    expect(mockScheduleRefreshSyncStatusFromStoredRemote).toHaveBeenCalledTimes(
+      1,
+    );
     dispose();
   });
 
+  it("dispose 後はローカル更新イベントに反応しない", () => {
+    const dispose = registerHeaderSyncListeners({ deps: headerSyncDeps });
+    dispose();
+
+    window.dispatchEvent(new CustomEvent(LOCAL_DATA_UPDATED_AT_EVENT));
+
+    expect(
+      mockScheduleRefreshSyncStatusFromStoredRemote,
+    ).not.toHaveBeenCalled();
+  });
+
   it("dispose はリスナー解除のみで schedule を追加呼び出ししない（R4）", () => {
-    const dispose = registerHeaderSyncListeners({
-      setSyncStatus: jest.fn(),
-      deps: headerSyncDeps,
-    });
+    const dispose = registerHeaderSyncListeners({ deps: headerSyncDeps });
     mockScheduleRefreshSyncStatusFromStoredRemote.mockClear();
     dispose();
     expect(

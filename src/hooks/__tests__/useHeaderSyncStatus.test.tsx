@@ -1,21 +1,36 @@
 import { act, renderHook } from "@testing-library/react";
+import { LOCAL_DATA_UPDATED_AT_EVENT } from "@/lib/storage/core";
 import {
   headerSyncDeps,
-  mockGetSyncStatus,
+  mockGetSyncStatusSnapshot,
+  mockScheduleRefreshSyncStatusFromStoredRemote,
+  mockSubscribeSyncStatus,
   mockWatchRemoteChanges,
+  setHeaderSyncStatusForTest,
   setupHeaderHooksMocks,
 } from "./header-hooks.test-setup";
 import { useHeaderSyncStatus } from "@/hooks/useHeaderSyncStatus";
 import * as headerSyncState from "@/hooks/headerSyncState";
+
+const baseStatus = {
+  isSyncing: false,
+  lastSyncTime: null,
+  localLastModified: null,
+  remoteLastModified: null,
+  hasRemoteChanges: false,
+  hasLocalChanges: false,
+  error: null,
+};
 
 describe("useHeaderSyncStatus", () => {
   beforeEach(() => {
     setupHeaderHooksMocks();
   });
 
-  it("初期状態を読み取り、mount 時に共有のリモート購読を張る", () => {
+  it("ストアの現在値を返し、mount 時に共有のリモート購読を張る", () => {
     const unsubscribe = jest.fn();
     mockWatchRemoteChanges.mockReturnValue(unsubscribe);
+    setHeaderSyncStatusForTest({ ...baseStatus, lastSyncTime: 42 });
 
     const initializeSpy = jest.spyOn(
       headerSyncState,
@@ -30,21 +45,11 @@ describe("useHeaderSyncStatus", () => {
       useHeaderSyncStatus(headerSyncDeps),
     );
 
-    expect(result.current).toEqual(mockGetSyncStatus.mock.results[0]?.value);
-    expect(initializeSpy.mock.calls[0]?.[0].getSyncStatus).toBe(
-      headerSyncDeps.getSyncStatus,
-    );
-    expect(initializeSpy.mock.calls[0]?.[0].resetStaleSyncingState).toBe(
-      headerSyncDeps.resetStaleSyncingState,
-    );
-    expect(registerSpy.mock.calls[0]?.[0].deps.getSyncStatus).toBe(
-      headerSyncDeps.getSyncStatus,
-    );
-    expect(
-      registerSpy.mock.calls[0]?.[0].deps
-        .scheduleRefreshSyncStatusFromStoredRemote,
-    ).toBe(headerSyncDeps.scheduleRefreshSyncStatusFromStoredRemote);
-    expect(headerSyncDeps.watchRemoteChanges).toBe(mockWatchRemoteChanges);
+    expect(result.current.lastSyncTime).toBe(42);
+    expect(mockGetSyncStatusSnapshot).toHaveBeenCalled();
+    expect(mockSubscribeSyncStatus).toHaveBeenCalled();
+    expect(initializeSpy.mock.calls[0]?.[0]).toBe(headerSyncDeps);
+    expect(registerSpy.mock.calls[0]?.[0].deps).toBe(headerSyncDeps);
     expect(mockWatchRemoteChanges).toHaveBeenCalledTimes(1);
     expect(typeof mockWatchRemoteChanges.mock.calls[0]?.[0]).toBe("function");
     unmount();
@@ -69,38 +74,48 @@ describe("useHeaderSyncStatus", () => {
     initializeSpy.mockRestore();
   });
 
-  it("sync-status-changed イベントで状態を更新する", () => {
+  it("ストアが変わると状態を更新する", () => {
     const { result } = renderHook(() => useHeaderSyncStatus(headerSyncDeps));
 
     act(() => {
-      window.dispatchEvent(
-        new CustomEvent("sync-status-changed", {
-          detail: {
-            isSyncing: false,
-            lastSyncTime: "2026-02-13T00:00:00.000Z",
-            localLastModified: null,
-            remoteLastModified: null,
-            hasRemoteChanges: true,
-            hasLocalChanges: false,
-            error: null,
-          },
-        }),
-      );
+      setHeaderSyncStatusForTest({
+        ...baseStatus,
+        lastSyncTime: 1_771_000_000_000,
+        hasRemoteChanges: true,
+      });
     });
 
     expect(result.current.hasRemoteChanges).toBe(true);
-    expect(result.current.lastSyncTime).toBe("2026-02-13T00:00:00.000Z");
+    expect(result.current.lastSyncTime).toBe(1_771_000_000_000);
   });
 
-  it("ローカル更新イベントに反応できる", () => {
+  it("unmount 後はストアの購読を外す", () => {
+    const { result, unmount } = renderHook(() =>
+      useHeaderSyncStatus(headerSyncDeps),
+    );
+    const before = result.current;
+    unmount();
+
+    act(() => {
+      setHeaderSyncStatusForTest({ ...baseStatus, isSyncing: true });
+    });
+
+    expect(result.current).toBe(before);
+  });
+
+  it("ローカル更新イベントで同期状態の再計算を予約する", () => {
     renderHook(() => useHeaderSyncStatus(headerSyncDeps));
 
     act(() => {
       window.dispatchEvent(
-        new CustomEvent("local-data-updated", {
+        new CustomEvent(LOCAL_DATA_UPDATED_AT_EVENT, {
           detail: { timestamp: 123 },
         }),
       );
     });
+
+    expect(mockScheduleRefreshSyncStatusFromStoredRemote).toHaveBeenCalledTimes(
+      1,
+    );
   });
 });

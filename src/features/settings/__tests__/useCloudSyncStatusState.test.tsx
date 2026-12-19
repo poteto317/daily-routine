@@ -5,19 +5,32 @@ jest.mock("../state/cloudSyncStatusStateResult", () => ({
   createCloudSyncStatusStateResult: jest.fn(),
 }));
 
-jest.mock("@/features/sync", () => ({
-  getSyncStatus: jest.fn(),
-  scheduleRefreshSyncStatusFromStoredRemote: jest.fn(),
-  watchRemoteChanges: jest.fn(),
-}));
+jest.mock("@/features/sync", () => {
+  // 本物と同じ zustand ストアでフックを動かす
+  const { createStore } =
+    jest.requireActual<typeof import("zustand/vanilla")>("zustand/vanilla");
+  const { useStore } = jest.requireActual<typeof import("zustand")>("zustand");
+  const store = createStore<Record<string, unknown>>()(() => ({}));
+  return {
+    __testSyncStatusStore: store,
+    useSyncStatus: () => useStore(store),
+    scheduleRefreshSyncStatusFromStoredRemote: jest.fn(),
+    watchRemoteChanges: jest.fn(),
+  };
+});
 
-import {
-  getSyncStatus,
-  scheduleRefreshSyncStatusFromStoredRemote,
-  watchRemoteChanges,
-} from "@/features/sync";
+import * as sync from "@/features/sync";
 import { createCloudSyncStatusStateResult } from "../state/cloudSyncStatusStateResult";
 import { useCloudSyncStatusState } from "../state/useCloudSyncStatusState";
+
+const { scheduleRefreshSyncStatusFromStoredRemote, watchRemoteChanges } = sync;
+const testStore = (
+  sync as unknown as {
+    __testSyncStatusStore: {
+      setState: (state: unknown, replace: true) => void;
+    };
+  }
+).__testSyncStatusStore;
 
 describe("useCloudSyncStatusState", () => {
   const baseStatus = {
@@ -35,7 +48,7 @@ describe("useCloudSyncStatusState", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    (getSyncStatus as jest.Mock).mockReturnValue(baseStatus);
+    testStore.setState({ ...baseStatus }, true);
     (watchRemoteChanges as jest.Mock).mockReturnValue(jest.fn());
     (createCloudSyncStatusStateResult as jest.Mock).mockImplementation(
       (args) => args,
@@ -49,7 +62,7 @@ describe("useCloudSyncStatusState", () => {
     removeEventListenerSpy = undefined;
   });
 
-  it("初期状態を同期 status から作り、イベント購読を登録する", () => {
+  it("初期状態を同期状態のストアから作り、ローカル更新とリモートを購読する", () => {
     addEventListenerSpy = jest.spyOn(window, "addEventListener");
 
     const { result } = renderHook(() => useCloudSyncStatusState());
@@ -59,17 +72,17 @@ describe("useCloudSyncStatusState", () => {
       syncStatus: baseStatus,
     });
     expect(addEventListenerSpy).toHaveBeenCalledWith(
-      "sync-status-changed",
-      expect.any(Function),
-    );
-    expect(addEventListenerSpy).toHaveBeenCalledWith(
       LOCAL_DATA_UPDATED_AT_EVENT,
       scheduleRefreshSyncStatusFromStoredRemote,
+    );
+    expect(addEventListenerSpy).not.toHaveBeenCalledWith(
+      "sync-status-changed",
+      expect.any(Function),
     );
     expect(watchRemoteChanges).toHaveBeenCalledWith(expect.any(Function));
   });
 
-  it("sync-status-changed event で状態を更新する", () => {
+  it("ストアが変わると状態を更新する", () => {
     const nextStatus = {
       ...baseStatus,
       isSyncing: true,
@@ -79,11 +92,7 @@ describe("useCloudSyncStatusState", () => {
     const { result } = renderHook(() => useCloudSyncStatusState());
 
     act(() => {
-      window.dispatchEvent(
-        new CustomEvent("sync-status-changed", {
-          detail: nextStatus,
-        }),
-      );
+      testStore.setState(nextStatus, true);
     });
 
     expect(result.current.syncStatus).toEqual(nextStatus);
@@ -102,10 +111,6 @@ describe("useCloudSyncStatusState", () => {
 
     unmount();
 
-    expect(removeEventListenerSpy).toHaveBeenCalledWith(
-      "sync-status-changed",
-      expect.any(Function),
-    );
     expect(removeEventListenerSpy).toHaveBeenCalledWith(
       LOCAL_DATA_UPDATED_AT_EVENT,
       scheduleRefreshSyncStatusFromStoredRemote,
