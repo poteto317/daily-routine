@@ -5,6 +5,7 @@ import * as weatherApi from "../weather-api";
 import * as weatherCache from "../weather-cache";
 import * as preloadSkip from "../preload/shouldSkipWeatherPreload";
 import { WEATHER_CONSOLE_MESSAGES } from "../texts";
+import { createWeatherPageLoadAction } from "../page/weatherPageLoadAction";
 
 jest.mock("../weather-api", () => ({
   fetchWeatherDataInStages: jest.fn(),
@@ -189,5 +190,30 @@ describe("usePreloadWeather", () => {
     await Promise.resolve();
 
     expect(mockFetchWeatherDataInStages).not.toHaveBeenCalled();
+  });
+
+  it("先読みの取得中に天気画面が同じ場所を取得しても、通信は 1 回にまとまる", async () => {
+    let resolveFetch: (
+      value: ReturnType<typeof stagedWeather>,
+    ) => void = () => {};
+    mockFetchWeatherDataInStages.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveFetch = resolve;
+        }),
+    );
+
+    render(<TestComponent />);
+    await jest.advanceTimersByTimeAsync(1000);
+    expect(mockFetchWeatherDataInStages).toHaveBeenCalledTimes(1);
+
+    const pageLoad = createWeatherPageLoadAction()(35.6762, 139.6503);
+    resolveFetch(stagedWeather("東京"));
+
+    await expect(pageLoad).resolves.toEqual({
+      weatherData: stagedWeather("東京").weatherData,
+      lateWeatherData: null,
+    });
+    expect(mockFetchWeatherDataInStages).toHaveBeenCalledTimes(1);
   });
 });

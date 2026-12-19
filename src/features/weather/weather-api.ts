@@ -4,4 +4,4 @@ export {
   formatCoordinates,
   getLocationName,
 } from "./api";
-export type { OpenMeteoResponse, WeatherData } from "./api";
+export type { OpenMeteoResponse, StagedWeatherData, WeatherData } from "./api";

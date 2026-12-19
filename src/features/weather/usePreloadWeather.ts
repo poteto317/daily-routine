@@ -4,7 +4,6 @@
  */
 
 import { useEffect } from "react";
-import { createWeatherPageLoadAction } from "./page/weatherPageLoadAction";
 import { getSelectedWeatherLocation } from "./selectedLocation";
 import { WEATHER_CONSOLE_MESSAGES } from "./texts";
 import {
@@ -33,6 +32,9 @@ export const usePreloadWeather = () => {
           return;
         }
 
+        // TanStack Query をホーム画面の最初の読み込みに含めないため、先読みの時点で読み込む
+        const { createWeatherPageLoadAction } =
+          await import("./page/weatherPageLoadAction");
         // 地名を待たずに保存するので、その間に画面を開いても取り直しにならない
         await createWeatherPageLoadAction()(latitude, longitude);
         console.log(WEATHER_CONSOLE_MESSAGES.preloadSuccess);

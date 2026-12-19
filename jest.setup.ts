@@ -1,4 +1,5 @@
 import "@testing-library/jest-dom";
+import { resetSharedQueryClient } from "./src/lib/queryClient";
 
 // Response のグローバル定義（Firebase Auth用）
 if (typeof Response === "undefined") {
@@ -147,3 +148,8 @@ if (typeof window !== "undefined") {
     })),
   });
 }
+
+// 共有の QueryClient に前のテストの取得結果が残らないようにする
+afterEach(() => {
+  resetSharedQueryClient();
+});
