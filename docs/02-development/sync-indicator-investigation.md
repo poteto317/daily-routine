@@ -29,7 +29,7 @@ setStorageItem() でデータ保存
       → headerSyncState.ts の recalculateHeaderSyncStatus()
         → refreshSyncStatusFromStoredRemote()
           → タイムスタンプと変更の世代でリモートと比較
-            → sync-status-changed イベント発火
+            → setSyncStatus() が同期状態のストア（zustand）を更新
               → HeaderSyncButton が状態更新
 ```
 

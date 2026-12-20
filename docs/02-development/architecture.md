@@ -103,7 +103,8 @@ LocalStorage の容量制限（QuotaExceededError）やブラウザのプライ�
 - **イベント駆動通知**: ストレージモジュールが保存失敗時に `storage-write-failed` イベントを発火。
 - **UI 表示 (`StorageWriteFailureBanner`)**: ヘッダー操作を邪魔しない画面下部（`fixed bottom-0`）に警告を表示し、不要な記録の削除や設定変更を案内。
 - **再入防止 & 再送機構**: リスナー内の書き込み失敗ループを防ぐ再入ガードと、初回マウント時の取りこぼしを防ぐ再送キャッシュを実装。
-- **イベントの型**: `storage-write-failed`（`storageWriteFailureEvent.ts`）と同期状態の `sync-status-changed`（`src/features/sync/sync/statusStore.ts`）は、発火する側のモジュールで `WindowEventMap` に `CustomEvent<…>` の型を宣言しています。`window.addEventListener` のリスナーは `detail` の型をキャストなしで受け取れます。
+- **イベントの型**: `storage-write-failed`（`storageWriteFailureEvent.ts`）は、発火する側のモジュールで `WindowEventMap` に `CustomEvent<…>` の型を宣言しています。`window.addEventListener` のリスナーは `detail` の型をキャストなしで受け取れます。
+- **同期状態の共有**: 同期状態は zustand のストア（`src/features/sync/sync/statusStore.ts`）で配っています。保存先は localStorage のままで、ストアは画面向けの写しです。ヘッダーは `subscribeSyncStatus` と `getSyncStatusSnapshot` を `useSyncExternalStore` で、設定画面は `useSyncStatus` で読みます。以前の `sync-status-changed` イベントは、issue #6 の試作（このPR）で廃止しました。
 
 ### 2-5. 日時・タイムゾーン処理とデータマイグレーション基盤
 
