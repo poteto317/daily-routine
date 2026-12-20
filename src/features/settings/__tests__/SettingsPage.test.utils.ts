@@ -33,6 +33,7 @@ jest.mock("@/features/sync/sync", () => {
     uploadToFirestore: jest.fn(),
     downloadFromFirestore: jest.fn(),
     getSyncStatus,
+    refreshSyncStatusFromStorage: jest.fn(),
     // 画面はストアを購読する。テストでは getSyncStatus のモック値をそのまま返す
     useSyncStatus: () => getSyncStatus(),
     watchRemoteChanges: jest.fn(() => jest.fn()),

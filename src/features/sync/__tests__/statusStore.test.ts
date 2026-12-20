@@ -2,6 +2,7 @@ import { DEFAULT_SYNC_STATUS, SYNC_STATUS_KEY } from "../sync/constants";
 import {
   getSyncStatus,
   getSyncStatusSnapshot,
+  refreshSyncStatusFromStorage,
   setSyncStatus,
   resetStaleSyncingState,
   subscribeSyncStatus,
@@ -245,6 +246,34 @@ describe("statusStore", () => {
 
       expect(handler).not.toHaveBeenCalled();
       window.removeEventListener("sync-status-changed", handler);
+    });
+  });
+
+  describe("refreshSyncStatusFromStorage", () => {
+    it("ストアを保存値に合わせ、保存値は変えない", () => {
+      setSyncStatus({ lastSyncTime: 1 });
+      const stored = JSON.stringify({ isSyncing: true, lastSyncTime: 50 });
+      localStorage.setItem(SYNC_STATUS_KEY, stored);
+
+      withSubscriber((listener) => {
+        refreshSyncStatusFromStorage();
+        expect(listener).toHaveBeenCalledTimes(1);
+      });
+      expect(getSyncStatusSnapshot()).toMatchObject({
+        isSyncing: true,
+        lastSyncTime: 50,
+      });
+      // 同期中の isSyncing: true を戻さない
+      expect(localStorage.getItem(SYNC_STATUS_KEY)).toBe(stored);
+    });
+
+    it("保存値とストアが同じなら通知しない", () => {
+      setSyncStatus({ lastSyncTime: 8 });
+
+      withSubscriber((listener) => {
+        refreshSyncStatusFromStorage();
+        expect(listener).not.toHaveBeenCalled();
+      });
     });
   });
 

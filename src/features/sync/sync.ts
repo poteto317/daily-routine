@@ -1,4 +1,8 @@
-export { getSyncStatus, resetStaleSyncingState } from "./sync/statusStore";
+export {
+  getSyncStatus,
+  refreshSyncStatusFromStorage,
+  resetStaleSyncingState,
+} from "./sync/statusStore";
 export { useSyncStatus } from "./sync/useSyncStatus";
 export { uploadToFirestore } from "./sync/upload";
 export { downloadFromFirestore } from "./sync/download";

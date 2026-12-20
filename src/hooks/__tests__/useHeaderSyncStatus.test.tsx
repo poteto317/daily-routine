@@ -89,18 +89,16 @@ describe("useHeaderSyncStatus", () => {
     expect(result.current.lastSyncTime).toBe(1_771_000_000_000);
   });
 
-  it("unmount 後はストアの購読を外す", () => {
-    const { result, unmount } = renderHook(() =>
-      useHeaderSyncStatus(headerSyncDeps),
-    );
-    const before = result.current;
+  it("unmount 時にストアの購読を外す", () => {
+    const unsubscribeStore = jest.fn();
+    mockSubscribeSyncStatus.mockImplementation(() => unsubscribeStore);
+
+    const { unmount } = renderHook(() => useHeaderSyncStatus(headerSyncDeps));
+    expect(unsubscribeStore).not.toHaveBeenCalled();
+
     unmount();
 
-    act(() => {
-      setHeaderSyncStatusForTest({ ...baseStatus, isSyncing: true });
-    });
-
-    expect(result.current).toBe(before);
+    expect(unsubscribeStore).toHaveBeenCalledTimes(1);
   });
 
   it("ローカル更新イベントで同期状態の再計算を予約する", () => {
