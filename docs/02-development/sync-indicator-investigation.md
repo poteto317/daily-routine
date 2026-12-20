@@ -58,7 +58,7 @@ setStorageItem() でデータ保存
 | `features/sync/sync/remoteStatus.ts`    | ローカル vs リモートのタイムスタンプ比較     |
 | `features/sync/sync/localData.ts`       | ローカルデータ収集・保存・タイムスタンプ取得 |
 | `features/sync/sync/watchRemote.ts`     | Firestore リアルタイムリスナー               |
-| `features/sync/sync/statusStore.ts`     | 同期ステータスの保存・イベント発火           |
+| `features/sync/sync/statusStore.ts`     | 同期ステータスの保存・画面向けストア         |
 | `hooks/headerSyncState.ts`              | ヘッダーUI への状態反映                      |
 
 ## 発見されたバグと修正
