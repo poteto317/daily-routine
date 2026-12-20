@@ -67,7 +67,7 @@ npm run dev    # http://localhost:3000 を開き、「匿名」または「テ�
 ### 3-5. クラウド同期と AI エージェント API
 
 - 同期は `src/features/sync/`。アップロードは全機能のデータを集めて Firestore の `users/{uid}` に上書きし、履歴を `syncSnapshots` に最大 5 件残します。ダウンロードは「無いフィールドはローカルを維持し、明示的な空配列は尊重する」規則で取り込みます（`syncDataNormalizer.ts`、[architecture.md 2-3 節](../02-development/architecture.md#2-3-データ保護下位互換性設計)）。
-- 同期状態は `sync-status-changed` イベントで画面に伝わります（`src/features/sync/sync/statusStore.ts`）。
+- 同期状態は zustand のストアで画面に伝わります（`src/features/sync/sync/statusStore.ts`）。保存先は localStorage で、ストアは画面向けの写しです。
 - AI エージェント API は `firebase-functions/src/agentApi/`。`handler.ts` が「認証 → ルーティング → 操作の実行 → 応答」をつなぎ、操作は `operations/` に機能ごとに分かれています。公開用の詳細仕様書はリポジトリに含めていません。
 
 ## 4. テストの書き方
@@ -129,7 +129,7 @@ npx cross-env TZ=Asia/Tokyo jest path/to/file.test.ts   # 1 ファイル
 | 日付が 1 日ずれる                                                                    | 日付キーは JST 基準。テストは `TZ=Asia/Tokyo` で動くので、`npm test` 以外の方法で実行するときも `cross-env TZ=Asia/Tokyo` を付ける。                                                                                                                             |
 | `arr[0]` が `undefined` になり得るのに型は通る                                       | tsconfig で `noUncheckedIndexedAccess` を有効にしていないため、配列の添字アクセスは常に要素型になる。空配列があり得る箇所は自分で分岐し、空のときのテストを書く。                                                                                                |
 | `JSON.parse` や `locales/ja.json` の値を `as` で型に当てはめる                       | `as` は実行時に何も確かめない。保存データ・応答には型ガード（`value is T`）を書くか、少なくとも形が違うときのテストを書く。文言ファイルの選択肢は、値が型の範囲に収まることをテストで確かめる。                                                                  |
-| `window` のカスタムイベントを `event as CustomEvent<...>` で受ける                   | `storage-write-failed` と `sync-status-changed` は `WindowEventMap` に型を宣言済みなので、`window.addEventListener` のリスナーは `CustomEvent<…>` を引数に取ればキャストは要らない。新しいイベントを足すときも、発火する側のモジュールで同じように宣言する。     |
+| `window` のカスタムイベントを `event as CustomEvent<...>` で受ける                   | `storage-write-failed` は `WindowEventMap` に型を宣言済みなので、`window.addEventListener` のリスナーは `CustomEvent<…>` を引数に取ればキャストは要らない。新しいイベントを足すときも、発火する側のモジュールで同じように宣言する。                              |
 | Enter キーで IME の変換確定がフォーム送信になる                                      | `keydown` では `isImeComposingKeyDown` で判定する（[coding-standards.md](../02-development/coding-standards.md)）。                                                                                                                                              |
 | `public/firebase-messaging-sw.js` を編集・コミットする                               | 生成物なので編集しない。元は `public/firebase-messaging-sw.template.js` で、`npm run dev` / `build` / `start` のたびに作り直される。                                                                                                                             |
 | Cloud Functions のファイルを分割・改名したあと、古い `lib/` が残ったままデプロイする | `firebase-functions` の `build` は `lib/` を消してからビルドする。手で `tsc` を実行した場合は `lib/` を消してからにする（[review-lessons.md 9-4](../02-development/review-lessons.md#9-4-古いビルド成果物が分割後のモジュールを隠すデプロイした関数が壊れる)）。 |
