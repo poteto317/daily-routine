@@ -6,6 +6,7 @@ export {
   getSyncSnapshots,
   watchRemoteChanges,
   getSyncStatus,
+  refreshSyncStatusFromStorage,
   resetStaleSyncingState,
   useSyncStatus,
   refreshSyncStatusFromStoredRemote,

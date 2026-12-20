@@ -14,6 +14,7 @@ jest.mock("@/features/sync", () => {
   return {
     __testSyncStatusStore: store,
     useSyncStatus: () => useStore(store),
+    refreshSyncStatusFromStorage: jest.fn(),
     scheduleRefreshSyncStatusFromStoredRemote: jest.fn(),
     watchRemoteChanges: jest.fn(),
   };
@@ -23,7 +24,11 @@ import * as sync from "@/features/sync";
 import { createCloudSyncStatusStateResult } from "../state/cloudSyncStatusStateResult";
 import { useCloudSyncStatusState } from "../state/useCloudSyncStatusState";
 
-const { scheduleRefreshSyncStatusFromStoredRemote, watchRemoteChanges } = sync;
+const {
+  refreshSyncStatusFromStorage,
+  scheduleRefreshSyncStatusFromStoredRemote,
+  watchRemoteChanges,
+} = sync;
 const testStore = (
   sync as unknown as {
     __testSyncStatusStore: {
@@ -80,6 +85,12 @@ describe("useCloudSyncStatusState", () => {
       expect.any(Function),
     );
     expect(watchRemoteChanges).toHaveBeenCalledWith(expect.any(Function));
+  });
+
+  it("mount 時にストアを保存値に合わせる（別タブでの変更を拾う）", () => {
+    renderHook(() => useCloudSyncStatusState());
+
+    expect(refreshSyncStatusFromStorage).toHaveBeenCalledTimes(1);
   });
 
   it("ストアが変わると状態を更新する", () => {

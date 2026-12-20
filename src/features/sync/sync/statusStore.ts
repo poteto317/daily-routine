@@ -119,3 +119,13 @@ export const resetStaleSyncingState = (): void => {
     : current;
   publishSyncStatus(updated);
 };
+
+/**
+ * ストアを localStorage の保存値に合わせる（保存値は変えない）。
+ * 画面を開いたときに呼び、別タブなどで保存値が変わっていた場合も拾う。
+ * resetStaleSyncingState と違い isSyncing を戻さないので、同期中に開いても状態を壊さない。
+ */
+export const refreshSyncStatusFromStorage = (): void => {
+  if (typeof window === "undefined") return;
+  publishSyncStatus(getSyncStatus());
+};
