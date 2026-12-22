@@ -120,28 +120,30 @@ export const openScrumBoardSession = async ({
     throw new Error("スクラムかんばんのセッションを取得できません");
   }
 
-  let closed = false;
-  const close = async (): Promise<void> => {
-    if (closed) return;
-    closed = true;
-    try {
-      const logoutResponse = await fetch(
-        new URL("/api/auth/logout", baseUrl),
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Cookie: cookie,
+  let closePromise: Promise<void> | null = null;
+  const close = (): Promise<void> => {
+    if (closePromise) return closePromise;
+    closePromise = (async () => {
+      try {
+        const logoutResponse = await fetch(
+          new URL("/api/auth/logout", baseUrl),
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Cookie: cookie,
+            },
+            body: "{}",
+            signal: AbortSignal.timeout(SCRUM_BOARD_LOGOUT_TIMEOUT_MS),
+            redirect: "error",
           },
-          body: "{}",
-          signal: AbortSignal.timeout(SCRUM_BOARD_LOGOUT_TIMEOUT_MS),
-          redirect: "error",
-        },
-      );
-      await logoutResponse.body?.cancel().catch(() => {});
-    } catch {
-      // ベストエフォート: ログアウト失敗で本処理の結果・例外を上書きしない
-    }
+        );
+        await logoutResponse.body?.cancel().catch(() => {});
+      } catch {
+        // ベストエフォート: ログアウト失敗で本処理の結果・例外を上書きしない
+      }
+    })();
+    return closePromise;
   };
 
   return { cookie, close };
