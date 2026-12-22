@@ -183,23 +183,74 @@ describe("createScrumBoardItem", () => {
     );
   });
 
-  it("作成が拒否されたら応答本文を露出せず再送せず、ログアウトする", async () => {
+  it("作成が拒否されたら応答本文を破棄して露出せず再送せず、ログアウトする", async () => {
+    const errorResponse = new Response("private response", { status: 403 });
+    const cancelSpy = jest.spyOn(errorResponse.body!, "cancel");
     const fetchMock = jest
       .fn()
       .mockResolvedValueOnce(loginOkResponse())
       .mockResolvedValueOnce(
         Response.json({ columns: [{ name: "受付", id: 1 }] }),
       )
-      .mockResolvedValueOnce(new Response("private response", { status: 403 }))
+      .mockResolvedValueOnce(errorResponse)
       .mockResolvedValueOnce(logoutOkResponse());
     global.fetch = fetchMock;
     await expect(createScrumBoardItem(params)).rejects.toThrow(
       /^スクラムかんばんに起票できません \(status=403\)$/,
     );
+    expect(cancelSpy).toHaveBeenCalledTimes(1);
     expect(fetchMock).toHaveBeenCalledTimes(4);
     expect(fetchMock.mock.calls[3][0]).toEqual(
       new URL("https://board.example.test/api/auth/logout"),
     );
+  });
+
+  it("列取得・起票の fetch がネットワーク例外やタイムアウトで reject しても未 abort の別シグナルでログアウトする", async () => {
+    const boardController = new AbortController();
+    const logoutController = new AbortController();
+    const timeoutSpy = jest
+      .spyOn(AbortSignal, "timeout")
+      .mockReturnValueOnce(boardController.signal)
+      .mockReturnValueOnce(logoutController.signal);
+    const fetchMock = jest
+      .fn()
+      .mockResolvedValueOnce(loginOkResponse())
+      .mockImplementationOnce(async () => {
+        boardController.abort(new DOMException("timeout", "TimeoutError"));
+        throw boardController.signal.reason;
+      })
+      .mockResolvedValueOnce(logoutOkResponse());
+    global.fetch = fetchMock;
+
+    try {
+      await expect(createScrumBoardItem(params)).rejects.toThrow("timeout");
+      expect(fetchMock).toHaveBeenCalledTimes(3);
+      const [logoutUrl, logoutInit] = fetchMock.mock.calls[2];
+      expect(logoutUrl).toEqual(
+        new URL("https://board.example.test/api/auth/logout"),
+      );
+      expect(logoutInit.signal).toBe(logoutController.signal);
+      expect(logoutInit.signal.aborted).toBe(false);
+    } finally {
+      timeoutSpy.mockRestore();
+    }
+
+    const itemsFetchMock = jest
+      .fn()
+      .mockResolvedValueOnce(loginOkResponse())
+      .mockResolvedValueOnce(
+        Response.json({ columns: [{ name: "受付", id: 1 }] }),
+      )
+      .mockRejectedValueOnce(new TypeError("fetch failed"))
+      .mockResolvedValueOnce(logoutOkResponse());
+    global.fetch = itemsFetchMock;
+
+    await expect(createScrumBoardItem(params)).rejects.toThrow("fetch failed");
+    expect(itemsFetchMock).toHaveBeenCalledTimes(4);
+    expect(itemsFetchMock.mock.calls[3][0]).toEqual(
+      new URL("https://board.example.test/api/auth/logout"),
+    );
+    expect(itemsFetchMock.mock.calls[3][1].signal.aborted).toBe(false);
   });
 
   it("作成応答が別プロジェクトなら起票成功として記録せず、ログアウトする", async () => {
@@ -363,17 +414,22 @@ describe("createScrumBoardItem", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("列を取得できなければ状態コードだけを伝え、起票せず、ログアウトする", async () => {
+  it("列を取得できなければ応答本文を破棄して状態コードだけを伝え、起票せず、ログアウトする", async () => {
+    const boardErrorResponse = new Response("private response", {
+      status: 500,
+    });
+    const cancelSpy = jest.spyOn(boardErrorResponse.body!, "cancel");
     const fetchMock = jest
       .fn()
       .mockResolvedValueOnce(loginOkResponse())
-      .mockResolvedValueOnce(new Response("private response", { status: 500 }))
+      .mockResolvedValueOnce(boardErrorResponse)
       .mockResolvedValueOnce(logoutOkResponse());
     global.fetch = fetchMock;
 
     await expect(createScrumBoardItem(params)).rejects.toThrow(
       /^スクラムかんばんの列を取得できません \(status=500\)$/,
     );
+    expect(cancelSpy).toHaveBeenCalledTimes(1);
     expect(fetchMock).toHaveBeenCalledTimes(3);
     expect(fetchMock.mock.calls[2][0]).toEqual(
       new URL("https://board.example.test/api/auth/logout"),
