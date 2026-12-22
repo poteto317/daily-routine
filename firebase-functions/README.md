@@ -62,6 +62,7 @@ firebase-functions/
     │   ├── imageFormats.ts       # 許可画像形式とマジックナンバー判定
     │   ├── draftIssueWithClaude.ts # Claude による Issue の整形（画像入力対応）
     │   ├── createScrumBoardItem.ts  # スクラムかんばん API の呼び出し
+    │   ├── scrumBoardSession.ts     # スクラムかんばんのセッション Cookie 認証
     │   └── imageIntake/          # 画像付き報告の受付・予約・回収（今は未エクスポートの 3 関数）
     │       ├── imageReportFunctions.ts # Callable / 定期回収 / 遅延削除の定義
     │       ├── imageReservations.ts    # 保存枠の予約と提出
@@ -97,17 +98,17 @@ firebase-functions/
   1. クライアントが作成した報告ドキュメント（`status: "pending"`）を検知
   2. 処理ロックを取得した後、添付画像（`images`）がある場合は Firebase Storage から取得してサイズ・マジックナンバー検証を行い、旧ダウンロードトークンを除去してから 15 分の V4 読み取り署名付き URL を発行する
   3. Claude（`claude-opus-5-5`）で Issue のタイトルと本文を整形（下記「Claude による整形」）。添付画像がある場合は画像も Claude に渡す
-  4. Secret の Basic 認証情報を使って daily-routine プロジェクトの「受付」列に起票（添付画像は本文の `## スクリーンショット` 節にリンクを載せる）
+  4. Secret の認証情報でセッション Cookie 認証にログインし、daily-routine プロジェクトの「受付」列に起票してログアウト（添付画像は本文の `## スクリーンショット` 節にリンクを載せる）
   5. 成功時: ドキュメントを `status: "issued"`, `issueNumber`, `issueUrl`, `updatedAt` で更新
   6. 失敗時: `status: "error"`, `errorMessage` を記録。API のタイムアウトなどで作成結果を取得できない場合は、再起票の前に同じ時刻・報告者 uid のアイテムをかんばんで確認する
 - **設定値**:
-  - `SCRUM_BOARD_CREDENTIALS`（Secret）: Basic 認証の `ユーザー名:パスワード`
+  - `SCRUM_BOARD_CREDENTIALS`（Secret）: セッション Cookie 認証に使う `ユーザー名:パスワード`
   - `SCRUM_BOARD_ORIGIN` と `SCRUM_BOARD_PROJECT_ID`: 起票先の HTTPS オリジンとプロジェクト ID
   - `ANTHROPIC_API_KEY`（Secret）: Claude による整形に使う Anthropic の API キー。Claude を使わない場合は `none` を登録する（Secret の値を変えたら関数の再デプロイが必要。Functions v2 はデプロイ時点の Secret のバージョンを使うため）。止め方・再開の仕方とトラブル対応は「6. Claude による整形の停止・再開とトラブル対応」を参照
   - 設定手順の詳細は `docs/02-development/bug-report-secrets-config.md` を参照
 - **Claude による整形**:
   - 説明・再現手順・入力タイトル・画面の URL（および有効な添付画像）を Claude に渡し、要約したタイトル（`[アプリからの報告] ` を前置）と Markdown の本文を作る。uid や User-Agent は渡さない。環境情報と報告者 uid は今までどおり本文の末尾に付き、注記は「Claude で整形されました」になる
-  - 画像つきの整形が失敗した場合は、画像なしで 1 回だけ再整形を試みる。それでも失敗した場合（または画像なしで失敗した場合）は、従来の内容で起票する。題名は `[アプリからの報告] ` を前置した入力タイトル（無ければ説明の先頭から作る）、本文は報告文そのまま（Claude 最大 45 秒 × 最大 2 回、かんばん API 最大 30 秒、関数のタイムアウトは 180 秒、メモリは 512MiB）
+  - 画像つきの整形が失敗した場合は、画像なしで 1 回だけ再整形を試みる。それでも失敗した場合（または画像なしで失敗した場合）は、従来の内容で起票する。題名は `[アプリからの報告] ` を前置した入力タイトル（無ければ説明の先頭から作る）、本文は報告文そのまま（Claude 最大 45 秒 × 最大 2 回、かんばん API 最大 30 秒 + ログアウト最大 5 秒、関数のタイムアウトは 180 秒、メモリは 512MiB）
   - 関数ログの info `Bug report <id> processed: ... (projectId=..., content=<値>)` で結果が分かる。`content=claude` は整形できた、`content=fallback` は従来の内容で起票した（失敗、`none`、または説明が空白だけ）、`content=none` はスキップ・ロック取得失敗で整形を試みなかったことを表す（`content` は整形の結果だけを表す。起票の成否は `processed:` の値 `issued` / `error` / `skipped` で判断する）。失敗時は warn `Claude による整形に失敗したため従来の内容で起票します (<理由>)`（画像つき失敗時は `画像つきの整形に失敗したため画像なしで再整形します (<理由>)`）に理由が出る（API キー・報告本文・エラーメッセージ本文は出さない）。理由は API 呼び出しの失敗（`api_error(status=<HTTP ステータス>)`・`timeout`・`connection_error`）か、応答を採用できなかったこと（`refusal`: 拒否応答、`max_tokens`: 出力が上限で打ち切られた、`no_text_output`: テキストの出力が無い、`invalid_output`: JSON でない・形式が合わない、`empty_output`: タイトル（先頭の `[アプリからの報告]` を除く）か本文が空）のどれか。それ以外の例外は `unknown(<クラス名>)`（SDK の想定外のエラーは `parse_failed`）。理由ごとの対処は「6. Claude による整形の停止・再開とトラブル対応」を参照
   - 注意: 起票処理には日次上限がある（既定はプロジェクトごとに 1 日 50 回、同じ利用者はそのうち 5 回まで。処理開始時点の UTC 日付で集計し、日本時間の 09:00 に次の日の枠へ切り替わる）。上限超過は `status: "error"` と `errorCode: "quota_exceeded"` を残し、画像取得・整形・起票を省略する。超過した報告は翌日以降も自動では再処理されない。上限と画像の保存枠は `docs/02-development/bug-report-secrets-config.md` を参照。日次上限内でも、連投で Anthropic 側の月の利用上限を使い切ると、その後は従来の内容で起票される
 
