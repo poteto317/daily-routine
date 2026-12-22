@@ -26,7 +26,7 @@ export const onBugReportCreated = (db: Firestore) =>
     {
       document: `${BUG_REPORTS_COLLECTION}/{reportId}`,
       region: "asia-northeast1",
-      // Claude 最大 45 秒（画像つきの失敗後に画像なしで再整形して最大 45 秒）+ かんばん API 最大 30 秒 + 画像の取得・Firestore の読み書きが収まる長さ
+      // Claude 最大 45 秒（画像つきの失敗後に画像なしで再整形して最大 45 秒）+ かんばん API 最大 30 秒 + ログアウト最大 5 秒 + 画像の取得・Firestore の読み書きが収まる長さ
       timeoutSeconds: 180,
       memory: "512MiB",
       secrets: [scrumBoardCredentials, anthropicApiKey],
