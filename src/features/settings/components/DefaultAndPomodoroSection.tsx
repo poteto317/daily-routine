@@ -39,21 +39,16 @@ export const DefaultAndPomodoroSection = ({
         onChange={setDurationInput}
         {...DEFAULT_DURATION_FIELD}
       />
-      <div>
-        <div className="flex items-center gap-2 mb-2">
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-700">
-            {DEFAULT_NOTIFICATION_FIELD.label}
-          </label>
+      <NumberInputField
+        value={notificationInput}
+        onChange={setNotificationInput}
+        {...DEFAULT_NOTIFICATION_FIELD}
+        labelAdornment={
           <span className="px-2 py-0.5 text-xs font-medium bg-blue-100 dark:bg-blue-100 text-blue-600 dark:text-blue-700 rounded">
             {texts.defaultAndPomodoro.notificationBetaLabel}
           </span>
-        </div>
-        <NumberInputField
-          value={notificationInput}
-          onChange={setNotificationInput}
-          {...DEFAULT_NOTIFICATION_FIELD}
-        />
-      </div>
+        }
+      />
       <div className="border-t dark:border-gray-600 pt-6">
         <h3 className="text-lg font-semibold text-gray-900 dark:text-black mb-4">
           {texts.defaultAndPomodoro.pomodoroSectionTitle}
