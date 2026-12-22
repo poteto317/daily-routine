@@ -125,6 +125,11 @@ describe("extractSessionCookie", () => {
     ["カンマを含む不正値", ["sb_session=abc,other=1; Path=/"]],
     ["引用符を含む不正値", ['sb_session="quoted"; Path=/']],
     ["バックスラッシュを含む不正値", ["sb_session=a\\b; Path=/"]],
+    ["DEL 文字を含む不正値", ["sb_session=a\x7fb; Path=/"]],
+    ["非 ASCII 文字を含む不正値", ["sb_session=あ; Path=/"]],
+    ["接頭辞付き別 Cookie 名", ["my_sb_session=tok; Path=/"]],
+    ["接尾辞付き別 Cookie 名", ["sb_session_id=tok; Path=/"]],
+    ["大文字の Cookie 名", ["SB_SESSION=tok; Path=/"]],
   ])("無効なケース（%s）では null を返す", (_, values) => {
     const headers = {
       getSetCookie: () => values,
@@ -170,15 +175,19 @@ describe("openScrumBoardSession", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("200 応答と有効な sb_session Cookie でセッションを開き、close で冪等にログアウトする", async () => {
+  it("200 応答と有効な sb_session Cookie でセッションを開き、close で冪等にログアウトする（並行呼び出しも完了を待つ）", async () => {
     const loginHeaders = new Headers();
     loginHeaders.append("set-cookie", "sb_session=tok_123; HttpOnly");
+    let resolveLogout!: (res: Response) => void;
+    const logoutDeferred = new Promise<Response>((resolve) => {
+      resolveLogout = resolve;
+    });
     const fetchMock = jest
       .fn()
       .mockResolvedValueOnce(
         new Response("{}", { status: 200, headers: loginHeaders }),
       )
-      .mockResolvedValueOnce(new Response("{}", { status: 200 }));
+      .mockReturnValueOnce(logoutDeferred);
     global.fetch = fetchMock;
     const signal = makeSignal();
 
@@ -200,7 +209,20 @@ describe("openScrumBoardSession", () => {
       }),
     );
 
-    await Promise.all([session.close(), session.close()]);
+    let firstDone = false;
+    let secondDone = false;
+    const firstClose = session.close().then(() => {
+      firstDone = true;
+    });
+    const secondClose = session.close().then(() => {
+      secondDone = true;
+    });
+    await Promise.resolve();
+    expect(firstDone).toBe(false);
+    expect(secondDone).toBe(false);
+
+    resolveLogout(new Response("{}", { status: 200 }));
+    await Promise.all([firstClose, secondClose]);
     await session.close();
     expect(fetchMock).toHaveBeenCalledTimes(2);
     const [logoutUrl, logoutInit] = fetchMock.mock.calls[1];
