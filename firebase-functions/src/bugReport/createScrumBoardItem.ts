@@ -106,6 +106,7 @@ const fetchIntakeColumnId = async (
   boardUrl.searchParams.set("projectId", String(projectId));
   const boardResponse = await fetch(boardUrl, requestOptions);
   if (!boardResponse.ok) {
+    await boardResponse.body?.cancel().catch(() => {});
     throw new Error(
       `スクラムかんばんの列を取得できません (status=${boardResponse.status})`,
     );
@@ -127,6 +128,7 @@ const postScrumBoardItem = async (
     body: JSON.stringify(buildItemPayload(projectId, columnId, content)),
   });
   if (!response.ok) {
+    await response.body?.cancel().catch(() => {});
     throw new Error(
       `スクラムかんばんに起票できません (status=${response.status})`,
     );
