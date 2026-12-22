@@ -125,4 +125,18 @@ describe("NumberInputField", () => {
 
     expect(label.className.split(/\s+/)).toContain("mb-2");
   });
+
+  it("バッジがあるときは、説明文に上の余白を付けて間隔をそろえる", () => {
+    render(<NumberInputField {...defaultProps} labelAdornment={<span />} />);
+    const description = screen.getByText(defaultProps.description);
+
+    expect(description.className.split(/\s+/)).toContain("mt-2");
+  });
+
+  it("バッジがないときは、説明文に上の余白を付けない", () => {
+    render(<NumberInputField {...defaultProps} />);
+    const description = screen.getByText(defaultProps.description);
+
+    expect(description.className.split(/\s+/)).not.toContain("mt-2");
+  });
 });

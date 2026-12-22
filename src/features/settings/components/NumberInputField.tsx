@@ -39,7 +39,11 @@ export const NumberInputField = ({
     >
       {(inputId) => (
         <>
-          <p className="text-xs text-gray-500 dark:text-gray-600 mb-3">
+          <p
+            className={`text-xs text-gray-500 dark:text-gray-600 mb-3${
+              labelAdornment ? " mt-2" : ""
+            }`}
+          >
             {description}
           </p>
           <input
