@@ -36,7 +36,7 @@ import { createFakeFirestore } from "../../agentApi/__tests__/fakeFirestore";
 import { onBugReportCreated } from "../onBugReportCreated";
 import { PROCESSING_LOCK_TIMEOUT_MS } from "../constants";
 import { CLAUDE_TIMEOUT_MS } from "../draftIssueWithClaude";
-import { SCRUM_BOARD_TIMEOUT_MS } from "../createScrumBoardItem";
+import { SCRUM_BOARD_MAX_DURATION_MS } from "../createScrumBoardItem";
 import { createStorageImageStore } from "../storageImageStore";
 
 /** onDocumentCreated が返す関数に付く、デプロイ設定（エンドポイント）の一部 */
@@ -57,11 +57,11 @@ describe("onBugReportCreated のトリガー設定", () => {
     expect(mockLoadHandler).not.toHaveBeenCalled();
   });
 
-  it("Claude（再整形を含む最大 2 回）と かんばん API の呼び出しの上限を合わせても収まるタイムアウト（180秒）を指定する", () => {
+  it("Claude（再整形を含む最大 2 回）と かんばん API（ログアウト含む）の呼び出しの上限を合わせても収まるタイムアウト（180秒）を指定する", () => {
     const timeoutSeconds = endpointOf().timeoutSeconds;
     expect(timeoutSeconds).toBe(180);
     expect((timeoutSeconds ?? 0) * 1000).toBeGreaterThan(
-      CLAUDE_TIMEOUT_MS * 2 + SCRUM_BOARD_TIMEOUT_MS,
+      CLAUDE_TIMEOUT_MS * 2 + SCRUM_BOARD_MAX_DURATION_MS,
     );
   });
 
