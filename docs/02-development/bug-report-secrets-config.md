@@ -11,7 +11,7 @@ firebase functions:secrets:set SCRUM_BOARD_CREDENTIALS
 firebase functions:secrets:set ANTHROPIC_API_KEY
 ```
 
-- `SCRUM_BOARD_CREDENTIALS` には、対象プロジェクトへ起票できる Basic 認証の情報を `ユーザー名:パスワード` 形式で入力します。Functions がリクエスト時に Base64 に変換します。
+- `SCRUM_BOARD_CREDENTIALS` には、対象プロジェクトへ起票できるログイン情報を `ユーザー名:パスワード` 形式で入力します。Functions が `/api/auth/login` へ JSON で送ってセッション Cookie を取得し、起票後に `/api/auth/logout` でログアウトします。
 - `ANTHROPIC_API_KEY` には Claude の API キーを入力します。整形が不要なら `none` を入力します。
 
 既定の起票先は `https://scrum-board-ajs5phscdq-an.a.run.app` のプロジェクト ID `8` です。検証用の起票先を使う場合は、対象の `firebase-functions/.env.<project-id>` に次を設定します。
