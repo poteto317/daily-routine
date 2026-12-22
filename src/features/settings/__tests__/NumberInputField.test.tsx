@@ -110,4 +110,19 @@ describe("NumberInputField", () => {
     expect(classes).toContain("border-red-500");
     expect(classes.filter((c) => c.startsWith("dark:border-"))).toEqual([]);
   });
+
+  it("バッジがあるときは、ラベルに下の余白を付けない", () => {
+    // 横並びの行の中で下の余白が付くと、バッジと縦位置がずれる
+    render(<NumberInputField {...defaultProps} labelAdornment={<span />} />);
+    const label = screen.getByText("デフォルトの所要時間");
+
+    expect(label.className.split(/\s+/)).not.toContain("mb-2");
+  });
+
+  it("バッジがないときは、ラベルに下の余白を付ける", () => {
+    render(<NumberInputField {...defaultProps} />);
+    const label = screen.getByText("デフォルトの所要時間");
+
+    expect(label.className.split(/\s+/)).toContain("mb-2");
+  });
 });

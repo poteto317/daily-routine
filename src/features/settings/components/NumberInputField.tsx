@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { LabeledField } from "@/components";
 import { isInvalidNumberInput } from "./settingsInputValidation";
 
@@ -10,6 +11,8 @@ type NumberInputFieldProps = {
   max: number;
   errorText: string;
   hint: string;
+  /** ラベルの右に置くバッジなど */
+  labelAdornment?: ReactNode;
 };
 
 export const NumberInputField = ({
@@ -21,13 +24,18 @@ export const NumberInputField = ({
   max,
   errorText,
   hint,
+  labelAdornment,
 }: NumberInputFieldProps) => {
   const invalid = isInvalidNumberInput(value, min, max);
 
   return (
     <LabeledField
       label={label}
-      labelClassName="block text-sm font-medium text-gray-700 dark:text-gray-700 mb-2"
+      // バッジと横並びのときは、下の余白を付けると縦位置がずれる
+      labelClassName={`block text-sm font-medium text-gray-700 dark:text-gray-700${
+        labelAdornment ? "" : " mb-2"
+      }`}
+      labelAdornment={labelAdornment}
     >
       {(inputId) => (
         <>
