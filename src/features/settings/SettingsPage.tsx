@@ -9,6 +9,7 @@ import { FeatureVisibilitySection } from "./components/FeatureVisibilitySection"
 import { MenuOrderSection } from "./components/MenuOrderSection";
 import { AppearanceSection } from "./components/AppearanceSection";
 import { DataManagementSection } from "./components/DataManagementSection";
+import { WorkoutExerciseSettingsSection } from "@/features/workout-tracker";
 import { ApiKeySection } from "@/features/api-key";
 import { PrivacyNoteSection } from "./components/PrivacyNoteSection";
 import texts from "./locales/ja.json";
@@ -68,6 +69,9 @@ export const SettingsPage = () => {
               setMenuOrderAction={state.setMenuOrder}
               visibleFeatures={state.visibleFeatures}
             />
+            {state.visibleFeatures.workoutTracker && (
+              <WorkoutExerciseSettingsSection />
+            )}
             <AppearanceSection
               settings={state.settings}
               setSettings={state.setSettings}

@@ -6,6 +6,8 @@ export type WorkoutExercise = {
   label: WorkoutLabel;
   createdAt: string;
   updatedAt: string;
+  /** 削除した初期種目の印。一覧・参照から除き、保存には残す */
+  deleted?: boolean;
 };
 type RecordBase = {
   id: string;

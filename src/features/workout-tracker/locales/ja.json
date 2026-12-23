@@ -38,6 +38,7 @@
     "deleteAriaLabel": "削除"
   },
   "exercises": {
+    "settingsTitle": "運動の種目",
     "manage": "種目を管理",
     "title": "種目の管理",
     "nameLabel": "種目名",

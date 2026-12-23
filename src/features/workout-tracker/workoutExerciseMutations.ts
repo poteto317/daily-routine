@@ -30,13 +30,3 @@ export const renameWorkoutExerciseInList = (
     updatedAt: now,
   };
 };
-
-export const removeWorkoutExerciseFromList = (
-  exercises: readonly WorkoutExercise[],
-  id: string,
-): WorkoutExercise[] => {
-  if (!exercises.some((exercise) => exercise.id === id)) {
-    throw new Error(texts.exercises.notFound);
-  }
-  return exercises.filter((exercise) => exercise.id !== id);
-};
