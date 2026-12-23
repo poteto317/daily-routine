@@ -5,6 +5,7 @@
  * Firestore だけメモリ上のフェイクに置き換えて検証する。
  * ルーティン・Todo の storage、ユーザー別キーへの移行、同期状態の保存は本物を使う。
  */
+import { waitFor } from "@testing-library/react";
 import { getRoutines, saveRoutines } from "@/features/routine/storage";
 import { getTodoLists, saveTodoLists } from "@/features/todo-lists/storage";
 import {
@@ -34,6 +35,7 @@ jest.mock("firebase/firestore", () => {
   type OrderedQuery = {
     collectionRef: CollectionRef;
     order: { field: string; direction: "asc" | "desc" };
+    max?: { count: number };
   };
   let autoId = 0;
 
@@ -75,9 +77,11 @@ jest.mock("firebase/firestore", () => {
     query: (
       collectionRef: CollectionRef,
       order: OrderedQuery["order"],
-    ): OrderedQuery => ({ collectionRef, order }),
+      max?: OrderedQuery["max"],
+    ): OrderedQuery => ({ collectionRef, order, max }),
+    limit: (count: number) => ({ count }),
     getDoc: async (ref: DocRef) => toSnapshot(ref.path),
-    getDocs: async ({ collectionRef, order }: OrderedQuery) => {
+    getDocs: async ({ collectionRef, order, max }: OrderedQuery) => {
       const sign = order.direction === "desc" ? -1 : 1;
       const docs = [...mockFirestoreDocs.keys()]
         .filter((path) => isDirectChild(collectionRef.path, path))
@@ -88,7 +92,7 @@ jest.mock("firebase/firestore", () => {
             (Number(left.data()![order.field]) -
               Number(right.data()![order.field])),
         );
-      return { docs };
+      return { docs: docs.slice(0, max?.count) };
     },
     setDoc: async (ref: DocRef, data: MockDocData) => {
       mockFirestoreDocs.set(ref.path, JSON.parse(JSON.stringify(data)));
@@ -253,12 +257,37 @@ describe("同期スナップショットの保存→復元の流れ", () => {
     expect(getSyncStatus().isSyncing).toBe(false);
   });
 
+  const countSnapshots = () =>
+    [...mockFirestoreDocs.keys()].filter((path) =>
+      /syncSnapshots\/[^/]+$/.test(path),
+    ).length;
+
+  it("整理に失敗して増えた履歴は、何回かの整理で 5 件に戻る", async () => {
+    for (let index = 0; index < 12; index++) {
+      mockFirestoreDocs.set(`users/user-1/syncSnapshots/old-${index}`, {
+        uploadedAt: index,
+        deviceId: "device",
+      });
+    }
+
+    await uploadToFirestore();
+    await waitFor(() => expect(countSnapshots()).toBe(8));
+    // 画面用の一覧には上限を付けない
+    await expect(getSyncSnapshots()).resolves.toHaveLength(8);
+    await uploadToFirestore();
+    await waitFor(() => expect(countSnapshots()).toBe(5));
+
+    const uploadedAts = (await getSyncSnapshots()).map((s) => s.uploadedAt);
+    expect(uploadedAts.slice(2)).toEqual([11, 10, 9]);
+  });
+
   it("6 回アップロードすると、履歴は新しい 5 件だけが新しい順に残る", async () => {
     for (let index = 1; index <= 6; index++) {
       saveRoutines([{ ...routineA, title: `朝活 ${index}` }]);
       await uploadToFirestore();
     }
 
+    await waitFor(() => expect(countSnapshots()).toBe(5));
     const snapshots = await getSyncSnapshots();
     expect(snapshots).toHaveLength(5);
     expect(snapshots.every((snapshot) => !("data" in snapshot))).toBe(true);

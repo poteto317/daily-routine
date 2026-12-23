@@ -1,4 +1,10 @@
-import { mockSetDoc, setupSyncTestEnvironment } from "./sync.test.utils";
+import {
+  mockGetDocs,
+  mockGetOrCreateUser,
+  mockSetDoc,
+  mockWriteBatch,
+  setupSyncTestEnvironment,
+} from "./sync.test.utils";
 import { uploadToFirestore } from "../sync";
 import { getSyncStatus } from "../sync/statusStore";
 import { SYNC_TIMEOUT_MS, SYNC_UPLOAD_WARN_BYTES } from "../sync/constants";
@@ -78,6 +84,71 @@ describe("sync upload", () => {
       hasLocalChanges: false,
       error: null,
     });
+  });
+
+  it("最新の同期データと履歴の 3 文書を、1 つのバッチで書く", async () => {
+    const set = jest.fn();
+    const commit = jest.fn().mockResolvedValue(undefined);
+    mockWriteBatch.mockReturnValueOnce({ set, commit } as never);
+
+    await uploadToFirestore();
+
+    expect(set.mock.calls.map(([ref]) => ref.path)).toEqual([
+      "users/user-1",
+      "users/user-1/syncSnapshots/generated-snapshot-id",
+      "users/user-1/syncSnapshots/generated-snapshot-id/payload/main",
+    ]);
+    expect(commit).toHaveBeenCalledTimes(1);
+    expect(mockSetDoc).not.toHaveBeenCalled();
+  });
+
+  it("履歴の一覧の応答を待たずに完了する", async () => {
+    mockGetDocs.mockReturnValue(new Promise(() => {}));
+
+    await uploadToFirestore();
+
+    expect(mockGetDocs).toHaveBeenCalledTimes(1);
+    expect(getSyncStatus()).toMatchObject({ isSyncing: false, error: null });
+  });
+
+  it("履歴の整理に失敗しても、成功のままにする", async () => {
+    const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+    mockGetDocs.mockRejectedValue(new Error("offline"));
+
+    await uploadToFirestore();
+    await new Promise((resolve) => setTimeout(resolve));
+
+    expect(warn).toHaveBeenCalled();
+    expect(getSyncStatus()).toMatchObject({ isSyncing: false, error: null });
+    warn.mockRestore();
+  });
+
+  it("書き込み中にユーザーが切り替わっても、アップロードしたユーザーの履歴だけを整理する", async () => {
+    mockSetDoc.mockImplementationOnce(async () => {
+      storageCore.setCurrentUserId("user-2");
+      mockGetOrCreateUser.mockResolvedValue({ uid: "user-2" } as never);
+    });
+
+    await uploadToFirestore();
+
+    expect(mockGetDocs).toHaveBeenCalledTimes(1);
+    expect(mockGetDocs).toHaveBeenCalledWith(
+      expect.objectContaining({ path: "users/user-1/syncSnapshots" }),
+    );
+  });
+
+  it("書き込みに失敗したら失敗とし、履歴の整理をしない", async () => {
+    mockSetDoc.mockRejectedValue(new Error("denied"));
+
+    await expect(uploadToFirestore()).rejects.toMatchObject({
+      code: "upload-failed",
+    });
+
+    expect(getSyncStatus()).toMatchObject({
+      isSyncing: false,
+      error: expect.any(String),
+    });
+    expect(mockGetDocs).not.toHaveBeenCalled();
   });
 
   it("アップロード成功後に isSyncing: false・hasLocalChanges: false のステータスを設定する", async () => {
@@ -182,8 +253,10 @@ describe("sync upload", () => {
   it("Firebase操作がタイムアウトした場合に isSyncing を false にリセットする", async () => {
     jest.useFakeTimers();
     try {
-      // 書き込み（タイムアウト対象）が永遠に解決しない
-      mockSetDoc.mockReturnValue(new Promise(() => {}));
+      let resolveWrite: () => void = () => {};
+      mockSetDoc.mockReturnValue(
+        new Promise<void>((resolve) => (resolveWrite = resolve)),
+      );
 
       const promise = uploadToFirestore();
       // prepare（auth）は完了させる
@@ -196,6 +269,10 @@ describe("sync upload", () => {
         isSyncing: false,
         error: expect.stringContaining("タイムアウト"),
       });
+      // 時間切れの後に書き込みが確定しても、履歴の整理はしない
+      resolveWrite();
+      await jest.advanceTimersByTimeAsync(0);
+      expect(mockGetDocs).not.toHaveBeenCalled();
     } finally {
       jest.useRealTimers();
     }

@@ -13,6 +13,9 @@
     "uploadCancelled": "アップロードをキャンセルしました",
     "uploadSizeWarn": "同期データのサイズが上限の約75%以上です。このままアップロードしますか？"
   },
+  "syncConsole": {
+    "snapshotPruneFailed": "古い同期履歴の整理に失敗しました。次のアップロードで再試行します:"
+  },
   "snapshotManager": {
     "title": "☁️ 同期履歴管理",
     "description": "アップロード済みの履歴から、任意のデータを適用または削除できます。",

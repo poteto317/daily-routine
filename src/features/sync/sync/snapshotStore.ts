@@ -4,6 +4,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  limit,
   orderBy,
   query,
   serverTimestamp,
@@ -12,7 +13,13 @@ import {
 } from "firebase/firestore";
 import { getFirestoreInstance } from "@/lib/firebaseFirestore";
 import { resolveSnapshotPayload } from "./resolveSnapshotPayload";
-import type { SyncPayload, SyncSnapshot, SyncSnapshotMeta } from "./types";
+import { createSyncPayload } from "./syncPayload";
+import type {
+  SyncData,
+  SyncPayload,
+  SyncSnapshot,
+  SyncSnapshotMeta,
+} from "./types";
 
 /*
  * 同期スナップショットの Firestore 読み書き。
@@ -49,12 +56,32 @@ const getLatestSyncDataRef = (userId: string) => {
   return doc(getFirestoreInstance(), "users", userId);
 };
 
-/** 履歴を新しい順（uploadedAt の降順）でメタのみ取得する */
+/** 最新の同期データ（users/{uid}）の保存形 */
+const toLatestSyncDoc = (
+  data: SyncPayload,
+  uploadedAt: number,
+  deviceId: string,
+) => ({
+  ...data,
+  lastModified: uploadedAt,
+  deviceId,
+  updatedAt: serverTimestamp(),
+});
+
+/**
+ * 履歴を新しい順（uploadedAt の降順）でメタのみ取得する。
+ * maxCount を渡すと、新しい方からその件数までにする（親文書の data も受信するため）
+ */
 export const listSnapshotsNewestFirst = async (
   userId: string,
+  maxCount?: number,
 ): Promise<SyncSnapshotMeta[]> => {
   const snapshotDocs = await getDocs(
-    query(getSyncSnapshotsCollectionRef(userId), orderBy("uploadedAt", "desc")),
+    query(
+      getSyncSnapshotsCollectionRef(userId),
+      orderBy("uploadedAt", "desc"),
+      ...(maxCount === undefined ? [] : [limit(maxCount)]),
+    ),
   );
   return snapshotDocs.docs.map((snapshotDoc) => {
     const fields = snapshotDoc.data() as SnapshotMetaFields;
@@ -97,26 +124,33 @@ export const readSnapshot = async (
   };
 };
 
-/** 履歴を新しい ID で 1 件追加する（メタと本文を分離・同一バッチ） */
-export const createSnapshot = async (
+/**
+ * アップロードするデータを、最新の同期データと新しい履歴（メタと本文）として
+ * 1 つのバッチで書く。作った履歴の ID を返す
+ */
+export const saveUploadWithSnapshot = async (
   userId: string,
-  snapshot: Omit<SyncSnapshot, "id">,
-): Promise<void> => {
-  const firestore = getFirestoreInstance();
+  syncData: SyncData,
+): Promise<string> => {
   const snapshotRef = doc(getSyncSnapshotsCollectionRef(userId));
-  const batch = writeBatch(firestore);
+  const { lastModified, deviceId } = syncData;
+  const payload = createSyncPayload(syncData);
+  const batch = writeBatch(getFirestoreInstance());
+  batch.set(
+    getLatestSyncDataRef(userId),
+    toLatestSyncDoc(payload, lastModified, deviceId),
+  );
   // 移行中は親にも data を残す（旧クライアントが nextLatest.data で昇格するため）
   batch.set(snapshotRef, {
     id: snapshotRef.id,
-    uploadedAt: snapshot.uploadedAt,
-    deviceId: snapshot.deviceId,
-    data: snapshot.data,
+    uploadedAt: lastModified,
+    deviceId,
+    data: payload,
     updatedAt: serverTimestamp(),
   });
-  batch.set(doc(snapshotRef, "payload", "main"), {
-    data: snapshot.data,
-  });
+  batch.set(getSnapshotPayloadRef(userId, snapshotRef.id), { data: payload });
   await batch.commit();
+  return snapshotRef.id;
 };
 
 /** 履歴を 1 件削除する（本文と親を同一バッチ） */
@@ -138,12 +172,10 @@ export const saveLatestSyncData = async (
   uploadedAt: number,
   deviceId: string,
 ): Promise<void> => {
-  await setDoc(getLatestSyncDataRef(userId), {
-    ...data,
-    lastModified: uploadedAt,
-    deviceId,
-    updatedAt: serverTimestamp(),
-  });
+  await setDoc(
+    getLatestSyncDataRef(userId),
+    toLatestSyncDoc(data, uploadedAt, deviceId),
+  );
 };
 
 /** 最新の同期データ（users/{uid}）を削除する */

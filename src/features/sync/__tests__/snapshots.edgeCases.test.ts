@@ -39,6 +39,9 @@ const mockSnapshotList = (count: number) => {
 const deletedPaths = () =>
   mockDeleteDoc.mock.calls.map(([ref]) => (ref as { path: string }).path);
 
+/** 完了の後に待たずに行う履歴の整理を終わらせる */
+const flushPrune = () => new Promise((resolve) => setTimeout(resolve));
+
 describe("sync snapshots の境界と失敗時の扱い", () => {
   beforeEach(() => {
     setupSyncTestEnvironment();
@@ -53,6 +56,7 @@ describe("sync snapshots の境界と失敗時の扱い", () => {
 
       await uploadToFirestore();
 
+      await flushPrune();
       expect(mockDeleteDoc).not.toHaveBeenCalled();
     });
 
@@ -61,6 +65,7 @@ describe("sync snapshots の境界と失敗時の扱い", () => {
 
       await uploadToFirestore();
 
+      await flushPrune();
       expect(deletedPaths().sort()).toEqual(
         [
           "users/user-1/syncSnapshots/snapshot-5/payload/main",

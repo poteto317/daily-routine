@@ -1,7 +1,6 @@
 import { FirebaseError, getOrCreateUser } from "@/lib/firebase";
 import { saveSyncDataToLocal } from "./localData";
 import {
-  createSnapshot,
   deleteLatestSyncData,
   deleteSnapshot,
   listSnapshotsNewestFirst,
@@ -9,31 +8,35 @@ import {
   saveLatestSyncData,
 } from "./snapshotStore";
 import { runSnapshotTask } from "./snapshotTaskStatus";
-import { createSyncPayload } from "./syncPayload";
-import type { SyncData, SyncSnapshotMeta } from "./types";
+import type { SyncSnapshotMeta } from "./types";
 import texts from "../locales/ja.json";
 
 const MAX_SYNC_SNAPSHOTS = 5;
+/** 1 回の整理で調べる件数。失敗が続いて増えたときも受信量を抑え、何回かで減らす */
+const PRUNE_SCAN_LIMIT = MAX_SYNC_SNAPSHOTS + 5;
 
 /**
- * アップロードしたデータを履歴に積む。
- * 新しい 1 件を足しても最大件数に収まるよう、古い履歴から削除する。
+ * 最大件数を超えた履歴を、古い方から削除する。
+ * 並び順は端末の時計で決まるため、作ったばかりの履歴（keepSnapshotId）は日時によらず残す。
+ * 失敗しても次のアップロードの整理で消せるので、呼び出し元へは伝えない。
  */
-export const saveSyncSnapshot = async (data: SyncData): Promise<void> => {
-  const user = await getOrCreateUser();
-  const existingSnapshots = await listSnapshotsNewestFirst(user.uid);
-
-  await Promise.all(
-    existingSnapshots
-      .slice(MAX_SYNC_SNAPSHOTS - 1)
-      .map((snapshot) => deleteSnapshot(user.uid, snapshot.id)),
-  );
-
-  await createSnapshot(user.uid, {
-    uploadedAt: data.lastModified,
-    deviceId: data.deviceId,
-    data: createSyncPayload(data),
-  });
+export const pruneSyncSnapshots = async (
+  userId: string,
+  keepSnapshotId: string,
+): Promise<void> => {
+  try {
+    const snapshots = await listSnapshotsNewestFirst(userId, PRUNE_SCAN_LIMIT);
+    const excess = snapshots
+      .filter(({ id }) => id !== keepSnapshotId)
+      .slice(MAX_SYNC_SNAPSHOTS - 1);
+    const results = await Promise.allSettled(
+      excess.map(({ id }) => deleteSnapshot(userId, id)),
+    );
+    const failure = results.find((result) => result.status === "rejected");
+    if (failure) throw failure.reason;
+  } catch (error) {
+    console.warn(texts.syncConsole.snapshotPruneFailed, error);
+  }
 };
 
 /** 履歴を新しい順でメタのみ取得する */
