@@ -1,4 +1,4 @@
-import { getSessionsByTemplateId, getTemplateStats } from "@/lib/storage";
+import { calculateTemplateStats } from "@/lib/storage";
 import type { WorkSession } from "@/types/routine";
 import workTrackerTexts from "../locales/ja.json";
 import {
@@ -7,10 +7,12 @@ import {
   isSessionNewRecord,
 } from "./sessionHistoryMeta";
 
-export const getSessionHistoryMeta = (session: WorkSession) => {
+export const getSessionHistoryMeta = (
+  session: WorkSession,
+  sessionsNewestFirst: readonly WorkSession[],
+) => {
   const moodOption = findMoodOption(session.mood);
-  const stats = getTemplateStats(session.workTemplateId);
-  const sessionsNewestFirst = getSessionsByTemplateId(session.workTemplateId);
+  const stats = calculateTemplateStats(sessionsNewestFirst);
   const isImprovement = isSessionImprovement(session, sessionsNewestFirst);
   const isNewRecord = isSessionNewRecord(session, stats);
 

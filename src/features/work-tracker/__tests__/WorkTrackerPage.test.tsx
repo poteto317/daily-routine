@@ -7,18 +7,7 @@ jest.mock("../page/useWorkTrackerPageState", () => ({
 
 jest.mock("@/lib/storage", () => ({
   formatTimerLong: (seconds: number) => `${seconds}秒`,
-  getSessionsByTemplateId: jest.fn(() => [
-    {
-      id: "old-1",
-      workTemplateId: "t1",
-      workName: "設計",
-      mood: "good",
-      duration: 400,
-      createdAt: "2026-03-06T00:00:00.000Z",
-      notes: "前回",
-    },
-  ]),
-  getTemplateStats: jest.fn(() => ({
+  calculateTemplateStats: jest.fn(() => ({
     count: 2,
     averageDuration: 350,
     bestDuration: 300,
@@ -56,6 +45,7 @@ const createState = (overrides: Record<string, unknown> = {}) => ({
       createdAt: "2026-03-07T10:00:00.000Z",
     },
   ],
+  sessionsByTemplate: new Map(),
   templates: [template],
   isRunning: false,
   elapsedTime: 120,

@@ -1,15 +1,18 @@
-import type { Dispatch, SetStateAction } from "react";
+import type { WorkSessionsByTemplate } from "@/lib/storage";
 import type { WorkSession } from "@/types/routine";
 
 type WorkTrackerSessionsStateResultInput = {
   sessions: WorkSession[];
-  setSessions: Dispatch<SetStateAction<WorkSession[]>>;
+  sessionsByTemplate: WorkSessionsByTemplate;
+  setSessions: (sessions: WorkSession[]) => void;
 };
 
 export const createWorkTrackerSessionsStateResult = ({
   sessions,
+  sessionsByTemplate,
   setSessions,
 }: WorkTrackerSessionsStateResultInput) => ({
   sessions,
+  sessionsByTemplate,
   setSessions,
 });

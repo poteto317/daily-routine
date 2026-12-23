@@ -60,8 +60,10 @@ describe("useWorkTrackerDataState composition", () => {
         updatedAt: "2026-03-07T00:00:00.000Z",
       },
     ];
+    const sessionsByTemplate = new Map([["t1", sessions]]);
     const sessionsState = {
       sessions,
+      sessionsByTemplate,
       setSessions: jest.fn(),
     };
     const templatesState = {
@@ -86,6 +88,7 @@ describe("useWorkTrackerDataState composition", () => {
     (createWorkTrackerDataStateResult as jest.Mock).mockReturnValue({
       initialState,
       sessions: sessionsState.sessions,
+      sessionsByTemplate: sessionsState.sessionsByTemplate,
       setSessions: sessionsState.setSessions,
       templates: templatesState.templates,
       setTemplates: templatesState.setTemplates,
@@ -107,6 +110,7 @@ describe("useWorkTrackerDataState composition", () => {
     expect(result.current).toEqual({
       initialState,
       sessions,
+      sessionsByTemplate,
       setSessions: expect.any(Function),
       templates,
       setTemplates: expect.any(Function),

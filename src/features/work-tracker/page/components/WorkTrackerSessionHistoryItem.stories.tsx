@@ -10,6 +10,7 @@ const meta = {
     layout: "padded",
   },
   args: {
+    templateSessions: [],
     onDeleteSession: fn(),
   },
 } satisfies Meta<typeof WorkTrackerSessionHistoryItem>;

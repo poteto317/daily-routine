@@ -103,9 +103,9 @@ describe("storage exports barrels", () => {
     expect(workTrackerExports.updateWorkSession).toBeDefined();
     expect(workTrackerExports.deleteWorkSession).toBeDefined();
     expect(workTrackerExports.getAllWorkSessions).toBeDefined();
-    expect(workTrackerExports.getSessionsByTemplateId).toBeDefined();
+    expect(workTrackerExports.getSessionsByTemplate).toBeDefined();
     expect(workTrackerExports.getSessionsByWorkName).toBeDefined();
-    expect(workTrackerExports.getTemplateStats).toBeDefined();
+    expect(workTrackerExports.calculateTemplateStats).toBeDefined();
     expect(workTrackerExports.getWorkNameStats).toBeDefined();
   });
 

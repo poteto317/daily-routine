@@ -1,8 +1,10 @@
 import type { Dispatch, SetStateAction } from "react";
+import type { WorkSessionsByTemplate } from "@/lib/storage";
 import type { MoodType, WorkSession, WorkTemplate } from "@/types/routine";
 
 type WorkTrackerPageStateResultArgs = {
   sessions: WorkSession[];
+  sessionsByTemplate: WorkSessionsByTemplate;
   templates: WorkTemplate[];
   isRunning: boolean;
   elapsedTime: number;
@@ -27,6 +29,7 @@ type WorkTrackerPageStateResultArgs = {
 
 export const createWorkTrackerPageStateResult = ({
   sessions,
+  sessionsByTemplate,
   templates,
   isRunning,
   elapsedTime,
@@ -50,6 +53,7 @@ export const createWorkTrackerPageStateResult = ({
 }: WorkTrackerPageStateResultArgs) => {
   return {
     sessions,
+    sessionsByTemplate,
     templates,
     isRunning,
     elapsedTime,

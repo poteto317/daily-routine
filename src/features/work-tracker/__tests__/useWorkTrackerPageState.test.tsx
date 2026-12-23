@@ -33,11 +33,14 @@ import { useWorkTrackerSessionActions } from "../page/useWorkTrackerSessionActio
 import { useWorkTrackerSessionFormState } from "../page/useWorkTrackerSessionFormState";
 
 describe("useWorkTrackerPageState", () => {
+  const sessionsByTemplate = new Map();
+
   beforeEach(() => {
     jest.clearAllMocks();
     (useWorkTrackerDataState as jest.Mock).mockReturnValue({
       initialState: { isRunning: false, elapsedTime: 0 },
       sessions: [],
+      sessionsByTemplate,
       setSessions: jest.fn(),
       templates: [],
       setTemplates: jest.fn(),
@@ -108,6 +111,7 @@ describe("useWorkTrackerPageState", () => {
     expect(createWorkTrackerPageStateResult).toHaveBeenCalledWith(
       expect.objectContaining({
         sessions: [],
+        sessionsByTemplate,
         templates: [],
         isRunning: false,
         elapsedTime: 0,

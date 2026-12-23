@@ -10,15 +10,18 @@ import workTrackerTexts from "../../locales/ja.json";
 
 type Props = {
   session: WorkSession;
+  /** 同じテンプレートの記録（新しい順） */
+  templateSessions: readonly WorkSession[];
   onDeleteSession: (sessionId: string) => void;
 };
 
 export const WorkTrackerSessionHistoryItem = ({
   session,
+  templateSessions,
   onDeleteSession,
 }: Props) => {
   const { moodOption, stats, isImprovement, isNewRecord } =
-    getSessionHistoryMeta(session);
+    getSessionHistoryMeta(session, templateSessions);
 
   return (
     <div className="bg-white dark:bg-white border border-gray-200 dark:border-gray-300 rounded-lg p-4 hover:shadow-md transition-shadow">

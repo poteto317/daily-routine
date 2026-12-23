@@ -6,8 +6,14 @@ import { createWorkTrackerPageActionBindings } from "./workTrackerPageActionBind
 import { createWorkTrackerPageStateResult } from "./workTrackerPageStateResult";
 
 export const useWorkTrackerPageState = () => {
-  const { initialState, sessions, setSessions, templates, setTemplates } =
-    useWorkTrackerDataState();
+  const {
+    initialState,
+    sessions,
+    sessionsByTemplate,
+    setSessions,
+    templates,
+    setTemplates,
+  } = useWorkTrackerDataState();
 
   const {
     notes,
@@ -61,6 +67,7 @@ export const useWorkTrackerPageState = () => {
 
   return createWorkTrackerPageStateResult({
     sessions,
+    sessionsByTemplate,
     templates,
     isRunning,
     elapsedTime,

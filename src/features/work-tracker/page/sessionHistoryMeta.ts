@@ -11,7 +11,7 @@ export const findMoodOption = (mood: WorkSession["mood"]) => {
 
 export const isSessionImprovement = (
   session: WorkSession,
-  sessionsNewestFirst: WorkSession[],
+  sessionsNewestFirst: readonly WorkSession[],
 ): boolean => {
   const sessionIndex = sessionsNewestFirst.findIndex(
     (item) => item.id === session.id,

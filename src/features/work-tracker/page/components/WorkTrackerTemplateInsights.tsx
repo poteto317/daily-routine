@@ -1,11 +1,10 @@
 import { type WorkTemplate } from "@/types/routine";
 import {
+  calculateTemplateStats,
   formatTimerLong,
-  getSessionsByTemplateId,
-  getTemplateStats,
+  type WorkSessionsByTemplate,
 } from "@/lib/storage";
 import {
-  EMPTY_TEMPLATE_STATS,
   getTemplateInsightCards,
   getTrendMessage,
 } from "../templateInsightsPresentation";
@@ -15,19 +14,19 @@ type Props = {
   selectedTemplate: WorkTemplate | null;
   workName: string;
   elapsedTime: number;
+  sessionsByTemplate: WorkSessionsByTemplate;
 };
 
 export const WorkTrackerTemplateInsights = ({
   selectedTemplate,
   workName,
   elapsedTime,
+  sessionsByTemplate,
 }: Props) => {
-  const stats = selectedTemplate
-    ? getTemplateStats(selectedTemplate.id)
-    : EMPTY_TEMPLATE_STATS;
-  const previousSessions = selectedTemplate
-    ? getSessionsByTemplateId(selectedTemplate.id).slice(0, 3)
-    : [];
+  const templateSessions =
+    (selectedTemplate && sessionsByTemplate.get(selectedTemplate.id)) ?? [];
+  const stats = calculateTemplateStats(templateSessions);
+  const previousSessions = templateSessions.slice(0, 3);
   const insightCards = getTemplateInsightCards(stats, formatTimerLong);
   const trendMessage = getTrendMessage({ stats, elapsedTime });
 

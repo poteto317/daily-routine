@@ -1,14 +1,17 @@
+import type { WorkSessionsByTemplate } from "@/lib/storage";
 import { type WorkSession } from "@/types/routine";
 import { WorkTrackerSessionHistoryItem } from "./WorkTrackerSessionHistoryItem";
 import workTrackerTexts from "../../locales/ja.json";
 
 type Props = {
   sessions: WorkSession[];
+  sessionsByTemplate: WorkSessionsByTemplate;
   onDeleteSession: (sessionId: string) => void;
 };
 
 export const WorkTrackerSessionHistory = ({
   sessions,
+  sessionsByTemplate,
   onDeleteSession,
 }: Props) => {
   return (
@@ -29,6 +32,9 @@ export const WorkTrackerSessionHistory = ({
               <WorkTrackerSessionHistoryItem
                 key={session.id}
                 session={session}
+                templateSessions={
+                  sessionsByTemplate.get(session.workTemplateId) ?? []
+                }
                 onDeleteSession={onDeleteSession}
               />
             ))}

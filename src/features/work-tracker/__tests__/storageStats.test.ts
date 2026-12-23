@@ -1,31 +1,23 @@
-import { getTemplateStats, getWorkNameStats } from "../storageStats";
-import {
-  getSessionsByTemplateId,
-  getSessionsByWorkName,
-} from "../storageSessions";
+import type { WorkSession } from "@/types/routine";
+import { calculateTemplateStats, getWorkNameStats } from "../storageStats";
+import { getSessionsByWorkName } from "../storageSessions";
 
 jest.mock("../storageSessions", () => ({
-  getSessionsByTemplateId: jest.fn(),
   getSessionsByWorkName: jest.fn(),
 }));
 
 const sessions = (durations: Array<number | undefined>) =>
-  durations.map((duration) => ({ duration }));
+  durations.map((duration) => ({ duration }) as WorkSession);
 
 describe("storageStats", () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  describe("getTemplateStats", () => {
-    it("テンプレート ID のセッションの所要時間を集計する", () => {
-      (getSessionsByTemplateId as jest.Mock).mockReturnValue(
-        sessions([60, 120, 90]),
-      );
+  describe("calculateTemplateStats", () => {
+    it("記録の所要時間を集計する", () => {
+      const stats = calculateTemplateStats(sessions([60, 120, 90]));
 
-      const stats = getTemplateStats("t1");
-
-      expect(getSessionsByTemplateId).toHaveBeenCalledWith("t1");
       expect(stats.count).toBe(3);
       expect(stats.averageDuration).toBe(90);
       expect(stats.bestDuration).toBe(60);
@@ -33,9 +25,7 @@ describe("storageStats", () => {
     });
 
     it("セッションが無ければ空の集計を返す", () => {
-      (getSessionsByTemplateId as jest.Mock).mockReturnValue([]);
-
-      expect(getTemplateStats("none")).toEqual({
+      expect(calculateTemplateStats([])).toEqual({
         count: 0,
         averageDuration: 0,
         bestDuration: 0,
@@ -45,11 +35,7 @@ describe("storageStats", () => {
     });
 
     it("所要時間が未設定のセッションは 0 として数え、平均には入れない", () => {
-      (getSessionsByTemplateId as jest.Mock).mockReturnValue(
-        sessions([undefined, 100]),
-      );
-
-      const stats = getTemplateStats("t1");
+      const stats = calculateTemplateStats(sessions([undefined, 100]));
 
       expect(stats.count).toBe(2);
       expect(stats.averageDuration).toBe(100);

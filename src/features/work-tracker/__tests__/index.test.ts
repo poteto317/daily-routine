@@ -17,9 +17,9 @@ describe("work-tracker index exports", () => {
     expect(workTrackerModule.updateWorkSession).toBeDefined();
     expect(workTrackerModule.deleteWorkSession).toBeDefined();
     expect(workTrackerModule.getAllWorkSessions).toBeDefined();
-    expect(workTrackerModule.getSessionsByTemplateId).toBeDefined();
+    expect(workTrackerModule.getSessionsByTemplate).toBeDefined();
     expect(workTrackerModule.getSessionsByWorkName).toBeDefined();
-    expect(workTrackerModule.getTemplateStats).toBeDefined();
+    expect(workTrackerModule.calculateTemplateStats).toBeDefined();
     expect(workTrackerModule.getWorkNameStats).toBeDefined();
   });
 });

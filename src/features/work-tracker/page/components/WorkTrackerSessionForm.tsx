@@ -1,3 +1,4 @@
+import type { WorkSessionsByTemplate } from "@/lib/storage";
 import { type MoodType, type WorkTemplate } from "@/types/routine";
 import { WorkTrackerMoodSelector } from "./WorkTrackerMoodSelector";
 import { WorkTrackerNotesField } from "./WorkTrackerNotesField";
@@ -12,6 +13,7 @@ type Props = {
   selectedMood: MoodType;
   selectedTemplate: WorkTemplate | null;
   templates: WorkTemplate[];
+  sessionsByTemplate: WorkSessionsByTemplate;
   showTemplateDropdown: boolean;
   setWorkName: (value: string) => void;
   setNotes: (value: string) => void;
@@ -29,6 +31,7 @@ export const WorkTrackerSessionForm = ({
   selectedMood,
   selectedTemplate,
   templates,
+  sessionsByTemplate,
   showTemplateDropdown,
   setWorkName,
   setNotes,
@@ -46,6 +49,7 @@ export const WorkTrackerSessionForm = ({
       <WorkTrackerTemplateInput
         workName={workName}
         templates={templates}
+        sessionsByTemplate={sessionsByTemplate}
         showTemplateDropdown={showTemplateDropdown}
         setWorkName={setWorkName}
         setSelectedTemplate={setSelectedTemplate}
@@ -55,6 +59,7 @@ export const WorkTrackerSessionForm = ({
         selectedTemplate={selectedTemplate}
         workName={workName}
         elapsedTime={elapsedTime}
+        sessionsByTemplate={sessionsByTemplate}
       />
       <WorkTrackerNotesField notes={notes} setNotes={setNotes} />
       <WorkTrackerMoodSelector

@@ -2,6 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { useWorkTrackerDataState } from "../page/useWorkTrackerDataState";
 
 jest.mock("@/lib/storage", () => ({
+  getSessionsByTemplate: jest.fn(() => new Map()),
   getTodayWorkSessions: jest.fn(),
   getWorkTemplates: jest.fn(),
 }));

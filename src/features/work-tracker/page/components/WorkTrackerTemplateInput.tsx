@@ -1,5 +1,9 @@
 import { type WorkTemplate } from "@/types/routine";
-import { formatTimerLong, getTemplateStats } from "@/lib/storage";
+import {
+  calculateTemplateStats,
+  formatTimerLong,
+  type WorkSessionsByTemplate,
+} from "@/lib/storage";
 import {
   formatNewWorkNameLabel,
   getTemplateStatsSummaryLabel,
@@ -11,6 +15,7 @@ import workTrackerTexts from "../../locales/ja.json";
 type Props = {
   workName: string;
   templates: WorkTemplate[];
+  sessionsByTemplate: WorkSessionsByTemplate;
   showTemplateDropdown: boolean;
   setWorkName: (value: string) => void;
   setSelectedTemplate: (template: WorkTemplate | null) => void;
@@ -20,6 +25,7 @@ type Props = {
 export const WorkTrackerTemplateInput = ({
   workName,
   templates,
+  sessionsByTemplate,
   showTemplateDropdown,
   setWorkName,
   setSelectedTemplate,
@@ -55,7 +61,9 @@ export const WorkTrackerTemplateInput = ({
         {showDropdown && (
           <div className="absolute z-10 w-full mt-1 bg-white dark:bg-white border border-gray-300 dark:border-gray-400 rounded-lg shadow-lg max-h-48 overflow-y-auto">
             {filteredTemplates.map((template) => {
-              const templateStats = getTemplateStats(template.id);
+              const templateStats = calculateTemplateStats(
+                sessionsByTemplate.get(template.id) ?? [],
+              );
               return (
                 <button
                   key={template.id}

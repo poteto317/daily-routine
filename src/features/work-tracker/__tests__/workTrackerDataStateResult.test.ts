@@ -23,6 +23,7 @@ describe("createWorkTrackerDataStateResult", () => {
     ];
     const sessionsState = {
       sessions,
+      sessionsByTemplate: new Map([["t1", sessions]]),
       setSessions: jest.fn(),
     };
     const templatesState = {
@@ -51,6 +52,7 @@ describe("createWorkTrackerDataStateResult", () => {
     expect(result).toEqual({
       initialState,
       sessions: sessionsState.sessions,
+      sessionsByTemplate: sessionsState.sessionsByTemplate,
       setSessions: sessionsState.setSessions,
       templates: templatesState.templates,
       setTemplates: templatesState.setTemplates,

@@ -10,6 +10,7 @@ const meta = {
     layout: "padded",
   },
   args: {
+    sessionsByTemplate: new Map(),
     setWorkName: fn(),
     setNotes: fn(),
     setSelectedMood: fn(),

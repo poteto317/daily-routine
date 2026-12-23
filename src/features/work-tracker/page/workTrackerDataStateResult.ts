@@ -21,6 +21,7 @@ export const createWorkTrackerDataStateResult = ({
 }: CreateWorkTrackerDataStateResultArgs) => ({
   initialState,
   sessions: sessionsState.sessions,
+  sessionsByTemplate: sessionsState.sessionsByTemplate,
   setSessions: sessionsState.setSessions,
   templates: templatesState.templates,
   setTemplates: templatesState.setTemplates,
