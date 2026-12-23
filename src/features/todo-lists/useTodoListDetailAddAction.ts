@@ -8,29 +8,26 @@ import { addTodoItemFromDetailInput } from "./todoListPageViewActions";
 
 type UseTodoListDetailAddActionParams = {
   inputText: string;
-  listId: string;
-  onAddItem: (listId: string, title: string) => void;
+  onAdd: (title: string) => void;
   setInputText: Dispatch<SetStateAction<string>>;
   inputRef: RefObject<HTMLInputElement | null>;
 };
 
 export const useTodoListDetailAddAction = ({
   inputText,
-  listId,
-  onAddItem,
+  onAdd,
   setInputText,
   inputRef,
 }: UseTodoListDetailAddActionParams) => {
   const handleAdd = useCallback(() => {
     return addTodoItemFromDetailInput({
       inputText,
-      listId,
-      onAddItem,
+      onAdd,
       clearInput: () => setInputText(""),
       // 追加後は入力欄からフォーカスを外し、モバイルのソフトウェアキーボードを閉じる
       blurInput: () => inputRef.current?.blur(),
     });
-  }, [inputRef, inputText, listId, onAddItem, setInputText]);
+  }, [inputRef, inputText, onAdd, setInputText]);
 
   return {
     handleAdd,

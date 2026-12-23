@@ -15,9 +15,9 @@ const createList = (overrides: Partial<TodoList> = {}): TodoList => ({
 const defaultProps = {
   list: createList(),
   editingListTitle: false,
-  editingListTitleValue: "テストリスト",
+  readEditingListTitleAction: () => "テストリスト",
   listTitleInputRef: { current: null },
-  onChangeListTitleValueAction: jest.fn(),
+  onChangeEditingListTitleAction: jest.fn(),
   onCommitEditListTitleAction: jest.fn(),
   onCancelEditListTitleAction: jest.fn(),
   onStartEditListTitleAction: jest.fn(),
@@ -54,23 +54,23 @@ describe("TodoListHeader", () => {
     expect(screen.queryByRole("heading")).not.toBeInTheDocument();
   });
 
-  it("入力フィールドの値が editingListTitleValue と一致する", () => {
+  it("入力フィールドの最初の値が、入力中の文字と一致する", () => {
     render(
       <TodoListHeader
         {...defaultProps}
         editingListTitle
-        editingListTitleValue="変更中タイトル"
+        readEditingListTitleAction={() => "変更中タイトル"}
       />,
     );
     expect(screen.getByRole("textbox")).toHaveValue("変更中タイトル");
   });
 
-  it("入力変更で onChangeListTitleValueAction が呼ばれる", () => {
+  it("入力変更で onChangeEditingListTitleAction が呼ばれる", () => {
     render(<TodoListHeader {...defaultProps} editingListTitle />);
     fireEvent.change(screen.getByRole("textbox"), {
       target: { value: "新タイトル" },
     });
-    expect(defaultProps.onChangeListTitleValueAction).toHaveBeenCalledWith(
+    expect(defaultProps.onChangeEditingListTitleAction).toHaveBeenCalledWith(
       "新タイトル",
     );
   });

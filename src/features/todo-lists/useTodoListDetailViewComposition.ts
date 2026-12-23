@@ -61,7 +61,6 @@ export const useTodoListDetailViewComposition = ({
   const viewState = useTodoListDetailViewState({
     list,
     categories,
-    onAddItem,
     onUpdateItemTitle,
     onUpdateListTitle,
     onUpdateListHideCompleted,

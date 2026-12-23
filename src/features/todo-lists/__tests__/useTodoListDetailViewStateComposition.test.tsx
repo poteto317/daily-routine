@@ -12,13 +12,8 @@ jest.mock("../useTodoListDetailEditingState", () => ({
   useTodoListDetailEditingState: jest.fn(),
 }));
 
-jest.mock("../useTodoListDetailFormState", () => ({
-  useTodoListDetailFormState: jest.fn(),
-}));
-
 import { useTodoListDetailComputedState } from "../useTodoListDetailComputedState";
 import { useTodoListDetailEditingState } from "../useTodoListDetailEditingState";
-import { useTodoListDetailFormState } from "../useTodoListDetailFormState";
 import { createTodoListDetailViewStateResult } from "../todoListDetailViewStateResult";
 import { useTodoListDetailViewState } from "../useTodoListDetailViewState";
 
@@ -33,14 +28,6 @@ describe("useTodoListDetailViewState composition", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    const detailForm = {
-      inputText: "",
-      dragOverIndex: null,
-      inputRef: { current: null },
-      setInputText: jest.fn(),
-      setDragOverIndex: jest.fn(),
-      handleAdd: jest.fn(),
-    };
     const detailComputed = {
       hideCompleted: false,
       progress: 0,
@@ -53,20 +40,17 @@ describe("useTodoListDetailViewState composition", () => {
       startEditItem: jest.fn(),
       startEditListTitle: jest.fn(),
     };
-    (useTodoListDetailFormState as jest.Mock).mockReturnValue(detailForm);
     (useTodoListDetailComputedState as jest.Mock).mockReturnValue(
       detailComputed,
     );
     (useTodoListDetailEditingState as jest.Mock).mockReturnValue(detailEditing);
     (createTodoListDetailViewStateResult as jest.Mock).mockReturnValue({
-      ...detailForm,
       ...detailComputed,
       ...detailEditing,
     });
   });
 
-  it("form/computed/editing hook を compose する", () => {
-    const onAddItem = jest.fn();
+  it("computed/editing hook を compose する", () => {
     const onUpdateItemTitle = jest.fn();
     const onUpdateListTitle = jest.fn();
     const onUpdateListHideCompleted = jest.fn();
@@ -76,17 +60,12 @@ describe("useTodoListDetailViewState composition", () => {
       useTodoListDetailViewState({
         list,
         categories,
-        onAddItem,
         onUpdateItemTitle,
         onUpdateListTitle,
         onUpdateListHideCompleted,
       }),
     );
 
-    expect(useTodoListDetailFormState).toHaveBeenCalledWith({
-      listId: "list-1",
-      onAddItem,
-    });
     expect(useTodoListDetailComputedState).toHaveBeenCalledWith({
       list,
       categories,
@@ -99,9 +78,6 @@ describe("useTodoListDetailViewState composition", () => {
       onUpdateListTitle,
     });
     expect(createTodoListDetailViewStateResult).toHaveBeenCalledWith({
-      detailForm: expect.objectContaining({
-        inputText: "",
-      }),
       detailComputed: expect.objectContaining({
         hideCompleted: false,
       }),
@@ -112,7 +88,6 @@ describe("useTodoListDetailViewState composition", () => {
     });
     expect(result.current).toEqual(
       expect.objectContaining({
-        inputText: "",
         hideCompleted: false,
         editingItemId: null,
         editingListTitle: false,

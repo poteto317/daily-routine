@@ -20,9 +20,9 @@ import { useTodoListDetailItemEditing } from "../useTodoListDetailItemEditing";
 describe("useTodoListDetailItemEditing", () => {
   const itemEditingState = {
     editingItemId: "item-1",
-    editingItemTitle: "Task 1",
+    readEditingItemTitle: jest.fn(() => "Task 1"),
     setEditingItemId: jest.fn(),
-    setEditingItemTitle: jest.fn(),
+    writeEditingItemTitle: jest.fn(),
     startEditItem: jest.fn(),
   };
   const itemEditingActions = {
@@ -59,7 +59,7 @@ describe("useTodoListDetailItemEditing", () => {
 
     expect(useTodoListDetailItemEditingState).toHaveBeenCalledWith();
     expect(useTodoListDetailItemEditingActions).toHaveBeenCalledWith({
-      editingItemTitle: "Task 1",
+      readEditingItemTitle: itemEditingState.readEditingItemTitle,
       listId: "list-1",
       onUpdateItemTitle,
       setEditingItemId: expect.any(Function),

@@ -19,9 +19,9 @@ describe("useTodoListDetailTitleEditing", () => {
       cancelEditListTitle: jest.fn(),
       commitEditListTitle: jest.fn(),
       editingListTitle: true,
-      editingListTitleValue: "Inbox",
+      readEditingListTitle: jest.fn(() => "Inbox"),
       listTitleInputRef: { current: null },
-      setEditingListTitleValue: jest.fn(),
+      writeEditingListTitle: jest.fn(),
       startEditListTitle: jest.fn(),
     });
   });

@@ -20,16 +20,16 @@ import { useTodoListDetailTitleEditing } from "../useTodoListDetailTitleEditing"
 describe("useTodoListDetailEditingState", () => {
   const itemEditing = {
     editingItemId: "item-1",
-    editingItemTitle: "Task 1",
-    setEditingItemTitle: jest.fn(),
+    readEditingItemTitle: jest.fn(() => "Task 1"),
+    writeEditingItemTitle: jest.fn(),
     startEditItem: jest.fn(),
     cancelEditItem: jest.fn(),
     commitEditItem: jest.fn(),
   };
   const titleEditing = {
     editingListTitle: true,
-    editingListTitleValue: "Inbox",
-    setEditingListTitleValue: jest.fn(),
+    readEditingListTitle: jest.fn(() => "Inbox"),
+    writeEditingListTitle: jest.fn(),
     startEditListTitle: jest.fn(),
     cancelEditListTitle: jest.fn(),
     commitEditListTitle: jest.fn(),

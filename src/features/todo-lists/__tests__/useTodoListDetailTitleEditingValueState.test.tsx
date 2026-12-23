@@ -8,15 +8,15 @@ describe("useTodoListDetailTitleEditingValueState", () => {
     );
 
     expect(result.current.editingListTitle).toBe(false);
-    expect(result.current.editingListTitleValue).toBe("");
+    expect(result.current.readEditingListTitle()).toBe("");
     expect(result.current.listTitleInputRef.current).toBeNull();
 
     act(() => {
       result.current.setEditingListTitle(true);
-      result.current.setEditingListTitleValue("Inbox");
+      result.current.writeEditingListTitle("Inbox");
     });
 
     expect(result.current.editingListTitle).toBe(true);
-    expect(result.current.editingListTitleValue).toBe("Inbox");
+    expect(result.current.readEditingListTitle()).toBe("Inbox");
   });
 });

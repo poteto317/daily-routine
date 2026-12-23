@@ -3,29 +3,29 @@ import { useCallback } from "react";
 type UseTodoListDetailTitleEditingActionsParams = {
   listId: string;
   listTitle: string;
-  editingListTitleValue: string;
+  readEditingListTitle: () => string;
   onUpdateListTitle: (listId: string, title: string) => void;
   setEditingListTitle: (value: boolean) => void;
-  setEditingListTitleValue: (value: string) => void;
+  writeEditingListTitle: (value: string) => void;
 };
 
 export const useTodoListDetailTitleEditingActions = ({
   listId,
   listTitle,
-  editingListTitleValue,
+  readEditingListTitle,
   onUpdateListTitle,
   setEditingListTitle,
-  setEditingListTitleValue,
+  writeEditingListTitle,
 }: UseTodoListDetailTitleEditingActionsParams) => {
   const startEditListTitle = useCallback(() => {
-    setEditingListTitleValue(listTitle);
+    writeEditingListTitle(listTitle);
     setEditingListTitle(true);
-  }, [listTitle, setEditingListTitle, setEditingListTitleValue]);
+  }, [listTitle, setEditingListTitle, writeEditingListTitle]);
 
   const commitEditListTitle = useCallback(() => {
-    onUpdateListTitle(listId, editingListTitleValue);
+    onUpdateListTitle(listId, readEditingListTitle());
     setEditingListTitle(false);
-  }, [editingListTitleValue, listId, onUpdateListTitle, setEditingListTitle]);
+  }, [readEditingListTitle, listId, onUpdateListTitle, setEditingListTitle]);
 
   const cancelEditListTitle = useCallback(() => {
     setEditingListTitle(false);

@@ -1,15 +1,7 @@
 import { createTodoListDetailViewStateResult } from "../todoListDetailViewStateResult";
 
 describe("createTodoListDetailViewStateResult", () => {
-  it("form/computed/editing の公開 shape を返す", () => {
-    const detailForm = {
-      inputText: "",
-      dragOverIndex: null,
-      inputRef: { current: null },
-      setInputText: jest.fn(),
-      setDragOverIndex: jest.fn(),
-      handleAdd: jest.fn(),
-    };
+  it("computed/editing の公開 shape を返す", () => {
     const detailComputed = {
       collapsedItemIds: new Set<string>(),
       hideCompleted: false,
@@ -21,12 +13,12 @@ describe("createTodoListDetailViewStateResult", () => {
     };
     const detailEditing = {
       editingItemId: null,
-      editingItemTitle: "",
+      readEditingItemTitle: jest.fn(() => ""),
       editingListTitle: false,
-      editingListTitleValue: "Inbox",
+      readEditingListTitle: jest.fn(() => "Inbox"),
       setEditingItemId: jest.fn(),
-      setEditingItemTitle: jest.fn(),
-      setEditingListTitleValue: jest.fn(),
+      writeEditingItemTitle: jest.fn(),
+      writeEditingListTitle: jest.fn(),
       cancelEditItem: jest.fn(),
       commitEditItem: jest.fn(),
       startEditItem: jest.fn(),
@@ -37,13 +29,11 @@ describe("createTodoListDetailViewStateResult", () => {
     };
 
     const result = createTodoListDetailViewStateResult({
-      detailForm,
       detailComputed,
       detailEditing,
     });
 
     expect(result).toEqual({
-      ...detailForm,
       ...detailComputed,
       ...detailEditing,
     });

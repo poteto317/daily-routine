@@ -32,8 +32,8 @@ export type SortableTodoListItemProps = {
   sortModeActive: boolean;
   isDragActive: boolean;
   editingItemId: string | null;
-  editingItemTitle: string;
-  setEditingItemTitleAction: (v: string) => void;
+  readEditingItemTitleAction: () => string;
+  writeEditingItemTitleAction: (v: string) => void;
   commitEditItemAction: (id: string) => void;
   cancelEditItemAction: () => void;
   startEditItemAction: (id: string, title: string) => void;
@@ -76,8 +76,8 @@ export const SortableTodoListItem = ({
   sortModeActive,
   isDragActive,
   editingItemId,
-  editingItemTitle,
-  setEditingItemTitleAction,
+  readEditingItemTitleAction,
+  writeEditingItemTitleAction,
   commitEditItemAction,
   cancelEditItemAction,
   startEditItemAction,
@@ -178,10 +178,10 @@ export const SortableTodoListItem = ({
             title={item.title}
             isCompleted={item.isCompleted}
             isEditing={editingItemId === item.id}
-            editingTitle={editingItemTitle}
+            readEditingTitleAction={readEditingItemTitleAction}
             isDragActive={isDragActive}
             isSelected={isSelected}
-            onChangeTitleAction={setEditingItemTitleAction}
+            onChangeTitleAction={writeEditingItemTitleAction}
             onCommitEditAction={() => commitEditItemAction(item.id)}
             onCancelEditAction={cancelEditItemAction}
             onToggleAction={() => onToggleItemAction(list.id, item.id)}

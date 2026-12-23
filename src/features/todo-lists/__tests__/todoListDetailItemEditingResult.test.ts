@@ -4,9 +4,9 @@ describe("createTodoListDetailItemEditingResult", () => {
   it("item editing state と actions の公開 shape をまとめて返す", () => {
     const itemEditingState = {
       editingItemId: "item-1",
-      editingItemTitle: "Task 1",
+      readEditingItemTitle: jest.fn(() => "Task 1"),
       setEditingItemId: jest.fn(),
-      setEditingItemTitle: jest.fn(),
+      writeEditingItemTitle: jest.fn(),
       startEditItem: jest.fn(),
     };
     const itemEditingActions = {

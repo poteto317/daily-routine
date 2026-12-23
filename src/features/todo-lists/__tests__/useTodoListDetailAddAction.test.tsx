@@ -14,7 +14,7 @@ describe("useTodoListDetailAddAction", () => {
 
   it("追加 action を組み立てて add helper に委譲し、成功時に入力欄からフォーカスを外す", () => {
     const setInputText = jest.fn();
-    const onAddItem = jest.fn();
+    const onAdd = jest.fn();
     const blur = jest.fn();
     const inputRef = {
       current: { blur },
@@ -31,8 +31,7 @@ describe("useTodoListDetailAddAction", () => {
     const { result } = renderHook(() =>
       useTodoListDetailAddAction({
         inputText: " New Task ",
-        listId: "list-1",
-        onAddItem,
+        onAdd,
         setInputText,
         inputRef,
       }),
@@ -46,8 +45,7 @@ describe("useTodoListDetailAddAction", () => {
     expect(didAdd).toBe(true);
     expect(addTodoItemFromDetailInput).toHaveBeenCalledWith({
       inputText: " New Task ",
-      listId: "list-1",
-      onAddItem,
+      onAdd,
       clearInput: expect.any(Function),
       blurInput: expect.any(Function),
     });

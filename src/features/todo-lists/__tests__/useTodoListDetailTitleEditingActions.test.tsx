@@ -5,29 +5,29 @@ describe("useTodoListDetailTitleEditingActions", () => {
   it("start/commit/cancel handler を組み立てる", () => {
     const onUpdateListTitle = jest.fn();
     const setEditingListTitle = jest.fn();
-    const setEditingListTitleValue = jest.fn();
+    const writeEditingListTitle = jest.fn();
 
-    const { result, rerender } = renderHook(
-      ({ editingListTitleValue }) =>
-        useTodoListDetailTitleEditingActions({
-          listId: "list-1",
-          listTitle: "Inbox",
-          editingListTitleValue,
-          onUpdateListTitle,
-          setEditingListTitle,
-          setEditingListTitleValue,
-        }),
-      { initialProps: { editingListTitleValue: "" } },
+    let title = "";
+
+    const { result } = renderHook(() =>
+      useTodoListDetailTitleEditingActions({
+        listId: "list-1",
+        listTitle: "Inbox",
+        readEditingListTitle: () => title,
+        onUpdateListTitle,
+        setEditingListTitle,
+        writeEditingListTitle,
+      }),
     );
 
     act(() => {
       result.current.startEditListTitle();
     });
 
-    expect(setEditingListTitleValue).toHaveBeenCalledWith("Inbox");
+    expect(writeEditingListTitle).toHaveBeenCalledWith("Inbox");
     expect(setEditingListTitle).toHaveBeenCalledWith(true);
 
-    rerender({ editingListTitleValue: "Work" });
+    title = "Work";
 
     act(() => {
       result.current.commitEditListTitle();
