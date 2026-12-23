@@ -167,3 +167,22 @@ it("空PATCH、不存在、無効な絞り込みを拒否する", () => {
   for (const query of [{ date: "bad" }, { label: "bad" }, { exerciseId: " " }])
     expectApiError(() => ops.list(ctx({ query })), 400, "invalid_query");
 });
+it("削除の印のある種目では記録を作成・付け替えできない", () => {
+  const tombstone = {
+    ...strength,
+    id: "workout-default-strength-squat",
+    deleted: true,
+  };
+  const data = { ...ctx().data, workoutExercises: [strength, tombstone] };
+  const exerciseId = tombstone.id;
+  expectApiError(
+    () => ops.create(ctx({ data, body: { ...create, exerciseId } })),
+    400,
+    "invalid_field",
+  );
+  expectApiError(
+    () => ops.update(ctx({ data, id: "old", body: { exerciseId } })),
+    400,
+    "invalid_field",
+  );
+});
