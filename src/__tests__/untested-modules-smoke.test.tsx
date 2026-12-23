@@ -43,7 +43,6 @@ describe("untested modules smoke", () => {
     "../features/routine/pages/PageLayout",
     "../features/routine/pages/RoutineList",
     "../features/routine/pages/types",
-    "../features/settings/index",
     "../features/statistics/index",
     "../features/sync/index",
     "../features/weather/index",

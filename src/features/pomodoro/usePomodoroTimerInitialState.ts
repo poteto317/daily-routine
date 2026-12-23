@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { getSettings } from "@/features/settings";
+import { getSettings } from "@/features/settings/storage";
 import { getTodayPomodoros } from "./storage";
 import { createInitialPomodoroViewState } from "./pomodoroViewStateActions";
 

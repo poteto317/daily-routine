@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 
-jest.mock("@/features/settings", () => ({
+jest.mock("@/features/settings/storage", () => ({
   getSettings: jest.fn(() => ({
     pomodoroFocusMinutes: 25,
     pomodoroBreakMinutes: 5,
