@@ -11,6 +11,8 @@ const meta = {
   },
   args: {
     setVisibleFeatures: fn(),
+    menuOrder: [],
+    setMenuOrderAction: fn(),
   },
 } satisfies Meta<typeof FeatureVisibilitySection>;
 
@@ -64,7 +66,7 @@ export const ToggleJournal: Story = {
   args: { visibleFeatures: allEnabled },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    const toggleButtons = canvas.getAllByRole("button");
+    const toggleButtons = canvas.getAllByRole("switch");
     await userEvent.click(toggleButtons[0]);
     expect(args.setVisibleFeatures).toHaveBeenCalledOnce();
   },
