@@ -49,30 +49,14 @@ type UseCurrentLocationArgs = {
   ) => Promise<WeatherData>;
 };
 
-type ResetPreferredLocationArgs = {
-  clearPreferredWeatherLocation: () => void;
-  loadWeatherByCoordinates: (
-    latitude: number,
-    longitude: number,
-  ) => Promise<WeatherData>;
-};
-
 type InitialWeatherState = {
   weatherData: WeatherData;
-  hasPreferredLocation: boolean;
   locationStatus: string;
   fromCache: boolean;
 };
 
 type CurrentLocationResult = {
   weatherData: WeatherData;
-  hasPreferredLocation: boolean;
-  locationStatus: string;
-};
-
-type ResetPreferredLocationResult = {
-  weatherData: WeatherData;
-  hasPreferredLocation: boolean;
   locationStatus: string;
 };
 
@@ -93,9 +77,7 @@ const resolveInitialWeatherCoordinates = (
   return preferredLocation ?? TOKYO_COORDINATES;
 };
 
-const getInitialLocationStatus = (
-  hasPreferredLocation: boolean,
-): string => {
+const getInitialLocationStatus = (hasPreferredLocation: boolean): string => {
   return hasPreferredLocation
     ? WEATHER_STATUS_MESSAGES.currentLocation
     : WEATHER_STATUS_MESSAGES.tokyoLocation;
@@ -127,7 +109,6 @@ export const loadInitialWeatherState = async ({
   if (cached) {
     return {
       weatherData: cached,
-      hasPreferredLocation,
       locationStatus: "",
       fromCache: true,
     };
@@ -140,7 +121,6 @@ export const loadInitialWeatherState = async ({
 
   return {
     weatherData,
-    hasPreferredLocation,
     locationStatus: getInitialLocationStatus(hasPreferredLocation),
     fromCache: false,
   };
@@ -161,24 +141,6 @@ export const loadCurrentLocationWeather = async ({
 
   return {
     weatherData,
-    hasPreferredLocation: true,
     locationStatus: WEATHER_STATUS_MESSAGES.currentLocation,
-  };
-};
-
-export const resetPreferredLocationAndLoad = async ({
-  clearPreferredWeatherLocation,
-  loadWeatherByCoordinates,
-}: ResetPreferredLocationArgs): Promise<ResetPreferredLocationResult> => {
-  clearPreferredWeatherLocation();
-  const weatherData = await loadWeatherByCoordinates(
-    TOKYO_COORDINATES.latitude,
-    TOKYO_COORDINATES.longitude,
-  );
-
-  return {
-    weatherData,
-    hasPreferredLocation: false,
-    locationStatus: WEATHER_STATUS_MESSAGES.locationReset,
   };
 };

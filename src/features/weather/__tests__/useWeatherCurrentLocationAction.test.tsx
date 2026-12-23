@@ -53,7 +53,6 @@ describe("useWeatherCurrentLocationAction", () => {
         forecasts: [],
         hourly: [],
       },
-      hasPreferredLocation: true,
       locationStatus: WEATHER_STATUS_MESSAGES.currentLocation,
     };
     (loadCurrentLocationWeather as jest.Mock).mockResolvedValue(resultState);

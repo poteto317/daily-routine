@@ -11,13 +11,11 @@ export const WeatherPage = () => {
     weatherData,
     isLoading,
     isLocationLoading,
-    hasPreferredLocation,
     error,
     locationError,
     locationStatus,
     clearLocationError,
     handleUseCurrentLocation,
-    handleResetPreferredLocation,
   } = useWeatherPageState();
 
   const handleRetry = () => {
@@ -51,9 +49,7 @@ export const WeatherPage = () => {
             <WeatherDataView
               data={weatherData}
               isLocationLoading={isLocationLoading}
-              hasPreferredLocation={hasPreferredLocation}
               onUseCurrentLocation={handleUseCurrentLocation}
-              onResetPreferredLocation={handleResetPreferredLocation}
             />
           </>
         )}

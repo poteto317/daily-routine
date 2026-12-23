@@ -10,9 +10,6 @@ export const getWeatherLocationButtonLabel = (
     ? WEATHER_HEADER_TEXT.locationLoading
     : WEATHER_HEADER_TEXT.useCurrentLocation;
 
-export const getWeatherResetLocationButtonLabel = (): string =>
-  WEATHER_HEADER_TEXT.resetLocation;
-
 /**
  * Weather footer text formatter
  */

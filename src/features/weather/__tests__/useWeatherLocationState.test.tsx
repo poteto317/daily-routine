@@ -18,10 +18,6 @@ const mockSavePreferredWeatherLocation =
   weatherCache.savePreferredWeatherLocation as jest.MockedFunction<
     typeof weatherCache.savePreferredWeatherLocation
   >;
-const mockClearPreferredWeatherLocation =
-  weatherCache.clearPreferredWeatherLocation as jest.MockedFunction<
-    typeof weatherCache.clearPreferredWeatherLocation
-  >;
 const mockGetUserLocation = geolocation.getUserLocation as jest.MockedFunction<
   typeof geolocation.getUserLocation
 >;
@@ -67,7 +63,6 @@ describe("useWeatherLocationState", () => {
     expect(loadWeatherByCoordinates).toHaveBeenCalledWith(34, 135);
     expect(applyViewState).toHaveBeenLastCalledWith({
       weatherData: expect.objectContaining({ location: "大阪" }),
-      hasPreferredLocation: true,
       locationStatus: WEATHER_STATUS_MESSAGES.currentLocation,
       isLocationLoading: false,
     });
@@ -91,60 +86,6 @@ describe("useWeatherLocationState", () => {
     expect(applyViewState).toHaveBeenLastCalledWith({
       locationStatus: "",
       locationError: WEATHER_STATUS_MESSAGES.locationError,
-      isLocationLoading: false,
-    });
-  });
-
-  it("現在地リセットで東京に戻す", async () => {
-    const applyViewState = jest.fn();
-    const loadWeatherByCoordinates = jest.fn().mockResolvedValue({
-      location: "東京",
-      lastUpdated: "2026-02-13T00:00:00.000Z",
-      forecasts: [],
-      hourly: [],
-    });
-
-    const { result } = renderHook(() =>
-      useWeatherLocationState({
-        applyViewState,
-        loadWeatherByCoordinates,
-      }),
-    );
-
-    await act(async () => {
-      await result.current.handleResetPreferredLocation();
-    });
-
-    expect(mockClearPreferredWeatherLocation).toHaveBeenCalled();
-    expect(loadWeatherByCoordinates).toHaveBeenCalledWith(35.6762, 139.6503);
-    expect(applyViewState).toHaveBeenLastCalledWith({
-      weatherData: expect.objectContaining({ location: "東京" }),
-      hasPreferredLocation: false,
-      locationStatus: WEATHER_STATUS_MESSAGES.locationReset,
-      isLocationLoading: false,
-    });
-  });
-
-  it("現在地リセット失敗で error を設定する", async () => {
-    const applyViewState = jest.fn();
-    const loadWeatherByCoordinates = jest
-      .fn()
-      .mockRejectedValue(new Error("reset failed"));
-
-    const { result } = renderHook(() =>
-      useWeatherLocationState({
-        applyViewState,
-        loadWeatherByCoordinates,
-      }),
-    );
-
-    await act(async () => {
-      await result.current.handleResetPreferredLocation();
-    });
-
-    expect(applyViewState).toHaveBeenLastCalledWith({
-      error: "reset failed",
-      locationStatus: "",
       isLocationLoading: false,
     });
   });

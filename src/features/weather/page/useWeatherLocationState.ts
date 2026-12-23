@@ -3,9 +3,7 @@ import { useWeatherLocationActionHandlers } from "./useWeatherLocationActionHand
 
 type WeatherLocationViewState = Omit<
   WeatherPageState,
-  | "clearLocationError"
-  | "handleUseCurrentLocation"
-  | "handleResetPreferredLocation"
+  "clearLocationError" | "handleUseCurrentLocation"
 >;
 
 type UseWeatherLocationStateArgs = {

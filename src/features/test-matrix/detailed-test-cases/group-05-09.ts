@@ -792,6 +792,15 @@ export const DETAILED_TEST_CASES_GROUP_05_09: DetailTestCaseMap = {
       sp: "unchecked",
       note: "",
     },
+    {
+      id: "9-3-3",
+      scenario:
+        "現在地を保存した状態で、設定画面でリセットした後に天気予報を開く",
+      expected: "東京の天気が表示される",
+      pc: "unchecked",
+      sp: "unchecked",
+      note: "",
+    },
   ],
   "9-4": [
     {

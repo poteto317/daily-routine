@@ -6,7 +6,6 @@ import {
   createLocationErrorClearedState,
   createLocationWeatherStartState,
   createLocationWeatherSuccessState,
-  createPreferredLocationResetErrorState,
 } from "../page/viewStateActions";
 
 describe("weather viewStateActions", () => {
@@ -22,7 +21,6 @@ describe("weather viewStateActions", () => {
       weatherData: null,
       isLoading: true,
       isLocationLoading: false,
-      hasPreferredLocation: false,
       error: null,
       locationError: null,
       locationStatus: "",
@@ -41,12 +39,10 @@ describe("weather viewStateActions", () => {
     expect(
       createInitialWeatherSuccessState({
         weatherData,
-        hasPreferredLocation: true,
         locationStatus: "現在地の天気を表示中",
       }),
     ).toEqual({
       weatherData,
-      hasPreferredLocation: true,
       locationStatus: "現在地の天気を表示中",
       error: null,
       isLoading: false,
@@ -55,13 +51,11 @@ describe("weather viewStateActions", () => {
     expect(
       createInitialWeatherSuccessState({
         weatherData,
-        hasPreferredLocation: false,
         locationStatus: "東京の天気を表示中",
         fromCache: true,
       }),
     ).toEqual({
       weatherData,
-      hasPreferredLocation: false,
       locationStatus: "",
       error: null,
       isLoading: false,
@@ -72,12 +66,10 @@ describe("weather viewStateActions", () => {
     expect(
       createLocationWeatherSuccessState({
         weatherData,
-        hasPreferredLocation: true,
         locationStatus: "現在地の天気を表示中",
       }),
     ).toEqual({
       weatherData,
-      hasPreferredLocation: true,
       locationStatus: "現在地の天気を表示中",
       isLocationLoading: false,
     });
@@ -87,11 +79,6 @@ describe("weather viewStateActions", () => {
     ).toEqual({
       locationStatus: "",
       locationError: "位置情報の取得に失敗しました",
-      isLocationLoading: false,
-    });
-    expect(createPreferredLocationResetErrorState("fail")).toEqual({
-      error: "fail",
-      locationStatus: "",
       isLocationLoading: false,
     });
   });

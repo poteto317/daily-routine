@@ -12,9 +12,7 @@ import {
 
 type WeatherLocationViewState = Omit<
   WeatherPageState,
-  | "clearLocationError"
-  | "handleUseCurrentLocation"
-  | "handleResetPreferredLocation"
+  "clearLocationError" | "handleUseCurrentLocation"
 >;
 
 type UseWeatherCurrentLocationActionArgs = {

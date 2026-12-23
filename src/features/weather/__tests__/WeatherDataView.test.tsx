@@ -46,9 +46,7 @@ describe("WeatherDataView", () => {
           ],
         }}
         isLocationLoading={false}
-        hasPreferredLocation={false}
         onUseCurrentLocation={() => undefined}
-        onResetPreferredLocation={() => undefined}
       />,
     );
 

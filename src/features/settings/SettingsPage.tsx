@@ -10,6 +10,7 @@ import { MenuOrderSection } from "./components/MenuOrderSection";
 import { AppearanceSection } from "./components/AppearanceSection";
 import { DataManagementSection } from "./components/DataManagementSection";
 import { WorkoutExerciseSettingsSection } from "@/features/workout-tracker";
+import { WeatherLocationSettingsSection } from "@/features/weather";
 import { ApiKeySection } from "@/features/api-key";
 import { PrivacyNoteSection } from "./components/PrivacyNoteSection";
 import texts from "./locales/ja.json";
@@ -71,6 +72,9 @@ export const SettingsPage = () => {
             />
             {state.visibleFeatures.workoutTracker && (
               <WorkoutExerciseSettingsSection />
+            )}
+            {state.visibleFeatures.weather && (
+              <WeatherLocationSettingsSection />
             )}
             <AppearanceSection
               settings={state.settings}

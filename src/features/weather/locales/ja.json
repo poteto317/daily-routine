@@ -28,7 +28,6 @@
       "title": "🌤️ 天気予報",
       "locationLoading": "現在地を取得中...",
       "useCurrentLocation": "現在地を使用",
-      "resetLocation": "現在地をリセット",
       "locationPrefix": "📍"
     },
     "errorState": {
@@ -41,7 +40,6 @@
     },
     "messages": {
       "currentLocation": "現在地の天気を表示中",
-      "locationReset": "保存済み現在地をリセットしました",
       "locationError": "現在地を取得できませんでした。位置情報の設定をご確認ください。",
       "tokyoLocation": "東京の天気を表示中",
       "fetchError": "天気データの取得に失敗しました",
@@ -53,6 +51,13 @@
     "notSupported": "位置情報がサポートされていません",
     "loading": "位置情報を取得中...",
     "consoleFailed": "位置情報の取得に失敗:"
+  },
+  "locationSettings": {
+    "title": "🌤️ 天気の現在地",
+    "description": "天気予報で「現在地を使用」を押すと、その場所を端末に保存します。リセットすると東京の天気に戻ります。",
+    "empty": "保存済みの現在地はありません",
+    "reset": "現在地をリセット",
+    "done": "保存済み現在地をリセットしました"
   },
   "weatherPage": {
     "dismissLocationErrorLabel": "位置情報のエラーを閉じる"

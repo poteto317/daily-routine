@@ -15,17 +15,13 @@ import {
 interface WeatherDataViewProps {
   data: WeatherData;
   isLocationLoading: boolean;
-  hasPreferredLocation: boolean;
   onUseCurrentLocation: () => void;
-  onResetPreferredLocation: () => void;
 }
 
 export const WeatherDataView = ({
   data,
   isLocationLoading,
-  hasPreferredLocation,
   onUseCurrentLocation,
-  onResetPreferredLocation,
 }: WeatherDataViewProps) => {
   const forecastDates = data.forecasts.map((forecast) => forecast.date);
   const [selectedDate, setSelectedDate] = useState<string | null>(
@@ -50,9 +46,7 @@ export const WeatherDataView = ({
       <WeatherHeader
         location={data.location}
         isLocationLoading={isLocationLoading}
-        hasPreferredLocation={hasPreferredLocation}
         onUseCurrentLocation={onUseCurrentLocation}
-        onResetPreferredLocation={onResetPreferredLocation}
       />
       <TodayWeatherCard forecast={data.forecasts[0]} />
       {data.hourly && (
