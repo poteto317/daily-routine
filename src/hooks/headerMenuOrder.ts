@@ -8,7 +8,7 @@ const STATIC_MENU_ITEM_IDS = new Set(
 const PINNED_FIRST = new Set(["home"]);
 const PINNED_LAST = new Set(["settings", "account-admin"]);
 
-const isTodoListMenuItemId = (id: string): boolean =>
+export const isTodoListMenuItemId = (id: string): boolean =>
   id.startsWith(TODO_LIST_MENU_ID_PREFIX) && !STATIC_MENU_ITEM_IDS.has(id);
 
 /**
