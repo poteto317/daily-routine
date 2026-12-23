@@ -5,6 +5,7 @@ import {
   assertHtmlScriptNonces,
   assertDistinctNonces,
   assertWorkerCsp,
+  assertAppVersion,
   cspHeaderValues,
 } from "../verify-csp-nonce.mjs";
 
@@ -105,4 +106,18 @@ test("ワーカーの script-src は self と gstatic だけで unsafe と nonce
     "string",
   );
   assert.equal(typeof assertWorkerCsp([]), "string");
+});
+
+test("HTML の appVersion と /api/version が一致しなければ失敗する", () => {
+  const html = '<script>push("{\\"appVersion\\":\\"v1\\"}")</script>';
+  assert.equal(assertAppVersion(html, '{"version":"v1"}'), null);
+  for (const [page, body] of [
+    [html, '{"version":"v2"}'],
+    [html, '{"version":""}'],
+    [html, "{}"],
+    [html, "<html>"],
+    ["<html>v1</html>", '{"version":"v1"}'],
+  ]) {
+    assert.equal(typeof assertAppVersion(page, body), "string");
+  }
 });

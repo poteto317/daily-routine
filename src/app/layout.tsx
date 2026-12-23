@@ -5,6 +5,7 @@ import { AuthProvider } from "@/features/auth";
 import { AppClientProviders } from "./AppClientProviders";
 import { RootErrorBoundary } from "@/components/RootErrorBoundary";
 import { appConfig } from "@/config";
+import { getAppBuildId } from "@/lib/appBuildId";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -62,7 +63,7 @@ export default async function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <RootErrorBoundary>
-          <AppClientProviders>
+          <AppClientProviders appVersion={getAppBuildId()}>
             <AuthProvider>{children}</AuthProvider>
           </AppClientProviders>
         </RootErrorBoundary>
