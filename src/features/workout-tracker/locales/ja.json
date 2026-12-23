@@ -54,5 +54,21 @@
     "confirmDelete": "「{name}」を削除しますか？過去の運動記録は残ります。",
     "newNameLabel": "新しい種目名",
     "renameLabel": "種目名を変更：{name}"
+  },
+  "photo": {
+    "title": "写真から種目を判定",
+    "takePhoto": "写真を撮る",
+    "chooseImage": "画像を選ぶ",
+    "note": "写真と種目名の一覧を判定のため AI（Anthropic）に送ります。アプリには保存しません（送信先には一定期間残ります）。",
+    "signedOut": "ログインすると使えます",
+    "busy": "判定中…",
+    "selectedTemplate": "「{name}」をセットしました",
+    "candidates": "候補から選んでください",
+    "empty": "登録されている種目から判定できませんでした",
+    "errorLimit": "今日の判定の上限に達しました。明日また使えます",
+    "errorUnavailable": "この環境では使えないか、再ログインが必要です",
+    "errorUnreadable": "画像を読み込めません",
+    "errorAppCheck": "この環境では写真の判定を使えません",
+    "errorFailed": "写真の判定に失敗しました。時間をおいて再度お試しください"
   }
 }

@@ -36,6 +36,8 @@ const createState = (overrides: Record<string, unknown> = {}) => ({
   setCaloriesBurned: jest.fn(),
   onSubmitAction: jest.fn(),
   onDeleteRecordAction: jest.fn(),
+  photoResetKey: 0,
+  applyIdentifiedExerciseId: jest.fn(),
   ...overrides,
 });
 

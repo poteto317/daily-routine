@@ -15,6 +15,8 @@ type CreateWorkoutTrackerPageStateResultParams = {
   setCaloriesBurned: (caloriesBurned: string) => void;
   onSubmitAction: () => void;
   onDeleteRecordAction: (record: WorkoutRecord) => void;
+  photoResetKey: number;
+  applyIdentifiedExerciseId: (exerciseId: string) => void;
 };
 
 /**
@@ -33,6 +35,8 @@ export const createWorkoutTrackerPageStateResult = ({
   setCaloriesBurned,
   onSubmitAction,
   onDeleteRecordAction,
+  photoResetKey,
+  applyIdentifiedExerciseId,
 }: CreateWorkoutTrackerPageStateResultParams) => {
   return {
     formValues,
@@ -47,5 +51,7 @@ export const createWorkoutTrackerPageStateResult = ({
     setCaloriesBurned,
     onSubmitAction,
     onDeleteRecordAction,
+    photoResetKey,
+    applyIdentifiedExerciseId,
   };
 };

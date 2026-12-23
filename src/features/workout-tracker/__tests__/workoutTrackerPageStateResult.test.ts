@@ -21,6 +21,8 @@ describe("createWorkoutTrackerPageStateResult", () => {
       setReps: jest.fn(),
       setSets: jest.fn(),
       setCaloriesBurned: jest.fn(),
+      photoResetKey: 0,
+      applyIdentifiedExerciseId: jest.fn(),
       onSubmitAction: jest.fn(),
       onDeleteRecordAction: jest.fn(),
     };
