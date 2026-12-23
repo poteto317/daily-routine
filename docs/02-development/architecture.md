@@ -162,14 +162,15 @@ src/features/{feature-name}/
 
 **Firebase（`src/lib/firebase-modules/`、公開窓口は `src/lib/firebase.ts`）**
 
-| ファイル        | 役割                                                                                                                                                                                                                                                         |
-| :-------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `config.ts`     | 環境変数から Firebase の設定を作る。API キー・プロジェクト ID・アプリ ID がそろったときだけ `isFirebaseConfigured` が true になる。                                                                                                                          |
-| `initialize.ts` | 設定済みなら App を初期化する（既にあれば再利用）。ブラウザでは Auth も初期化し（スマホと Safari の起動を待たせないよう、ポップアップ認証用の resolver は渡さない。保存先の順は `getAuth` と同じにする）、Messaging は対応ブラウザでだけ非同期に初期化する。 |
-| `state.ts`      | 初期化した App・Auth・Firestore・Messaging を保持する。                                                                                                                                                                                                      |
-| `auth.ts`       | `getSignedInUser`（起動時の照会を待ってログイン中のユーザーを返す。未ログインならエラーにし、匿名ログインはしない）と `getAuthInstance`。設定不足・未初期化・サーバー側での呼び出しは `FirebaseError` にする。                                               |
-| `firestore.ts`  | `getFirestoreInstance`。未初期化なら `FirebaseError`（`firestore-not-available`）。                                                                                                                                                                          |
-| `messaging.ts`  | FCM トークンの取得とフォアグラウンド通知の購読。                                                                                                                                                                                                             |
+| ファイル             | 役割                                                                                                                                                                                                                                                         |
+| :------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `config.ts`          | 環境変数から Firebase の設定を作る。API キー・プロジェクト ID・アプリ ID がそろったときだけ `isFirebaseConfigured` が true になる。                                                                                                                          |
+| `initialize.ts`      | 設定済みなら App を初期化する（既にあれば再利用）。ブラウザでは Auth も初期化し（スマホと Safari の起動を待たせないよう、ポップアップ認証用の resolver は渡さない。保存先の順は `getAuth` と同じにする）。Messaging は読み込まない（`messagingLoader.ts`）。 |
+| `state.ts`           | 初期化した App・Auth・Firestore を保持する。                                                                                                                                                                                                                 |
+| `auth.ts`            | `getSignedInUser`（起動時の照会を待ってログイン中のユーザーを返す。未ログインならエラーにし、匿名ログインはしない）と `getAuthInstance`。設定不足・未初期化・サーバー側での呼び出しは `FirebaseError` にする。                                               |
+| `firestore.ts`       | `getFirestoreInstance`。未初期化なら `FirebaseError`（`firestore-not-available`）。                                                                                                                                                                          |
+| `messaging.ts`       | FCM トークンの取得と削除。                                                                                                                                                                                                                                   |
+| `messagingLoader.ts` | 通知を使うときに初めて Messaging のコードを読み込み、対応ブラウザでだけ初期化する。初期化は 1 回だけで、失敗したら次に使うときにやり直す。                                                                                                                   |
 
 **通信の時間切れ（`src/lib/`）**
 
