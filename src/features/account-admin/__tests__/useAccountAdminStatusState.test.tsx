@@ -21,9 +21,11 @@ describe("useAccountAdminStatusState", () => {
       error: null,
       isAdmin: false,
       loading: true,
+      refreshing: false,
       setError: expect.any(Function),
       setIsAdmin: expect.any(Function),
       setLoading: expect.any(Function),
+      setRefreshing: expect.any(Function),
     });
 
     expect(result.current.loading).toBe(true);
@@ -32,6 +34,7 @@ describe("useAccountAdminStatusState", () => {
 
     act(() => {
       result.current.setLoading(false);
+      result.current.setRefreshing(true);
       result.current.setIsAdmin(true);
       result.current.setError("err");
     });
@@ -43,9 +46,11 @@ describe("useAccountAdminStatusState", () => {
       error: "err",
       isAdmin: true,
       loading: false,
+      refreshing: true,
       setError: expect.any(Function),
       setIsAdmin: expect.any(Function),
       setLoading: expect.any(Function),
+      setRefreshing: expect.any(Function),
     });
   });
 });

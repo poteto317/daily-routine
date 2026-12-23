@@ -143,7 +143,7 @@ describe("account-admin forms and table", () => {
     const { rerender } = render(
       <AccountsTable
         accounts={[]}
-        actionLoading={false}
+        busy={false}
         currentUid="u2"
         onStartEdit={onStartEdit}
         onDelete={onDelete}
@@ -157,7 +157,7 @@ describe("account-admin forms and table", () => {
     rerender(
       <AccountsTable
         accounts={[account]}
-        actionLoading={false}
+        busy={false}
         currentUid="u2"
         onStartEdit={onStartEdit}
         onDelete={onDelete}
@@ -177,14 +177,16 @@ describe("account-admin forms and table", () => {
     expect(onDelete).toHaveBeenCalledWith(account);
   });
 
-  it("AccountsTableはself削除やloadingで削除を無効化する", () => {
+  it("AccountsTableはselfの削除を無効にし、busyの間は編集・削除を押しても呼ばない", () => {
+    const onStartEdit = jest.fn();
+    const onDelete = jest.fn();
     const { rerender } = render(
       <AccountsTable
         accounts={[account]}
-        actionLoading={false}
+        busy={false}
         currentUid="u1"
-        onStartEdit={jest.fn()}
-        onDelete={jest.fn()}
+        onStartEdit={onStartEdit}
+        onDelete={onDelete}
       />,
     );
 
@@ -193,13 +195,20 @@ describe("account-admin forms and table", () => {
     rerender(
       <AccountsTable
         accounts={[account]}
-        actionLoading={true}
+        busy={true}
         currentUid="u2"
-        onStartEdit={jest.fn()}
-        onDelete={jest.fn()}
+        onStartEdit={onStartEdit}
+        onDelete={onDelete}
       />,
     );
 
-    expect(screen.getByRole("button", { name: "🗑️" })).toBeDisabled();
+    for (const name of ["✏️", "🗑️"]) {
+      const button = screen.getByRole("button", { name });
+      expect(button).toBeEnabled();
+      expect(button).toHaveAttribute("aria-disabled", "true");
+      fireEvent.click(button);
+    }
+    expect(onStartEdit).not.toHaveBeenCalled();
+    expect(onDelete).not.toHaveBeenCalled();
   });
 });

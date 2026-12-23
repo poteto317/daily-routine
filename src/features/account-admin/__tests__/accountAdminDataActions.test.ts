@@ -24,7 +24,11 @@ describe("accountAdminDataActions", () => {
     await createLoadAccountsAction({
       setAccounts,
       setLoading,
+      setRefreshing: jest.fn(),
       setError,
+      hasLoaded: () => false,
+      markLoaded: jest.fn(),
+      isLatest: () => true,
       getAccounts: async () => [account],
       loadErrorMessage: "failed",
     })();
@@ -45,7 +49,11 @@ describe("accountAdminDataActions", () => {
     await createLoadAccountsAction({
       setAccounts,
       setLoading,
+      setRefreshing: jest.fn(),
       setError,
+      hasLoaded: () => false,
+      markLoaded: jest.fn(),
+      isLatest: () => true,
       getAccounts: async () => {
         throw error;
       },

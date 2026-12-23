@@ -110,6 +110,7 @@ describe("account-admin hooks", () => {
       isAdmin: true,
       loadAccounts: jest.fn(),
       loading: false,
+      refreshing: false,
       reportError: jest.fn(),
     });
 

@@ -28,6 +28,8 @@ describe("account-admin components", () => {
 
     render(
       <AccountAdminToolbar
+        busy={false}
+        refreshing={false}
         onToggleCreateForm={onToggleCreateForm}
         onRefresh={onRefresh}
       />,
@@ -40,11 +42,29 @@ describe("account-admin components", () => {
     expect(onRefresh).toHaveBeenCalled();
   });
 
+  it("toolbarはbusyの間、更新を押しても呼ばず、フォーカスを保てる", () => {
+    const onRefresh = jest.fn().mockResolvedValue(undefined);
+    render(
+      <AccountAdminToolbar
+        busy
+        refreshing
+        onToggleCreateForm={jest.fn()}
+        onRefresh={onRefresh}
+      />,
+    );
+
+    const button = screen.getByRole("button", { name: "更新中..." });
+    expect(button).toBeEnabled();
+    expect(button).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(button);
+    expect(onRefresh).not.toHaveBeenCalled();
+  });
+
   it("error alertの閉じる操作を呼び出す", () => {
     const onClose = jest.fn();
     render(<AccountAdminErrorAlert error="エラーです" onClose={onClose} />);
 
-    expect(screen.getByText("エラーです")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("エラーです");
     fireEvent.click(screen.getByText("閉じる"));
     expect(onClose).toHaveBeenCalled();
   });

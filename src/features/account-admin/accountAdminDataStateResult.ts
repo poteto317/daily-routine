@@ -9,6 +9,7 @@ type CreateAccountAdminDataStateResultParams = {
   isAdmin: boolean;
   loadAccounts: () => Promise<void>;
   loading: boolean;
+  refreshing: boolean;
   reportError: (message: string) => void;
   setIsAdmin: Dispatch<SetStateAction<boolean>>;
   setLoading: Dispatch<SetStateAction<boolean>>;
@@ -22,6 +23,7 @@ export const createAccountAdminDataStateResult = ({
   isAdmin,
   loadAccounts,
   loading,
+  refreshing,
   reportError,
   setIsAdmin,
   setLoading,
@@ -34,6 +36,7 @@ export const createAccountAdminDataStateResult = ({
     isAdmin,
     loadAccounts,
     loading,
+    refreshing,
     reportError,
     setIsAdmin,
     setLoading,

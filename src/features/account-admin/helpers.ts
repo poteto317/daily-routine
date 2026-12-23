@@ -23,6 +23,7 @@ export const ACCOUNT_ADMIN_ERROR_ALERT_TEXT = {
 export const ACCOUNT_ADMIN_TOOLBAR_TEXT = {
   createAccount: texts.toolbar.createAccount,
   refresh: texts.toolbar.refresh,
+  refreshing: texts.toolbar.refreshing,
 } as const;
 
 // Legend

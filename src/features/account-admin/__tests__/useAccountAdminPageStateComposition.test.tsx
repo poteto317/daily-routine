@@ -38,6 +38,7 @@ describe("useAccountAdminPageState composition", () => {
       isAdmin: true,
       loadAccounts: jest.fn(),
       loading: false,
+      refreshing: false,
       reportError: jest.fn(),
     });
     (useAccountAdminFormState as jest.Mock).mockReturnValue({

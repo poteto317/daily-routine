@@ -1,5 +1,6 @@
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { AccountsTable } from "./AccountsTable";
 import type { Account } from "./types";
 
@@ -62,7 +63,7 @@ const accounts: Account[] = [
 export const WithAccounts: Story = {
   args: {
     accounts,
-    actionLoading: false,
+    busy: false,
     currentUid: "uid-1",
   },
 };
@@ -70,25 +71,60 @@ export const WithAccounts: Story = {
 export const Empty: Story = {
   args: {
     accounts: [],
-    actionLoading: false,
+    busy: false,
   },
 };
 
-export const ActionLoading: Story = {
+export const Busy: Story = {
   args: {
     accounts,
-    actionLoading: true,
+    busy: true,
     currentUid: "uid-1",
   },
 };
 
 /** 編集ボタン（✏️）をクリック → onStartEdit が呼ばれる */
 export const ClickEdit: Story = {
-  args: { accounts, actionLoading: false, currentUid: "uid-1" },
+  args: { accounts, busy: false, currentUid: "uid-1" },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const editButtons = canvas.getAllByRole("button", { name: "✏️" });
     await userEvent.click(editButtons[0]);
     expect(args.onStartEdit).toHaveBeenCalledWith(accounts[0]);
+  },
+};
+
+/** 削除を押すと少し後に行が消え、フォーカスが見出しへ移る */
+export const FocusAfterDelete: Story = {
+  args: { accounts, busy: false, currentUid: "uid-1" },
+  render: function Render(args) {
+    const [rows, setRows] = useState(args.accounts);
+    const [busy, setBusy] = useState(false);
+    const handleDelete = async (account: Account) => {
+      setBusy(true);
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      setRows((prev) => prev.filter(({ uid }) => uid !== account.uid));
+      setBusy(false);
+    };
+    return (
+      <AccountsTable
+        {...args}
+        accounts={rows}
+        busy={busy}
+        onDelete={handleDelete}
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const deleteButton = canvas.getAllByRole("button", { name: "🗑️" })[1];
+    await userEvent.click(deleteButton);
+    expect(deleteButton).toHaveAttribute("aria-disabled", "true");
+    expect(deleteButton).toHaveFocus();
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("heading", { name: "登録済みアカウント（3件）" }),
+      ).toHaveFocus(),
+    );
   },
 };
