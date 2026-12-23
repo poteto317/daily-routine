@@ -13,7 +13,7 @@ export const ErrorState = ({ error, onRetry }: ErrorStateProps) => {
       <ErrorAlert
         error={`${WEATHER_ERROR_STATE_TEXT.icon} ${WEATHER_ERROR_STATE_TEXT.title}: ${error}`}
         onRetry={onRetry}
-        retryButtonText={WEATHER_ERROR_STATE_TEXT.reload}
+        retryButtonText={WEATHER_ERROR_STATE_TEXT.retry}
       />
     </WeatherPanel>
   );

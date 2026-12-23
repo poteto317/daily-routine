@@ -9,7 +9,10 @@ export { WeatherPage } from "../../WeatherPage";
 
 // weather-api / weather-cache のモックは3つのテストファイルで共通のため、
 // ここに集約する。各テストファイルはこの setup を import するだけでよい。
-jest.mock("../../weather-api", () => ({ fetchWeatherDataInStages: jest.fn() }));
+jest.mock("../../weather-api", () => ({
+  ...jest.requireActual("../../weather-api"),
+  fetchWeatherDataInStages: jest.fn(),
+}));
 jest.mock("../../weather-cache", () => ({
   getCachedWeatherData: jest.fn(() => null),
   getPreferredWeatherLocation: jest.fn(() => null),
@@ -66,6 +69,9 @@ export const setupWeatherPageMocks = () => {
   jest.clearAllMocks();
   mockGetCachedWeatherData.mockReturnValue(null);
   mockGetPreferredWeatherLocation.mockReturnValue(null);
+  mockSavePreferredWeatherLocation.mockImplementation((latitude, longitude) => {
+    mockGetPreferredWeatherLocation.mockReturnValue({ latitude, longitude });
+  });
   mockFetchWeatherDataInStages.mockResolvedValue({
     weatherData: tokyoWeatherData,
     lateLocation: null,

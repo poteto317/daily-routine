@@ -7,12 +7,13 @@ import * as preloadSkip from "../preload/shouldSkipWeatherPreload";
 import { WEATHER_CONSOLE_MESSAGES } from "../texts";
 
 jest.mock("../weather-api", () => ({
-  fetchWeatherData: jest.fn(),
+  fetchWeatherDataInStages: jest.fn(),
 }));
 
 jest.mock("../weather-cache", () => ({
   cacheWeatherData: jest.fn(),
   getPreferredWeatherLocation: jest.fn(),
+  updateCachedWeatherLocation: jest.fn(),
 }));
 
 jest.mock("../preload/shouldSkipWeatherPreload", () => ({
@@ -20,9 +21,10 @@ jest.mock("../preload/shouldSkipWeatherPreload", () => ({
   shouldSkipWeatherPreload: jest.fn(() => false),
 }));
 
-const mockFetchWeatherData = weatherApi.fetchWeatherData as jest.MockedFunction<
-  typeof weatherApi.fetchWeatherData
->;
+const mockFetchWeatherDataInStages =
+  weatherApi.fetchWeatherDataInStages as jest.MockedFunction<
+    typeof weatherApi.fetchWeatherDataInStages
+  >;
 const mockCacheWeatherData =
   weatherCache.cacheWeatherData as jest.MockedFunction<
     typeof weatherCache.cacheWeatherData
@@ -35,6 +37,19 @@ const mockShouldSkipWeatherPreload =
   preloadSkip.shouldSkipWeatherPreload as jest.MockedFunction<
     typeof preloadSkip.shouldSkipWeatherPreload
   >;
+
+const stagedWeather = (
+  location: string,
+  lateLocation: Promise<string> | null = null,
+) => ({
+  weatherData: {
+    location,
+    lastUpdated: "2026-02-12T00:00:00.000Z",
+    forecasts: [],
+    hourly: [],
+  },
+  lateLocation,
+});
 
 const TestComponent = () => {
   usePreloadWeather();
@@ -52,12 +67,7 @@ describe("usePreloadWeather", () => {
     warnSpy = jest.spyOn(console, "warn").mockImplementation(() => {});
 
     mockGetPreferredWeatherLocation.mockReturnValue(null);
-    mockFetchWeatherData.mockResolvedValue({
-      location: "東京",
-      lastUpdated: "2026-02-12T00:00:00.000Z",
-      forecasts: [],
-      hourly: [],
-    });
+    mockFetchWeatherDataInStages.mockResolvedValue(stagedWeather("東京"));
   });
 
   afterEach(() => {
@@ -71,7 +81,7 @@ describe("usePreloadWeather", () => {
     jest.advanceTimersByTime(1000);
 
     await waitFor(() => {
-      expect(mockFetchWeatherData).toHaveBeenCalledWith(
+      expect(mockFetchWeatherDataInStages).toHaveBeenCalledWith(
         35.6762,
         139.6503,
         true,
@@ -89,12 +99,7 @@ describe("usePreloadWeather", () => {
       latitude: 34.69,
       longitude: 135.5,
     });
-    mockFetchWeatherData.mockResolvedValueOnce({
-      location: "大阪",
-      lastUpdated: "2026-02-12T00:00:00.000Z",
-      forecasts: [],
-      hourly: [],
-    });
+    mockFetchWeatherDataInStages.mockResolvedValueOnce(stagedWeather("大阪"));
 
     render(<TestComponent />);
     jest.advanceTimersByTime(1000);
@@ -106,13 +111,45 @@ describe("usePreloadWeather", () => {
         135.5,
       );
     });
-    expect(mockFetchWeatherData).toHaveBeenCalledTimes(1);
-    expect(mockFetchWeatherData).toHaveBeenCalledWith(34.69, 135.5, true);
+    expect(mockFetchWeatherDataInStages).toHaveBeenCalledTimes(1);
+    expect(mockFetchWeatherDataInStages).toHaveBeenCalledWith(
+      34.69,
+      135.5,
+      true,
+    );
+  });
+
+  it("地名を待たずに保存する", async () => {
+    mockFetchWeatherDataInStages.mockResolvedValue(
+      stagedWeather("35.68, 139.65", new Promise(() => {})),
+    );
+
+    render(<TestComponent />);
+    await jest.advanceTimersByTimeAsync(1000);
+
+    expect(mockCacheWeatherData).toHaveBeenCalledTimes(1);
+  });
+
+  it("取得の間に場所がリセットされたら、保存しない", async () => {
+    mockGetPreferredWeatherLocation.mockReturnValueOnce({
+      latitude: 34.69,
+      longitude: 135.5,
+    });
+
+    render(<TestComponent />);
+    await jest.advanceTimersByTimeAsync(1000);
+
+    expect(mockFetchWeatherDataInStages).toHaveBeenCalledWith(
+      34.69,
+      135.5,
+      true,
+    );
+    expect(mockCacheWeatherData).not.toHaveBeenCalled();
   });
 
   it("取得に失敗したら、キャッシュも成功のログもせず警告だけを出す", async () => {
     const error = new Error("network");
-    mockFetchWeatherData.mockRejectedValueOnce(error);
+    mockFetchWeatherDataInStages.mockRejectedValueOnce(error);
 
     render(<TestComponent />);
     jest.advanceTimersByTime(1000);
@@ -137,7 +174,7 @@ describe("usePreloadWeather", () => {
     expect(mockShouldSkipWeatherPreload.mock.calls[0][1]).toBe(35.6762);
     expect(mockShouldSkipWeatherPreload.mock.calls[0][2]).toBe(139.6503);
     expect(typeof mockShouldSkipWeatherPreload.mock.calls[0][3]).toBe("number");
-    expect(mockFetchWeatherData).not.toHaveBeenCalled();
+    expect(mockFetchWeatherDataInStages).not.toHaveBeenCalled();
     expect(mockCacheWeatherData).not.toHaveBeenCalled();
     expect(warnSpy).not.toHaveBeenCalled();
   });
@@ -145,12 +182,12 @@ describe("usePreloadWeather", () => {
   it("1 秒たつまでは取得せず、その前にアンマウントすると後で時間が進んでも取得しない", async () => {
     const { unmount } = render(<TestComponent />);
     jest.advanceTimersByTime(999);
-    expect(mockFetchWeatherData).not.toHaveBeenCalled();
+    expect(mockFetchWeatherDataInStages).not.toHaveBeenCalled();
 
     unmount();
     jest.advanceTimersByTime(1000);
     await Promise.resolve();
 
-    expect(mockFetchWeatherData).not.toHaveBeenCalled();
+    expect(mockFetchWeatherDataInStages).not.toHaveBeenCalled();
   });
 });

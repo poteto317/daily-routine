@@ -1,14 +1,9 @@
-import type { WeatherPageState } from "./types";
-
-type WeatherPageViewState = Omit<
-  WeatherPageState,
-  "clearLocationError" | "handleUseCurrentLocation"
->;
+import type { WeatherData } from "../api";
+import type { WeatherPageViewState } from "./types";
 
 type WeatherLoadResult = {
-  weatherData: WeatherPageViewState["weatherData"];
+  weatherData: WeatherData;
   locationStatus: string;
-  fromCache?: boolean;
 };
 
 export const createInitialWeatherPageState = (): WeatherPageViewState => {
@@ -16,6 +11,7 @@ export const createInitialWeatherPageState = (): WeatherPageViewState => {
     weatherData: null,
     isLoading: true,
     isLocationLoading: false,
+    refreshStatus: "idle",
     error: null,
     locationError: null,
     locationStatus: "",
@@ -31,25 +27,46 @@ export const createLocationWeatherStartState =
     };
   };
 
-export const createInitialWeatherSuccessState = (
-  result: WeatherLoadResult,
+/** 端末に保存した予報を表示する。古ければ、取り直している間の表示になる */
+export const createStoredWeatherState = (
+  weatherData: WeatherData,
+  isStale: boolean,
 ): Partial<WeatherPageViewState> => {
   return {
-    weatherData: result.weatherData,
-    locationStatus: result.fromCache ? "" : result.locationStatus,
+    weatherData,
+    refreshStatus: isStale ? "refreshing" : "idle",
+    isLoading: false,
+  };
+};
+
+/** 取り直しの開始。表示できる予報が無ければ、読み込み中の表示に戻す */
+export const createWeatherLoadStartState = (
+  hasWeatherData: boolean,
+): Partial<WeatherPageViewState> => {
+  return hasWeatherData
+    ? { refreshStatus: "refreshing" }
+    : { isLoading: true, error: null };
+};
+
+export const createWeatherLoadSuccessState = (
+  weatherData: WeatherData,
+): Partial<WeatherPageViewState> => {
+  return {
+    weatherData,
+    refreshStatus: "idle",
     error: null,
     isLoading: false,
   };
 };
 
-export const createInitialWeatherErrorState = (
+/** 取得の失敗。表示できる予報があれば残して帯で知らせ、message は使わない */
+export const createWeatherLoadErrorState = (
   message: string,
+  hasWeatherData: boolean,
 ): Partial<WeatherPageViewState> => {
-  return {
-    error: message,
-    locationStatus: "",
-    isLoading: false,
-  };
+  return hasWeatherData
+    ? { refreshStatus: "failed" }
+    : { error: message, locationStatus: "", isLoading: false };
 };
 
 export const createLocationWeatherSuccessState = (
@@ -58,6 +75,7 @@ export const createLocationWeatherSuccessState = (
   return {
     weatherData: result.weatherData,
     locationStatus: result.locationStatus,
+    refreshStatus: "idle",
     isLocationLoading: false,
   };
 };

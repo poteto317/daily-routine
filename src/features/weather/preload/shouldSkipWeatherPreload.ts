@@ -1,8 +1,5 @@
-import {
-  LOCATION_DIFF_THRESHOLD,
-  WEATHER_CACHE_DURATION,
-  WEATHER_CACHE_KEY,
-} from "../cache/constants";
+import { LOCATION_DIFF_THRESHOLD, WEATHER_CACHE_KEY } from "../cache/constants";
+import { getWeatherAge } from "../cache/age";
 
 type RawWeatherCache = {
   latitude?: unknown;
@@ -32,12 +29,7 @@ export const shouldSkipWeatherPreload = (
   if (!cache) return false;
 
   const { timestamp, latitude: cacheLat, longitude: cacheLon, hourly } = cache;
-  if (typeof timestamp !== "number" || !Number.isFinite(timestamp)) {
-    return false;
-  }
-  if (now - timestamp > WEATHER_CACHE_DURATION) {
-    return false;
-  }
+  if (getWeatherAge(timestamp, now) !== "fresh") return false;
   if (typeof cacheLat !== "number" || typeof cacheLon !== "number") {
     return false;
   }

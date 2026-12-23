@@ -9,7 +9,7 @@ import {
 import type {
   LoadWeatherByCoordinates,
   ReplaceWeatherData,
-  WeatherPageState,
+  WeatherPageViewState,
 } from "./types";
 import {
   createCurrentLocationErrorState,
@@ -17,13 +17,8 @@ import {
   createLocationWeatherSuccessState,
 } from "./viewStateActions";
 
-type WeatherLocationViewState = Omit<
-  WeatherPageState,
-  "clearLocationError" | "handleUseCurrentLocation"
->;
-
 type UseWeatherCurrentLocationActionArgs = {
-  applyViewState: (patch: Partial<WeatherLocationViewState>) => void;
+  applyViewState: (patch: Partial<WeatherPageViewState>) => void;
   loadWeatherByCoordinates: LoadWeatherByCoordinates;
   replaceWeatherData: ReplaceWeatherData;
   setLocationStatus: (locationStatus: string) => void;

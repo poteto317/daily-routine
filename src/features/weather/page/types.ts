@@ -18,13 +18,22 @@ export type ReplaceWeatherData = (
   next: WeatherData,
 ) => void;
 
-export interface WeatherPageState {
+/** 前回の予報を表示しながらの取り直し */
+export type WeatherRefreshStatus = "idle" | "refreshing" | "failed";
+
+export interface WeatherPageViewState {
   weatherData: WeatherData | null;
   isLoading: boolean;
   isLocationLoading: boolean;
+  refreshStatus: WeatherRefreshStatus;
   error: string | null;
   locationError: string | null;
   locationStatus: string;
+}
+
+export interface WeatherPageState extends WeatherPageViewState {
   clearLocationError: () => void;
   handleUseCurrentLocation: () => Promise<void>;
+  /** 選択中の場所の予報を取り直す。取得中なら何もしない */
+  handleRefresh: () => void;
 }

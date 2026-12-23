@@ -1,17 +1,12 @@
 import type {
   LoadWeatherByCoordinates,
   ReplaceWeatherData,
-  WeatherPageState,
+  WeatherPageViewState,
 } from "./types";
 import { useWeatherLocationActionHandlers } from "./useWeatherLocationActionHandlers";
 
-type WeatherLocationViewState = Omit<
-  WeatherPageState,
-  "clearLocationError" | "handleUseCurrentLocation"
->;
-
 type UseWeatherLocationStateArgs = {
-  applyViewState: (patch: Partial<WeatherLocationViewState>) => void;
+  applyViewState: (patch: Partial<WeatherPageViewState>) => void;
   loadWeatherByCoordinates: LoadWeatherByCoordinates;
   replaceWeatherData: ReplaceWeatherData;
 };

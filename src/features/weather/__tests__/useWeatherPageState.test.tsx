@@ -1,6 +1,9 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 
-jest.mock("../weather-api", () => ({ fetchWeatherDataInStages: jest.fn() }));
+jest.mock("../weather-api", () => ({
+  ...jest.requireActual("../weather-api"),
+  fetchWeatherDataInStages: jest.fn(),
+}));
 jest.mock("../weather-cache", () => ({
   cacheWeatherData: jest.fn(),
   clearPreferredWeatherLocation: jest.fn(),
@@ -73,10 +76,15 @@ describe("useWeatherPageState", () => {
   it("キャッシュがあるとそれを使って初期化する", async () => {
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => {});
     mockGetCachedWeatherData.mockReturnValue({
-      location: "cached",
-      lastUpdated: "2026-02-13T00:00:00.000Z",
-      forecasts: [],
-      hourly: [],
+      weatherData: {
+        location: "cached",
+        lastUpdated: "2026-02-13T00:00:00.000Z",
+        forecasts: [],
+        hourly: [],
+      },
+      latitude: 35.6762,
+      longitude: 139.6503,
+      isStale: false,
     });
 
     const { result } = renderHook(() => useWeatherPageState());

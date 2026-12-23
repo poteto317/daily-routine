@@ -1,11 +1,13 @@
+import { toJstDateKey } from "@/lib/storage/core";
 import { type WeatherData } from "../api";
+import { getWeatherAge } from "./age";
 import {
   LOCATION_DIFF_THRESHOLD,
-  WEATHER_CACHE_DURATION,
   WEATHER_CACHE_KEY,
   WEATHER_PREFERRED_LOCATION_KEY,
 } from "./constants";
-import { type CachedWeatherData } from "./types";
+import { dropPastDays } from "./dropPastDays";
+import { type CachedWeatherData, type StoredForecast } from "./types";
 import { WEATHER_CONSOLE_MESSAGES } from "../texts";
 
 type PreferredWeatherLocation = {
@@ -31,36 +33,52 @@ export const cacheWeatherData = (
   }
 };
 
+/** 値が欠けていると差が NaN になるので、「以内」で比べて偽にする */
+const isNear = (saved: number, target: number): boolean =>
+  Math.abs(saved - target) <= LOCATION_DIFF_THRESHOLD;
+
+/**
+ * 指定した場所の保存した予報を返す。
+ * 座標は保存したときの物（近い場所の予報も返すため、指定した座標と少し違うことがある）。
+ */
 export const getCachedWeatherData = (
-  latitude?: number,
-  longitude?: number,
-): WeatherData | null => {
+  latitude: number,
+  longitude: number,
+): StoredForecast | null => {
   try {
     const cached = localStorage.getItem(WEATHER_CACHE_KEY);
     if (!cached) return null;
 
     const data: CachedWeatherData = JSON.parse(cached);
-    if (Date.now() - data.timestamp > WEATHER_CACHE_DURATION) {
-      localStorage.removeItem(WEATHER_CACHE_KEY);
+    const now = Date.now();
+    const age = getWeatherAge(data.timestamp, now);
+    if (
+      age === "expired" ||
+      !Array.isArray(data.forecasts) ||
+      data.forecasts.length === 0 ||
+      !isNear(data.latitude, latitude) ||
+      !isNear(data.longitude, longitude)
+    ) {
       return null;
     }
 
-    if (latitude !== undefined && longitude !== undefined) {
-      const latDiff = Math.abs(data.latitude - latitude);
-      const lonDiff = Math.abs(data.longitude - longitude);
-      if (
-        latDiff > LOCATION_DIFF_THRESHOLD ||
-        lonDiff > LOCATION_DIFF_THRESHOLD
-      ) {
-        return null;
-      }
-    }
-
-    return {
+    const stored: WeatherData = {
       location: data.location,
       lastUpdated: data.lastUpdated,
       forecasts: data.forecasts,
       hourly: data.hourly,
+    };
+    // 先頭の日を「今日の天気」として表示するので、日付をまたいだら前の日を除く
+    const today = toJstDateKey(new Date(now));
+    const isSavedToday = toJstDateKey(new Date(data.timestamp)) === today;
+    const weatherData = isSavedToday ? stored : dropPastDays(stored, today);
+    if (!weatherData) return null;
+
+    return {
+      weatherData,
+      latitude: data.latitude,
+      longitude: data.longitude,
+      isStale: age === "stale",
     };
   } catch (error) {
     console.warn(WEATHER_CONSOLE_MESSAGES.cacheLoadFailed, error);

@@ -14,6 +14,7 @@ import {
   cacheWeatherData,
   updateCachedWeatherLocation,
 } from "../weather-cache";
+import { isSelectedWeatherLocation } from "../selectedLocation";
 import { loadWeatherByCoordinates } from "../page/pageStateActions";
 import { createWeatherPageLoadAction } from "../page/weatherPageLoadAction";
 
@@ -34,6 +35,7 @@ describe("weatherPageLoadAction", () => {
       latitude: 35.6762,
       longitude: 139.6503,
       fetchWeatherDataInStages,
+      isSelectedWeatherLocation,
       cacheWeatherData,
       updateCachedWeatherLocation,
     });

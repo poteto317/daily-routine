@@ -30,11 +30,13 @@ describe("useWeatherPageState composition", () => {
     (createWeatherPageLoadAction as jest.Mock).mockReturnValue(loadWeather);
     (useInitialWeatherState as jest.Mock).mockReturnValue({
       applyViewState: jest.fn(),
+      handleRefresh: jest.fn(),
       replaceWeatherData: jest.fn(),
       viewState: {
         weatherData: null,
         isLoading: false,
         isLocationLoading: false,
+        refreshStatus: "idle",
         error: null,
         locationError: null,
         locationStatus: "東京の天気を表示中",
@@ -65,11 +67,13 @@ describe("useWeatherPageState composition", () => {
       weatherData: null,
       isLoading: false,
       isLocationLoading: false,
+      refreshStatus: "idle",
       error: null,
       locationError: null,
       locationStatus: "東京の天気を表示中",
       clearLocationError: expect.any(Function),
       handleUseCurrentLocation: expect.any(Function),
+      handleRefresh: expect.any(Function),
     });
     expect(result.current).toEqual({ composed: true });
   });

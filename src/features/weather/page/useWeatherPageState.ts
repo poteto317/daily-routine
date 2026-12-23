@@ -7,7 +7,7 @@ import { useWeatherLocationState } from "./useWeatherLocationState";
 
 export const useWeatherPageState = (): WeatherPageState => {
   const loadWeather = useMemo(() => createWeatherPageLoadAction(), []);
-  const { applyViewState, replaceWeatherData, viewState } =
+  const { applyViewState, handleRefresh, replaceWeatherData, viewState } =
     useInitialWeatherState({
       loadWeatherByCoordinates: loadWeather,
     });
@@ -21,10 +21,12 @@ export const useWeatherPageState = (): WeatherPageState => {
     weatherData: viewState.weatherData,
     isLoading: viewState.isLoading,
     isLocationLoading: viewState.isLocationLoading,
+    refreshStatus: viewState.refreshStatus,
     error: viewState.error,
     locationError: viewState.locationError,
     locationStatus: viewState.locationStatus,
     clearLocationError: locationState.clearLocationError,
     handleUseCurrentLocation: locationState.handleUseCurrentLocation,
+    handleRefresh,
   });
 };

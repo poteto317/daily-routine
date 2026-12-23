@@ -23,12 +23,12 @@ export const NetworkError: Story = {
   },
 };
 
-/** 「再読み込み」ボタンをクリック → onRetry が呼ばれる */
+/** 「再試行」ボタンをクリック → onRetry が呼ばれる */
 export const ClickRetry: Story = {
   args: { error: "位置情報の取得に失敗しました。" },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    const retryButton = canvas.getByRole("button", { name: "再読み込み" });
+    const retryButton = canvas.getByRole("button", { name: "再試行" });
     await userEvent.click(retryButton);
     expect(args.onRetry).toHaveBeenCalledOnce();
   },

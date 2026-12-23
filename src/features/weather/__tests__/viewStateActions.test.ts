@@ -1,11 +1,13 @@
 import {
   createCurrentLocationErrorState,
-  createInitialWeatherErrorState,
   createInitialWeatherPageState,
-  createInitialWeatherSuccessState,
   createLocationErrorClearedState,
   createLocationWeatherStartState,
   createLocationWeatherSuccessState,
+  createStoredWeatherState,
+  createWeatherLoadErrorState,
+  createWeatherLoadStartState,
+  createWeatherLoadSuccessState,
 } from "../page/viewStateActions";
 
 describe("weather viewStateActions", () => {
@@ -21,6 +23,7 @@ describe("weather viewStateActions", () => {
       weatherData: null,
       isLoading: true,
       isLocationLoading: false,
+      refreshStatus: "idle",
       error: null,
       locationError: null,
       locationStatus: "",
@@ -35,29 +38,42 @@ describe("weather viewStateActions", () => {
     });
   });
 
-  it("初期ロード成功 state を作る", () => {
-    expect(
-      createInitialWeatherSuccessState({
-        weatherData,
-        locationStatus: "現在地の天気を表示中",
-      }),
-    ).toEqual({
+  it("端末の予報の state を作る", () => {
+    expect(createStoredWeatherState(weatherData, false)).toEqual({
       weatherData,
-      locationStatus: "現在地の天気を表示中",
+      refreshStatus: "idle",
+      isLoading: false,
+    });
+    expect(createStoredWeatherState(weatherData, true)).toEqual({
+      weatherData,
+      refreshStatus: "refreshing",
+      isLoading: false,
+    });
+  });
+
+  it("取得の開始と成功の state を作る", () => {
+    expect(createWeatherLoadStartState(true)).toEqual({
+      refreshStatus: "refreshing",
+    });
+    expect(createWeatherLoadStartState(false)).toEqual({
+      isLoading: true,
+      error: null,
+    });
+    expect(createWeatherLoadSuccessState(weatherData)).toEqual({
+      weatherData,
+      refreshStatus: "idle",
       error: null,
       isLoading: false,
     });
+  });
 
-    expect(
-      createInitialWeatherSuccessState({
-        weatherData,
-        locationStatus: "東京の天気を表示中",
-        fromCache: true,
-      }),
-    ).toEqual({
-      weatherData,
+  it("取得の失敗では、表示できる予報があれば残す", () => {
+    expect(createWeatherLoadErrorState("fetch failed", true)).toEqual({
+      refreshStatus: "failed",
+    });
+    expect(createWeatherLoadErrorState("fetch failed", false)).toEqual({
+      error: "fetch failed",
       locationStatus: "",
-      error: null,
       isLoading: false,
     });
   });
@@ -71,6 +87,7 @@ describe("weather viewStateActions", () => {
     ).toEqual({
       weatherData,
       locationStatus: "現在地の天気を表示中",
+      refreshStatus: "idle",
       isLocationLoading: false,
     });
 
@@ -84,11 +101,6 @@ describe("weather viewStateActions", () => {
   });
 
   it("エラー解消 state を作る", () => {
-    expect(createInitialWeatherErrorState("fetch failed")).toEqual({
-      error: "fetch failed",
-      locationStatus: "",
-      isLoading: false,
-    });
     expect(createLocationErrorClearedState()).toEqual({
       locationError: null,
     });
