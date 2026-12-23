@@ -63,7 +63,7 @@ function mockFirebaseSdk(
   }));
   jest.doMock("firebase/storage", () => ({ getStorage: jest.fn() }));
   jest.doMock("firebase/auth", () => ({
-    getAuth: jest.fn(),
+    initializeAuth: jest.fn(),
     signInAnonymously: jest.fn(),
   }));
   jest.doMock("firebase/app-check", () => ({
@@ -223,7 +223,7 @@ describe("initializeFirebaseIfConfigured の分岐", () => {
     try {
       const mod = await import("../firebaseFirestore");
       const { initializeAppCheck } = await import("firebase/app-check");
-      const { getAuth } = await import("firebase/auth");
+      const { initializeAuth } = await import("firebase/auth");
       const { getFirestore } = await import("firebase/firestore");
       expect(getFirestore).not.toHaveBeenCalled();
       const db = mod.getFirestoreInstance();
@@ -235,7 +235,7 @@ describe("initializeFirebaseIfConfigured の分岐", () => {
       const appCheckOrder = (initializeAppCheck as jest.Mock).mock
         .invocationCallOrder[0];
       expect(appCheckOrder).toBeLessThan(
-        (getAuth as jest.Mock).mock.invocationCallOrder[0],
+        (initializeAuth as jest.Mock).mock.invocationCallOrder[0],
       );
       expect(appCheckOrder).toBeLessThan(
         (getFirestore as jest.Mock).mock.invocationCallOrder[0],

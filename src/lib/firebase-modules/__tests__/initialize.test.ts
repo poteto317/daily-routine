@@ -1,5 +1,10 @@
 import { getApps, initializeApp } from "firebase/app";
-import { getAuth } from "firebase/auth";
+import {
+  browserLocalPersistence,
+  browserSessionPersistence,
+  indexedDBLocalPersistence,
+  initializeAuth,
+} from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 import { getMessaging, isSupported } from "firebase/messaging";
 import { getStorage } from "firebase/storage";
@@ -15,7 +20,11 @@ jest.mock("firebase/app", () => ({
   getApp: jest.fn(() => mockApp),
 }));
 jest.mock("firebase/auth", () => ({
-  getAuth: jest.fn(() => ({ id: "auth" })),
+  initializeAuth: jest.fn(() => ({ id: "auth" })),
+  indexedDBLocalPersistence: { id: "indexedDB" },
+  browserLocalPersistence: { id: "local" },
+  browserSessionPersistence: { id: "session" },
+  browserPopupRedirectResolver: { id: "popup" },
 }));
 jest.mock("firebase/firestore", () => ({
   getFirestore: jest.fn(() => ({ id: "firestore" })),
@@ -79,11 +88,25 @@ describe("initializeFirebaseIfConfigured", () => {
     const state = getFirebaseState();
     expect(state.app).toBe(mockApp);
     expect(getFirestore).not.toHaveBeenCalled();
-    expect(getAuth).toHaveBeenCalledWith(mockApp);
+    expect(initializeAuth).toHaveBeenCalledWith(mockApp, expect.anything());
     expect(getStorage).toHaveBeenCalledWith(mockApp);
     expect(state.firestore).toBeNull();
     expect(state.auth).toEqual({ id: "auth" });
     expect(state.storage).toEqual({ id: "storage" });
+  });
+
+  it("getAuth と同じ順の保存先だけを渡し、ポップアップ認証の resolver を渡さない", () => {
+    mockIsSupported.mockResolvedValue(false);
+
+    initializeFirebaseIfConfigured();
+
+    expect(jest.mocked(initializeAuth).mock.calls[0][1]).toStrictEqual({
+      persistence: [
+        indexedDBLocalPersistence,
+        browserLocalPersistence,
+        browserSessionPersistence,
+      ],
+    });
   });
 
   it("ブラウザが Messaging に対応していれば Messaging も初期化する", async () => {
@@ -115,7 +138,7 @@ describe("initializeFirebaseIfConfigured", () => {
     try {
       expect(() => initializeFirebaseIfConfigured()).not.toThrow();
       expect(initializeAppCheck).toHaveBeenCalled();
-      expect(getAuth).toHaveBeenCalledWith(mockApp);
+      expect(initializeAuth).toHaveBeenCalledWith(mockApp, expect.anything());
       expect(getFirebaseState().auth).toEqual({ id: "auth" });
     } finally {
       if (previous === undefined) {

@@ -16,7 +16,7 @@ import {
 // jest.requireActual("@/lib/firebase") は使わない。
 // 実モジュールは読み込み時に initializeFirebaseIfConfigured() を実行するため、
 // NEXT_PUBLIC_FIREBASE_* が設定された環境（Firebase 実設定を持つ開発者のローカル等）では
-// モック済みの firebase/auth に存在しない getAuth を呼びに行き、
+// モック済みの firebase/auth に存在しない initializeAuth を呼びに行き、
 // テストスイート全体が起動に失敗する。
 // このテストが必要とするのは isFirebaseConfigured と getAuthInstance だけなので、
 // 副作用のない形で個別に定義する。

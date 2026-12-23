@@ -1,5 +1,10 @@
 import { getApp, getApps, initializeApp } from "firebase/app";
-import { getAuth } from "firebase/auth";
+import {
+  browserLocalPersistence,
+  browserSessionPersistence,
+  indexedDBLocalPersistence,
+  initializeAuth,
+} from "firebase/auth";
 import { getMessaging, isSupported } from "firebase/messaging";
 import { getStorage } from "firebase/storage";
 import { initializeAppCheckIfBrowser } from "./appCheck";
@@ -23,7 +28,16 @@ export const initializeFirebaseIfConfigured = () => {
   initializeAppCheckIfBrowser(app);
 
   setFirebaseState({
-    auth: getAuth(app),
+    // getAuth はポップアップ認証用の resolver を付ける。付けるとスマホと Safari では、
+    // 使わない iframe の読み込みをログイン状態の復元より先に待つため、渡さない。
+    // 保存先は getAuth と同じ順にする（省くと既存のログインを見つけられない）。
+    auth: initializeAuth(app, {
+      persistence: [
+        indexedDBLocalPersistence,
+        browserLocalPersistence,
+        browserSessionPersistence,
+      ],
+    }),
     storage: getStorage(app),
   });
 
