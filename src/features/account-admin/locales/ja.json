@@ -14,7 +14,8 @@
   },
   "toolbar": {
     "createAccount": "➕ 新規アカウント作成",
-    "refresh": "🔄 更新"
+    "refresh": "🔄 更新",
+    "refreshing": "更新中..."
   },
   "legend": {
     "title": "注意事項",

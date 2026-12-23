@@ -10,7 +10,10 @@ export const AccountAdminErrorAlert = ({
   onClose,
 }: AccountAdminErrorAlertProps) => {
   return (
-    <div className="mb-4 bg-red-50 border border-red-200 rounded-lg px-4 py-3">
+    <div
+      role="alert"
+      className="mb-4 bg-red-50 border border-red-200 rounded-lg px-4 py-3"
+    >
       <p className="text-sm text-red-700">{error}</p>
       <button
         onClick={onClose}

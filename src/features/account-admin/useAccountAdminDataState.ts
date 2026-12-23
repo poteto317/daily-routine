@@ -6,21 +6,33 @@ import { createAccountAdminErrorActions } from "./accountAdminErrorActions";
 import { createLoadAccountsAction } from "./accountAdminLoadActions";
 import { useAccountAdminAccountListState } from "./useAccountAdminAccountListState";
 import { useAccountAdminStatusState } from "./useAccountAdminStatusState";
+import { useLoadTracker } from "./useLoadTracker";
 
 export const useAccountAdminDataState = () => {
   const { accounts, setAccounts } = useAccountAdminAccountListState();
-  const { error, isAdmin, loading, setError, setIsAdmin, setLoading } =
-    useAccountAdminStatusState();
+  const {
+    error,
+    isAdmin,
+    loading,
+    refreshing,
+    setError,
+    setIsAdmin,
+    setLoading,
+    setRefreshing,
+  } = useAccountAdminStatusState();
+  const { startLoad } = useLoadTracker();
 
   const loadAccounts = useCallback(async () => {
     await createLoadAccountsAction({
       setAccounts,
       setLoading,
+      setRefreshing,
       setError,
       getAccounts,
       loadErrorMessage: ACCOUNT_ADMIN_ERROR_MESSAGES.loadAccountsFailed,
+      ...startLoad(),
     })();
-  }, [setAccounts, setError, setLoading]);
+  }, [setAccounts, setError, setLoading, setRefreshing, startLoad]);
 
   const { clearError, reportError } = createAccountAdminErrorActions(setError);
 
@@ -32,6 +44,7 @@ export const useAccountAdminDataState = () => {
     isAdmin,
     loadAccounts,
     loading,
+    refreshing,
     reportError,
     setIsAdmin,
     setLoading,

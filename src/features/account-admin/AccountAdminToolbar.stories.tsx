@@ -7,6 +7,8 @@ const meta = {
   component: AccountAdminToolbar,
   parameters: { layout: "padded" },
   args: {
+    busy: false,
+    refreshing: false,
     onToggleCreateForm: fn(),
     onRefresh: fn(),
   },
@@ -16,6 +18,9 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+/** 一覧の読み直しの間 */
+export const Refreshing: Story = { args: { busy: true, refreshing: true } };
 
 /** 「新規アカウント作成」ボタンをクリック → onToggleCreateForm が呼ばれる */
 export const ClickToggleCreateForm: Story = {

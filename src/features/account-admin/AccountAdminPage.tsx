@@ -28,6 +28,8 @@ export const AccountAdminPage = () => {
     return <AccountAdminLoading />;
   }
 
+  const busy = state.actionLoading || state.refreshing;
+
   return (
     <div className="max-w-4xl mx-auto px-4 py-6 pb-20">
       <AccountAdminHeader />
@@ -38,6 +40,8 @@ export const AccountAdminPage = () => {
         />
       )}
       <AccountAdminToolbar
+        busy={busy}
+        refreshing={state.refreshing}
         onToggleCreateForm={state.toggleCreateForm}
         onRefresh={state.loadAccounts}
       />
@@ -71,7 +75,7 @@ export const AccountAdminPage = () => {
       )}
       <AccountsTable
         accounts={state.accounts}
-        actionLoading={state.actionLoading}
+        busy={busy}
         currentUid={state.currentUid}
         onStartEdit={state.startEdit}
         onDelete={state.handleDelete}

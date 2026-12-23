@@ -20,6 +20,7 @@ describe("createAccountAdminDataResult", () => {
       isAdmin: true,
       loadAccounts: jest.fn(),
       loading: false,
+      refreshing: false,
       reportError: jest.fn(),
       checkIsAdmin: jest.fn(),
       setIsAdmin: jest.fn(),
@@ -33,6 +34,7 @@ describe("createAccountAdminDataResult", () => {
       isAdmin: true,
       loadAccounts: dataState.loadAccounts,
       loading: false,
+      refreshing: false,
       reportError: dataState.reportError,
     });
   });

@@ -15,5 +15,6 @@ export const createAccountAdminDataResult = ({
   isAdmin: dataState.isAdmin,
   loadAccounts: dataState.loadAccounts,
   loading: dataState.loading,
+  refreshing: dataState.refreshing,
   reportError: dataState.reportError,
 });
