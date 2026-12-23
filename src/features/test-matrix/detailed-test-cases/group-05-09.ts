@@ -856,8 +856,35 @@ export const DETAILED_TEST_CASES_GROUP_05_09: DetailTestCaseMap = {
     },
     {
       id: "9-5-2",
-      scenario: "30分以上経過後にアクセス",
-      expected: "APIから新しいデータを取得",
+      scenario: "30分以上12時間以内の経過後にアクセス",
+      expected:
+        "前回の予報と「前回の予報を表示しています。更新中…」がすぐ表示され、取得後に新しい予報へ替わる",
+      pc: "unchecked",
+      sp: "unchecked",
+      note: "",
+    },
+    {
+      id: "9-5-3",
+      scenario: "12時間以上経過後にアクセス",
+      expected: "読み込み中の表示になり、APIから新しいデータを取得",
+      pc: "unchecked",
+      sp: "unchecked",
+      note: "",
+    },
+    {
+      id: "9-5-4",
+      scenario:
+        "30分以上経過後にオフラインでアクセスし、オンラインに戻して「更新する」を押す",
+      expected:
+        "前回の予報が残って更新できなかったことが表示され、押すと新しい予報へ替わる",
+      pc: "unchecked",
+      sp: "unchecked",
+      note: "",
+    },
+    {
+      id: "9-5-5",
+      scenario: "前回の予報を更新している間に「現在地を使用」を押す",
+      expected: "現在地の予報になり、後から前の場所の予報に戻らない",
       pc: "unchecked",
       sp: "unchecked",
       note: "",

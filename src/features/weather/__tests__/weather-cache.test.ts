@@ -34,26 +34,8 @@ describe("weather-cache", () => {
     cacheWeatherData(baseData, 35.68, 139.76);
     const result = getCachedWeatherData(35.68, 139.76);
 
-    expect(result).toEqual(baseData);
+    expect(result?.weatherData).toEqual(baseData);
 
-    nowSpy.mockRestore();
-  });
-
-  it("キャッシュ期限切れの場合はnullを返しキャッシュを削除する", () => {
-    jest.spyOn(Date, "now").mockReturnValue(1_000_000);
-    cacheWeatherData(baseData, 35.68, 139.76);
-
-    const removeItemSpy = jest.spyOn(Storage.prototype, "removeItem");
-    const nowSpy = jest
-      .spyOn(Date, "now")
-      .mockReturnValue(1_000_000 + 30 * 60 * 1000 + 1);
-
-    const result = getCachedWeatherData();
-
-    expect(result).toBeNull();
-    expect(removeItemSpy).toHaveBeenCalledWith("weather_cache");
-
-    removeItemSpy.mockRestore();
     nowSpy.mockRestore();
   });
 

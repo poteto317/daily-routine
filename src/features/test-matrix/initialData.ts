@@ -708,7 +708,7 @@ export const buildInitialData = (): TestCategory[] => [
       },
       {
         id: "9-5",
-        label: "天気データキャッシュ（30分）",
+        label: "天気データキャッシュ（30分。12時間以内は表示しながら更新）",
         pc: "unchecked",
         sp: "unchecked",
         note: "",

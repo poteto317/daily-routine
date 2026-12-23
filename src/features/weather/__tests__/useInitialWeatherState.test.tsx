@@ -51,10 +51,15 @@ describe("useInitialWeatherState", () => {
   it("キャッシュがあればそれを使い、cacheLoaded を出す", async () => {
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => {});
     mockGetCachedWeatherData.mockReturnValue({
-      location: "cached",
-      lastUpdated: "2026-02-13T00:00:00.000Z",
-      forecasts: [],
-      hourly: [],
+      weatherData: {
+        location: "cached",
+        lastUpdated: "2026-02-13T00:00:00.000Z",
+        forecasts: [],
+        hourly: [],
+      },
+      latitude: 35.6762,
+      longitude: 139.6503,
+      isStale: false,
     });
     const loadWeatherByCoordinates = jest.fn();
 

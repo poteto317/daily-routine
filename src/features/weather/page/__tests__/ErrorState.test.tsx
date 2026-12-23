@@ -10,7 +10,7 @@ describe("Weather ErrorState", () => {
     expect(screen.getByText(new RegExp("通信エラー"))).toBeInTheDocument();
 
     const retryButton = screen.getByRole("button", {
-      name: WEATHER_ERROR_STATE_TEXT.reload,
+      name: WEATHER_ERROR_STATE_TEXT.retry,
     });
     expect(retryButton).toBeInTheDocument();
 

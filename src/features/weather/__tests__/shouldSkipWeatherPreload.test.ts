@@ -36,6 +36,17 @@ describe("shouldSkipWeatherPreload", () => {
     ).toBe(false);
   });
 
+  it("未来の時刻はスキップしない", () => {
+    expect(
+      shouldSkipWeatherPreload(
+        base({ timestamp: now + 1 }),
+        35.6762,
+        139.6503,
+        now,
+      ),
+    ).toBe(false);
+  });
+
   it("期限ちょうどはスキップ、+1ms はしない", () => {
     const ts = 1_000_000;
     expect(

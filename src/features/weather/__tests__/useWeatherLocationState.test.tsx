@@ -68,6 +68,7 @@ describe("useWeatherLocationState", () => {
     expect(applyViewState).toHaveBeenLastCalledWith({
       weatherData: expect.objectContaining({ location: "大阪" }),
       locationStatus: WEATHER_STATUS_MESSAGES.currentLocation,
+      refreshStatus: "idle",
       isLocationLoading: false,
     });
   });

@@ -15,4 +15,5 @@ export const WEATHER_CONSOLE_MESSAGES = weatherTexts.consoleMessages;
 export const HOURLY_FORECAST_SECTION_TEXT = weatherTexts.hourlyForecast;
 export const WEEKLY_FORECAST_SECTION_TEXT = weatherTexts.weeklyForecast;
 export const WEATHER_PAGE_TEXT = weatherTexts.weatherPage;
+export const WEATHER_REFRESH_TEXT = weatherTexts.weatherPage.refresh;
 export const WEATHER_LOCATION_SETTINGS_TEXT = weatherTexts.locationSettings;

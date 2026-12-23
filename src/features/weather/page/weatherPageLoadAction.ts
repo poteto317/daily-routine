@@ -3,6 +3,7 @@ import {
   cacheWeatherData,
   updateCachedWeatherLocation,
 } from "../weather-cache";
+import { isSelectedWeatherLocation } from "../selectedLocation";
 import { loadWeatherByCoordinates } from "./pageStateActions";
 
 export const createWeatherPageLoadAction = () => {
@@ -11,6 +12,7 @@ export const createWeatherPageLoadAction = () => {
       latitude,
       longitude,
       fetchWeatherDataInStages,
+      isSelectedWeatherLocation,
       cacheWeatherData,
       updateCachedWeatherLocation,
     });

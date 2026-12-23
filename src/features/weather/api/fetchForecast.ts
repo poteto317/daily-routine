@@ -10,17 +10,11 @@ const isTimeout = (error: unknown) =>
   error instanceof DOMException &&
   (error.name === "TimeoutError" || error.name === "AbortError");
 
-/** 予報を取得する。本文を読み終えるまでに時間切れになったら、専用のメッセージのエラーにする */
-export const fetchForecast = async (
-  latitude: number,
-  longitude: number,
-  includeHourly: boolean,
-): Promise<OpenMeteoResponse> => {
+const requestForecast = async (url: string): Promise<OpenMeteoResponse> => {
   try {
-    const response = await fetch(
-      buildForecastUrl(latitude, longitude, includeHourly),
-      { signal: AbortSignal.timeout(FORECAST_TIMEOUT_MS) },
-    );
+    const response = await fetch(url, {
+      signal: AbortSignal.timeout(FORECAST_TIMEOUT_MS),
+    });
     if (!response.ok)
       throw new Error(getWeatherFetchErrorMessage(response.status));
     return await response.json();
@@ -30,4 +24,28 @@ export const fetchForecast = async (
     }
     throw error;
   }
+};
+
+/** 取得中の予報。先読みと画面が同じ予報を求めたら、1 つの要求にまとめる */
+const pendingForecasts = new Map<string, Promise<OpenMeteoResponse>>();
+
+export const resetPendingForecastsForTests = (): void => {
+  pendingForecasts.clear();
+};
+
+/** 予報を取得する。本文を読み終えるまでに時間切れになったら、専用のメッセージのエラーにする */
+export const fetchForecast = (
+  latitude: number,
+  longitude: number,
+  includeHourly: boolean,
+): Promise<OpenMeteoResponse> => {
+  const url = buildForecastUrl(latitude, longitude, includeHourly);
+  const pending = pendingForecasts.get(url);
+  if (pending) return pending;
+
+  const request = requestForecast(url).finally(() => {
+    pendingForecasts.delete(url);
+  });
+  pendingForecasts.set(url, request);
+  return request;
 };

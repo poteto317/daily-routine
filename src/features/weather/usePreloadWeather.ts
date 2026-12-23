@@ -4,16 +4,13 @@
  */
 
 import { useEffect } from "react";
-import { fetchWeatherData } from "./weather-api";
-import { cacheWeatherData, getPreferredWeatherLocation } from "./weather-cache";
+import { createWeatherPageLoadAction } from "./page/weatherPageLoadAction";
+import { getSelectedWeatherLocation } from "./selectedLocation";
 import { WEATHER_CONSOLE_MESSAGES } from "./texts";
 import {
   readRawWeatherCache,
   shouldSkipWeatherPreload,
 } from "./preload/shouldSkipWeatherPreload";
-
-const TOKYO_LATITUDE = 35.6762;
-const TOKYO_LONGITUDE = 139.6503;
 
 /**
  * 天気データを事前にロードするhook
@@ -23,9 +20,7 @@ export const usePreloadWeather = () => {
   useEffect(() => {
     const preloadWeather = async () => {
       try {
-        const preferredLocation = getPreferredWeatherLocation();
-        const latitude = preferredLocation?.latitude ?? TOKYO_LATITUDE;
-        const longitude = preferredLocation?.longitude ?? TOKYO_LONGITUDE;
+        const { latitude, longitude } = getSelectedWeatherLocation();
 
         if (
           shouldSkipWeatherPreload(
@@ -38,8 +33,8 @@ export const usePreloadWeather = () => {
           return;
         }
 
-        const data = await fetchWeatherData(latitude, longitude, true);
-        cacheWeatherData(data, latitude, longitude);
+        // 地名を待たずに保存するので、その間に画面を開いても取り直しにならない
+        await createWeatherPageLoadAction()(latitude, longitude);
         console.log(WEATHER_CONSOLE_MESSAGES.preloadSuccess);
       } catch (error) {
         console.warn(WEATHER_CONSOLE_MESSAGES.preloadFailed, error);

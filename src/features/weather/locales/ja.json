@@ -33,7 +33,7 @@
     "errorState": {
       "icon": "⚠️",
       "title": "エラーが発生しました",
-      "reload": "再読み込み"
+      "retry": "再試行"
     },
     "loadingState": {
       "loading": "天気データを読み込み中..."
@@ -41,7 +41,6 @@
     "messages": {
       "currentLocation": "現在地の天気を表示中",
       "locationError": "現在地を取得できませんでした。位置情報の設定をご確認ください。",
-      "tokyoLocation": "東京の天気を表示中",
       "fetchError": "天気データの取得に失敗しました",
       "fetchTimeout": "天気データの取得が時間内に終わりませんでした。通信状況を確認してください",
       "fetchErrorPrefix": "天気データの取得に失敗しました",
@@ -61,7 +60,12 @@
     "done": "保存済み現在地をリセットしました"
   },
   "weatherPage": {
-    "dismissLocationErrorLabel": "位置情報のエラーを閉じる"
+    "dismissLocationErrorLabel": "位置情報のエラーを閉じる",
+    "refresh": {
+      "refreshing": "前回の予報を表示しています。更新中…",
+      "failed": "予報を更新できませんでした。前回の予報を表示しています",
+      "action": "更新する"
+    }
   },
   "dayNames": ["日", "月", "火", "水", "木", "金", "土"],
   "consoleMessages": {

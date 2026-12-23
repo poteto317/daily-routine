@@ -1,4 +1,5 @@
 import { resetPendingLocationNamesForTests } from "../../api/location";
+import { resetPendingForecastsForTests } from "../../api/fetchForecast";
 import { type OpenMeteoResponse } from "../../weather-api";
 
 global.fetch = jest.fn();
@@ -10,6 +11,7 @@ export const resetWeatherApiMocks = (): void => {
   localStorage.removeItem("weather_location_name_cache");
   mockFetch.mockReset();
   resetPendingLocationNamesForTests();
+  resetPendingForecastsForTests();
 };
 
 export const mockWeatherAndLocation = (
