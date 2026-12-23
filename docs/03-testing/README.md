@@ -92,21 +92,25 @@ Firestore を使う流れでは、`snapshotRoundTrip.integration.test.ts` のよ
 
 localStorage・Firestore・fetch の応答・Service Worker のメッセージを扱う関数は、成功だけでなく、例外・拒否された Promise・JSON として読めない本文・JSON としては正しいが形が違う値（`null`、配列とオブジェクトの取り違え、必須フィールドの欠落）のテストも書きます。
 
-| ファイル                                                                       | 確かめる失敗経路                                                                                         |
-| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| `src/features/weather/__tests__/weather-api/fetchWeatherData.failures.test.ts` | 天気 API の通信失敗・HTTP エラー・読めない本文・`daily` / `hourly` の欠落                                |
-| `src/features/weather/__tests__/weather-api/getLocationName.test.ts`           | 地名 API の失敗時に座標の表示へ戻ること、地名の項目の優先順位、地名キャッシュの期限・件数・壊れた値の扱い、同時呼び出しの集約                                            |
-| `src/features/sync/__tests__/remoteStatus.refresh.test.ts`                     | リモートの同期状態の確認で、ユーザー・ドキュメントの取得失敗や不正な `lastModified` を握りつぶすこと     |
-| `src/features/sync/__tests__/statusStore.test.ts`                              | 保存された同期状態が壊れている・オブジェクトでない・読み出しが例外になるときにデフォルト値へ戻ること     |
-| `src/features/test-matrix/__tests__/storage.test.ts`                           | テストマトリクスの保存データの形が違うときに初期値へ戻ること                                             |
-| `src/features/routine/__tests__/routineHelpers.sync.test.ts`                   | ルーティンのサーバー送信で、通信失敗・読めない本文・`success` が厳密に `true` でない応答を失敗とすること |
-| `firebase-functions/src/agentApi/__tests__/operations/dataAccess.test.ts`      | 同期ドキュメントのフィールドが想定と違う形のとき、空の配列・オブジェクトとして読むこと                   |
+| ファイル                                                                       | 確かめる失敗経路                                                                                                              |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `src/features/weather/__tests__/weather-api/fetchWeatherData.failures.test.ts` | 天気 API の通信失敗・HTTP エラー・読めない本文・`daily` / `hourly` の欠落                                                     |
+| `src/features/weather/__tests__/weather-api/getLocationName.test.ts`           | 地名 API の失敗時に座標の表示へ戻ること、地名の項目の優先順位、地名キャッシュの期限・件数・壊れた値の扱い、同時呼び出しの集約 |
+| `src/features/sync/__tests__/remoteStatus.refresh.test.ts`                     | リモートの同期状態の確認で、ユーザー・ドキュメントの取得失敗や不正な `lastModified` を握りつぶすこと                          |
+| `src/features/sync/__tests__/statusStore.test.ts`                              | 保存された同期状態が壊れている・オブジェクトでない・読み出しが例外になるときにデフォルト値へ戻ること                          |
+| `src/features/test-matrix/__tests__/storage.test.ts`                           | テストマトリクスの保存データの形が違うときに初期値へ戻ること                                                                  |
+| `src/features/routine/__tests__/routineHelpers.sync.test.ts`                   | ルーティンのサーバー送信で、通信失敗・読めない本文・`success` が厳密に `true` でない応答を失敗とすること                      |
+| `firebase-functions/src/agentApi/__tests__/operations/dataAccess.test.ts`      | 同期ドキュメントのフィールドが想定と違う形のとき、空の配列・オブジェクトとして読むこと                                        |
 
 検証が無く例外になる箇所は、テストで現状の振る舞いを固定し、その旨をコメントに残します。検証を足すと振る舞いが変わる場合は、テストの追加とは分けて扱います。テストの書き方の全体は [新しく参加する開発者向けガイド](../01-getting-started/ONBOARDING.md#4-テストの書き方) にまとめています。
 
 **サーバー側（`window` が無い環境）の分岐のテスト**
 
 フロントエンドのテストは既定で jsdom 環境で動きます。`typeof window === "undefined"` の分岐を確かめるときは、ファイル先頭に `@jest-environment node` を書いた別ファイル（例: `src/lib/firebase-modules/__tests__/auth.server.test.ts`、`src/lib/storage/core-modules/__tests__/storageWrite.server.test.ts`）に分けます。
+
+**実際の Firebase SDK を使うテスト**
+
+SDK の挙動ごと確かめるときは、`firebase/auth` などをモックするテストとは別のファイル（例: `src/lib/firebase-modules/__tests__/initialize.sdk.test.ts`）に分けます。jest の既定では Node 用の `firebase/auth` が選ばれるので、ブラウザだけの処理を確かめるときは `@firebase/auth` のブラウザ用ビルドを読み込みます。
 
 **Cloud Functions のテスト**
 
