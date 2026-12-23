@@ -27,6 +27,7 @@ jest.mock("../custom-sw/warmDocumentCache", () => ({
 
 import { precacheAndRoute } from "workbox-precaching";
 import { registerRoute } from "workbox-routing";
+import { NetworkFirst } from "workbox-strategies";
 import { handleSchedulerMessage } from "../custom-sw/schedulerControl";
 import { handleNotificationClick } from "../custom-sw/notificationClickHandler";
 import { warmDocumentCache } from "../custom-sw/warmDocumentCache";
@@ -51,6 +52,13 @@ describe("custom-sw", () => {
 
     expect(precacheAndRoute).toHaveBeenCalled();
     expect(registerRoute).toHaveBeenCalled();
+    // 応答が遅いだけのときも、待ち続けずにキャッシュした HTML へ切り替える
+    expect(NetworkFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        cacheName: "test-cache",
+        networkTimeoutSeconds: 3,
+      }),
+    );
     expect(listeners.install).toBeDefined();
     expect(listeners.activate).toBeDefined();
     expect(listeners.message).toBeDefined();

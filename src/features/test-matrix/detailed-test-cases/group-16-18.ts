@@ -219,6 +219,15 @@ export const DETAILED_TEST_CASES_GROUP_16_18: DetailTestCaseMap = {
       sp: "unchecked",
       note: "",
     },
+    {
+      id: "17-2-2",
+      scenario:
+        "一度アクセス後に遅い回線（HTMLの応答が3秒以内に始まらない状態）でアクセス",
+      expected: "約3秒でキャッシュからアプリが表示される",
+      pc: "unchecked",
+      sp: "unchecked",
+      note: "",
+    },
   ],
   "17-3": [
     {
