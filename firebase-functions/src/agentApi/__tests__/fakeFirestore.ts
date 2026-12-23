@@ -43,6 +43,18 @@ export type FakeWrite = {
   bytes: number;
 };
 
+/** 差し込む処理に渡す、通信にあたる操作。transactionGet と commit はトランザクションの中 */
+export type FakeOperation = {
+  kind: "get" | "getAll" | "update" | "transactionGet" | "commit";
+  /** 対象の文書やクエリのパス。commit では書き込む先頭の文書 */
+  path: string;
+};
+
+type FakeFirestoreOptions = {
+  /** 操作の前に呼ぶ。待たせる・投げることで、遅れ・停止・失敗を作る */
+  before?: (operation: FakeOperation) => Promise<void> | void;
+};
+
 const READ_AFTER_WRITE_MESSAGE =
   "Firestore transactions require all reads to be executed before all writes.";
 
@@ -146,7 +158,10 @@ const splitRead = (args: unknown[]) => {
  * - select() と getAll の fieldMask は指定フィールドだけを返す
  * - update は点パスと FieldPath（data.<k>）のネスト更新に対応する
  */
-export const createFakeFirestore = (initial: Record<string, Data>) => {
+export const createFakeFirestore = (
+  initial: Record<string, Data>,
+  { before = () => {} }: FakeFirestoreOptions = {},
+) => {
   const store = new Map<string, Data>(Object.entries(initial));
   const reads: FakeRead[] = [];
   const writes: FakeWrite[] = [];
@@ -164,15 +179,18 @@ export const createFakeFirestore = (initial: Record<string, Data>) => {
     id: path.split("/").pop() as string,
     collection: (name) => makeCollection(`${path}/${name}`),
     get: async () => {
-      const data = store.get(path);
-      return { exists: data !== undefined, data: () => data };
+      await before({ kind: "get", path });
+      return snapshotFor(path, undefined, "get");
     },
     update: async (first: unknown, ...rest: unknown[]) => {
+      await before({ kind: "update", path });
       const existing = store.get(path);
       if (!existing) {
         throw new Error(`NOT_FOUND: No document to update: ${path}`);
       }
-      store.set(path, applyToExisting(existing, parseUpdate(first, rest)));
+      const updates = parseUpdate(first, rest);
+      recordWrite({ type: "update", path, updates });
+      store.set(path, applyToExisting(existing, updates));
     },
   });
 
@@ -303,6 +321,7 @@ export const createFakeFirestore = (initial: Record<string, Data>) => {
     const transaction = {
       get: async (target: FakeRef | FakeQuery) => {
         if (pending.length > 0) throw new Error(READ_AFTER_WRITE_MESSAGE);
+        await before({ kind: "transactionGet", path: target.path });
         if ("field" in target) {
           const docs = queryDocs(target);
           reads.push({
@@ -317,6 +336,10 @@ export const createFakeFirestore = (initial: Record<string, Data>) => {
       },
       getAll: async (...args: unknown[]) => {
         if (pending.length > 0) throw new Error(READ_AFTER_WRITE_MESSAGE);
+        await before({
+          kind: "transactionGet",
+          path: splitRead(args).refs[0].path,
+        });
         return readAll(args);
       },
       update: (ref: FakeRef, first: unknown, ...rest: unknown[]) => {
@@ -333,12 +356,21 @@ export const createFakeFirestore = (initial: Record<string, Data>) => {
         pending.push({ type: "delete", path: ref.path });
       },
     };
-    return { transaction, commit: () => applyWrites(pending) };
+    const commit = async () => {
+      if (pending.length > 0) {
+        await before({ kind: "commit", path: pending[0].path });
+      }
+      applyWrites(pending);
+    };
+    return { transaction, commit };
   };
 
   const db = {
     collection: (name: string) => makeCollection(name),
-    getAll: async (...args: unknown[]) => readAll(args),
+    getAll: async (...args: unknown[]) => {
+      await before({ kind: "getAll", path: splitRead(args).refs[0].path });
+      return readAll(args);
+    },
     runTransaction: async <T>(
       fn: (
         transaction: ReturnType<typeof createTransaction>["transaction"],
@@ -346,7 +378,7 @@ export const createFakeFirestore = (initial: Record<string, Data>) => {
     ): Promise<T> => {
       const { transaction, commit } = createTransaction();
       const result = await fn(transaction);
-      commit();
+      await commit();
       return result;
     },
   };
@@ -354,6 +386,7 @@ export const createFakeFirestore = (initial: Record<string, Data>) => {
   return {
     db: db as unknown as Firestore,
     get: (path: string) => store.get(path),
+    remove: (path: string) => store.delete(path),
     reads,
     writes,
     snapshotsOf: (uid: string) =>

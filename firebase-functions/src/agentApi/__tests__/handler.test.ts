@@ -40,6 +40,7 @@ const makeDeps = (overrides: Partial<HandlerDeps> = {}): HandlerDeps => ({
     .mockResolvedValue({ uid: "u1", readOnly: false, keyHash: "hash-1" }),
   readData: jest.fn().mockResolvedValue({ budgetCategories: [{ id: "c1" }] }),
   runWrite: jest.fn(async (_uid, build) => build({ budgetCategories: [] })),
+  recordKeyUse: jest.fn().mockResolvedValue(undefined),
   consumeWriteQuota: jest.fn().mockResolvedValue(undefined),
   now: () => NOW,
   ...overrides,
@@ -273,6 +274,7 @@ describe("書き込みの回数制限", () => {
     );
     expect(res.status).toHaveBeenCalledWith(500);
     expect(deps.runWrite).not.toHaveBeenCalled();
+    expect(deps.recordKeyUse).toHaveBeenCalledTimes(1);
   });
 
   it("不正な body の POST（400）も数える", async () => {

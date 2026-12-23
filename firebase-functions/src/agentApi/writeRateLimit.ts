@@ -47,7 +47,7 @@ export const decideWrite = (
 };
 
 /**
- * キーの書き込み回数を 1 つのトランザクションで数える。
+ * キーの書き込み回数を 1 つのトランザクションで数え、利用時刻も同じ更新で書く。
  * 上限を超えていれば 429 で、何も書かない。
  * ドキュメントが無い（認証の後に失効した）場合は 401 で、作らないように update を使う。
  */
@@ -55,6 +55,7 @@ export const consumeWriteQuota = (
   db: Firestore,
   keyHash: string,
   nowMs: number,
+  lastUsedAt: unknown,
 ): Promise<void> =>
   db.runTransaction(async (transaction) => {
     const ref = db.collection(API_KEYS_COLLECTION).doc(keyHash);
@@ -63,5 +64,5 @@ export const consumeWriteQuota = (
     const decision = decideWrite(data, nowMs);
     if (!decision.allowed)
       throw rateLimited(decision.retryAfterSeconds, WRITE_LIMIT_PER_WINDOW);
-    transaction.update(ref, decision.next);
+    transaction.update(ref, { ...decision.next, lastUsedAt });
   });

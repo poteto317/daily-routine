@@ -14,7 +14,9 @@ export type HandlerDeps = {
     build: (data: SyncDocData) => OperationOutcome,
     fields: readonly string[],
   ) => Promise<OperationOutcome>;
-  /** 書き込みを 1 回数える。上限を超えていれば ApiError（429）を投げる */
+  /** キーの利用時刻だけを更新する。失敗しても投げない */
+  recordKeyUse: (keyHash: string) => Promise<void>;
+  /** 書き込みを 1 回数え、利用時刻も更新する。上限を超えていれば何も書かずに ApiError（429）を投げる */
   consumeWriteQuota: (keyHash: string) => Promise<void>;
   now: () => Date;
 };
