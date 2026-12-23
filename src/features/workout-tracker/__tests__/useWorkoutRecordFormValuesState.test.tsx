@@ -59,4 +59,29 @@ describe("useWorkoutRecordFormValuesState", () => {
     expect(result.current.values.sets).toBe("1");
     expect(result.current.values.date).toBe("2026-01-01");
   });
+
+  it("setLabel・setExerciseId・resetValuesでphotoResetKeyが増える", () => {
+    const { result } = renderHook(() => useWorkoutRecordFormValuesState());
+    const operations = [
+      () => result.current.setLabel("running"),
+      () => result.current.setExerciseId("ベンチプレス"),
+      () => result.current.resetValues(),
+    ];
+
+    for (const operate of operations) {
+      const before = result.current.photoResetKey;
+      act(operate);
+      expect(result.current.photoResetKey).toBe(before + 1);
+    }
+  });
+
+  it("applyIdentifiedExerciseIdは種目だけをセットし、photoResetKeyを増やさない", () => {
+    const { result } = renderHook(() => useWorkoutRecordFormValuesState());
+    const before = result.current.photoResetKey;
+
+    act(() => result.current.applyIdentifiedExerciseId("ベンチプレス"));
+
+    expect(result.current.values.exerciseId).toBe("ベンチプレス");
+    expect(result.current.photoResetKey).toBe(before);
+  });
 });

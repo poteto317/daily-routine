@@ -25,6 +25,8 @@ export const WorkoutTrackerPage = () => {
     setCaloriesBurned,
     onSubmitAction,
     onDeleteRecordAction,
+    photoResetKey,
+    applyIdentifiedExerciseId,
   } = useWorkoutTrackerPageState();
 
   return (
@@ -48,6 +50,8 @@ export const WorkoutTrackerPage = () => {
               onChangeSetsAction={setSets}
               onChangeCaloriesBurnedAction={setCaloriesBurned}
               onSubmitAction={onSubmitAction}
+              photoResetKey={photoResetKey}
+              onIdentifyExerciseAction={applyIdentifiedExerciseId}
             />
           </div>
 

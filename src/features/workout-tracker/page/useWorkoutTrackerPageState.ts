@@ -20,6 +20,8 @@ export const useWorkoutTrackerPageState = () => {
     setSets,
     setCaloriesBurned,
     resetValues,
+    photoResetKey,
+    applyIdentifiedExerciseId,
   } = useWorkoutRecordFormValuesState();
   const { error, setError } = useWorkoutRecordFormError();
   const { handleAddRecord, handleDeleteRecord } = useWorkoutTrackerActions({
@@ -45,6 +47,8 @@ export const useWorkoutTrackerPageState = () => {
       setCaloriesBurned,
       onSubmitAction: () => handleAddRecord(values),
       onDeleteRecordAction: handleDeleteRecord,
+      photoResetKey,
+      applyIdentifiedExerciseId,
     }),
   };
 };

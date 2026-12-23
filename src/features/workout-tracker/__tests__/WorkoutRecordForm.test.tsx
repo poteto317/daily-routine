@@ -32,6 +32,8 @@ const defaultProps = {
   onChangeSetsAction: jest.fn(),
   onChangeCaloriesBurnedAction: jest.fn(),
   onSubmitAction: jest.fn(),
+  photoResetKey: 0,
+  onIdentifyExerciseAction: jest.fn(),
 };
 
 describe("WorkoutRecordForm", () => {

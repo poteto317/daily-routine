@@ -9,6 +9,8 @@ import { WorkoutStrengthFields } from "./WorkoutStrengthFields";
 import { inputClassName } from "./workoutFormFieldStyles";
 
 import { WorkoutExerciseSelect } from "./WorkoutExerciseSelect";
+import { WorkoutPhotoIdentify } from "./WorkoutPhotoIdentify";
+import { getWorkoutExerciseOptions } from "../workoutExerciseOptions";
 
 type WorkoutRecordFormProps = {
   exercises: WorkoutExercise[];
@@ -22,6 +24,8 @@ type WorkoutRecordFormProps = {
   onChangeSetsAction: (sets: string) => void;
   onChangeCaloriesBurnedAction: (caloriesBurned: string) => void;
   onSubmitAction: () => void;
+  photoResetKey: number;
+  onIdentifyExerciseAction: (exerciseId: string) => void;
 };
 
 /**
@@ -40,6 +44,8 @@ export const WorkoutRecordForm = ({
   onChangeSetsAction,
   onChangeCaloriesBurnedAction,
   onSubmitAction,
+  photoResetKey,
+  onIdentifyExerciseAction,
 }: WorkoutRecordFormProps) => {
   const isStrength = values.label === "strength";
 
@@ -71,6 +77,13 @@ export const WorkoutRecordForm = ({
         label={values.label}
         value={values.exerciseId}
         onChangeAction={onChangeExerciseIdAction}
+      />
+
+      {/* key を変えて作り直すと、古い要求・候補・表示がまとめて捨てられる */}
+      <WorkoutPhotoIdentify
+        key={photoResetKey}
+        exercises={getWorkoutExerciseOptions(exercises, values.label)}
+        onSelectAction={onIdentifyExerciseAction}
       />
 
       {isStrength ? (
