@@ -95,6 +95,7 @@ localStorage・Firestore・fetch の応答・Service Worker のメッセージ�
 | ファイル                                                                       | 確かめる失敗経路                                                                                                              |
 | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
 | `src/features/weather/__tests__/weather-api/fetchWeatherData.failures.test.ts` | 天気 API の通信失敗・HTTP エラー・読めない本文・`daily` / `hourly` の欠落                                                     |
+| `src/features/weather/__tests__/weather-api/fetchWeatherDataInStages.test.ts`  | 時間切れの例外を、応答を待つ間と本文を読む間に受け取ったときの扱い、予報の失敗が地名を待たないこと                            |
 | `src/features/weather/__tests__/weather-api/getLocationName.test.ts`           | 地名 API の失敗時に座標の表示へ戻ること、地名の項目の優先順位、地名キャッシュの期限・件数・壊れた値の扱い、同時呼び出しの集約 |
 | `src/features/sync/__tests__/remoteStatus.refresh.test.ts`                     | リモートの同期状態の確認で、ユーザー・ドキュメントの取得失敗や不正な `lastModified` を握りつぶすこと                          |
 | `src/features/sync/__tests__/statusStore.test.ts`                              | 保存された同期状態が壊れている・オブジェクトでない・読み出しが例外になるときにデフォルト値へ戻ること                          |

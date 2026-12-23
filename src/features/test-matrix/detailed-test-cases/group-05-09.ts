@@ -764,6 +764,15 @@ export const DETAILED_TEST_CASES_GROUP_05_09: DetailTestCaseMap = {
       sp: "unchecked",
       note: "",
     },
+    {
+      id: "9-1-3",
+      scenario:
+        "予報の応答が 10 秒以内に届かない回線で、キャッシュなしで天気を開く",
+      expected: "時間内に終わらなかったことを伝えるエラーが表示される",
+      pc: "unchecked",
+      sp: "unchecked",
+      note: "",
+    },
   ],
   "9-2": [
     {
@@ -815,6 +824,22 @@ export const DETAILED_TEST_CASES_GROUP_05_09: DetailTestCaseMap = {
       id: "9-4-2",
       scenario: "逆ジオコーディングに失敗した場合",
       expected: "フォールバック表示（デフォルト地名または座標表示）",
+      pc: "unchecked",
+      sp: "unchecked",
+      note: "",
+    },
+    {
+      id: "9-4-3",
+      scenario: "地名の応答が遅い回線で、キャッシュなしで天気を開く",
+      expected: "座標の表示で予報が先に出て、地名は届いたら差し替わる",
+      pc: "unchecked",
+      sp: "unchecked",
+      note: "",
+    },
+    {
+      id: "9-4-4",
+      scenario: "地名の応答が 3 秒以内に届かない",
+      expected: "予報は表示され、地名の欄は座標のままになる",
       pc: "unchecked",
       sp: "unchecked",
       note: "",
