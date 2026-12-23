@@ -4,12 +4,13 @@
 
 ## 概要
 
-本ディレクトリの Cloud Functions は Node.js 24 環境で動作します。常にエクスポートするのは次の 5 関数です。画像付き報告用の 3 関数（表の下の 3 行）は、Storage バケットを整備するまで `src/index.ts` からエクスポートしていません。Web の画像添付も `NEXT_PUBLIC_BUG_REPORT_IMAGES_ENABLED` で無効にしています（再開の手順は `docs/02-development/bug-report-secrets-config.md` の「切り替え」）。
+本ディレクトリの Cloud Functions は Node.js 24 環境で動作します。常にエクスポートするのは次の 6 関数です。画像付き報告用の 3 関数（表の下の 3 行）は、Storage バケットを整備するまで `src/index.ts` からエクスポートしていません。Web の画像添付も `NEXT_PUBLIC_BUG_REPORT_IMAGES_ENABLED` で無効にしています（再開の手順は `docs/02-development/bug-report-secrets-config.md` の「切り替え」）。
 
 | 関数名                          | 種別           | トリガー / エンドポイント                            | 主な役割                                          |
 | ------------------------------- | -------------- | ---------------------------------------------------- | ------------------------------------------------- |
 | `agentApi`                      | HTTPS          | （パス詳細は非公開）                                 | AI エージェント・外部ツール向け CRUD REST API     |
 | `onBugReportCreated`            | Firestore      | `bugReports/{reportId}` 作成時                       | 報告・問い合わせをスクラムかんばんに自動起票      |
+| `identifyWorkoutExercise`       | Callable       | クライアントから呼び出し（要デプロイ）               | 写真からの運動種目の判定（Claude）                |
 | `syncRoutines`                  | HTTPS          | `/syncRoutines`                                      | クライアントの通知用ルーティンデータ同期受付      |
 | `checkNotifications`            | スケジューラー | 毎分 (`every 1 minutes`)                             | 通知時刻になったルーティンの FCM プッシュ通知配信 |
 | `cleanupNotifications`          | スケジューラー | 毎日 00:00 JST (`0 0 * * *`)                         | 古い通知送信履歴と端末登録のクリーンアップ        |
@@ -72,6 +73,8 @@ firebase-functions/
     ├── notificationCleanup.ts # 通知送信履歴と古い端末登録の定期クリーンアップ (毎日 00:00 JST)
     ├── notification-helpers/  # 通知対象の判定と FCM 送信・送信履歴の記録
     ├── cleanup-helpers/       # 削除の閾値日時の計算と送信履歴・古い端末登録の削除
+    ├── claude/                # Claude を使う機能で共有する定義（API キー・失敗の分類）
+    ├── workoutPhoto/          # 写真からの種目判定（入力検証・1 日の回数・Claude 呼び出し）
     ├── sync.ts                # 通知用ルーティン同期エンドポイント
     ├── sync-helpers/          # syncRoutines のリクエスト検証・CORS・保存・応答
     └── date-utils/            # 曜日・日本の祝日判定と通知判定用の現在時刻コンテキスト
