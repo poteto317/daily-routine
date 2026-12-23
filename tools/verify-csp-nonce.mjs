@@ -1,4 +1,5 @@
 // 本番相当の応答で、文書の script-src が nonce ベースかを確かめる（カード #78）。
+// 同じサーバーで、HTML に入る版と /api/version の版が一致するかも確かめる（カード #133）。
 // 使い方: npm run build の後に `node tools/verify-csp-nonce.mjs`
 // 前提: next start できる production build がある
 // 出力: 合格なら 0、不合格なら 1 で終わる。
@@ -83,6 +84,25 @@ export const assertWorkerCsp = (cspHeaders) => {
     scriptSrc.includes("nonce-")
   ) {
     return "ワーカーの script-src に unsafe または nonce がある";
+  }
+  return null;
+};
+
+/** 食い違うと、新しい版の知らせが出なくなるか、出続ける */
+export const assertAppVersion = (html, versionBody) => {
+  let version;
+  try {
+    version = JSON.parse(versionBody).version;
+  } catch {
+    return "/api/version の応答が JSON ではない";
+  }
+  if (typeof version !== "string" || version === "") {
+    return "/api/version の version が空";
+  }
+  // HTML の中の RSC のデータは、引用符が \" にエスケープされている
+  const match = html.match(/appVersion\\?":\\?"([^"\\]*)/);
+  if (match?.[1] !== version) {
+    return `HTML の appVersion が /api/version と違う: ${match?.[1]} / ${version}`;
   }
   return null;
 };
@@ -191,6 +211,11 @@ const main = async () => {
       assertHtmlScriptNonces(secondHtml, secondNonce ?? ""),
       assertDistinctNonces(firstNonce, secondNonce),
     ];
+    const version = await request(`${origin}/api/version`);
+    if (!version.ok) {
+      throw new Error(`/api/version の取得に失敗: ${version.status}`);
+    }
+    checks.push(assertAppVersion(firstHtml, version.text));
     for (const path of ["/sw.js", "/firebase-messaging-sw.js"]) {
       const worker = await request(`${origin}${path}`);
       if (!worker.ok) {
