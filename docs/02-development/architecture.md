@@ -51,6 +51,8 @@ graph TD
   すべての機能（ルーティン、家計簿、ジャーナル、Todo、運動記録等）は、まず端末の LocalStorage を読み書きします。ネットワークが切断されている環境でも全機能が完全に利用可能です。
 - **ユーザーごとのスコープ分離**:
   LocalStorage キーは `user:<uid>:<key>`（または未ログイン時のフォールバックキー / 共通設定キー）として管理され、同一ブラウザ上でのマルチアカウント利用時にもデータが混ざりません。ログイン時には未スコープの既存データから `user:<uid>:<key>` への自動移行（`migrateToUserStorage`）が実行されます。移行対象は `src/lib/storage/userDataKeys.ts` の `USER_DATA_KEYS`（各機能の `storageKeys.ts` から集約した 21 キー）です。`user:<uid>:_migrated` があっても、スコープ側にまだ無いキーは未スコープから複写します。
+- **起動時は照会を待たずに表示**:
+  Firebase Auth は、保存済みのログインがあっても、起動のたびにサーバーへの照会が終わるまでログイン状態を通知しません。前回ログインしていたユーザーの uid（`last-signed-in-uid`）が端末に残っていれば、`useAuth()` の `provisionalUid` としてそのユーザーのデータを使い、照会の前にホームを表示します（`src/hooks/provisionalUser.ts`、`AuthGuard`）。照会の結果が同じユーザーなら画面はそのまま続き、別のユーザーなら作り直し、未ログインならログイン画面になります。照会が終わるまで（`loading`）は、同期とログアウトは押せず、管理者用の画面と Firestore の読み書きは始まりません。記録はログアウトの操作と、照会の結果が未ログインのときに消えます。
 
 ### 2-2. クラウド同期フロー
 
@@ -165,7 +167,7 @@ src/features/{feature-name}/
 | `config.ts`     | 環境変数から Firebase の設定を作る。API キー・プロジェクト ID・アプリ ID がそろったときだけ `isFirebaseConfigured` が true になる。                                                                                                                          |
 | `initialize.ts` | 設定済みなら App を初期化する（既にあれば再利用）。ブラウザでは Auth も初期化し（スマホと Safari の起動を待たせないよう、ポップアップ認証用の resolver は渡さない。保存先の順は `getAuth` と同じにする）、Messaging は対応ブラウザでだけ非同期に初期化する。 |
 | `state.ts`      | 初期化した App・Auth・Firestore・Messaging を保持する。                                                                                                                                                                                                      |
-| `auth.ts`       | `getOrCreateUser`（ログイン中のユーザー、いなければ匿名ログイン）と `getAuthInstance`。設定不足・未初期化・サーバー側での呼び出しは `FirebaseError` にする。                                                                                                 |
+| `auth.ts`       | `getSignedInUser`（起動時の照会を待ってログイン中のユーザーを返す。未ログインならエラーにし、匿名ログインはしない）と `getAuthInstance`。設定不足・未初期化・サーバー側での呼び出しは `FirebaseError` にする。                                               |
 | `firestore.ts`  | `getFirestoreInstance`。未初期化なら `FirebaseError`（`firestore-not-available`）。                                                                                                                                                                          |
 | `messaging.ts`  | FCM トークンの取得とフォアグラウンド通知の購読。                                                                                                                                                                                                             |
 
