@@ -775,7 +775,7 @@ Progressive Web App (PWA) 技術と Workbox による Service Worker を活用�
 - **Service Worker によるアセット・ドキュメントキャッシュ**
   - Next.js のプロダクションビルド時に Workbox `InjectManifest`（`src/service-worker/custom-sw.js`）を通じて `public/sw.js` を生成
   - 静的アセット（JS, CSS, Webフォント, 各種アイコン画像）の事前キャッシュ（プリキャッシュ、`__WB_MANIFEST`）
-  - HTML ドキュメントは `NetworkFirst` 戦略（7日間保持・最大10件）を採用し、Service Worker アクティベート時に事前ウォームアップ（`warmDocumentCache`）を実行することで、リロード時でもオフラインで瞬時に表示
+  - HTML ドキュメントは `NetworkFirst` 戦略（7日間保持・最大10件）を採用し、応答が 3 秒以内に始まらない遅い回線では前回の HTML で起動する。Service Worker アクティベート時に事前ウォームアップ（`warmDocumentCache`）を実行することで、リロード時でもオフラインで瞬時に表示
   - スクリプト・スタイルは `StaleWhileRevalidate` 戦略（30日間保持・最大50件）で高速化と最新化を両立
 - **ホーム画面への追加（インストール）**
   - `public/manifest.json` による Web App Manifest 定義（アプリアイコン、テーマカラー `#2563eb`、背景色 `#ffffff`、スタンドアロン表示モード、ポートレート固定）
