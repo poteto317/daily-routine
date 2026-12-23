@@ -1,5 +1,8 @@
 import { render, screen, fireEvent } from "@testing-library/react";
 import { MenuOrderSection } from "../MenuOrderSection";
+import { getTodoLists } from "@/features/todo-lists/storage";
+import { VISIBLE_FEATURE_ITEMS } from "../../state/constants";
+import type { VisibleFeaturesState } from "../../state/featureVisibility";
 import texts from "../../locales/ja.json";
 
 jest.mock("@/features/todo-lists/storage", () => ({
@@ -8,8 +11,13 @@ jest.mock("@/features/todo-lists/storage", () => ({
   ]),
 }));
 
+const allOn = Object.fromEntries(
+  VISIBLE_FEATURE_ITEMS.map((item) => [item.key, true]),
+) as VisibleFeaturesState;
+
 describe("MenuOrderSection", () => {
   const defaultProps = {
+    visibleFeatures: allOn,
     menuOrder: ["todo-list:list-1", "journal", "calendar"],
     setMenuOrderAction: jest.fn(),
   };
@@ -66,5 +74,96 @@ describe("MenuOrderSection", () => {
 
     // dragEnd で状態がリセットされる
     fireEvent.dragEnd(listItems[0]);
+  });
+
+  it("表示設定で OFF の機能は一覧に出さない", () => {
+    render(
+      <MenuOrderSection
+        {...defaultProps}
+        visibleFeatures={{ ...allOn, journal: false }}
+      />,
+    );
+
+    expect(screen.queryByText("ジャーナル")).not.toBeInTheDocument();
+    expect(screen.getByText("業務日誌")).toBeInTheDocument();
+  });
+
+  it("Todoリスト機能が OFF ならすべての Todoリストを出さない", () => {
+    render(
+      <MenuOrderSection
+        {...defaultProps}
+        visibleFeatures={{ ...allOn, todoLists: false }}
+      />,
+    );
+
+    expect(screen.queryByText("買い物リスト")).not.toBeInTheDocument();
+  });
+
+  it("非表示の Todoリストは出さない", () => {
+    jest.mocked(getTodoLists).mockReturnValueOnce([
+      {
+        id: "list-1",
+        title: "買い物リスト",
+        items: [],
+        isHidden: true,
+        createdAt: "",
+        updatedAt: "",
+      },
+    ]);
+    render(<MenuOrderSection {...defaultProps} />);
+
+    expect(screen.queryByText("買い物リスト")).not.toBeInTheDocument();
+  });
+
+  it("並び替えても非表示の項目は位置を保つ", () => {
+    const setMenuOrderAction = jest.fn();
+    const { container } = render(
+      <MenuOrderSection
+        menuOrder={["journal", "weekly-log", "calendar"]}
+        setMenuOrderAction={setMenuOrderAction}
+        visibleFeatures={{ ...allOn, weeklyLog: false }}
+      />,
+    );
+    const rows = container.querySelectorAll("li");
+
+    fireEvent.dragStart(rows[0]);
+    fireEvent.drop(rows[1]);
+
+    expect(setMenuOrderAction.mock.calls[0][0].slice(0, 3)).toEqual([
+      "calendar",
+      "weekly-log",
+      "journal",
+    ]);
+  });
+
+  it("リセットは非表示の項目も含めて書く", () => {
+    render(
+      <MenuOrderSection
+        {...defaultProps}
+        visibleFeatures={{ ...allOn, journal: false }}
+      />,
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: texts.menuOrder.resetButton }),
+    );
+
+    expect(defaultProps.setMenuOrderAction.mock.calls[0][0]).toContain(
+      "journal",
+    );
+  });
+
+  it("表示設定が変わると、再読込なしで一覧に反映する", () => {
+    const { rerender } = render(<MenuOrderSection {...defaultProps} />);
+    expect(screen.getByText("ジャーナル")).toBeInTheDocument();
+
+    rerender(
+      <MenuOrderSection
+        {...defaultProps}
+        visibleFeatures={{ ...allOn, journal: false }}
+      />,
+    );
+
+    expect(screen.queryByText("ジャーナル")).not.toBeInTheDocument();
   });
 });

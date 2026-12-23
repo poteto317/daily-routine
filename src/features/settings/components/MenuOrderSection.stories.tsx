@@ -3,6 +3,8 @@ import { expect, fn, userEvent, within } from "storybook/test";
 import type { TodoList } from "@/features/todo-lists/types";
 import { saveTodoLists } from "@/features/todo-lists/storage";
 import { MenuOrderSection } from "./MenuOrderSection";
+import { VISIBLE_FEATURE_ITEMS } from "../state/constants";
+import type { VisibleFeaturesState } from "../state/featureVisibility";
 
 // getTodoLists() は localStorage["todo-lists"] が空のとき [] を返す。
 // beforeEach で TodoList データを設定することでメニュー項目を追加できる。
@@ -23,6 +25,10 @@ const sampleTodoLists: TodoList[] = [
     updatedAt: "2026-01-01T00:00:00+09:00",
   },
 ];
+
+const allVisible = Object.fromEntries(
+  VISIBLE_FEATURE_ITEMS.map((item) => [item.key, true]),
+) as VisibleFeaturesState;
 
 const defaultOrder = [
   "journal",
@@ -47,6 +53,7 @@ const meta = {
   parameters: { layout: "padded" },
   args: {
     setMenuOrderAction: fn(),
+    visibleFeatures: allVisible,
   },
 } satisfies Meta<typeof MenuOrderSection>;
 
