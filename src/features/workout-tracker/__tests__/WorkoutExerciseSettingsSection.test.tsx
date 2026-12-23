@@ -71,3 +71,17 @@ it("取り込みのあとは一覧を読み直す", () => {
     screen.getByLabelText("種目名を変更：同期した種目"),
   ).toBeInTheDocument();
 });
+
+it("削除の確認をキャンセルすると種目が残る", () => {
+  render(<WorkoutExerciseSettingsSection />);
+  const confirm = jest.spyOn(window, "confirm").mockReturnValue(false);
+
+  fireEvent.click(
+    row("スクワット").getByRole("button", { name: "種目を削除" }),
+  );
+
+  expect(confirm).toHaveBeenCalledWith(
+    texts.exercises.confirmDelete.replace("{name}", "スクワット"),
+  );
+  expect(names()).toContain("スクワット");
+});
