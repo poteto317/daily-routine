@@ -1,6 +1,6 @@
-import { withSyncTimeout } from "../sync/withSyncTimeout";
+import { TimeoutError, withTimeout } from "../withTimeout";
 
-describe("withSyncTimeout", () => {
+describe("withTimeout", () => {
   beforeEach(() => {
     jest.useFakeTimers();
   });
@@ -12,7 +12,7 @@ describe("withSyncTimeout", () => {
   it("処理が時間内に完了した場合は結果を返す", async () => {
     const fn = jest.fn().mockResolvedValue("success");
 
-    const promise = withSyncTimeout(fn, 5000, "タイムアウト");
+    const promise = withTimeout(fn, 5000, "タイムアウト");
     jest.advanceTimersByTime(100);
 
     await expect(promise).resolves.toBe("success");
@@ -22,7 +22,7 @@ describe("withSyncTimeout", () => {
     const cause = new Error("original error");
     const fn = jest.fn().mockRejectedValue(cause);
 
-    const promise = withSyncTimeout(fn, 5000, "タイムアウト");
+    const promise = withTimeout(fn, 5000, "タイムアウト");
 
     await expect(promise).rejects.toThrow("original error");
   });
@@ -31,7 +31,7 @@ describe("withSyncTimeout", () => {
     // 永遠に解決しない Promise
     const fn = jest.fn().mockReturnValue(new Promise(() => {}));
 
-    const promise = withSyncTimeout(fn, 5000, "同期がタイムアウトしました");
+    const promise = withTimeout(fn, 5000, "同期がタイムアウトしました");
     jest.advanceTimersByTime(5001);
 
     await expect(promise).rejects.toThrow("同期がタイムアウトしました");
@@ -41,7 +41,7 @@ describe("withSyncTimeout", () => {
     const clearTimeoutSpy = jest.spyOn(globalThis, "clearTimeout");
     const fn = jest.fn().mockResolvedValue("done");
 
-    await withSyncTimeout(fn, 5000, "タイムアウト");
+    await withTimeout(fn, 5000, "タイムアウト");
 
     expect(clearTimeoutSpy).toHaveBeenCalledTimes(1);
     clearTimeoutSpy.mockRestore();
@@ -51,9 +51,7 @@ describe("withSyncTimeout", () => {
     const clearTimeoutSpy = jest.spyOn(globalThis, "clearTimeout");
     const fn = jest.fn().mockRejectedValue(new Error("fail"));
 
-    await expect(withSyncTimeout(fn, 5000, "タイムアウト")).rejects.toThrow(
-      "fail",
-    );
+    await expect(withTimeout(fn, 5000, "タイムアウト")).rejects.toThrow("fail");
 
     expect(clearTimeoutSpy).toHaveBeenCalledTimes(1);
     clearTimeoutSpy.mockRestore();
@@ -66,7 +64,7 @@ describe("withSyncTimeout", () => {
     });
     const fn = jest.fn().mockReturnValue(delayedPromise);
 
-    const promise = withSyncTimeout(fn, 5000, "同期がタイムアウトしました");
+    const promise = withTimeout(fn, 5000, "同期がタイムアウトしました");
     jest.advanceTimersByTime(5001);
 
     // タイムアウトで reject されることを確認
@@ -84,12 +82,47 @@ describe("withSyncTimeout", () => {
       throw syncError;
     });
 
-    await expect(withSyncTimeout(fn, 5000, "タイムアウト")).rejects.toThrow(
+    await expect(withTimeout(fn, 5000, "タイムアウト")).rejects.toThrow(
       "sync throw",
     );
 
     // 同期 throw でもタイマーが確実にクリアされることを確認
     expect(clearTimeoutSpy).toHaveBeenCalledTimes(1);
     clearTimeoutSpy.mockRestore();
+  });
+
+  it("時間切れでは TimeoutError を投げ、同じエラーを理由に signal を中止する", async () => {
+    let signal!: AbortSignal;
+    const promise = withTimeout(
+      (received) => {
+        signal = received;
+        return new Promise(() => {});
+      },
+      5000,
+      "時間切れ",
+    );
+    const settled = promise.catch((error: unknown) => error);
+    await Promise.resolve();
+    expect(signal.aborted).toBe(false);
+    jest.advanceTimersByTime(5000);
+
+    const error = await settled;
+    expect(error).toBeInstanceOf(TimeoutError);
+    expect(signal.reason).toBe(error);
+    expect(() => signal.throwIfAborted()).toThrow(error as Error);
+  });
+
+  it("時間内に終わった処理の signal は、時間が過ぎても中止されない", async () => {
+    let signal!: AbortSignal;
+    await withTimeout(
+      async (received) => {
+        signal = received;
+      },
+      5000,
+      "時間切れ",
+    );
+    jest.advanceTimersByTime(10000);
+
+    expect(signal.aborted).toBe(false);
   });
 });

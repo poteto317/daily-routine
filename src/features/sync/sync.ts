@@ -8,6 +8,7 @@ export {
   deleteSyncSnapshot,
   getSyncSnapshots,
 } from "./sync/snapshots";
+export { isSnapshotTaskTimeout } from "./sync/snapshotTaskStatus";
 export { syncLatestData } from "./sync/syncLatest";
 export { watchRemoteChanges } from "./sync/watchRemote";
 export { isSyncUploadCancelledError } from "./sync/uploadSize";

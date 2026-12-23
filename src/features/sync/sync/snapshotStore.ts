@@ -1,19 +1,20 @@
 import {
   collection,
-  deleteDoc,
   doc,
-  getDoc,
-  getDocs,
+  getDocFromServer,
+  getDocsFromServer,
   limit,
   orderBy,
   query,
   serverTimestamp,
-  setDoc,
   writeBatch,
+  type Transaction,
 } from "firebase/firestore";
 import { getFirestoreInstance } from "@/lib/firebaseFirestore";
+import { writeDirectly } from "@/lib/firestoreDirectWrite";
 import { resolveSnapshotPayload } from "./resolveSnapshotPayload";
 import { createSyncPayload } from "./syncPayload";
+import { extractTimestamp } from "./timestamp";
 import type {
   SyncData,
   SyncPayload,
@@ -70,27 +71,30 @@ const toLatestSyncDoc = (
 
 /**
  * 履歴を新しい順（uploadedAt の降順）でメタのみ取得する。
+ * サーバーから読み、まだ届いていない（送信待ちの）履歴は除く。
  * maxCount を渡すと、新しい方からその件数までにする（親文書の data も受信するため）
  */
 export const listSnapshotsNewestFirst = async (
   userId: string,
   maxCount?: number,
 ): Promise<SyncSnapshotMeta[]> => {
-  const snapshotDocs = await getDocs(
+  const snapshotDocs = await getDocsFromServer(
     query(
       getSyncSnapshotsCollectionRef(userId),
       orderBy("uploadedAt", "desc"),
       ...(maxCount === undefined ? [] : [limit(maxCount)]),
     ),
   );
-  return snapshotDocs.docs.map((snapshotDoc) => {
-    const fields = snapshotDoc.data() as SnapshotMetaFields;
-    return {
-      id: snapshotDoc.id,
-      uploadedAt: fields.uploadedAt,
-      deviceId: fields.deviceId,
-    };
-  });
+  return snapshotDocs.docs
+    .filter((snapshotDoc) => !snapshotDoc.metadata.hasPendingWrites)
+    .map((snapshotDoc) => {
+      const fields = snapshotDoc.data() as SnapshotMetaFields;
+      return {
+        id: snapshotDoc.id,
+        uploadedAt: fields.uploadedAt,
+        deviceId: fields.deviceId,
+      };
+    });
 };
 
 /** 履歴を 1 件取得する（本文必須）。無ければ null */
@@ -98,14 +102,18 @@ export const readSnapshot = async (
   userId: string,
   snapshotId: string,
 ): Promise<SyncSnapshot | null> => {
-  const snapshotDoc = await getDoc(getSnapshotRef(userId, snapshotId));
+  const snapshotDoc = await getDocFromServer(
+    getSnapshotRef(userId, snapshotId),
+  );
   if (!snapshotDoc.exists()) return null;
 
   const meta = snapshotDoc.data() as SnapshotMetaFields & {
     data?: SyncPayload;
   };
 
-  const payloadDoc = await getDoc(getSnapshotPayloadRef(userId, snapshotId));
+  const payloadDoc = await getDocFromServer(
+    getSnapshotPayloadRef(userId, snapshotId),
+  );
   const payloadFields = payloadDoc.exists()
     ? (payloadDoc.data() as SnapshotPayloadFields)
     : undefined;
@@ -153,7 +161,7 @@ export const saveUploadWithSnapshot = async (
   return snapshotRef.id;
 };
 
-/** 履歴を 1 件削除する（本文と親を同一バッチ） */
+/** 裏で行う整理で、履歴を 1 件削除する（本文と親を同一バッチ） */
 export const deleteSnapshot = async (
   userId: string,
   snapshotId: string,
@@ -165,20 +173,50 @@ export const deleteSnapshot = async (
   await batch.commit();
 };
 
-/** 最新の同期データ（users/{uid}）を指定した内容で上書きする */
-export const saveLatestSyncData = async (
+const deleteSnapshotIn = (
+  transaction: Transaction,
   userId: string,
-  data: SyncPayload,
-  uploadedAt: number,
-  deviceId: string,
-): Promise<void> => {
-  await setDoc(
-    getLatestSyncDataRef(userId),
-    toLatestSyncDoc(data, uploadedAt, deviceId),
-  );
+  snapshotId: string,
+): void => {
+  transaction.delete(getSnapshotPayloadRef(userId, snapshotId));
+  transaction.delete(getSnapshotRef(userId, snapshotId));
 };
 
-/** 最新の同期データ（users/{uid}）を削除する */
-export const deleteLatestSyncData = async (userId: string): Promise<void> => {
-  await deleteDoc(getLatestSyncDataRef(userId));
-};
+/** 利用者の操作で履歴を 1 件削除する。オフラインなら失敗し、後から反映されない */
+export const deleteSnapshotDirectly = (
+  userId: string,
+  snapshotId: string,
+): Promise<void> =>
+  writeDirectly((transaction) =>
+    deleteSnapshotIn(transaction, userId, snapshotId),
+  );
+
+/**
+ * 最新の履歴（target）の削除と、最新の同期データ（users/{uid}）の差し替えを、まとめて行う。
+ * next があればその内容にし、無ければ最新の同期データも消す。
+ * 日時が target と違うときは、別の端末や API が新しい内容を書いた後なので、同期データに触らない。
+ */
+export const deleteSnapshotAndPromoteNext = (
+  userId: string,
+  target: SyncSnapshotMeta,
+  next: SyncSnapshot | null,
+  signal: AbortSignal,
+): Promise<void> =>
+  writeDirectly(async (transaction) => {
+    const latestRef = getLatestSyncDataRef(userId);
+    const latest = await transaction.get(latestRef);
+    if (
+      latest.exists() &&
+      extractTimestamp(latest.data().lastModified) === target.uploadedAt
+    ) {
+      if (next) {
+        transaction.set(
+          latestRef,
+          toLatestSyncDoc(next.data, next.uploadedAt, next.deviceId),
+        );
+      } else {
+        transaction.delete(latestRef);
+      }
+    }
+    deleteSnapshotIn(transaction, userId, target.id);
+  }, signal);

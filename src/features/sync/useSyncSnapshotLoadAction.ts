@@ -1,5 +1,9 @@
 import { useCallback } from "react";
-import { getSyncSnapshots, type SyncSnapshotMeta } from "./sync";
+import {
+  getSyncSnapshots,
+  isSnapshotTaskTimeout,
+  type SyncSnapshotMeta,
+} from "./sync";
 import texts from "./locales/ja.json";
 
 type SetSnapshots = React.Dispatch<React.SetStateAction<SyncSnapshotMeta[]>>;
@@ -23,8 +27,12 @@ export const useSyncSnapshotLoadAction = ({
 
     try {
       setSnapshots(await getSyncSnapshots());
-    } catch {
-      setError(texts.snapshotManager.loadFailed);
+    } catch (error) {
+      setError(
+        isSnapshotTaskTimeout(error)
+          ? texts.snapshotManager.timeout
+          : texts.snapshotManager.loadFailed,
+      );
     } finally {
       setIsLoading(false);
     }

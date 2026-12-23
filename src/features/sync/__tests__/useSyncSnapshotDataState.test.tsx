@@ -2,6 +2,8 @@ import { act, renderHook } from "@testing-library/react";
 
 jest.mock("../sync", () => ({
   getSyncSnapshots: jest.fn(),
+  isSnapshotTaskTimeout: (error: unknown) =>
+    (error as { code?: string }).code === "sync-timeout",
 }));
 
 import { getSyncSnapshots } from "../sync";

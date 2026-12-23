@@ -2,6 +2,7 @@ import {
   mockDeleteDoc,
   mockGetDoc,
   mockGetDocs,
+  mockRunTransaction,
   mockSetDoc,
   setupSyncTestEnvironment,
 } from "./sync.test.utils";
@@ -10,6 +11,7 @@ import {
   deleteSyncSnapshot,
   getSyncSnapshots,
   getSyncStatus,
+  isSnapshotTaskTimeout,
   uploadToFirestore,
 } from "../sync";
 import { setSyncStatus } from "../sync/statusStore";
@@ -34,6 +36,13 @@ const mockSnapshotList = (count: number) => {
       ),
     ) as never,
   );
+};
+
+const mockLatestSyncData = (lastModified: number) => {
+  mockGetDoc.mockResolvedValue({
+    exists: () => true,
+    data: () => ({ lastModified }),
+  } as never);
 };
 
 const deletedPaths = () =>
@@ -102,6 +111,7 @@ describe("sync snapshots の境界と失敗時の扱い", () => {
 
     it("唯一の履歴を削除すると、最新の同期データ（users/{uid}）も削除する", async () => {
       mockSnapshotList(1);
+      mockLatestSyncData(100);
 
       await deleteSyncSnapshot("snapshot-1");
 
@@ -111,6 +121,45 @@ describe("sync snapshots の境界と失敗時の扱い", () => {
         "users/user-1/syncSnapshots/snapshot-1",
       ]);
       expect(mockSetDoc).not.toHaveBeenCalled();
+    });
+
+    it("同期データが、消す履歴より新しい内容に変わっていたら、同期データに触らない", async () => {
+      mockSnapshotList(1);
+      mockLatestSyncData(101);
+
+      await deleteSyncSnapshot("snapshot-1");
+
+      expect(deletedPaths()).toEqual([
+        "users/user-1/syncSnapshots/snapshot-1/payload/main",
+        "users/user-1/syncSnapshots/snapshot-1",
+      ]);
+      expect(mockSetDoc).not.toHaveBeenCalled();
+    });
+
+    it("サーバーに届いていない履歴は、最新の判定に使わない", async () => {
+      const list = createSyncSnapshotDocsResultFixture([
+        createSyncSnapshotFixture({ id: "pending", uploadedAt: 200 }),
+        createSyncSnapshotFixture({ id: "snapshot-1", uploadedAt: 100 }),
+      ]);
+      Object.assign(list.docs[0]!, { metadata: { hasPendingWrites: true } });
+      mockGetDocs.mockResolvedValue(list as never);
+      mockLatestSyncData(100);
+
+      await deleteSyncSnapshot("snapshot-1");
+
+      expect(deletedPaths()).toContain("users/user-1");
+    });
+
+    it("書き込みは再試行せず、1 回で決着させる", async () => {
+      mockSnapshotList(2);
+
+      await deleteSyncSnapshot("snapshot-2");
+
+      expect(mockRunTransaction).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.any(Function),
+        { maxAttempts: 1 },
+      );
     });
 
     it("削除に失敗したら snapshot-delete-failed を投げ、エラーを状態に残す", async () => {
@@ -192,5 +241,92 @@ describe("sync snapshots の境界と失敗時の扱い", () => {
       });
       expect(getSyncStatus().lastSyncTime).toEqual(expect.any(Number));
     });
+  });
+
+  describe("応答が無いとき", () => {
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => jest.useRealTimers());
+
+    /** 後から resolve できる応答にする */
+    const deferred = <T>() => {
+      let resolve!: (value: T) => void;
+      const promise = new Promise<T>((r) => {
+        resolve = r;
+      });
+      return { promise, resolve };
+    };
+
+    const expectTimeout = async (operation: Promise<unknown>) => {
+      const settled = operation.catch((error: unknown) => error);
+      await jest.advanceTimersByTimeAsync(29_999);
+      expect(getSyncStatus().isSyncing).toBe(true);
+      await jest.advanceTimersByTimeAsync(1);
+
+      const error = await settled;
+      expect(isSnapshotTaskTimeout(error)).toBe(true);
+      expect(getSyncStatus()).toMatchObject({
+        isSyncing: false,
+        error: texts.syncError.timeout,
+      });
+    };
+
+    it("一覧は 30 秒で同期中を解除する", async () => {
+      mockGetDocs.mockReturnValue(new Promise(() => {}) as never);
+
+      await expectTimeout(getSyncSnapshots());
+    });
+
+    it("適用は 30 秒で終わり、後から届いた履歴を端末に保存しない", async () => {
+      const response = deferred<unknown>();
+      mockGetDoc.mockReturnValue(response.promise as never);
+
+      await expectTimeout(applySyncSnapshot("snapshot-1"));
+      response.resolve(
+        createExistingSyncSnapshotDocFixture({ id: "snapshot-1" }),
+      );
+      await jest.runAllTimersAsync();
+
+      expect(routineStorage.saveRoutines).not.toHaveBeenCalled();
+      expect(getSyncStatus().error).toBe(texts.syncError.timeout);
+    });
+
+    it("一覧の途中で時間切れになった削除は、書き込みを始めない", async () => {
+      const response = deferred<unknown>();
+      mockGetDocs.mockReturnValue(response.promise as never);
+
+      await expectTimeout(deleteSyncSnapshot("snapshot-1"));
+      response.resolve(
+        createSyncSnapshotDocsResultFixture([
+          createSyncSnapshotFixture({ id: "snapshot-1" }),
+        ]),
+      );
+      await jest.runAllTimersAsync();
+
+      expect(mockRunTransaction).not.toHaveBeenCalled();
+    });
+
+    it("同期データの読み取り中に時間切れになった削除は、確定しない", async () => {
+      mockSnapshotList(1);
+      const response = deferred<unknown>();
+      mockGetDoc.mockReturnValue(response.promise as never);
+
+      await expectTimeout(deleteSyncSnapshot("snapshot-1"));
+      response.resolve({
+        exists: () => true,
+        data: () => ({ lastModified: 100 }),
+      });
+      await jest.runAllTimersAsync();
+
+      expect(mockRunTransaction).toHaveBeenCalledTimes(1);
+      expect(mockDeleteDoc).not.toHaveBeenCalled();
+    });
+  });
+
+  it("時間切れ以外の失敗は、時間切れと判定しない", async () => {
+    mockGetDocs.mockRejectedValueOnce(new Error("unavailable"));
+
+    const error = await getSyncSnapshots().catch((e: unknown) => e);
+
+    expect(isSnapshotTaskTimeout(error)).toBe(false);
   });
 });

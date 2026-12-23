@@ -3,6 +3,8 @@ import { act, renderHook } from "@testing-library/react";
 jest.mock("../sync", () => ({
   applySyncSnapshot: jest.fn(),
   deleteSyncSnapshot: jest.fn(),
+  isSnapshotTaskTimeout: (error: unknown) =>
+    (error as { code?: string }).code === "sync-timeout",
 }));
 
 jest.mock("@/hooks/headerSyncReload", () => ({
@@ -140,4 +142,29 @@ describe("useSyncSnapshotActionHandlers", () => {
     expect(setSnapshots).not.toHaveBeenCalled();
     expect(setActiveSnapshotId).not.toHaveBeenCalled();
   });
+
+  it.each(["handleApply", "handleDelete"] as const)(
+    "%s が時間切れなら、ページの再読み込みを促す alert を出す",
+    async (handler) => {
+      const timeout = { code: "sync-timeout" };
+      (applySyncSnapshot as jest.Mock).mockRejectedValueOnce(timeout);
+      (deleteSyncSnapshot as jest.Mock).mockRejectedValueOnce(timeout);
+      const setActiveSnapshotId = jest.fn();
+      const { result } = renderHook(() =>
+        useSyncSnapshotActionHandlers({
+          setActiveSnapshotId,
+          setSnapshots: jest.fn(),
+        }),
+      );
+
+      await act(async () => {
+        await result.current[handler]("snapshot-1");
+      });
+
+      expect(window.alert).toHaveBeenCalledWith(texts.snapshotManager.timeout);
+      expect(setActiveSnapshotId).toHaveBeenLastCalledWith(null);
+      (applySyncSnapshot as jest.Mock).mockReset();
+      (deleteSyncSnapshot as jest.Mock).mockReset();
+    },
+  );
 });

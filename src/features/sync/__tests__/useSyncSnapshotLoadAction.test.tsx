@@ -2,6 +2,8 @@ import { act, renderHook } from "@testing-library/react";
 
 jest.mock("../sync", () => ({
   getSyncSnapshots: jest.fn(),
+  isSnapshotTaskTimeout: (error: unknown) =>
+    (error as { code?: string }).code === "sync-timeout",
 }));
 
 import { getSyncSnapshots } from "../sync";
@@ -59,5 +61,23 @@ describe("useSyncSnapshotLoadAction", () => {
     expect(setSnapshots).not.toHaveBeenCalled();
     expect(setError).toHaveBeenLastCalledWith(texts.snapshotManager.loadFailed);
     expect(setIsLoading).toHaveBeenLastCalledWith(false);
+  });
+
+  it("時間切れなら、ページの再読み込みを促す文言を設定する", async () => {
+    (getSyncSnapshots as jest.Mock).mockRejectedValue({ code: "sync-timeout" });
+    const setError = jest.fn();
+    const { result } = renderHook(() =>
+      useSyncSnapshotLoadAction({
+        setError,
+        setIsLoading: jest.fn(),
+        setSnapshots: jest.fn(),
+      }),
+    );
+
+    await act(async () => {
+      await result.current();
+    });
+
+    expect(setError).toHaveBeenLastCalledWith(texts.snapshotManager.timeout);
   });
 });

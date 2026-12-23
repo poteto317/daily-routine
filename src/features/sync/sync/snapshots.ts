@@ -1,11 +1,11 @@
 import { FirebaseError, getSignedInUser } from "@/lib/firebase";
 import { saveSyncDataToLocal } from "./localData";
 import {
-  deleteLatestSyncData,
   deleteSnapshot,
+  deleteSnapshotAndPromoteNext,
+  deleteSnapshotDirectly,
   listSnapshotsNewestFirst,
   readSnapshot,
-  saveLatestSyncData,
 } from "./snapshotStore";
 import { runSnapshotTask } from "./snapshotTaskStatus";
 import type { SyncSnapshotMeta } from "./types";
@@ -42,8 +42,9 @@ export const pruneSyncSnapshots = async (
 /** 履歴を新しい順でメタのみ取得する */
 export const getSyncSnapshots = (): Promise<SyncSnapshotMeta[]> =>
   runSnapshotTask(
-    async () => {
+    async (signal) => {
       const user = await getSignedInUser();
+      signal.throwIfAborted();
       return listSnapshotsNewestFirst(user.uid);
     },
     {
@@ -55,9 +56,12 @@ export const getSyncSnapshots = (): Promise<SyncSnapshotMeta[]> =>
 /** 履歴の内容をローカルへ復元し、変更ありの表示を解除する */
 export const applySyncSnapshot = (snapshotId: string): Promise<void> =>
   runSnapshotTask(
-    async () => {
+    async (signal) => {
       const user = await getSignedInUser();
+      signal.throwIfAborted();
       const snapshot = await readSnapshot(user.uid, snapshotId);
+      // 時間切れの後に届いた履歴で、端末のデータを上書きしない
+      signal.throwIfAborted();
       if (!snapshot) {
         throw new FirebaseError(texts.syncError.noRemoteData, "no-remote-data");
       }
@@ -77,46 +81,45 @@ export const applySyncSnapshot = (snapshotId: string): Promise<void> =>
   );
 
 /**
+ * 最新の履歴を消し、次に新しい履歴（無ければ空）を最新の同期データにする。
+ * 一覧を読んだ後に同期データが更新されていたら、同期データには触らない
+ */
+const deleteLatestSnapshot = async (
+  userId: string,
+  latest: SyncSnapshotMeta,
+  nextLatest: SyncSnapshotMeta | undefined,
+  signal: AbortSignal,
+): Promise<void> => {
+  const fullNext = nextLatest
+    ? await readSnapshot(userId, nextLatest.id)
+    : null;
+  signal.throwIfAborted();
+  if (nextLatest && !fullNext) {
+    throw new FirebaseError(
+      texts.syncError.downloadFailed,
+      "snapshot-promote-failed",
+    );
+  }
+  await deleteSnapshotAndPromoteNext(userId, latest, fullNext, signal);
+};
+
+/**
  * 履歴を削除する。一覧に無い ID なら何もしない。
  * 最新の履歴を消したときは、次に新しい履歴を最新の同期データにする
- * （次が無ければ最新の同期データも消す）。
+ * （次が無ければ最新の同期データも消す。その間に更新されていたら触らない）。
  */
 export const deleteSyncSnapshot = (snapshotId: string): Promise<void> =>
   runSnapshotTask(
-    async () => {
+    async (signal) => {
       const user = await getSignedInUser();
+      signal.throwIfAborted();
       const snapshots = await listSnapshotsNewestFirst(user.uid);
-      const deletedIndex = snapshots.findIndex(
-        (snapshot) => snapshot.id === snapshotId,
-      );
-      if (deletedIndex === -1) return;
-
-      if (deletedIndex !== 0) {
-        await deleteSnapshot(user.uid, snapshotId);
-        return;
-      }
-
-      const nextLatest = snapshots[1];
-      if (nextLatest) {
-        const fullNext = await readSnapshot(user.uid, nextLatest.id);
-        if (!fullNext) {
-          throw new FirebaseError(
-            texts.syncError.downloadFailed,
-            "snapshot-promote-failed",
-          );
-        }
-        // 最新の反映が成功してから履歴を消す（昇格失敗で最新が空になるのを防ぐ）
-        await saveLatestSyncData(
-          user.uid,
-          fullNext.data,
-          fullNext.uploadedAt,
-          fullNext.deviceId,
-        );
-        await deleteSnapshot(user.uid, snapshotId);
-      } else {
-        // 最新削除を先に。失敗時に履歴だけ消えて再実行不能になるのを防ぐ
-        await deleteLatestSyncData(user.uid);
-        await deleteSnapshot(user.uid, snapshotId);
+      signal.throwIfAborted();
+      const [latest, nextLatest] = snapshots;
+      if (latest?.id === snapshotId) {
+        await deleteLatestSnapshot(user.uid, latest, nextLatest, signal);
+      } else if (snapshots.some(({ id }) => id === snapshotId)) {
+        await deleteSnapshotDirectly(user.uid, snapshotId);
       }
     },
     {

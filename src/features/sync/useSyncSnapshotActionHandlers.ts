@@ -4,6 +4,7 @@ import { reloadAfterDownload } from "@/hooks/headerSyncReload";
 import {
   applySyncSnapshot,
   deleteSyncSnapshot,
+  isSnapshotTaskTimeout,
   type SyncSnapshotMeta,
 } from "./sync";
 import texts from "./locales/ja.json";
@@ -28,8 +29,12 @@ export const useSyncSnapshotActionHandlers = ({
         alert(texts.snapshotManager.applySuccess);
         reloadAfterDownload();
         return true;
-      } catch {
-        alert(texts.snapshotManager.applyFailed);
+      } catch (error) {
+        alert(
+          isSnapshotTaskTimeout(error)
+            ? texts.snapshotManager.timeout
+            : texts.snapshotManager.applyFailed,
+        );
         return false;
       } finally {
         setActiveSnapshotId(null);
@@ -52,8 +57,12 @@ export const useSyncSnapshotActionHandlers = ({
           previous.filter((snapshot) => snapshot.id !== snapshotId),
         );
         return true;
-      } catch {
-        alert(texts.snapshotManager.deleteFailed);
+      } catch (error) {
+        alert(
+          isSnapshotTaskTimeout(error)
+            ? texts.snapshotManager.timeout
+            : texts.snapshotManager.deleteFailed,
+        );
         return false;
       } finally {
         setActiveSnapshotId(null);

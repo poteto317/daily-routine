@@ -140,3 +140,24 @@ describe("handleRevoke", () => {
     expect(result.current.isWorking).toBe(false);
   });
 });
+
+describe("結果が分からないとき", () => {
+  it.each(["handleIssue", "handleRevoke"] as const)(
+    "%s は、表示中のキーを消し、有無の表示を変えずに確認を促す",
+    async (command) => {
+      const unknown = new service.ApiKeyOutcomeUnknownError(null);
+      mockedService.issueApiKey.mockRejectedValue(unknown);
+      mockedService.revokeApiKeys.mockRejectedValue(unknown);
+      const { args, result } = setup(true);
+
+      await act(async () => {
+        await result.current[command]();
+      });
+
+      expect(args.setIssued).toHaveBeenLastCalledWith(null);
+      expect(args.setHasKey).not.toHaveBeenCalled();
+      expect(args.setError).toHaveBeenLastCalledWith(texts.errors.unknown);
+      expect(result.current.isWorking).toBe(false);
+    },
+  );
+});
