@@ -21,7 +21,7 @@ type FeatureMenuId =
   | "test-matrix"
   | "account-admin";
 
-const FEATURE_KEY_MAP: Record<FeatureMenuId, keyof VisibleFeatures> = {
+export const FEATURE_KEY_MAP: Record<FeatureMenuId, keyof VisibleFeatures> = {
   journal: "journal",
   "weekly-log": "weeklyLog",
   calendar: "calendar",
