@@ -1,19 +1,20 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
-import { JournalRecentEntries } from "./JournalRecentEntries";
+import { JournalPastEntries } from "./JournalPastEntries";
 import type { JournalEntry } from "@/types/routine";
 
 const meta = {
-  title: "Features/Journal/JournalRecentEntries",
-  component: JournalRecentEntries,
+  title: "Features/Journal/JournalPastEntries",
+  component: JournalPastEntries,
   parameters: {
     layout: "padded",
   },
   args: {
     onDeleteEntry: fn(),
     onEditEntry: fn(),
+    today: "2026-05-21",
   },
-} satisfies Meta<typeof JournalRecentEntries>;
+} satisfies Meta<typeof JournalPastEntries>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;

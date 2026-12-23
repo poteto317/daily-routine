@@ -4,11 +4,11 @@ import {
   resetJournalFormInputs,
 } from "../journalPageDataActions";
 
-jest.mock("../journalRecentEntries", () => ({
-  getRecentJournalEntries: jest.fn(),
+jest.mock("../journalSortedEntries", () => ({
+  getSortedJournalEntries: jest.fn(),
 }));
 
-import { getRecentJournalEntries } from "../journalRecentEntries";
+import { getSortedJournalEntries } from "../journalSortedEntries";
 
 describe("journalPageDataActions", () => {
   const entryA: JournalEntry = {
@@ -30,7 +30,7 @@ describe("journalPageDataActions", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    (getRecentJournalEntries as jest.Mock).mockReturnValue([entryB, entryA]);
+    (getSortedJournalEntries as jest.Mock).mockReturnValue([entryB, entryA]);
   });
 
   it("recent entries 計算を委譲して page data を生成する", () => {
@@ -39,9 +39,9 @@ describe("journalPageDataActions", () => {
       titleInput: "",
       contentInput: "",
       dateInput: null,
-      recentEntries: [entryB, entryA],
+      sortedEntries: [entryB, entryA],
     });
-    expect(getRecentJournalEntries).toHaveBeenCalledWith({
+    expect(getSortedJournalEntries).toHaveBeenCalledWith({
       [entryA.date]: [entryA],
     });
   });

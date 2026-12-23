@@ -102,7 +102,7 @@ describe("JournalPage の日付の選択（実際の state と localStorage）",
     jest.spyOn(window, "confirm").mockReturnValue(true);
     seedHistory({
       "2026-03-10": [makeEntry("p", "2026-03-10", "十日の記録")],
-      "2026-03-05": [makeEntry("q", "2026-03-05", "五日の記録")],
+      "2026-03-09": [makeEntry("q", "2026-03-09", "九日の記録")],
     });
     render(<JournalPage />);
 
@@ -168,6 +168,12 @@ describe("JournalPage の日付の選択（実際の state と localStorage）",
     seedHistory(seeded);
     render(<JournalPage />);
 
+    for (let month = 0; month < 4; month++) {
+      fireEvent.click(screen.getByRole("button", { name: "前の月" }));
+    }
+    fireEvent.click(
+      screen.getByRole("button", { name: "2025年11月3日(月) の記録を表示" }),
+    );
     fireEvent.click(screen.getAllByRole("button", { name: "✏️ 編集" })[0]);
     const dateField = screen.getByLabelText("日付");
     expect(dateField).toHaveAttribute("min", "1900-01-01");
@@ -283,5 +289,34 @@ describe("JournalPage の日付の選択（実際の state と localStorage）",
     expect(readHistory()).toEqual({});
     expect(screen.getByPlaceholderText(/今日感じたこと/)).toHaveValue("本文");
     expect(screen.getByLabelText("日付")).toHaveValue("0202-03-15");
+  });
+
+  it("カレンダーで選んだ過去の記録を削除すると、保存からも表示からも消える", () => {
+    jest.spyOn(window, "confirm").mockReturnValue(true);
+    seedHistory({
+      "2026-03-05": [makeEntry("c", "2026-03-05", "先週の記録")],
+    });
+    render(<JournalPage />);
+    fireEvent.click(
+      screen.getByRole("button", { name: "2026年3月5日(木) の記録を表示" }),
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "🗑️ 削除" }));
+
+    expect(screen.queryByText("先週の記録")).not.toBeInTheDocument();
+    expect(readHistory()).toEqual({});
+  });
+
+  it("過去の記録の編集を始めると、編集カードまでスクロールする", () => {
+    const scrollIntoView = jest.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    seedHistory({
+      "2026-03-10": [makeEntry("s", "2026-03-10", "十日の記録")],
+    });
+    render(<JournalPage />);
+
+    fireEvent.click(screen.getByRole("button", { name: "✏️ 編集" }));
+
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
   });
 });

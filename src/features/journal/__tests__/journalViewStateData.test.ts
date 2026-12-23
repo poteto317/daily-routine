@@ -27,7 +27,7 @@ describe("journalViewStateData", () => {
       titleInput: "",
       contentInput: "",
       dateInput: null,
-      recentEntries: [entry],
+      sortedEntries: [entry],
     });
   });
 
@@ -39,7 +39,7 @@ describe("journalViewStateData", () => {
       titleInput: "",
       contentInput: "",
       dateInput: null,
-      recentEntries: [entry],
+      sortedEntries: [entry],
       showForm: false,
     });
     expect(createJournalPageData).toHaveBeenCalledWith(entry, {
@@ -53,7 +53,7 @@ describe("journalViewStateData", () => {
       titleInput: "",
       contentInput: "",
       dateInput: null,
-      recentEntries: [entry],
+      sortedEntries: [entry],
     });
 
     expect(
@@ -63,7 +63,7 @@ describe("journalViewStateData", () => {
       titleInput: "",
       contentInput: "",
       dateInput: null,
-      recentEntries: [entry],
+      sortedEntries: [entry],
     });
     expect(createJournalPageData).toHaveBeenCalledWith(null, {
       [entry.date]: [entry],

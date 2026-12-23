@@ -6,7 +6,7 @@ describe("journalPageStateResult", () => {
       contentInput: "本文",
       dateInput: "2024-01-10",
       editingEntry: null,
-      recentEntries: [
+      sortedEntries: [
         {
           id: "saved",
           date: "2024-01-12",

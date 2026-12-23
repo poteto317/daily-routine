@@ -48,7 +48,7 @@ describe("useJournalPageActions", () => {
       setTitleInput: jest.fn(),
       setContentInput: jest.fn(),
       setDateInput: jest.fn(),
-      setRecentEntries: jest.fn(),
+      setSortedEntries: jest.fn(),
       setShowForm: jest.fn(),
     };
 
@@ -59,7 +59,7 @@ describe("useJournalPageActions", () => {
       setTitleInput: params.setTitleInput,
       setContentInput: params.setContentInput,
       setDateInput: params.setDateInput,
-      setRecentEntries: params.setRecentEntries,
+      setSortedEntries: params.setSortedEntries,
     });
     expect(useJournalPageMutationActions).toHaveBeenCalledWith({
       titleInput: "タイトル",

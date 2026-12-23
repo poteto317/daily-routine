@@ -1254,7 +1254,7 @@ export const DETAILED_TEST_CASES_GROUP_01_04: DetailTestCaseMap = {
       id: "3-1-4",
       scenario: "新規追加の日付欄で過去の日付を選んで保存",
       expected:
-        "見出しが「<日付> の記録」になり、選んだ日付の記録として保存され、過去の記録一覧のその日付の位置に表示される",
+        "見出しが「<日付> の記録」になり、選んだ日付の記録として保存され、今週なら一覧の、それより前ならカレンダーのその日付に表示される",
       pc: "unchecked",
       sp: "unchecked",
       note: "",
@@ -1318,16 +1318,16 @@ export const DETAILED_TEST_CASES_GROUP_01_04: DetailTestCaseMap = {
   "3-3": [
     {
       id: "3-3-1",
-      scenario: "履歴一覧を表示",
-      expected: "最新順に直近30件が表示",
+      scenario: "過去の記録を表示",
+      expected: "今週の記録が新しい順の一覧で表示される",
       pc: "unchecked",
       sp: "unchecked",
       note: "",
     },
     {
       id: "3-3-2",
-      scenario: "31件以上の場合",
-      expected: "最新30件のみ表示",
+      scenario: "今週より前の記録を、カレンダーで印のある日を押して表示",
+      expected: "その日の記録が表示され、編集と削除ができる",
       pc: "unchecked",
       sp: "unchecked",
       note: "",
@@ -1390,7 +1390,7 @@ export const DETAILED_TEST_CASES_GROUP_01_04: DetailTestCaseMap = {
       id: "3-6-4",
       scenario: "過去エントリの日付を別の過去の日付に変えて保存",
       expected:
-        "過去の記録一覧で新しい日付の位置へ移り、日付の表示が変わる。編集カードの見出しは保存まで編集前の日付のまま",
+        "新しい日付の位置（今週なら一覧、それより前ならカレンダー）へ移る。編集カードの見出しは保存まで編集前の日付のまま",
       pc: "unchecked",
       sp: "unchecked",
       note: "",
@@ -1400,7 +1400,7 @@ export const DETAILED_TEST_CASES_GROUP_01_04: DetailTestCaseMap = {
       scenario:
         "今日の記録が 1 件だけの状態で、今日のエントリを編集し、日付を過去に変えて保存",
       expected:
-        "今日の欄が「まだ今日の記録はありません」になり、過去の記録一覧の選んだ日付に表示される",
+        "今日の欄が「まだ今日の記録はありません」になり、選んだ日付の記録として、今週なら一覧に、それより前ならカレンダーに表示される",
       pc: "unchecked",
       sp: "unchecked",
       note: "",
@@ -1444,7 +1444,7 @@ export const DETAILED_TEST_CASES_GROUP_01_04: DetailTestCaseMap = {
     {
       id: "3-6-10",
       scenario: "過去エントリの日付を変えずにタイトル・本文だけ直して保存",
-      expected: "内容だけ更新され、日付と過去の記録一覧での位置は変わらない",
+      expected: "内容だけ更新され、日付と表示される位置は変わらない",
       pc: "unchecked",
       sp: "unchecked",
       note: "",

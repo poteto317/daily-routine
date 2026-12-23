@@ -10,8 +10,8 @@ export const useJournalPageState = () => {
   const today = getTodayDateString();
   const {
     initialState,
-    recentEntries,
-    setRecentEntries,
+    sortedEntries,
+    setSortedEntries,
     setTodayEntry,
     todayEntry,
   } = useJournalPageDataState();
@@ -46,7 +46,7 @@ export const useJournalPageState = () => {
         setTitleInput,
         setContentInput,
         setDateInput,
-        setRecentEntries,
+        setSortedEntries,
         setShowForm,
       }),
     );
@@ -56,7 +56,7 @@ export const useJournalPageState = () => {
     dateInput,
     editingEntry,
     openEditForm,
-    recentEntries,
+    sortedEntries,
     showForm,
     titleInput,
     today,

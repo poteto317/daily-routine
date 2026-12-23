@@ -11,7 +11,7 @@ type UseJournalPageReloadActionParams = {
   setTitleInput: SetValue<string>;
   setContentInput: SetValue<string>;
   setDateInput: SetValue<string | null>;
-  setRecentEntries: SetValue<JournalEntry[]>;
+  setSortedEntries: SetValue<JournalEntry[]>;
 };
 
 export const useJournalPageReloadAction = ({
@@ -19,7 +19,7 @@ export const useJournalPageReloadAction = ({
   setTitleInput,
   setContentInput,
   setDateInput,
-  setRecentEntries,
+  setSortedEntries,
 }: UseJournalPageReloadActionParams) => {
   const loadData = useCallback(() => {
     createLoadJournalDataAction({
@@ -27,12 +27,12 @@ export const useJournalPageReloadAction = ({
       setTitleInput,
       setContentInput,
       setDateInput,
-      setRecentEntries,
+      setSortedEntries,
     })();
   }, [
     setContentInput,
     setDateInput,
-    setRecentEntries,
+    setSortedEntries,
     setTitleInput,
     setTodayEntry,
   ]);

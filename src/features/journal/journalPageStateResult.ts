@@ -5,7 +5,7 @@ type JournalPageStateResultArgs = {
   contentInput: string;
   dateInput: string | null;
   editingEntry: JournalEntry | null;
-  recentEntries: JournalEntry[];
+  sortedEntries: JournalEntry[];
   showForm: boolean;
   titleInput: string;
   today: string;
@@ -27,7 +27,7 @@ export const createJournalPageStateResult = ({
   contentInput,
   dateInput,
   editingEntry,
-  recentEntries,
+  sortedEntries,
   showForm,
   titleInput,
   today,
@@ -47,7 +47,7 @@ export const createJournalPageStateResult = ({
     contentInput,
     dateInput,
     editingEntry,
-    recentEntries,
+    sortedEntries,
     showForm,
     titleInput,
     today,

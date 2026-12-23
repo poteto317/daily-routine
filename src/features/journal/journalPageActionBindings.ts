@@ -13,7 +13,7 @@ type JournalPageActionBindingsArgs = {
   setTitleInput: SetValue<string>;
   setContentInput: SetValue<string>;
   setDateInput: SetValue<string | null>;
-  setRecentEntries: SetValue<JournalEntry[]>;
+  setSortedEntries: SetValue<JournalEntry[]>;
   setShowForm: SetValue<boolean>;
 };
 
@@ -27,7 +27,7 @@ export const createJournalPageActionBindings = ({
   setTitleInput,
   setContentInput,
   setDateInput,
-  setRecentEntries,
+  setSortedEntries,
   setShowForm,
 }: JournalPageActionBindingsArgs) => {
   return {
@@ -40,7 +40,7 @@ export const createJournalPageActionBindings = ({
     setTitleInput,
     setContentInput,
     setDateInput,
-    setRecentEntries,
+    setSortedEntries,
     setShowForm,
   };
 };

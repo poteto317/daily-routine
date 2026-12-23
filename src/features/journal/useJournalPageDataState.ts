@@ -12,14 +12,14 @@ export const useJournalPageDataState = () => {
   const [todayEntry, setTodayEntry] = useState<JournalEntry | null>(
     initialState.todayEntry,
   );
-  const [recentEntries, setRecentEntries] = useState<JournalEntry[]>(
-    initialState.recentEntries,
+  const [sortedEntries, setSortedEntries] = useState<JournalEntry[]>(
+    initialState.sortedEntries,
   );
 
   return {
     initialState,
-    recentEntries,
-    setRecentEntries,
+    sortedEntries,
+    setSortedEntries,
     setTodayEntry,
     todayEntry,
   };

@@ -2,7 +2,7 @@ import type { JournalEntry } from "@/types/routine";
 import {
   createJournalPageData,
   deleteJournalEntryAndReload,
-  getRecentJournalEntries,
+  getSortedJournalEntries,
   resetJournalFormInputs,
   saveJournalEntryAndReload,
 } from "../pageStateActions";
@@ -25,8 +25,8 @@ describe("journal pageStateActions", () => {
     updatedAt: "2024-01-12T00:00:00.000Z",
   };
 
-  it("recent entries を新しい日付順で返す", () => {
-    const entries = getRecentJournalEntries({
+  it("記録を新しい日付順で返す", () => {
+    const entries = getSortedJournalEntries({
       [entryA.date]: [entryA],
       [entryB.date]: [entryB],
     });
@@ -42,7 +42,7 @@ describe("journal pageStateActions", () => {
       titleInput: "",
       contentInput: "",
       dateInput: null,
-      recentEntries: [entryA],
+      sortedEntries: [entryA],
     });
   });
 
@@ -66,7 +66,7 @@ describe("journal pageStateActions", () => {
       updatedAt: "2024-01-10T12:00:00.000Z",
     };
 
-    const entries = getRecentJournalEntries({
+    const entries = getSortedJournalEntries({
       [entryA.date]: [older, newer],
     });
 

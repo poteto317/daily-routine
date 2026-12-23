@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import type { JournalEntry } from "@/types/routine";
 import { CardPanel } from "@/components";
 import { formatJournalDate, JOURNAL_MIN_DATE } from "../utils/journalDate";
@@ -29,9 +30,18 @@ export const JournalEditCard = ({
   onUpdate,
   onCancel,
 }: JournalEditCardProps) => {
+  const ref = useRef<HTMLDivElement>(null);
+  // 一覧やカレンダーから編集を始めると、このカードは画面外になりやすい
+  useEffect(() => {
+    ref.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+  }, [editingEntry.id]);
+
   return (
     <CardPanel>
-      <div className="mb-6 p-4 bg-amber-50 dark:bg-amber-100 rounded-lg">
+      <div
+        ref={ref}
+        className="mb-6 p-4 bg-amber-50 dark:bg-amber-100 rounded-lg"
+      >
         {/* 見出しは編集前の日付のまま（日付欄を変えても変えない） */}
         <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-900 mb-4">
           {formatJournalDate(editingEntry.date)}

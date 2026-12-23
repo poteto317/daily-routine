@@ -1,6 +1,6 @@
 import type { JournalEntry, JournalHistory } from "@/types/routine";
-export { getRecentJournalEntries } from "./journalRecentEntries";
-import { getRecentJournalEntries } from "./journalRecentEntries";
+export { getSortedJournalEntries } from "./journalSortedEntries";
+import { getSortedJournalEntries } from "./journalSortedEntries";
 
 type JournalPageData = {
   todayEntry: JournalEntry | null;
@@ -11,7 +11,7 @@ type JournalPageData = {
    * "" は利用者が空にした、YYYY-MM-DD は選んだ値
    */
   dateInput: string | null;
-  recentEntries: JournalEntry[];
+  sortedEntries: JournalEntry[];
 };
 
 /** フォームの入力を空に戻した値。キャンセル・新規を開く・再読み込みのリセットはすべてこれに従う */
@@ -34,6 +34,6 @@ export const createJournalPageData = (
     todayEntry,
     // 再読み込みでも、キャンセルと同じ規則で入力を戻す
     ...resetJournalFormInputs(),
-    recentEntries: getRecentJournalEntries(history),
+    sortedEntries: getSortedJournalEntries(history),
   };
 };

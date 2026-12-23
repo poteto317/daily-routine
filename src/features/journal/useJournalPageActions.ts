@@ -16,7 +16,7 @@ type UseJournalPageActionsParams = {
   setTitleInput: SetValue<string>;
   setContentInput: SetValue<string>;
   setDateInput: SetValue<string | null>;
-  setRecentEntries: SetValue<JournalEntry[]>;
+  setSortedEntries: SetValue<JournalEntry[]>;
   setShowForm: SetValue<boolean>;
 };
 
@@ -30,7 +30,7 @@ export const useJournalPageActions = ({
   setTitleInput,
   setContentInput,
   setDateInput,
-  setRecentEntries,
+  setSortedEntries,
   setShowForm,
 }: UseJournalPageActionsParams) => {
   const { loadData } = useJournalPageReloadAction({
@@ -38,7 +38,7 @@ export const useJournalPageActions = ({
     setTitleInput,
     setContentInput,
     setDateInput,
-    setRecentEntries,
+    setSortedEntries,
   });
   const { handleDeleteEntry, handleSaveEntry, handleUpdateEntry } =
     useJournalPageMutationActions({
