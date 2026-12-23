@@ -1,5 +1,5 @@
 import { createElement, type ReactElement } from "react";
-import { PAGE_COMPONENTS } from "./pageComponentRegistry";
+import { FeaturePage } from "./FeaturePage";
 import type { PageType } from "./types";
 
 export const resolvePageContent = (
@@ -7,5 +7,5 @@ export const resolvePageContent = (
 ): ReactElement | undefined => {
   if (page === "home") return undefined;
 
-  return createElement(PAGE_COMPONENTS[page]);
+  return createElement(FeaturePage, { key: page, page });
 };

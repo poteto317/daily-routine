@@ -13,6 +13,7 @@ type Props = {
   isLogoutDisabled: boolean;
   setMenuItemRef: (index: number, element: HTMLButtonElement | null) => void;
   onNavigateClick: (page: PageType) => void;
+  onPreload: (page: PageType) => void;
   onLogoutClick: () => void;
   onMenuItemKeyDown: (
     event: React.KeyboardEvent<HTMLButtonElement>,
@@ -28,6 +29,7 @@ export const HeaderMenuPanel = ({
   isLogoutDisabled,
   setMenuItemRef,
   onNavigateClick,
+  onPreload,
   onLogoutClick,
   onMenuItemKeyDown,
 }: Props) => {
@@ -46,6 +48,7 @@ export const HeaderMenuPanel = ({
           currentPage={currentPage}
           setMenuItemRef={setMenuItemRef}
           onNavigateClick={onNavigateClick}
+          onPreload={onPreload}
           onMenuItemKeyDown={onMenuItemKeyDown}
         />
       ))}

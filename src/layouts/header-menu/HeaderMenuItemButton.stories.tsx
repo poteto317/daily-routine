@@ -10,6 +10,7 @@ const meta = {
   args: {
     setMenuItemRef: fn(),
     onNavigateClick: fn(),
+    onPreload: fn(),
     onMenuItemKeyDown: fn(),
   },
 } satisfies Meta<typeof HeaderMenuItemButton>;

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { PageLayout } from "../PageLayout";
-import { SettingsPage } from "../lazyPageComponents";
+import { FeaturePage } from "../FeaturePage";
 
 const resolvePageContentMock = jest.fn();
 
@@ -37,7 +37,7 @@ describe("PageLayout page error handling", () => {
 
   it("機能ページの非同期ロードに失敗してもページ領域に復旧手段を表示する", async () => {
     const onNavigateAction = jest.fn();
-    resolvePageContentMock.mockReturnValue(<SettingsPage />);
+    resolvePageContentMock.mockReturnValue(<FeaturePage page="settings" />);
 
     render(
       <PageLayout
