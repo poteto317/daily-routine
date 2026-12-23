@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { NextConfig } from "next";
 import { InjectManifest } from "workbox-webpack-plugin";
 import path from "path";
@@ -20,6 +21,8 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_APP_VERSION: packageJson.version,
   },
+  // 新しい版の検知（/api/version）に使う。既定の ID は deploymentId があると固定値になる
+  generateBuildId: () => randomUUID(),
   typescript: {
     // ビルド時のTypeScriptエラーを警告に変更
     ignoreBuildErrors: false,
@@ -41,7 +44,16 @@ const nextConfig: NextConfig = {
       })),
     ];
   },
-  webpack: (config, { isServer, dev }) => {
+  webpack: (config, { isServer, dev, buildId, webpack }) => {
+    // ブラウザ側に埋め込むと、内容が同じでもビルドのたびにファイル名が変わるため、サーバー側だけにする
+    if (isServer) {
+      config.plugins.push(
+        new webpack.DefinePlugin({
+          "process.env.APP_BUILD_ID": JSON.stringify(buildId),
+        }),
+      );
+    }
+
     // プロダクションビルドまたは明示的に有効化されている場合のみService Workerを生成
     if (!isServer && !dev) {
       config.plugins.push(

@@ -18,13 +18,13 @@ export function proxy(request: NextRequest) {
   return response;
 }
 
-// 静的ファイル、Service Worker、prefetch には文書用 CSP を付けない。
+// 静的ファイル、Service Worker、版の確認、prefetch には文書用 CSP を付けない。
 // matcher の値はビルド時に静的解析されるので、リテラルのまま置く。
 export const config = {
   matcher: [
     {
       source:
-        "/((?!_next/static|_next/image|favicon.ico|sw.js|firebase-messaging-sw.js).*)",
+        "/((?!_next/static|_next/image|favicon.ico|sw.js|firebase-messaging-sw.js|api/version).*)",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },

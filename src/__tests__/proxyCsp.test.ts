@@ -93,6 +93,9 @@ describe("proxy の CSP（#78）", () => {
     expect(entry.source).toContain("favicon.ico");
     expect(entry.source).toContain("sw.js");
     expect(entry.source).toContain("firebase-messaging-sw.js");
+    const pattern = new RegExp(`^${entry.source}$`);
+    expect(pattern.test("/api/version")).toBe(false);
+    expect(pattern.test("/")).toBe(true);
     expect(entry.missing).toEqual([
       { type: "header", key: "next-router-prefetch" },
       { type: "header", key: "purpose", value: "prefetch" },
