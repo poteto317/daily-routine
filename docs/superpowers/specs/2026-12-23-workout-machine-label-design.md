@@ -8,12 +8,12 @@
 
 画面の「種目名」という語を、すべて「マシン（種目名）」にする。
 
-| キー | 変更後 |
-|---|---|
-| `form.exerciseNameLabel` | マシン（種目名） |
-| `exercises.newNameLabel` | 新しいマシン（種目名） |
-| `exercises.renameLabel` | マシン（種目名）を変更：{name} |
-| `exercises.invalidName` | マシン（種目名）は1〜100文字で入力してください |
+| キー                     | 変更後                                         |
+| ------------------------ | ---------------------------------------------- |
+| `form.exerciseNameLabel` | マシン（種目名）                               |
+| `exercises.newNameLabel` | 新しいマシン（種目名）                         |
+| `exercises.renameLabel`  | マシン（種目名）を変更：{name}                 |
+| `exercises.invalidName`  | マシン（種目名）は1〜100文字で入力してください |
 
 `docs/04-reference/features.md` の運動記録の節では、入力欄（314 行）、判定のセット先（319 行）、管理の「種目名の変更」（325 行）を同じ表記にする。321 行は送るデータの説明なので変えない。
 
