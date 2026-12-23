@@ -2,28 +2,42 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { WorkoutTrackerPage } from "../WorkoutTrackerPage";
 import {
   addWorkoutExercise,
+  deleteWorkoutExercise,
   getWorkoutExercises,
   getAllWorkoutRecords,
   saveWorkoutRecordHistory,
 } from "../storage";
 import texts from "../locales/ja.json";
+import { WorkoutExerciseSettingsSection } from "../page/components/WorkoutExerciseSettingsSection";
 
 afterEach(() => {
   localStorage.clear();
   jest.restoreAllMocks();
 });
 const selectExercise = () => screen.getByRole("combobox", { name: "種目名" });
-const openManager = () => fireEvent.click(screen.getByText("種目を管理"));
-it("種目を追加すると選択され、改名・削除しても記録時の名前が残る", () => {
-  render(<WorkoutTrackerPage />);
-  expect(selectExercise()).toHaveValue("");
-  openManager();
+const renderSettings = () => {
+  const view = render(<WorkoutExerciseSettingsSection />);
+  fireEvent.click(screen.getByText("種目を管理"));
+  return view;
+};
+const row = (name: string) =>
+  within(
+    screen.getByLabelText(`種目名を変更：${name}`).closest("li") as HTMLElement,
+  );
+const history = (name: RegExp) =>
+  screen.getByText(name, { ignore: "option, script, style" });
+
+it("設定欄の追加・改名・削除が記録画面へ反映し、記録時の名前が残る", () => {
+  let settings = renderSettings();
   fireEvent.change(screen.getByLabelText("新しい種目名"), {
     target: { value: "ベンチ" },
   });
   fireEvent.click(screen.getByRole("button", { name: "種目を追加" }));
+  settings.unmount();
   const id = getWorkoutExercises()[0].id;
-  expect(selectExercise()).toHaveValue(id);
+
+  let page = render(<WorkoutTrackerPage />);
+  fireEvent.change(selectExercise(), { target: { value: id } });
   fireEvent.change(screen.getByPlaceholderText(texts.form.weightPlaceholder), {
     target: { value: "60" },
   });
@@ -36,32 +50,55 @@ it("種目を追加すると選択され、改名・削除しても記録時の�
     exerciseName: "ベンチ",
     weightKg: 60,
   });
+  page.unmount();
+
+  settings = renderSettings();
   fireEvent.change(screen.getByLabelText("種目名を変更：ベンチ"), {
-    target: { value: "プレス" },
+    target: { value: "胸の日" },
   });
-  const row = (name: string) =>
-    within(
-      screen
-        .getByLabelText(`種目名を変更：${name}`)
-        .closest("li") as HTMLElement,
-    );
   fireEvent.click(row("ベンチ").getByRole("button", { name: "名前を保存" }));
+  settings.unmount();
+
+  page = render(<WorkoutTrackerPage />);
   expect(
-    within(selectExercise()).getByRole("option", { name: "プレス" }),
+    within(selectExercise()).getByRole("option", { name: "胸の日" }),
   ).toBeInTheDocument();
-  fireEvent.change(selectExercise(), { target: { value: id } });
-  jest
-    .spyOn(window, "confirm")
-    .mockReturnValueOnce(false)
-    .mockReturnValue(true);
-  fireEvent.click(row("プレス").getByRole("button", { name: "種目を削除" }));
-  expect(getWorkoutExercises()).toHaveLength(1);
-  fireEvent.click(row("プレス").getByRole("button", { name: "種目を削除" }));
+  expect(history(/ベンチ/)).toBeInTheDocument();
+  page.unmount();
+
+  settings = renderSettings();
+  jest.spyOn(window, "confirm").mockReturnValue(true);
+  fireEvent.click(row("胸の日").getByRole("button", { name: "種目を削除" }));
+  settings.unmount();
+
+  render(<WorkoutTrackerPage />);
+  expect(
+    within(selectExercise()).queryByRole("option", { name: "胸の日" }),
+  ).not.toBeInTheDocument();
+  expect(history(/ベンチ/)).toBeInTheDocument();
+});
+it("記録画面には管理の操作がなく、設定画面を案内する", () => {
+  render(<WorkoutTrackerPage />);
+
+  expect(screen.queryByText("種目を管理")).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("button", { name: "種目を追加" }),
+  ).not.toBeInTheDocument();
+  expect(screen.getByText(texts.exercises.manageHint)).toBeInTheDocument();
+});
+it("選択中の種目が削除されたら未選択になる", () => {
+  const exercise = addWorkoutExercise({ name: "ベンチ", label: "strength" });
+  render(<WorkoutTrackerPage />);
+  fireEvent.change(selectExercise(), { target: { value: exercise.id } });
+
+  act(() => deleteWorkoutExercise(exercise.id));
+
   expect(selectExercise()).toHaveValue("");
-  expect(getAllWorkoutRecords()[0].exerciseName).toBe("ベンチ");
-  expect(
-    screen.getByText(/ベンチ/, { ignore: "option, script, style" }),
-  ).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "追加" }));
+  expect(screen.getByRole("alert")).toHaveTextContent(
+    texts.form.errorExerciseNameRequired,
+  );
+  expect(getAllWorkoutRecords()).toEqual([]);
 });
 it("種別の切替で選択を解除し候補を絞る", () => {
   const strength = addWorkoutExercise({ name: "ベンチ", label: "strength" });

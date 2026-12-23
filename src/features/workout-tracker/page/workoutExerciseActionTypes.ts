@@ -9,7 +9,5 @@ export interface WorkoutExerciseActions {
 
 export interface WorkoutExerciseActionContext {
   label: WorkoutLabel;
-  selectedId: string;
-  select: (id: string) => void;
   reload: () => void;
 }

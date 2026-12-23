@@ -24,12 +24,6 @@ const baseFormValues = {
 
 const createState = (overrides: Record<string, unknown> = {}) => ({
   exercises: [],
-  exerciseActions: {
-    add: jest.fn(),
-    rename: jest.fn(),
-    remove: jest.fn(),
-    error: null,
-  },
   formValues: baseFormValues,
   formError: null,
   groups: [],

@@ -2,7 +2,6 @@
 
 import { CardPanel } from "@/components";
 import texts from "./locales/ja.json";
-import { WorkoutExerciseManager } from "./page/components/WorkoutExerciseManager";
 import { WorkoutRecordForm } from "./page/components/WorkoutRecordForm";
 import { WorkoutRecordHistoryList } from "./page/components/WorkoutRecordHistoryList";
 import { useWorkoutTrackerPageState } from "./page/useWorkoutTrackerPageState";
@@ -14,7 +13,6 @@ import { useWorkoutTrackerPageState } from "./page/useWorkoutTrackerPageState";
 export const WorkoutTrackerPage = () => {
   const {
     exercises,
-    exerciseActions,
     formValues,
     formError,
     groups,
@@ -52,12 +50,6 @@ export const WorkoutTrackerPage = () => {
               onSubmitAction={onSubmitAction}
             />
           </div>
-
-          <WorkoutExerciseManager
-            label={formValues.label}
-            exercises={exercises}
-            actions={exerciseActions}
-          />
 
           <WorkoutRecordHistoryList
             groups={groups}

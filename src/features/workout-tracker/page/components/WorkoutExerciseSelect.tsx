@@ -38,9 +38,7 @@ export const WorkoutExerciseSelect = ({
           </option>
         ))}
       </select>
-      {options.length === 0 && (
-        <p className="text-sm text-gray-500 mt-1">{texts.exercises.empty}</p>
-      )}
+      <p className="text-sm text-gray-500 mt-1">{texts.exercises.manageHint}</p>
     </div>
   );
 };

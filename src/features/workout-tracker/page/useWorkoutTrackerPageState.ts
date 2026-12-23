@@ -1,4 +1,3 @@
-import { useWorkoutExerciseActions } from "./useWorkoutExerciseActions";
 import { groupWorkoutRecordsByDate } from "../workoutRecordGrouping";
 import { useWorkoutRecordFormError } from "./useWorkoutRecordFormError";
 import { useWorkoutRecordFormValuesState } from "./useWorkoutRecordFormValuesState";
@@ -29,18 +28,10 @@ export const useWorkoutTrackerPageState = () => {
     setError,
   });
 
-  const exerciseActions = useWorkoutExerciseActions({
-    label: values.label,
-    selectedId: values.exerciseId,
-    select: setExerciseId,
-    reload,
-  });
-
   const groups = groupWorkoutRecordsByDate(records);
 
   return {
     exercises,
-    exerciseActions,
     ...createWorkoutTrackerPageStateResult({
       formValues: values,
       formError: error,

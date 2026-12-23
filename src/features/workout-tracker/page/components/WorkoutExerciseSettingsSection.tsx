@@ -12,13 +12,7 @@ import { WorkoutLabelSelector } from "./WorkoutLabelSelector";
 export const WorkoutExerciseSettingsSection = () => {
   const [label, setLabel] = useState<WorkoutLabel>("strength");
   const { exercises, reload } = useWorkoutExerciseList();
-  // 設定画面には選択中の種目が無いため、選択の操作は何もしない。
-  const actions = useWorkoutExerciseActions({
-    label,
-    selectedId: "",
-    select: () => {},
-    reload,
-  });
+  const actions = useWorkoutExerciseActions({ label, reload });
 
   return (
     <section>

@@ -7,14 +7,13 @@ jest.mock("../storage", () => ({
   deleteWorkoutExercise: jest.fn(),
 }));
 it("失敗をReactのstateへ反映し、再レンダー後の種別で成功するとエラーを解除する", () => {
-  const select = jest.fn();
   const reload = jest.fn();
   jest.mocked(addWorkoutExercise).mockImplementationOnce(() => {
     throw new Error("保存失敗");
   });
   const { result, rerender } = renderHook(
     ({ label }: { label: "strength" | "running" }) =>
-      useWorkoutExerciseActions({ label, selectedId: "", select, reload }),
+      useWorkoutExerciseActions({ label, reload }),
     { initialProps: { label: "strength" } },
   );
   act(() => {
@@ -37,5 +36,5 @@ it("失敗をReactのstateへ反映し、再レンダー後の種別で成功す
     label: "running",
   });
   expect(result.current.error).toBeNull();
-  expect(select).toHaveBeenCalledWith("r");
+  expect(reload).toHaveBeenCalledTimes(1);
 });
