@@ -1101,7 +1101,7 @@ apiKeys/{keyHash}                      # AI エージェント用 API キー（�
   ├─ uid: string
   ├─ createdAt: Timestamp
   ├─ expiresAt: Timestamp
-  ├─ lastUsedAt?: Timestamp           # API が認証時に更新
+  ├─ lastUsedAt?: Timestamp           # API が、認証に成功した要求ごとに更新
   ├─ scope?: "read"                   # 読み取り専用キーだけが持つ
   ├─ writeWindowStart?: number        # 書き込み回数を数える区間の開始（ms）。API が更新
   └─ writeWindowCount?: number        # その区間の書き込み回数。API が更新
