@@ -68,7 +68,8 @@ export const createOpenEditJournalFormAction = (params: JournalFormSetters) => {
     setTitleInput(state.titleInput);
     setContentInput(state.contentInput);
     setDateInput(state.dateInput);
-    setEditingEntry(state.editingEntry);
+    // 同じ記録の「編集」を押し直しても編集欄へスクロールできるよう、参照を変える
+    setEditingEntry({ ...state.editingEntry });
     setShowForm(state.showForm);
   };
 };

@@ -34,13 +34,13 @@ export const JournalEditCard = ({
   // 一覧やカレンダーから編集を始めると、このカードは画面外になりやすい
   useEffect(() => {
     ref.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
-  }, [editingEntry.id]);
+  }, [editingEntry]);
 
   return (
     <CardPanel>
       <div
         ref={ref}
-        className="mb-6 p-4 bg-amber-50 dark:bg-amber-100 rounded-lg"
+        className="scroll-mt-20 mb-6 p-4 bg-amber-50 dark:bg-amber-100 rounded-lg"
       >
         {/* 見出しは編集前の日付のまま（日付欄を変えても変えない） */}
         <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-900 mb-4">
