@@ -14,6 +14,8 @@ describe("設定画面のトグルのアクセシビリティ", () => {
     // 何のトグルか分からない
     render(
       <FeatureVisibilitySection
+        menuOrder={[]}
+        setMenuOrderAction={jest.fn()}
         visibleFeatures={visibleFeatures}
         setVisibleFeatures={jest.fn()}
       />,
@@ -26,6 +28,8 @@ describe("設定画面のトグルのアクセシビリティ", () => {
     // 名前だけあってもオンオフが読めないと操作できない
     render(
       <FeatureVisibilitySection
+        menuOrder={[]}
+        setMenuOrderAction={jest.fn()}
         visibleFeatures={visibleFeatures}
         setVisibleFeatures={jest.fn()}
       />,
