@@ -10,6 +10,7 @@ type Props = {
   currentPage: PageType;
   filteredMenuItems: HeaderMenuItem[];
   user: User | null;
+  isLogoutDisabled: boolean;
   setMenuItemRef: (index: number, element: HTMLButtonElement | null) => void;
   onNavigateClick: (page: PageType) => void;
   onLogoutClick: () => void;
@@ -24,6 +25,7 @@ export const HeaderMenuPanel = ({
   currentPage,
   filteredMenuItems,
   user,
+  isLogoutDisabled,
   setMenuItemRef,
   onNavigateClick,
   onLogoutClick,
@@ -50,6 +52,7 @@ export const HeaderMenuPanel = ({
 
       <HeaderMenuFooter
         user={user}
+        isLogoutDisabled={isLogoutDisabled}
         logoutItemIndex={filteredMenuItems.length}
         setMenuItemRef={setMenuItemRef}
         onLogoutClick={onLogoutClick}

@@ -54,6 +54,18 @@ describe("authService firebase integration", () => {
     expect(firebaseSignOut).toHaveBeenCalled();
   });
 
+  it("ログアウトが終わる前に、前回のユーザーの記録を消す", async () => {
+    const mod = await import("../authService");
+    localStorage.setItem("last-signed-in-uid", "user-1");
+    let recordAtSignOut: string | null = "未確認";
+    (firebaseSignOut as jest.Mock).mockImplementationOnce(async () => {
+      recordAtSignOut = localStorage.getItem("last-signed-in-uid");
+    });
+
+    await mod.signOutUser();
+    expect(recordAtSignOut).toBeNull();
+  });
+
   it("Firebase経由で匿名ログインできる", async () => {
     const mod = await import("../authService");
     (signInAnonymously as jest.Mock).mockResolvedValueOnce({});

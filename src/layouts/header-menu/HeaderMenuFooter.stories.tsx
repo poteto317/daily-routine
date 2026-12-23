@@ -8,6 +8,7 @@ const meta = {
   component: HeaderMenuFooter,
   parameters: { layout: "padded" },
   args: {
+    isLogoutDisabled: false,
     logoutItemIndex: 0,
     setMenuItemRef: fn(),
     onLogoutClick: fn(),
@@ -31,6 +32,11 @@ export const Anonymous: Story = {
 
 export const NoUser: Story = {
   args: { user: null },
+};
+
+/** 起動時の照会が終わるまでは押せない */
+export const LogoutDisabled: Story = {
+  args: { user: null, isLogoutDisabled: true },
 };
 
 /** ログアウトボタンをクリック → onLogoutClick が呼ばれる */

@@ -1,4 +1,5 @@
 import { getAuthInstance, isFirebaseConfigured } from "@/lib/firebase";
+import { getLastSignedInUid } from "@/lib/storage/lastSignedInUid";
 import {
   getLocalAuthUser,
   shouldUseLocalAuth,
@@ -10,14 +11,17 @@ export const loadHome = () =>
   );
 
 // React の購読開始を待たずに復元済みのセッションを確認する。
+// 前回のログインの記録があれば、照会も待たない。
 // ここではコードの取得だけを行い、描画と権限判定は AuthenticatedPage に任せる。
 export async function warmHome() {
   if (typeof window === "undefined") return;
   try {
     if (isFirebaseConfigured) {
-      const auth = getAuthInstance();
-      await auth.authStateReady();
-      if (!auth.currentUser) return;
+      if (!getLastSignedInUid()) {
+        const auth = getAuthInstance();
+        await auth.authStateReady();
+        if (!auth.currentUser) return;
+      }
     } else if (!shouldUseLocalAuth() || !getLocalAuthUser()?.uid) {
       return;
     }

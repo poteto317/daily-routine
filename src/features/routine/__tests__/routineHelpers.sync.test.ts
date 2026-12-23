@@ -43,6 +43,66 @@ describe("routine helpers sync", () => {
     global.fetch = originalFetch;
   });
 
+  describe("起動時の照会が終わる前の編集", () => {
+    let finishLookup!: (uid: string | null) => void;
+    const sentTitles = () =>
+      jest
+        .mocked(global.fetch)
+        .mock.calls.map(
+          ([, init]) => JSON.parse(init?.body as string).routines[0].title,
+        );
+    const send = (title: string) =>
+      syncRoutinesToFirebase([{ ...baseRoutine, title }], "https://test.com");
+
+    beforeEach(() => {
+      mockAuth.currentUser = null;
+      mockAuth.authStateReady.mockReturnValue(
+        new Promise<void>((resolve) => {
+          finishLookup = (uid) => {
+            mockAuth.currentUser = uid ? makeAuthUser(uid) : null;
+            resolve();
+          };
+        }),
+      );
+      mockGetFCMToken.mockReset();
+      mockGetFCMToken.mockResolvedValue("token");
+      global.fetch = jest.fn().mockImplementation(async () => succeeded());
+    });
+
+    it("照会が終わってから、編集した順に送る", async () => {
+      const results = [send("1 回目"), send("2 回目")];
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(global.fetch).not.toHaveBeenCalled();
+
+      finishLookup("routine-owner");
+      await expect(Promise.all(results)).resolves.toEqual([true, true]);
+      expect(sentTitles()).toEqual(["1 回目", "2 回目"]);
+    });
+
+    it("ユーザーが分かってから照会が終わるまでの編集も、前の編集を追い越さない", async () => {
+      const first = send("1 回目");
+      mockAuth.currentUser = makeAuthUser("routine-owner");
+      const owner = mockAuth.currentUser;
+      const second = send("2 回目");
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      finishLookup("routine-owner");
+      mockAuth.currentUser = owner;
+      await expect(Promise.all([first, second])).resolves.toEqual([true, true]);
+      expect(sentTitles()).toEqual(["1 回目", "2 回目"]);
+    });
+
+    it.each([null, "new-owner"])(
+      "照会の結果が編集した人と違えば送らない（%s）",
+      async (uid) => {
+        const result = send("編集");
+        finishLookup(uid);
+        await expect(result).resolves.toBe(false);
+        expect(global.fetch).not.toHaveBeenCalled();
+      },
+    );
+  });
+
   it("通知未許可ならトークン取得と送信を行わずfalseを返す", async () => {
     mockHasNotificationPermission.mockReturnValue(false);
 

@@ -8,6 +8,8 @@ import {
 
 const mockAuthStateChangedHandler = jest.fn();
 
+jest.mock("@/lib/firebase", () => ({ isFirebaseConfigured: false }));
+
 jest.mock("@/lib/storage/core", () => ({
   getCurrentUserId: jest.fn(),
   migrateToUserStorage: jest.fn(),
@@ -35,6 +37,7 @@ describe("useAuthStateChangedHandler", () => {
     const setIsAdmin = jest.fn();
     const setLoading = jest.fn();
     const setIsAdminLoading = jest.fn();
+    const setProvisionalUid = jest.fn();
     const user = { uid: "user-1" } as never;
 
     const { result, unmount } = renderHook(() =>
@@ -43,6 +46,7 @@ describe("useAuthStateChangedHandler", () => {
         setIsAdmin,
         setLoading,
         setIsAdminLoading,
+        setProvisionalUid,
         deps,
       }),
     );
@@ -69,9 +73,11 @@ describe("useAuthStateChangedHandler", () => {
         .ensureAccountRecord,
     ).toBe(deps.ensureAccountRecord);
     expect(
-      (createAuthStateChangedHandler as jest.Mock).mock.calls[0][0].checkIsAdmin,
+      (createAuthStateChangedHandler as jest.Mock).mock.calls[0][0]
+        .checkIsAdmin,
     ).toBe(deps.checkIsAdmin);
     expect(mockAuthStateChangedHandler).toHaveBeenCalledWith(user);
+    expect(setProvisionalUid).toHaveBeenCalledWith(null);
 
     const isMounted = (createAuthStateChangedHandler as jest.Mock).mock
       .calls[0][0].isMounted as () => boolean;
@@ -99,6 +105,7 @@ describe("useAuthStateChangedHandler", () => {
           setIsAdmin: jest.fn(),
           setLoading: jest.fn(),
           setIsAdminLoading: jest.fn(),
+          setProvisionalUid: jest.fn(),
           deps,
         }),
       );
@@ -125,5 +132,23 @@ describe("useAuthStateChangedHandler", () => {
       if (previous === undefined) delete process.env.NEXT_PUBLIC_FUNCTIONS_URL;
       else process.env.NEXT_PUBLIC_FUNCTIONS_URL = previous;
     }
+  });
+
+  it("Firebase が未設定（ローカル認証）なら、前回のユーザーの記録に触れない", () => {
+    localStorage.setItem("last-signed-in-uid", "before");
+    const { result } = renderHook(() =>
+      useAuthStateChangedHandler({
+        setUser: jest.fn(),
+        setIsAdmin: jest.fn(),
+        setLoading: jest.fn(),
+        setIsAdminLoading: jest.fn(),
+        setProvisionalUid: jest.fn(),
+        deps,
+      }),
+    );
+    result.current({ uid: "local-user" } as never);
+    expect(localStorage.getItem("last-signed-in-uid")).toBe("before");
+    result.current(null);
+    expect(localStorage.getItem("last-signed-in-uid")).toBe("before");
   });
 });

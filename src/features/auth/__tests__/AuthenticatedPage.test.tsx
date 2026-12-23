@@ -35,8 +35,12 @@ describe("AuthenticatedPage", () => {
     expect(props.LoginPage).toBe(LoginPage);
   });
 
-  it("読み込み中の loading を AuthGuard へ渡す", () => {
-    mockUseAuth.mockReturnValue({ user: null, loading: true });
+  it("読み込み中の loading と前回のユーザーを AuthGuard へ渡す", () => {
+    mockUseAuth.mockReturnValue({
+      user: null,
+      loading: true,
+      provisionalUid: "user-1",
+    });
 
     render(
       <AuthenticatedPage>
@@ -47,5 +51,6 @@ describe("AuthenticatedPage", () => {
     const props = (AuthGuard as unknown as jest.Mock).mock.calls[0][0];
     expect(props.loading).toBe(true);
     expect(props.user).toBeNull();
+    expect(props.provisionalUid).toBe("user-1");
   });
 });

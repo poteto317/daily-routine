@@ -29,6 +29,7 @@ beforeEach(() => {
   jest.resetAllMocks();
   mockConfigured = true;
   mockAuth.currentUser = null;
+  localStorage.clear();
 });
 
 it("Firebase の復元が終わりユーザーを確認できた場合のみ取得する", async () => {
@@ -83,4 +84,11 @@ it("先読みでモジュール取得に失敗しても通常取得で再試行�
   await warmHome();
   await loadHome();
   expect(mockLoad).toHaveBeenCalledTimes(2);
+});
+
+it("前回のログインの記録があれば、照会が終わらなくても取得する", async () => {
+  localStorage.setItem("last-signed-in-uid", "u");
+  mockAuth.authStateReady.mockReturnValue(new Promise(() => {}));
+  await warmHome();
+  expect(mockLoad).toHaveBeenCalledTimes(1);
 });

@@ -18,6 +18,7 @@ describe("AccountAdminPage", () => {
     mockUseAuth.mockReturnValue({
       user: { uid: "admin-uid" } as never,
       loading: false,
+      provisionalUid: null,
       isAdmin: true,
       isAdminLoading: false,
       signIn: jest.fn(),
@@ -32,6 +33,7 @@ describe("AccountAdminPage", () => {
     mockUseAccountAdminPageState.mockReturnValue({
       isAdmin: false,
       loading: false,
+      provisionalUid: null,
     } as never);
 
     render(<AccountAdminPage />);
@@ -54,6 +56,7 @@ describe("AccountAdminPage", () => {
     mockUseAccountAdminPageState.mockReturnValue({
       isAdmin: true,
       loading: false,
+      provisionalUid: null,
       error: null,
       accounts: [],
       currentUid: "admin-uid",
@@ -76,6 +79,7 @@ describe("AccountAdminPage", () => {
     mockUseAccountAdminPageState.mockReturnValue({
       isAdmin: true,
       loading: false,
+      provisionalUid: null,
       error: "アカウントの取得に失敗しました",
       accounts: [],
       currentUid: "admin-uid",

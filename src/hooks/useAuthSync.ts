@@ -14,6 +14,7 @@ export const useAuthSync = ({
   setIsAdmin,
   setLoading,
   setIsAdminLoading,
+  setProvisionalUid,
   deps,
 }: UseAuthSyncArgs) => {
   const handleAuthStateChanged = useAuthStateChangedHandler({
@@ -21,6 +22,7 @@ export const useAuthSync = ({
     setIsAdmin,
     setLoading,
     setIsAdminLoading,
+    setProvisionalUid,
     deps,
   });
 
@@ -28,6 +30,7 @@ export const useAuthSync = ({
     handleAuthStateChanged,
     setLoading,
     setIsAdminLoading,
+    setProvisionalUid,
     deps,
   });
 };

@@ -43,12 +43,15 @@ describe("useAuthSync", () => {
       React.SetStateAction<boolean>
     >;
 
+    const setProvisionalUid = jest.fn();
+
     renderHook(() =>
       useAuthSync({
         setUser,
         setIsAdmin,
         setLoading,
         setIsAdminLoading,
+        setProvisionalUid,
         deps,
       }),
     );
@@ -63,6 +66,7 @@ describe("useAuthSync", () => {
       setIsAdmin,
       setLoading,
       setIsAdminLoading,
+      setProvisionalUid,
       deps,
     });
     expect(handlerArgs.deps).toBe(deps);
@@ -72,6 +76,7 @@ describe("useAuthSync", () => {
       handleAuthStateChanged: mockHandleAuthStateChanged,
       setLoading,
       setIsAdminLoading,
+      setProvisionalUid,
       deps,
     });
     expect(subscriptionArgs.deps).toBe(deps);

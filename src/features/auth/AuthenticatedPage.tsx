@@ -6,10 +6,15 @@ import { LoginPage } from "./login/LoginPage";
 import { useAuth } from "./context/useAuth";
 
 export const AuthenticatedPage = ({ children }: { children: ReactNode }) => {
-  const { user, loading } = useAuth();
+  const { user, loading, provisionalUid } = useAuth();
 
   return (
-    <AuthGuard user={user} loading={loading} LoginPage={LoginPage}>
+    <AuthGuard
+      user={user}
+      loading={loading}
+      provisionalUid={provisionalUid}
+      LoginPage={LoginPage}
+    >
       {children}
     </AuthGuard>
   );

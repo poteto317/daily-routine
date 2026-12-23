@@ -41,7 +41,15 @@ const mockOnAuthStateChanged = onAuthStateChanged as jest.MockedFunction<
   typeof onAuthStateChanged
 >;
 
+const mockRestoreProvisionalUser = jest.fn();
+jest.mock("../provisionalUser", () => ({
+  restoreProvisionalUser: (...args: unknown[]) =>
+    mockRestoreProvisionalUser(...args),
+}));
+
 describe("useAuthSyncSubscription", () => {
+  const setProvisionalUid = jest.fn();
+
   beforeEach(() => {
     jest.clearAllMocks();
     jest.useFakeTimers();
@@ -72,11 +80,13 @@ describe("useAuthSyncSubscription", () => {
         handleAuthStateChanged,
         setLoading,
         setIsAdminLoading,
+        setProvisionalUid,
         deps: authDeps(),
       }),
     );
 
     expect(mockGetAuthInstance).toHaveBeenCalled();
+    expect(mockRestoreProvisionalUser).toHaveBeenCalledWith(setProvisionalUid);
     expect(mockOnAuthStateChanged).toHaveBeenCalledWith(
       auth,
       handleAuthStateChanged,
@@ -102,6 +112,7 @@ describe("useAuthSyncSubscription", () => {
         handleAuthStateChanged,
         setLoading,
         setIsAdminLoading,
+        setProvisionalUid,
         deps: authDeps(),
       }),
     );
@@ -128,10 +139,12 @@ describe("useAuthSyncSubscription", () => {
         handleAuthStateChanged,
         setLoading,
         setIsAdminLoading,
+        setProvisionalUid,
         deps: authDeps(),
       }),
     );
 
+    expect(mockRestoreProvisionalUser).not.toHaveBeenCalled();
     expect(mockSubscribeLocalAuthUser).not.toHaveBeenCalled();
 
     act(() => {
@@ -162,12 +175,13 @@ describe("useAuthSyncSubscription", () => {
 
     renderHook(
       () =>
-      useAuthSyncSubscription({
-        handleAuthStateChanged,
-        setLoading,
-        setIsAdminLoading,
-        deps: authDeps(),
-      }),
+        useAuthSyncSubscription({
+          handleAuthStateChanged,
+          setLoading,
+          setIsAdminLoading,
+          setProvisionalUid,
+          deps: authDeps(),
+        }),
       { wrapper: StrictMode },
     );
 
@@ -192,6 +206,7 @@ describe("useAuthSyncSubscription", () => {
         handleAuthStateChanged,
         setLoading,
         setIsAdminLoading,
+        setProvisionalUid,
         deps: authDeps(),
       }),
     );
@@ -200,6 +215,7 @@ describe("useAuthSyncSubscription", () => {
       jest.runAllTimers();
     });
 
+    expect(setProvisionalUid).toHaveBeenCalledWith(null);
     expect(setLoading).toHaveBeenCalledWith(false);
     expect(setIsAdminLoading).toHaveBeenCalledWith(false);
   });

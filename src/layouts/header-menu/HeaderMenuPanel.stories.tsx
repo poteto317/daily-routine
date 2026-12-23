@@ -10,6 +10,7 @@ const meta = {
   parameters: { layout: "padded" },
   args: {
     panelId: "header-menu-panel",
+    isLogoutDisabled: false,
     setMenuItemRef: fn(),
     onNavigateClick: fn(),
     onLogoutClick: fn(),

@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { Header } from "../Header";
 import {
   downloadFromFirestore,
@@ -18,9 +18,12 @@ import {
 import { useHeaderSyncController } from "@/hooks/useHeaderSyncController";
 import { useHeaderMenuController } from "@/hooks/useHeaderMenuController";
 
+let mockLoading = false;
+
 jest.mock("@/features/auth", () => ({
   useAuth: () => ({
     user: null,
+    loading: mockLoading,
     signOut: jest.fn(),
     isAdmin: false,
   }),
@@ -42,7 +45,7 @@ jest.mock("@/hooks/useHeaderSyncController", () => ({
 
 jest.mock("@/hooks/useHeaderMenuController", () => ({
   useHeaderMenuController: jest.fn(() => ({
-    isMenuOpen: false,
+    isMenuOpen: true,
     setIsMenuOpenAction: jest.fn(),
     filteredMenuItems: [],
     onNavigateAction: jest.fn(),
@@ -81,4 +84,27 @@ describe("Header wiring", () => {
     expect(menuDeps.getSelectedTodoListId).toBe(getSelectedTodoListId);
     expect(menuDeps.setSelectedTodoListId).toBe(setSelectedTodoListId);
   });
+
+  it.each([true, false])(
+    "照会中（loading=%s）は同期とログアウトを押せない",
+    (loading) => {
+      mockLoading = loading;
+      render(
+        <Header
+          onNavigateAction={jest.fn()}
+          currentPage="home"
+          isEditMode={false}
+          onToggleEditModeAction={jest.fn()}
+        />,
+      );
+
+      for (const button of [
+        screen.getByLabelText("クラウドへアップロード"),
+        screen.getByLabelText("クラウドからダウンロード"),
+        screen.getByRole("menuitem", { name: /ログアウト/ }),
+      ]) {
+        expect(button.hasAttribute("disabled")).toBe(loading);
+      }
+    },
+  );
 });

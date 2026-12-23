@@ -13,6 +13,7 @@ const mockUser = { isAnonymous: false, email: "user@example.com" } as User;
 const mockAuthValue: AuthContextType = {
   user: mockUser,
   loading: false,
+  provisionalUid: null,
   isAdmin: false,
   isAdminLoading: false,
   signIn: fn(),

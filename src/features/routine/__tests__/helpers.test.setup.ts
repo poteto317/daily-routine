@@ -69,4 +69,5 @@ const mockAuth = {
     uid: "routine-owner",
     getIdToken: async () => "firebase-id-token",
   },
+  authStateReady: async () => {},
 };

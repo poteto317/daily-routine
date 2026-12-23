@@ -7,6 +7,7 @@ import {
 import { appConfig } from "@/config";
 import { getAuthInstance, isFirebaseConfigured } from "@/lib/firebase";
 import { setCurrentUserId } from "@/lib/storage/core";
+import { clearLastSignedInUid } from "@/lib/storage/lastSignedInUid";
 import {
   shouldUseLocalAuth,
   signInLocalAnonymousUser,
@@ -75,6 +76,8 @@ export const signOutUser = async () => {
   // Firebase の設定有無は確かめず、取得できない場合は getAuthInstance のエラーになる
   const auth = getAuthInstance();
   setCurrentUserId(null);
+  // 終わる前にタブを閉じても、次の起動でこのユーザーのデータを先に出さない
+  clearLastSignedInUid();
   await firebaseSignOut(auth);
 };
 

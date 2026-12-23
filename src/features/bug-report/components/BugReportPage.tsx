@@ -8,7 +8,7 @@ import texts from "../locales/ja.json";
 
 /** 報告・問い合わせするための独立ページ（ハンバーガーメニューから遷移） */
 export const BugReportPage = () => {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const form = useBugReportForm();
   const isAnonymous = user?.isAnonymous === true;
 
@@ -22,7 +22,14 @@ export const BugReportPage = () => {
           <p className="text-sm text-gray-500 dark:text-gray-600 mb-6">
             {texts.page.description}
           </p>
-          {isAnonymous ? (
+          {loading ? (
+            <p
+              role="status"
+              className="text-sm text-gray-600 dark:text-gray-700"
+            >
+              {texts.page.loading}
+            </p>
+          ) : isAnonymous ? (
             <p
               role="status"
               className="text-sm text-amber-900 dark:text-amber-950 bg-amber-50 dark:bg-amber-100 border border-amber-200 rounded-lg px-3 py-2"

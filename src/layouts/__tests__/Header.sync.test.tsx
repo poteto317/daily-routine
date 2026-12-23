@@ -16,8 +16,12 @@ describe("Header sync", () => {
     cleanupHeaderTestDefaults();
   });
 
-  it("アップロード押下でアップロードを実行する", () => {
+  it("アップロード押下でアップロードを実行する", async () => {
     renderHeader();
+    // 認証の確認が終わるまでは押せない
+    await waitFor(() => {
+      expect(screen.getByLabelText("クラウドへアップロード")).toBeEnabled();
+    });
 
     fireEvent.click(screen.getByLabelText("クラウドへアップロード"));
 
@@ -28,6 +32,10 @@ describe("Header sync", () => {
     const alertSpy = jest.spyOn(window, "alert");
 
     renderHeader();
+    // 認証の確認が終わるまでは押せない
+    await waitFor(() => {
+      expect(screen.getByLabelText("クラウドへアップロード")).toBeEnabled();
+    });
     fireEvent.click(screen.getByLabelText("クラウドへアップロード"));
 
     await waitFor(() => {
@@ -41,6 +49,10 @@ describe("Header sync", () => {
     const alertSpy = jest.spyOn(window, "alert");
 
     renderHeader();
+    // 認証の確認が終わるまでは押せない
+    await waitFor(() => {
+      expect(screen.getByLabelText("クラウドへアップロード")).toBeEnabled();
+    });
     fireEvent.click(screen.getByLabelText("クラウドからダウンロード"));
 
     await waitFor(() => {

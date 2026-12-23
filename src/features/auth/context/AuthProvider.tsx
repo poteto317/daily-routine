@@ -35,6 +35,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [provisionalUid, setProvisionalUid] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [isAdminLoading, setIsAdminLoading] = useState(true);
 
@@ -43,6 +44,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     setIsAdmin,
     setLoading,
     setIsAdminLoading,
+    setProvisionalUid,
     deps: authSyncDeps,
   });
 
@@ -51,6 +53,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const value = {
     user,
     loading,
+    provisionalUid,
     isAdmin,
     isAdminLoading,
     ...actions,

@@ -46,6 +46,17 @@ describe("focusMenuItem", () => {
     expect(document.activeElement).toBe(second);
   });
 
+  it("押せない項目は飛ばして折り返す", () => {
+    const buttons = createButtons(3);
+    buttons[2].disabled = true;
+
+    focusMenuItem(buttons, -1);
+    expect(document.activeElement).toBe(buttons[1]);
+
+    focusMenuItem(buttons, 2);
+    expect(document.activeElement).toBe(buttons[0]);
+  });
+
   it("フォーカスできる項目が無ければ何もしない", () => {
     const outside = createButtons(1)[0];
     outside.focus();

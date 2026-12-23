@@ -9,6 +9,7 @@ const meta = {
   component: HeaderMenu,
   parameters: { layout: "padded" },
   args: {
+    isLogoutDisabled: false,
     setIsMenuOpenAction: fn(),
     onNavigateAction: fn(),
     onLogoutAction: fn(),

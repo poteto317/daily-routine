@@ -41,6 +41,7 @@ describe("useLoginActionHandlers", () => {
       signOut: jest.fn().mockResolvedValue(undefined),
       user: null,
       loading: false,
+      provisionalUid: null,
       isAdmin: false,
       isAdminLoading: false,
     });

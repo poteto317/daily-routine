@@ -29,6 +29,7 @@ export const setupRoutineHelpersDefaults = () => {
   sessionStorage.clear();
   setCurrentUserId("routine-owner");
   mockAuth.currentUser = makeAuthUser("routine-owner");
+  mockAuth.authStateReady.mockResolvedValue();
   jest.mocked(getAuthInstance).mockReturnValue(mockAuth as never);
   jest.mocked(deleteFCMToken).mockResolvedValue(true);
 };
@@ -43,4 +44,5 @@ export const makeAuthUser = (uid: string) => ({
 });
 export const mockAuth = {
   currentUser: null as ReturnType<typeof makeAuthUser> | null,
+  authStateReady: jest.fn<Promise<void>, []>(),
 };
