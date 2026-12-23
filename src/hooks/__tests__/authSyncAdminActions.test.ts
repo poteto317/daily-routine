@@ -113,4 +113,74 @@ describe("authSyncAdminActions", () => {
     expect(setIsAdminLoading).toHaveBeenCalledTimes(1);
     expect(setIsAdminLoading).toHaveBeenCalledWith(true);
   });
+
+  describe("記録の確認と管理者の読み取りを同時に始める", () => {
+    const setUp = () => {
+      const record = Promise.withResolvers<void>();
+      const admin = Promise.withResolvers<boolean>();
+      const setIsAdmin = jest.fn();
+      const setIsAdminLoading = jest.fn();
+      const ensureAccountRecord = jest.fn(() => record.promise);
+      const checkIsAdmin = jest.fn(() => admin.promise);
+      const synced = syncAdminStatus({
+        user: createUser(),
+        setIsAdmin,
+        setIsAdminLoading,
+        ensureAccountRecord,
+        checkIsAdmin,
+        isMounted: () => true,
+        getCurrentUserId: () => "user-1",
+      });
+      return {
+        record,
+        admin,
+        setIsAdmin,
+        setIsAdminLoading,
+        ensureAccountRecord,
+        checkIsAdmin,
+        synced,
+      };
+    };
+    const flush = () => new Promise((resolve) => setTimeout(resolve));
+
+    it.each(["record", "admin"] as const)(
+      "%s が先に終わっても、両方が揃うまで管理者にしない",
+      async (first) => {
+        const { record, admin, setIsAdmin, setIsAdminLoading, ...rest } =
+          setUp();
+        expect(rest.ensureAccountRecord).toHaveBeenCalledTimes(1);
+        expect(rest.checkIsAdmin).toHaveBeenCalledTimes(1);
+
+        if (first === "record") record.resolve();
+        else admin.resolve(true);
+        await flush();
+        expect(setIsAdmin).not.toHaveBeenCalled();
+        expect(setIsAdminLoading.mock.calls).toEqual([[true]]);
+
+        record.resolve();
+        admin.resolve(true);
+        await rest.synced;
+        expect(setIsAdmin.mock.calls).toEqual([[true]]);
+        expect(setIsAdminLoading).toHaveBeenLastCalledWith(false);
+      },
+    );
+
+    it.each(["record", "admin"] as const)(
+      "%s だけが失敗しても、管理者にしない",
+      async (failed) => {
+        const { record, admin, setIsAdmin, setIsAdminLoading, synced } =
+          setUp();
+        if (failed === "record") {
+          admin.resolve(true);
+          record.reject(new Error("fail"));
+        } else {
+          record.resolve();
+          admin.reject(new Error("fail"));
+        }
+        await synced;
+        expect(setIsAdmin.mock.calls).toEqual([[false]]);
+        expect(setIsAdminLoading).toHaveBeenLastCalledWith(false);
+      },
+    );
+  });
 });

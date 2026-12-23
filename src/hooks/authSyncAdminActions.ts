@@ -30,8 +30,10 @@ export const syncAdminStatus = async ({
   }
 
   try {
-    await ensureAccountRecord(user.uid, user.email, user.isAnonymous);
-    const adminStatus = await checkIsAdmin(user.uid);
+    const [, adminStatus] = await Promise.all([
+      ensureAccountRecord(user.uid, user.email, user.isAnonymous),
+      checkIsAdmin(user.uid),
+    ]);
     if (isCurrentUser()) {
       setIsAdmin(adminStatus);
       setIsAdminLoading(false);
