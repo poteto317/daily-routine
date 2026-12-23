@@ -2,8 +2,15 @@ import { useCallback } from "react";
 import { savePreferredWeatherLocation } from "../weather-cache";
 import { WEATHER_STATUS_MESSAGES } from "../texts";
 import { getUserLocation } from "./geolocation";
-import { loadCurrentLocationWeather } from "./pageStateActions";
-import type { WeatherPageState } from "./types";
+import {
+  applyLateWeatherData,
+  loadCurrentLocationWeather,
+} from "./pageStateActions";
+import type {
+  LoadWeatherByCoordinates,
+  ReplaceWeatherData,
+  WeatherPageState,
+} from "./types";
 import {
   createCurrentLocationErrorState,
   createLocationWeatherStartState,
@@ -17,16 +24,15 @@ type WeatherLocationViewState = Omit<
 
 type UseWeatherCurrentLocationActionArgs = {
   applyViewState: (patch: Partial<WeatherLocationViewState>) => void;
-  loadWeatherByCoordinates: (
-    latitude: number,
-    longitude: number,
-  ) => Promise<NonNullable<WeatherPageState["weatherData"]>>;
+  loadWeatherByCoordinates: LoadWeatherByCoordinates;
+  replaceWeatherData: ReplaceWeatherData;
   setLocationStatus: (locationStatus: string) => void;
 };
 
 export const useWeatherCurrentLocationAction = ({
   applyViewState,
   loadWeatherByCoordinates,
+  replaceWeatherData,
   setLocationStatus,
 }: UseWeatherCurrentLocationActionArgs) => {
   return useCallback(async () => {
@@ -41,10 +47,17 @@ export const useWeatherCurrentLocationAction = ({
       });
 
       applyViewState(createLocationWeatherSuccessState(result));
+
+      void applyLateWeatherData(result, replaceWeatherData);
     } catch {
       applyViewState(
         createCurrentLocationErrorState(WEATHER_STATUS_MESSAGES.locationError),
       );
     }
-  }, [applyViewState, loadWeatherByCoordinates, setLocationStatus]);
+  }, [
+    applyViewState,
+    loadWeatherByCoordinates,
+    replaceWeatherData,
+    setLocationStatus,
+  ]);
 };

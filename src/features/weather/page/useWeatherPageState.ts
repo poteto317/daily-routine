@@ -7,11 +7,13 @@ import { useWeatherLocationState } from "./useWeatherLocationState";
 
 export const useWeatherPageState = (): WeatherPageState => {
   const loadWeather = useMemo(() => createWeatherPageLoadAction(), []);
-  const { applyViewState, viewState } = useInitialWeatherState({
-    loadWeatherByCoordinates: loadWeather,
-  });
+  const { applyViewState, replaceWeatherData, viewState } =
+    useInitialWeatherState({
+      loadWeatherByCoordinates: loadWeather,
+    });
   const locationState = useWeatherLocationState({
     applyViewState,
+    replaceWeatherData,
     loadWeatherByCoordinates: loadWeather,
   });
 

@@ -1,16 +1,21 @@
-import type { WeatherData } from "../api";
+import type { StagedWeatherData, WeatherData } from "../api";
 import { WEATHER_STATUS_MESSAGES } from "../texts";
+import type {
+  LoadedWeather,
+  LoadWeatherByCoordinates,
+  ReplaceWeatherData,
+} from "./types";
 
 type WeatherCoordinates = {
   latitude: number;
   longitude: number;
 };
 
-type FetchWeatherData = (
+type FetchWeatherDataInStages = (
   latitude: number,
   longitude: number,
   includeHourly: boolean,
-) => Promise<WeatherData>;
+) => Promise<StagedWeatherData>;
 
 type CacheWeatherData = (
   data: WeatherData,
@@ -18,11 +23,19 @@ type CacheWeatherData = (
   longitude: number,
 ) => void;
 
+type UpdateCachedWeatherLocation = (
+  weatherData: WeatherData,
+  latitude: number,
+  longitude: number,
+  location: string,
+) => void;
+
 type LoadWeatherByCoordinatesArgs = {
   latitude: number;
   longitude: number;
-  fetchWeatherData: FetchWeatherData;
+  fetchWeatherDataInStages: FetchWeatherDataInStages;
   cacheWeatherData: CacheWeatherData;
+  updateCachedWeatherLocation: UpdateCachedWeatherLocation;
 };
 
 type LoadInitialWeatherStateArgs = {
@@ -31,10 +44,7 @@ type LoadInitialWeatherStateArgs = {
     latitude: number,
     longitude: number,
   ) => WeatherData | null;
-  loadWeatherByCoordinates: (
-    latitude: number,
-    longitude: number,
-  ) => Promise<WeatherData>;
+  loadWeatherByCoordinates: LoadWeatherByCoordinates;
 };
 
 type UseCurrentLocationArgs = {
@@ -43,20 +53,15 @@ type UseCurrentLocationArgs = {
   ) => Promise<WeatherCoordinates>;
   setLocationStatus: (status: string) => void;
   savePreferredWeatherLocation: (latitude: number, longitude: number) => void;
-  loadWeatherByCoordinates: (
-    latitude: number,
-    longitude: number,
-  ) => Promise<WeatherData>;
+  loadWeatherByCoordinates: LoadWeatherByCoordinates;
 };
 
-type InitialWeatherState = {
-  weatherData: WeatherData;
+type InitialWeatherState = LoadedWeather & {
   locationStatus: string;
   fromCache: boolean;
 };
 
-type CurrentLocationResult = {
-  weatherData: WeatherData;
+type CurrentLocationResult = LoadedWeather & {
   locationStatus: string;
 };
 
@@ -86,12 +91,34 @@ const getInitialLocationStatus = (hasPreferredLocation: boolean): string => {
 export const loadWeatherByCoordinates = async ({
   latitude,
   longitude,
-  fetchWeatherData,
+  fetchWeatherDataInStages,
   cacheWeatherData,
-}: LoadWeatherByCoordinatesArgs): Promise<WeatherData> => {
-  const data = await fetchWeatherData(latitude, longitude, true);
-  cacheWeatherData(data, latitude, longitude);
-  return data;
+  updateCachedWeatherLocation,
+}: LoadWeatherByCoordinatesArgs): Promise<LoadedWeather> => {
+  const { weatherData, lateLocation } = await fetchWeatherDataInStages(
+    latitude,
+    longitude,
+    true,
+  );
+  cacheWeatherData(weatherData, latitude, longitude);
+  if (!lateLocation) return { weatherData, lateWeatherData: null };
+
+  const lateWeatherData = lateLocation.then((location) => {
+    // 地名が分からず座標のままなら、替えるものが無い
+    if (location === weatherData.location) return null;
+    updateCachedWeatherLocation(weatherData, latitude, longitude, location);
+    return { ...weatherData, location };
+  });
+  return { weatherData, lateWeatherData };
+};
+
+/** 表示した予報を、地名が後から決まったら地名入りの予報に替える */
+export const applyLateWeatherData = async (
+  { weatherData, lateWeatherData }: LoadedWeather,
+  replaceWeatherData: ReplaceWeatherData,
+): Promise<void> => {
+  const named = await lateWeatherData;
+  if (named) replaceWeatherData(weatherData, named);
 };
 
 export const loadInitialWeatherState = async ({
@@ -109,18 +136,19 @@ export const loadInitialWeatherState = async ({
   if (cached) {
     return {
       weatherData: cached,
+      lateWeatherData: null,
       locationStatus: "",
       fromCache: true,
     };
   }
 
-  const weatherData = await loadWeatherByCoordinates(
+  const loaded = await loadWeatherByCoordinates(
     coordinates.latitude,
     coordinates.longitude,
   );
 
   return {
-    weatherData,
+    ...loaded,
     locationStatus: getInitialLocationStatus(hasPreferredLocation),
     fromCache: false,
   };
@@ -134,13 +162,13 @@ export const loadCurrentLocationWeather = async ({
 }: UseCurrentLocationArgs): Promise<CurrentLocationResult> => {
   const location = await getUserLocation(setLocationStatus);
   savePreferredWeatherLocation(location.latitude, location.longitude);
-  const weatherData = await loadWeatherByCoordinates(
+  const loaded = await loadWeatherByCoordinates(
     location.latitude,
     location.longitude,
   );
 
   return {
-    weatherData,
+    ...loaded,
     locationStatus: WEATHER_STATUS_MESSAGES.currentLocation,
   };
 };

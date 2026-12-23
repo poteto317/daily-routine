@@ -5,6 +5,7 @@ import {
   getCachedWeatherData,
   getPreferredWeatherLocation,
   savePreferredWeatherLocation,
+  updateCachedWeatherLocation,
 } from "../cache/core";
 import {
   WEATHER_CACHE_DURATION,
@@ -47,6 +48,46 @@ describe("weather cache core", () => {
   afterEach(() => {
     jest.restoreAllMocks();
     jest.useRealTimers();
+  });
+
+  describe("updateCachedWeatherLocation", () => {
+    const stored = () => JSON.parse(localStorage.getItem(WEATHER_CACHE_KEY)!);
+
+    it("同じ予報なら地名だけを替え、保存時刻は変えない", () => {
+      putCache({ timestamp: NOW.getTime() - 1000 });
+      const before = stored();
+
+      updateCachedWeatherLocation(data, 35.68, 139.76, "千代田区");
+
+      expect(stored()).toEqual({ ...before, location: "千代田区" });
+    });
+
+    it.each([
+      ["緯度", { latitude: 34 }],
+      ["経度", { longitude: 135 }],
+      ["取得時刻", { lastUpdated: "2026-03-07T02:55:00+09:00" }],
+    ])("%sが違う予報は変えない", (_name, overrides) => {
+      putCache(overrides);
+
+      updateCachedWeatherLocation(data, 35.68, 139.76, "千代田区");
+
+      expect(stored().location).toBe("東京");
+    });
+
+    it("保存が消えていれば書き戻さない", () => {
+      updateCachedWeatherLocation(data, 35.68, 139.76, "千代田区");
+
+      expect(localStorage.getItem(WEATHER_CACHE_KEY)).toBeNull();
+    });
+
+    it("読めない保存でも例外にせず、そのまま残す", () => {
+      localStorage.setItem(WEATHER_CACHE_KEY, "{");
+
+      updateCachedWeatherLocation(data, 35.68, 139.76, "千代田区");
+
+      expect(localStorage.getItem(WEATHER_CACHE_KEY)).toBe("{");
+      expect(warn).toHaveBeenCalled();
+    });
   });
 
   describe("cacheWeatherData / getCachedWeatherData", () => {

@@ -68,6 +68,37 @@ export const getCachedWeatherData = (
   }
 };
 
+/**
+ * 保存した予報の地名だけを替える。
+ * 別の予報に替わっている、または消えているときは何もしない（消した予報を書き戻さないため）。
+ */
+export const updateCachedWeatherLocation = (
+  weatherData: WeatherData,
+  latitude: number,
+  longitude: number,
+  location: string,
+): void => {
+  try {
+    const cached = localStorage.getItem(WEATHER_CACHE_KEY);
+    if (!cached) return;
+
+    const data: CachedWeatherData = JSON.parse(cached);
+    if (
+      data.lastUpdated !== weatherData.lastUpdated ||
+      data.latitude !== latitude ||
+      data.longitude !== longitude
+    ) {
+      return;
+    }
+    localStorage.setItem(
+      WEATHER_CACHE_KEY,
+      JSON.stringify({ ...data, location }),
+    );
+  } catch (error) {
+    console.warn(WEATHER_CONSOLE_MESSAGES.cacheSaveFailed, error);
+  }
+};
+
 export const clearWeatherCache = (): void => {
   try {
     localStorage.removeItem(WEATHER_CACHE_KEY);

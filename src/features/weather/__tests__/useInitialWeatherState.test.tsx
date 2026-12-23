@@ -27,10 +27,13 @@ describe("useInitialWeatherState", () => {
 
   it("優先地点がなければ東京の天気を初期ロードする", async () => {
     const loadWeatherByCoordinates = jest.fn().mockResolvedValue({
-      location: "東京",
-      lastUpdated: "2026-02-13T00:00:00.000Z",
-      forecasts: [],
-      hourly: [],
+      weatherData: {
+        location: "東京",
+        lastUpdated: "2026-02-13T00:00:00.000Z",
+        forecasts: [],
+        hourly: [],
+      },
+      lateWeatherData: null,
     });
 
     const { result } = renderHook(() =>

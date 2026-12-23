@@ -35,17 +35,20 @@ describe("useWeatherLocationActionHandlers", () => {
   it("current action hook を compose し、clear を委譲する", async () => {
     const applyViewState = jest.fn();
     const loadWeatherByCoordinates = jest.fn();
+    const replaceWeatherData = jest.fn();
 
     const { result } = renderHook(() =>
       useWeatherLocationActionHandlers({
         applyViewState,
         loadWeatherByCoordinates,
+        replaceWeatherData,
       }),
     );
 
     expect(useWeatherCurrentLocationAction).toHaveBeenCalledWith({
       applyViewState,
       loadWeatherByCoordinates,
+      replaceWeatherData,
       setLocationStatus: expect.any(Function),
     });
     expect(createWeatherLocationActionHandlersResult).toHaveBeenCalledWith({

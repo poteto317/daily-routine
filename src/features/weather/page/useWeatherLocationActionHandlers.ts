@@ -1,5 +1,9 @@
 import { useCallback } from "react";
-import type { WeatherPageState } from "./types";
+import type {
+  LoadWeatherByCoordinates,
+  ReplaceWeatherData,
+  WeatherPageState,
+} from "./types";
 import { createWeatherLocationActionHandlersResult } from "./weatherLocationActionHandlersResult";
 import { createLocationErrorClearedState } from "./viewStateActions";
 import { useWeatherCurrentLocationAction } from "./useWeatherCurrentLocationAction";
@@ -11,15 +15,14 @@ type WeatherLocationViewState = Omit<
 
 type UseWeatherLocationActionHandlersArgs = {
   applyViewState: (patch: Partial<WeatherLocationViewState>) => void;
-  loadWeatherByCoordinates: (
-    latitude: number,
-    longitude: number,
-  ) => Promise<NonNullable<WeatherPageState["weatherData"]>>;
+  loadWeatherByCoordinates: LoadWeatherByCoordinates;
+  replaceWeatherData: ReplaceWeatherData;
 };
 
 export const useWeatherLocationActionHandlers = ({
   applyViewState,
   loadWeatherByCoordinates,
+  replaceWeatherData,
 }: UseWeatherLocationActionHandlersArgs) => {
   const updateLocationStatus = useCallback(
     (locationStatus: string) => {
@@ -31,6 +34,7 @@ export const useWeatherLocationActionHandlers = ({
   const handleUseCurrentLocation = useWeatherCurrentLocationAction({
     applyViewState,
     loadWeatherByCoordinates,
+    replaceWeatherData,
     setLocationStatus: updateLocationStatus,
   });
 

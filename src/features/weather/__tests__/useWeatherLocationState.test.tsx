@@ -30,10 +30,13 @@ describe("useWeatherLocationState", () => {
   it("現在地使用で status 更新・保存・天気再取得を行う", async () => {
     const applyViewState = jest.fn();
     const loadWeatherByCoordinates = jest.fn().mockResolvedValue({
-      location: "大阪",
-      lastUpdated: "2026-02-13T00:00:00.000Z",
-      forecasts: [],
-      hourly: [],
+      weatherData: {
+        location: "大阪",
+        lastUpdated: "2026-02-13T00:00:00.000Z",
+        forecasts: [],
+        hourly: [],
+      },
+      lateWeatherData: null,
     });
     mockGetUserLocation.mockImplementation(async (setLocationStatus) => {
       setLocationStatus(GEOLOCATION_MESSAGES.loading);
@@ -43,6 +46,7 @@ describe("useWeatherLocationState", () => {
     const { result } = renderHook(() =>
       useWeatherLocationState({
         applyViewState,
+        replaceWeatherData: jest.fn(),
         loadWeatherByCoordinates,
       }),
     );
@@ -75,6 +79,7 @@ describe("useWeatherLocationState", () => {
     const { result } = renderHook(() =>
       useWeatherLocationState({
         applyViewState,
+        replaceWeatherData: jest.fn(),
         loadWeatherByCoordinates: jest.fn(),
       }),
     );
@@ -96,6 +101,7 @@ describe("useWeatherLocationState", () => {
     const { result } = renderHook(() =>
       useWeatherLocationState({
         applyViewState,
+        replaceWeatherData: jest.fn(),
         loadWeatherByCoordinates: jest.fn(),
       }),
     );

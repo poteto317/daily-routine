@@ -33,12 +33,11 @@ describe("fetchWeatherData の失敗経路と不完全な応答", () => {
     consoleErrorSpy.mockRestore();
   });
 
-  it("通信に失敗したら、その例外のまま拒否し地名 API は呼ばない", async () => {
+  it("通信に失敗したら、その例外のまま拒否する", async () => {
     const error = new TypeError("Failed to fetch");
     mockFetch.mockRejectedValueOnce(error);
 
     await expect(fetchWeatherData()).rejects.toBe(error);
-    expect(mockFetch).toHaveBeenCalledTimes(1);
   });
 
   it("HTTP エラーはステータスコードを含むメッセージで拒否する", async () => {
@@ -47,7 +46,6 @@ describe("fetchWeatherData の失敗経路と不完全な応答", () => {
     await expect(fetchWeatherData()).rejects.toThrow(
       "天気データの取得に失敗しました: 404",
     );
-    expect(mockFetch).toHaveBeenCalledTimes(1);
   });
 
   it("本文が JSON として読めなければ拒否する", async () => {
