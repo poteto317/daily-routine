@@ -1,12 +1,5 @@
-import {
-  deleteToken,
-  getToken,
-  onMessage,
-  type MessagePayload,
-} from "firebase/messaging";
 import { getFcmServiceWorkerRegistration } from "@/hooks/serviceWorkerRegistration";
-import { waitForFirebaseMessaging } from "./initialize";
-import { getFirebaseState } from "./state";
+import { loadMessaging } from "./messagingLoader";
 import { FirebaseError } from "./error";
 import texts from "../locales/ja.json";
 import {
@@ -27,11 +20,13 @@ const requireNotificationPermission = (): void => {
   }
 };
 
-export const getFCMToken = async (): Promise<string> => {
-  await waitForFirebaseMessaging();
-  const { messaging } = getFirebaseState();
+/** コードの取得や初期化に失敗したときも、対応していないときと同じ扱いにする */
+const loadMessagingOrNull = () => loadMessaging().catch(() => null);
 
-  if (!messaging) {
+export const getFCMToken = async (): Promise<string> => {
+  const loaded = await loadMessagingOrNull();
+
+  if (!loaded) {
     throw new FirebaseError(
       texts.firebaseMessaging.notInitialized,
       "messaging-not-available",
@@ -46,7 +41,7 @@ export const getFCMToken = async (): Promise<string> => {
     const registration = await getFcmServiceWorkerRegistration();
     requireNotificationPermission();
 
-    const token = await getToken(messaging, {
+    const token = await loaded.getToken(loaded.messaging, {
       vapidKey: process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY,
       serviceWorkerRegistration: registration,
     });
@@ -77,17 +72,6 @@ export const getFCMToken = async (): Promise<string> => {
 };
 
 export const deleteFCMToken = async (): Promise<boolean> => {
-  const { messaging } = getFirebaseState();
-  return messaging ? deleteToken(messaging) : false;
-};
-
-export const onForegroundMessage = (
-  callback: (payload: MessagePayload) => void,
-): (() => void) | null => {
-  const { messaging } = getFirebaseState();
-  if (!messaging) return null;
-
-  return onMessage(messaging, (payload) => {
-    callback(payload);
-  });
+  const loaded = await loadMessagingOrNull();
+  return loaded ? loaded.deleteToken(loaded.messaging) : false;
 };

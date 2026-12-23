@@ -1,37 +1,29 @@
-import { getToken, type Messaging } from "firebase/messaging";
+import type { Messaging } from "firebase/messaging";
 import { getFcmServiceWorkerRegistration } from "@/hooks/serviceWorkerRegistration";
-import { waitForFirebaseMessaging } from "../initialize";
-import { getFCMToken } from "../messaging";
-import { getFirebaseState } from "../state";
-
-jest.mock("firebase/messaging", () => ({
-  getToken: jest.fn(),
-  onMessage: jest.fn(),
-}));
+import { deleteFCMToken, getFCMToken } from "../messaging";
+import { loadMessaging, type LoadedMessaging } from "../messagingLoader";
 
 jest.mock("@/hooks/serviceWorkerRegistration", () => ({
   getFcmServiceWorkerRegistration: jest.fn(),
 }));
 
-jest.mock("../initialize", () => ({
-  waitForFirebaseMessaging: jest.fn().mockResolvedValue(undefined),
-}));
+jest.mock("../messagingLoader", () => ({ loadMessaging: jest.fn() }));
 
-jest.mock("../state", () => ({
-  getFirebaseState: jest.fn(),
-}));
-
-const mockGetToken = getToken as jest.MockedFunction<typeof getToken>;
+const mockLoadMessaging = jest.mocked(loadMessaging);
+const mockGetToken = jest.fn<Promise<string>, unknown[]>();
+const mockDeleteToken = jest.fn<Promise<boolean>, unknown[]>();
+const messaging = {} as Messaging;
+const loaded: LoadedMessaging = {
+  messaging,
+  getToken: mockGetToken,
+  deleteToken: mockDeleteToken,
+};
 const mockGetRegistration =
   getFcmServiceWorkerRegistration as jest.MockedFunction<
     typeof getFcmServiceWorkerRegistration
   >;
-const mockGetFirebaseState = getFirebaseState as jest.MockedFunction<
-  typeof getFirebaseState
->;
 
 describe("getFCMToken", () => {
-  const messaging = {} as Messaging;
   const originalNotification = global.Notification;
 
   beforeEach(() => {
@@ -40,13 +32,7 @@ describe("getFCMToken", () => {
       configurable: true,
       value: { permission: "granted", requestPermission: jest.fn() },
     });
-    mockGetFirebaseState.mockReturnValue({
-      app: null,
-      auth: null,
-      firestore: null,
-      storage: null,
-      messaging,
-    });
+    mockLoadMessaging.mockResolvedValue(loaded);
   });
 
   afterEach(() => {
@@ -56,14 +42,16 @@ describe("getFCMToken", () => {
     });
   });
 
-  it("Messaging未初期化ならmessaging-not-availableを投げる", async () => {
-    mockGetFirebaseState.mockReturnValue({
-      app: null,
-      auth: null,
-      firestore: null,
-      storage: null,
-      messaging: null,
-    });
+  it.each([
+    ["対応していない", async () => null],
+    [
+      "コードの取得か初期化に失敗した",
+      async () => {
+        throw new Error("Loading chunk failed");
+      },
+    ],
+  ])("%sならmessaging-not-availableを投げる", async (_name, load) => {
+    mockLoadMessaging.mockImplementation(load);
 
     await expect(getFCMToken()).rejects.toMatchObject({
       name: "FirebaseError",
@@ -107,48 +95,30 @@ describe("getFCMToken", () => {
   });
 
   it("Messaging の初期化が完了してからトークンを取得する", async () => {
-    let markReady: () => void = () => undefined;
-    jest.mocked(waitForFirebaseMessaging).mockReturnValueOnce(
-      new Promise((resolve) => {
-        markReady = resolve;
-      }),
-    );
-    const state = {
-      app: null,
-      auth: null,
-      firestore: null,
-      storage: null,
-      messaging: null as Messaging | null,
-    };
-    mockGetFirebaseState.mockImplementation(() => state);
+    const pending = Promise.withResolvers<LoadedMessaging>();
+    mockLoadMessaging.mockReturnValueOnce(pending.promise);
     mockGetRegistration.mockResolvedValue(undefined);
     mockGetToken.mockResolvedValue("after-initialization");
 
     const acquisition = getFCMToken();
-    const assertion = expect(acquisition).resolves.toBe("after-initialization");
+    await Promise.resolve();
     expect(mockGetToken).not.toHaveBeenCalled();
-    state.messaging = messaging;
-    markReady();
-    await assertion;
+    pending.resolve(loaded);
+    await expect(acquisition).resolves.toBe("after-initialization");
   });
 
   it("初期化を待っている間に通知許可を失ったら SDK を呼ばない", async () => {
-    let markReady: () => void = () => undefined;
-    jest.mocked(waitForFirebaseMessaging).mockReturnValueOnce(
-      new Promise((resolve) => {
-        markReady = resolve;
-      }),
-    );
+    const pending = Promise.withResolvers<LoadedMessaging>();
+    mockLoadMessaging.mockReturnValueOnce(pending.promise);
     const acquisition = getFCMToken();
-    const assertion = expect(acquisition).rejects.toMatchObject({
-      code: "permission-denied",
-    });
     Object.defineProperty(global, "Notification", {
       configurable: true,
       value: { permission: "denied", requestPermission: jest.fn() },
     });
-    markReady();
-    await assertion;
+    pending.resolve(loaded);
+    await expect(acquisition).rejects.toMatchObject({
+      code: "permission-denied",
+    });
     expect(mockGetToken).not.toHaveBeenCalled();
   });
 
@@ -170,5 +140,30 @@ describe("getFCMToken", () => {
       name: "FirebaseError",
       code: "token-retrieval-failed",
     });
+  });
+});
+
+describe("deleteFCMToken", () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it("Messaging の初期化を待ってからトークンを消す", async () => {
+    const pending = Promise.withResolvers<LoadedMessaging>();
+    mockLoadMessaging.mockReturnValueOnce(pending.promise);
+    mockDeleteToken.mockResolvedValue(true);
+
+    const deletion = deleteFCMToken();
+    await Promise.resolve();
+    expect(mockDeleteToken).not.toHaveBeenCalled();
+    pending.resolve(loaded);
+    await expect(deletion).resolves.toBe(true);
+    expect(mockDeleteToken).toHaveBeenCalledWith(messaging);
+  });
+
+  it("対応していないときも、読み込みに失敗したときも false を返す", async () => {
+    mockLoadMessaging.mockResolvedValueOnce(null);
+    await expect(deleteFCMToken()).resolves.toBe(false);
+    mockLoadMessaging.mockRejectedValueOnce(new Error("offline"));
+    await expect(deleteFCMToken()).resolves.toBe(false);
+    expect(mockDeleteToken).not.toHaveBeenCalled();
   });
 });

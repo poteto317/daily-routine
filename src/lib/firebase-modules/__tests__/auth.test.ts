@@ -29,9 +29,7 @@ const mockGetFirebaseState = getFirebaseState as jest.MockedFunction<
 const useAuthState = (auth: Auth | null) => {
   mockGetFirebaseState.mockReturnValue({
     app: null,
-    messaging: null,
     firestore: null,
-    storage: null,
     auth,
   });
 };
