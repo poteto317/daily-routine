@@ -66,6 +66,7 @@ export const SettingsPage = () => {
             <MenuOrderSection
               menuOrder={state.menuOrder}
               setMenuOrderAction={state.setMenuOrder}
+              visibleFeatures={state.visibleFeatures}
             />
             <AppearanceSection
               settings={state.settings}

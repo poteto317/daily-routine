@@ -5,6 +5,11 @@ import { menuConfig } from "@/config";
 import { getTodoLists } from "@/features/todo-lists/storage";
 import { toTodoListMenuItemId } from "@/hooks/dynamicTodoMenuItems";
 import { REORDERABLE_MENU_IDS, sortByMenuOrder } from "@/hooks/headerMenuOrder";
+import {
+  filterVisibleMenuItems,
+  reorderVisibleIds,
+} from "../helpers/menuOrderVisibility";
+import type { VisibleFeaturesState } from "../state/featureVisibility";
 import texts from "../locales/ja.json";
 
 let _dragFromIndex: number | null = null;
@@ -14,11 +19,17 @@ type Props = {
   setMenuOrderAction: (
     order: string[] | ((prev: string[]) => string[]),
   ) => void;
+  visibleFeatures: VisibleFeaturesState;
 };
 
-export const MenuOrderSection = ({ menuOrder, setMenuOrderAction }: Props) => {
+export const MenuOrderSection = ({
+  menuOrder,
+  setMenuOrderAction,
+  visibleFeatures,
+}: Props) => {
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
-  const todoListMenuItems = getTodoLists().map((list) => ({
+  const todoLists = getTodoLists();
+  const todoListMenuItems = todoLists.map((list) => ({
     id: toTodoListMenuItemId(list.id),
     label: list.title,
     icon: "✅",
@@ -40,11 +51,20 @@ export const MenuOrderSection = ({ menuOrder, setMenuOrderAction }: Props) => {
     menuOrder,
   );
 
+  const visibleItems = filterVisibleMenuItems(
+    orderedItems,
+    todoLists,
+    visibleFeatures,
+  );
+
   const handleReorder = (fromIndex: number, toIndex: number) => {
-    const ids = orderedItems.map((i) => i.id);
-    const [moved] = ids.splice(fromIndex, 1);
-    ids.splice(toIndex, 0, moved);
-    setMenuOrderAction(ids);
+    const ids = reorderVisibleIds(
+      orderedItems.map((item) => item.id),
+      visibleItems.map((item) => item.id),
+      fromIndex,
+      toIndex,
+    );
+    if (ids) setMenuOrderAction(ids);
   };
 
   const handleReset = () => {
@@ -69,7 +89,7 @@ export const MenuOrderSection = ({ menuOrder, setMenuOrderAction }: Props) => {
         {texts.menuOrder.description}
       </p>
       <ul className="space-y-2">
-        {orderedItems.map((item, index) => (
+        {visibleItems.map((item, index) => (
           <li
             key={item.id}
             draggable
