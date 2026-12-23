@@ -97,19 +97,20 @@ describe("decideWrite", () => {
 });
 
 describe("consumeWriteQuota", () => {
-  it("回数の 2 欄だけを update し、他の欄は保つ", async () => {
+  it("回数の 2 欄と利用時刻を 1 回の update で書き、他の欄は保つ", async () => {
     const fake = createFakeFirestore({ [PATH]: { uid: "u1" } });
-    await consumeWriteQuota(fake.db, "hash-1", NOW);
-    await consumeWriteQuota(fake.db, "hash-1", NOW + 1);
+    await consumeWriteQuota(fake.db, "hash-1", NOW, "SERVER_TS");
+    await consumeWriteQuota(fake.db, "hash-1", NOW + 1, "SERVER_TS");
 
     expect(fake.get(PATH)).toEqual({
       uid: "u1",
       writeWindowStart: NOW,
       writeWindowCount: 2,
+      lastUsedAt: "SERVER_TS",
     });
     expect(fake.writes.map((write) => [write.type, write.fieldCount])).toEqual([
-      ["update", 2],
-      ["update", 2],
+      ["update", 3],
+      ["update", 3],
     ]);
   });
 
@@ -118,7 +119,7 @@ describe("consumeWriteQuota", () => {
     const fake = createFakeFirestore({ [PATH]: data });
 
     await expect(
-      consumeWriteQuota(fake.db, "hash-1", NOW + 30_000),
+      consumeWriteQuota(fake.db, "hash-1", NOW + 30_000, "SERVER_TS"),
     ).rejects.toMatchObject({
       status: 429,
       code: "rate_limited",
@@ -132,7 +133,7 @@ describe("consumeWriteQuota", () => {
     const fake = createFakeFirestore({});
 
     await expect(
-      consumeWriteQuota(fake.db, "hash-1", NOW),
+      consumeWriteQuota(fake.db, "hash-1", NOW, "SERVER_TS"),
     ).rejects.toMatchObject({ status: 401, code: "unauthorized" });
     expect(fake.get(PATH)).toBeUndefined();
     expect(fake.writes).toHaveLength(0);

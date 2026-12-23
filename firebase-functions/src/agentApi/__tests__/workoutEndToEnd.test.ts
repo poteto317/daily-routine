@@ -38,6 +38,7 @@ const setup = (
         },
         writeFields,
       ),
+    recordKeyUse: async () => {},
     consumeWriteQuota: async () => {},
     now: () => new Date("2026-10-08T00:00:00.000Z"),
   });

@@ -19,6 +19,7 @@ const makeDeps = (overrides: Partial<HandlerDeps> = {}): HandlerDeps => ({
     async (_uid: string, build: (data: SyncDocData) => OperationOutcome) =>
       build({ budgetCategories: [] }),
   ),
+  recordKeyUse: jest.fn(),
   consumeWriteQuota: jest.fn(),
   now: () => NOW,
   ...overrides,

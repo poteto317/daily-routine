@@ -80,6 +80,7 @@ describe("agentApi end-to-end（フェイク Firestore）", () => {
           },
           writeFields,
         ),
+      recordKeyUse: async () => {},
       consumeWriteQuota: async () => {},
       now: () => new Date("2026-10-03T00:00:00.000Z"),
     });
@@ -140,6 +141,7 @@ describe("agentApi end-to-end（フェイク Firestore）", () => {
           },
           writeFields,
         ),
+      recordKeyUse: async () => {},
       consumeWriteQuota: async () => {},
       now: () => new Date("2026-10-05T00:00:00.000Z"),
     });
@@ -295,6 +297,7 @@ describe("agentApi end-to-end: 古い形式の同期データ（フィールド�
           },
           writeFields,
         ),
+      recordKeyUse: async () => {},
       consumeWriteQuota: async () => {},
       now: () => new Date("2026-10-03T00:00:00.000Z"),
     });

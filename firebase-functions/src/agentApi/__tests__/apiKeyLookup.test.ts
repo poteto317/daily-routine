@@ -1,10 +1,7 @@
 import type { Firestore } from "../../adminSdk";
 /** @jest-environment node */
-import * as logger from "firebase-functions/logger";
 import { hashApiKey } from "../apiKey";
 import { resolveApiKey } from "../apiKeyLookup";
-
-jest.mock("firebase-functions/logger", () => ({ error: jest.fn() }));
 
 jest.mock("../accountStatus", () => ({ isAccountActive: async () => true }));
 
@@ -38,26 +35,24 @@ const validDoc = (overrides: Record<string, unknown> = {}) => ({
 });
 
 describe("resolveApiKey", () => {
-  it("有効な expiresAt なら uid を返し lastUsedAt を更新する", async () => {
+  it("有効な expiresAt なら uid を返し、何も書かない", async () => {
     const { db, get, collection, update } = fakeDb({
       [hashApiKey(VALID_KEY)]: validDoc(),
     });
-    const serverTimestamp = jest.fn(() => "SERVER_TS");
-    await expect(
-      resolveApiKey(db, VALID_KEY, { nowMs: NOW, serverTimestamp }),
-    ).resolves.toEqual({
-      uid: "user-1",
-      readOnly: false,
-      keyHash: hashApiKey(VALID_KEY),
-    });
+    await expect(resolveApiKey(db, VALID_KEY, { nowMs: NOW })).resolves.toEqual(
+      {
+        uid: "user-1",
+        readOnly: false,
+        keyHash: hashApiKey(VALID_KEY),
+      },
+    );
     expect(collection).toHaveBeenCalledWith("apiKeys");
     expect(get).toHaveBeenCalledWith(hashApiKey(VALID_KEY));
-    expect(update).toHaveBeenCalledWith({ lastUsedAt: "SERVER_TS" });
-    expect(serverTimestamp).toHaveBeenCalled();
+    expect(update).not.toHaveBeenCalled();
   });
 
   it("createdAt が古くても保存済み expiresAt が未来なら通す（TTL 再計算しない）", async () => {
-    const { db, update } = fakeDb({
+    const { db } = fakeDb({
       [hashApiKey(VALID_KEY)]: validDoc({
         createdAt: { toMillis: () => NOW - 200 * 24 * 60 * 60 * 1000 },
       }),
@@ -65,7 +60,6 @@ describe("resolveApiKey", () => {
     await expect(resolveApiKey(db, VALID_KEY, { nowMs: NOW })).resolves.toEqual(
       { uid: "user-1", readOnly: false, keyHash: hashApiKey(VALID_KEY) },
     );
-    expect(update).toHaveBeenCalled();
   });
 
   it.each(["read", "write", null, 1])(
@@ -149,44 +143,6 @@ describe("resolveApiKey", () => {
       resolveApiKey(expired.db, VALID_KEY, { nowMs: NOW }),
     ).resolves.toBeNull();
     expect(expired.update).not.toHaveBeenCalled();
-  });
-
-  it("lastUsedAt update が失敗しても uid を返し、平文キーをログに出さない", async () => {
-    const { db, update } = fakeDb({
-      [hashApiKey(VALID_KEY)]: validDoc(),
-    });
-    update.mockRejectedValue(new Error("unavailable"));
-    const onError = jest.fn();
-    await expect(
-      resolveApiKey(db, VALID_KEY, {
-        nowMs: NOW,
-        onLastUsedUpdateError: onError,
-      }),
-    ).resolves.toEqual({
-      uid: "user-1",
-      readOnly: false,
-      keyHash: hashApiKey(VALID_KEY),
-    });
-    expect(onError).toHaveBeenCalledTimes(1);
-    const [err, keyHash] = onError.mock.calls[0];
-    expect(err).toEqual(new Error("unavailable"));
-    expect(keyHash).toBe(hashApiKey(VALID_KEY));
-    expect(JSON.stringify(onError.mock.calls)).not.toContain(VALID_KEY);
-  });
-
-  it("未注入の logger.error でも平文キーを出さない", async () => {
-    const { db, update } = fakeDb({
-      [hashApiKey(VALID_KEY)]: validDoc(),
-    });
-    update.mockRejectedValue(new Error("unavailable"));
-    (logger.error as jest.Mock).mockClear();
-    await expect(resolveApiKey(db, VALID_KEY, { nowMs: NOW })).resolves.toEqual(
-      { uid: "user-1", readOnly: false, keyHash: hashApiKey(VALID_KEY) },
-    );
-    expect(logger.error).toHaveBeenCalled();
-    expect(
-      JSON.stringify((logger.error as jest.Mock).mock.calls),
-    ).not.toContain(VALID_KEY);
   });
 
   it("ドキュメントは存在するが data() が undefined なら null", async () => {

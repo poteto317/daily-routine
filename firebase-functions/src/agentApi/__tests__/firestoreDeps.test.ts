@@ -38,12 +38,17 @@ describe("createFirestoreHandlerDeps", () => {
       readOnly: false,
       keyHash: hashApiKey(KEY),
     });
-    expect(future.get(`apiKeys/${hashApiKey(KEY)}`)).toMatchObject({
-      lastUsedAt: "SERVER_TS",
-    });
+    expect(future.writes).toEqual([]);
     await expect(
       futureDeps.resolveKey(`drk_${"B".repeat(43)}`),
     ).resolves.toBeNull();
+  });
+
+  it("recordKeyUse は注入したサーバー時刻を利用時刻に書く", async () => {
+    const path = `apiKeys/${hashApiKey(KEY)}`;
+    const { fake, deps } = setup({ [path]: { uid: "u1" } });
+    await deps.recordKeyUse(hashApiKey(KEY));
+    expect(fake.get(path)).toEqual({ uid: "u1", lastUsedAt: "SERVER_TS" });
   });
 
   it("scope を持つキーは readOnly として解決する", async () => {
@@ -118,6 +123,7 @@ describe("createFirestoreHandlerDeps", () => {
     expect(fake.get(path)).toMatchObject({
       writeWindowStart: 5000,
       writeWindowCount: 60,
+      lastUsedAt: "SERVER_TS",
     });
   });
 

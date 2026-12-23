@@ -83,7 +83,7 @@ describe("agentApi の HTTP 登録", () => {
       expect(res.status).toHaveBeenCalledWith(401);
       expect(keyData).not.toHaveProperty("lastUsedAt");
       expect(keyData).not.toHaveProperty("writeWindowCount");
-      expect(fake.reads).toEqual([]);
+      expect(fake.reads.map(({ path }) => path)).toEqual([keyPath]);
       expect(fake.writes).toEqual([]);
     },
   );
@@ -104,7 +104,7 @@ describe("agentApi の HTTP 登録", () => {
         },
       });
       expect(keyData).not.toHaveProperty("lastUsedAt");
-      expect(fake.reads).toEqual([]);
+      expect(fake.reads.map(({ path }) => path)).toEqual([keyPath]);
       expect(fake.writes).toEqual([]);
     },
   );
