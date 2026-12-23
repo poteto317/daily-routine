@@ -780,6 +780,10 @@ Progressive Web App (PWA) 技術と Workbox による Service Worker を活用�
   - 静的アセット（JS, CSS, Webフォント, 各種アイコン画像）の事前キャッシュ（プリキャッシュ、`__WB_MANIFEST`）
   - HTML ドキュメントは `NetworkFirst` 戦略（7日間保持・最大10件）を採用し、応答が 3 秒以内に始まらない遅い回線では前回の HTML で起動する。Service Worker アクティベート時に事前ウォームアップ（`warmDocumentCache`）を実行することで、リロード時でもオフラインで瞬時に表示
   - スクリプト・スタイルは `StaleWhileRevalidate` 戦略（30日間保持・最大50件）で高速化と最新化を両立
+- **新しい版の検知と更新**
+  - 画面を開いたとき、再び表示されたとき、表示中の 1 時間ごとに `GET /api/version` を調べ、表示中の版と違えば更新する。再インストールは要らない
+  - 画面を開いてからまだ操作していなければ、自動で再読み込みする（同じ版に対してタブごとに 1 回だけ）。操作していれば、画面の下に「更新」「あとで」を出し、押すまで再読み込みしない。入力中の内容と計測中のタイマーは、再読み込みで消えるため
+  - 更新の前にトップページを取り直してキャッシュを入れ替える。通信できなければ再読み込みせず、画面と入力を残す。「更新」を押したときは失敗を、自動の更新のときは通常の知らせを表示する
 - **ホーム画面への追加（インストール）**
   - `public/manifest.json` による Web App Manifest 定義（アプリアイコン、テーマカラー `#2563eb`、背景色 `#ffffff`、スタンドアロン表示モード、ポートレート固定）
   - 各種デバイス向け解像度アイコン（48px〜512px、iOS 用 Apple Touch Icon、Android 向け maskable アイコン）を完備
@@ -789,6 +793,7 @@ Progressive Web App (PWA) 技術と Workbox による Service Worker を活用�
 
 **技術仕様**
 
+- 新しい版の検知: `src/features/app-update/`, `src/app/api/version/route.ts`, `src/lib/appBuildId.ts`（ID は `next.config.ts` がビルドごとに作る）
 - サービスワーカー: `src/service-worker/`（`custom-sw.js`, `custom-sw/warmDocumentCache.js`, `custom-sw/schedulerControl.js`, `custom-sw/jstDate.js` 等）
 - 生成ツール: `tools/generate-icons.mjs`, `tools/verify-icons-in-sync.mjs`, `tools/generate-firebase-messaging-sw.mjs`
 - マニフェスト: `public/manifest.json`
