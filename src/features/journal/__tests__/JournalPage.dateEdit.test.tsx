@@ -318,5 +318,9 @@ describe("JournalPage の日付の選択（実際の state と localStorage）",
     fireEvent.click(screen.getByRole("button", { name: "✏️ 編集" }));
 
     expect(scrollIntoView).toHaveBeenCalledTimes(1);
+
+    // 同じ記録の「編集」を押し直しても、もう一度スクロールする
+    fireEvent.click(screen.getByRole("button", { name: "✏️ 編集" }));
+    expect(scrollIntoView).toHaveBeenCalledTimes(2);
   });
 });

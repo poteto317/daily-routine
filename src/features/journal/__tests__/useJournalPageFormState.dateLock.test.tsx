@@ -133,7 +133,7 @@ describe("useJournalPageFormState の日付の固定", () => {
       result.current.setDateInput(null);
     });
     expect(result.current.dateInput).toBeNull();
-    expect(result.current.editingEntry).toBe(pastEntry);
+    expect(result.current.editingEntry).toStrictEqual(pastEntry);
 
     act(() => {
       result.current.handleContentChange("打ち直した本文");

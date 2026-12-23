@@ -75,7 +75,7 @@ export const JournalCalendar = ({
                 formatJournalDate(date),
               )}
               onClick={() => onSelectDate(date)}
-              className="h-11 flex flex-col items-center justify-center rounded-lg text-gray-900 dark:text-gray-900 enabled:hover:bg-purple-100 disabled:text-gray-400 aria-pressed:bg-purple-200"
+              className="h-11 flex flex-col items-center justify-center rounded-lg text-gray-900 dark:text-gray-900 enabled:hover:bg-purple-100 disabled:text-gray-400 dark:disabled:text-gray-400 aria-pressed:bg-purple-200"
             >
               {Number(date.slice(8))}
               {markedDates.has(date) && (
