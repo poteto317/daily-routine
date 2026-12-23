@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import {
   WEATHER_CACHE_KEY,
   WEATHER_PREFERRED_LOCATION_KEY,
@@ -39,5 +39,19 @@ describe("WeatherLocationSettingsSection", () => {
     expect(
       screen.queryByText("保存済みの現在地はありません"),
     ).not.toBeInTheDocument();
+  });
+
+  it("別のタブで現在地が保存されるとボタンが押せるようになる", () => {
+    render(<WeatherLocationSettingsSection />);
+
+    act(() => {
+      localStorage.setItem(
+        WEATHER_PREFERRED_LOCATION_KEY,
+        JSON.stringify({ latitude: 35, longitude: 139 }),
+      );
+      window.dispatchEvent(new StorageEvent("storage"));
+    });
+
+    expect(resetButton()).toBeEnabled();
   });
 });
