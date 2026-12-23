@@ -13,11 +13,13 @@ jest.mock("firebase/firestore", () => {
     doc: jest.fn(),
     getDoc: jest.fn(),
     getDocs: jest.fn(),
+    limit: jest.fn((count: number) => ({ limit: count })),
     orderBy: jest.fn(),
     setDoc,
     query: jest.fn(),
     onSnapshot: jest.fn(),
     serverTimestamp: jest.fn(() => "server-timestamp"),
+    // 本物のバッチは 1 回で確定するが、書いた内容を setDoc / deleteDoc の呼び出しで確かめられるようにする
     writeBatch: jest.fn(() => {
       const sets: Array<[unknown, unknown]> = [];
       const deletes: unknown[] = [];
@@ -92,6 +94,9 @@ export const mockDeleteDoc = firestore.deleteDoc as jest.MockedFunction<
 >;
 export const mockSetDoc = firestore.setDoc as jest.MockedFunction<
   typeof firestore.setDoc
+>;
+export const mockWriteBatch = firestore.writeBatch as jest.MockedFunction<
+  typeof firestore.writeBatch
 >;
 export const mockOrderBy = firestore.orderBy as jest.MockedFunction<
   typeof firestore.orderBy

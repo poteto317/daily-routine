@@ -1,3 +1,4 @@
+import { waitFor } from "@testing-library/react";
 import {
   mockDeleteDoc,
   mockGetDoc,
@@ -11,6 +12,7 @@ import {
   getSyncSnapshots,
   uploadToFirestore,
 } from "../sync";
+import { pruneSyncSnapshots } from "../sync/snapshots";
 import * as routineStorage from "@/features/routine/storage";
 import * as todoListsStorage from "@/features/todo-lists/storage";
 import * as workoutTrackerStorage from "@/features/workout-tracker/storage";
@@ -38,6 +40,75 @@ describe("sync snapshots", () => {
     (todoListsStorage.getTodoCategories as jest.Mock).mockReturnValue([]);
   });
 
+  describe("pruneSyncSnapshots", () => {
+    const existing = (uploadedAts: Record<string, number>) =>
+      mockGetDocs.mockResolvedValue(
+        createSyncSnapshotDocsResultFixture(
+          Object.entries(uploadedAts)
+            .sort(([, left], [, right]) => right - left)
+            .map(([id, uploadedAt]) =>
+              createSyncSnapshotFixture({ id, uploadedAt }),
+            ),
+        ) as never,
+      );
+    /** 親文書の削除だけを、履歴の ID で返す */
+    const deletedIds = () =>
+      mockDeleteDoc.mock.calls
+        .map(([ref]) => ref as unknown as { id: string; path: string })
+        .filter(({ path }) => !path.endsWith("/payload/main"))
+        .map(({ id }) => id);
+    let warn: jest.SpyInstance;
+
+    beforeEach(() => {
+      warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+    });
+    afterEach(() => warn.mockRestore());
+
+    it("5 件を超えた分を、古い方からまとめて消す", async () => {
+      existing({ new: 9, s5: 5, s4: 4, s3: 3, s2: 2, s1: 1, s0: 0 });
+
+      await pruneSyncSnapshots("user-1", "new");
+
+      expect(deletedIds()).toEqual(["s1", "s0"]);
+    });
+
+    it("5 件以下なら消さない", async () => {
+      existing({ new: 9, s4: 4, s3: 3, s2: 2, s1: 1 });
+
+      await pruneSyncSnapshots("user-1", "new");
+
+      expect(mockDeleteDoc).not.toHaveBeenCalled();
+    });
+
+    it("今回の履歴は、日時が最も古くても残す", async () => {
+      existing({ s5: 5, s4: 4, s3: 3, s2: 2, s1: 1, new: 0 });
+
+      await pruneSyncSnapshots("user-1", "new");
+
+      expect(deletedIds()).toEqual(["s1"]);
+    });
+
+    it("一覧の取得に失敗しても拒否しない", async () => {
+      mockGetDocs.mockRejectedValue(new Error("offline"));
+
+      await expect(
+        pruneSyncSnapshots("user-1", "new"),
+      ).resolves.toBeUndefined();
+      expect(warn).toHaveBeenCalled();
+    });
+
+    it("一部の削除に失敗しても、残りを消して拒否しない", async () => {
+      existing({ new: 9, s5: 5, s4: 4, s3: 3, s2: 2, s1: 1, s0: 0 });
+      mockDeleteDoc.mockRejectedValueOnce(new Error("denied") as never);
+
+      await expect(
+        pruneSyncSnapshots("user-1", "new"),
+      ).resolves.toBeUndefined();
+      expect(deletedIds()).toContain("s0");
+      expect(warn).toHaveBeenCalled();
+    });
+  });
+
   it("upload 時に snapshot を積み、最大数を超えた古い履歴を削除する", async () => {
     mockGetDocs.mockResolvedValue(
       createSyncSnapshotDocsResultFixture(
@@ -52,10 +123,12 @@ describe("sync snapshots", () => {
 
     await uploadToFirestore();
 
-    expect(mockDeleteDoc).toHaveBeenCalledWith({
-      id: "snapshot-5",
-      path: "users/user-1/syncSnapshots/snapshot-5",
-    });
+    await waitFor(() =>
+      expect(mockDeleteDoc).toHaveBeenCalledWith({
+        id: "snapshot-5",
+        path: "users/user-1/syncSnapshots/snapshot-5",
+      }),
+    );
     // users/{uid} + 履歴メタ + payload/main
     expect(mockSetDoc).toHaveBeenCalledTimes(3);
     expect(mockSetDoc).toHaveBeenCalledWith(

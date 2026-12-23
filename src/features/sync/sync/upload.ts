@@ -1,6 +1,4 @@
-import { doc, serverTimestamp, setDoc } from "firebase/firestore";
 import { FirebaseError, getOrCreateUser } from "@/lib/firebase";
-import { getFirestoreInstance } from "@/lib/firebaseFirestore";
 import {
   getCurrentUserId,
   getLocalChangeGeneration,
@@ -13,7 +11,8 @@ import {
 import { collectLocalSyncData } from "./localData";
 import { getDeviceId } from "./deviceId";
 import { getSyncErrorMessage } from "./errorMessage";
-import { saveSyncSnapshot } from "./snapshots";
+import { pruneSyncSnapshots } from "./snapshots";
+import { saveUploadWithSnapshot } from "./snapshotStore";
 import { setSyncStatus } from "./statusStore";
 import { buildSyncUploadData, buildUploadSuccessStatus } from "./uploadState";
 import { SYNC_TIMEOUT_MS } from "./constants";
@@ -94,14 +93,12 @@ const recordUploadSuccess = ({
  */
 const performUploadOperation = async (
   prepared: PreparedUpload,
-): Promise<Partial<SyncStatus>> => {
-  const { userId, syncData } = prepared;
-  const firestore = getFirestoreInstance();
-  const docRef = doc(firestore, "users", userId);
-  await setDoc(docRef, { ...syncData, updatedAt: serverTimestamp() });
-  await saveSyncSnapshot(syncData);
-
-  return recordUploadSuccess(prepared);
+): Promise<{ status: Partial<SyncStatus>; snapshotId: string }> => {
+  const snapshotId = await saveUploadWithSnapshot(
+    prepared.userId,
+    prepared.syncData,
+  );
+  return { status: recordUploadSuccess(prepared), snapshotId };
 };
 
 /**
@@ -121,12 +118,14 @@ export const uploadToFirestore = async (
     }
 
     setSyncStatus({ isSyncing: true, error: null });
-    const status = await withSyncTimeout(
+    const { status, snapshotId } = await withSyncTimeout(
       () => performUploadOperation(prepared),
       SYNC_TIMEOUT_MS,
       texts.syncError.timeout,
     );
     setSyncStatus(status);
+    // 完了の表示を待たせないよう、履歴の整理は待たない
+    void pruneSyncSnapshots(prepared.userId, snapshotId);
   } catch (error) {
     if (isSyncUploadCancelledError(error)) {
       setSyncStatus({ isSyncing: false, error: null });
