@@ -9,7 +9,7 @@
     "labelStrength": "🏋️ 筋トレ",
     "labelRunning": "🏃 ランニング",
     "dateLabel": "日付",
-    "exerciseNameLabel": "種目名",
+    "exerciseNameLabel": "マシン（種目名）",
     "exerciseNamePlaceholder": "例: ベンチプレス",
     "weightLabel": "重量 (kg)",
     "weightPlaceholder": "例: 60",
@@ -47,13 +47,13 @@
     "delete": "種目を削除",
     "manageHint": "種目の追加・改名・削除は設定画面の「運動の種目」で行います",
     "select": "種目を選択してください",
-    "invalidName": "種目名は1〜100文字で入力してください",
+    "invalidName": "マシン（種目名）は1〜100文字で入力してください",
     "duplicate": "同じ種類に同名の種目があります",
     "notFound": "種目が見つかりません。選び直してください",
     "saveFailed": "保存できませんでした。入力内容を確認して再度お試しください",
     "confirmDelete": "「{name}」を削除しますか？過去の運動記録は残ります。",
-    "newNameLabel": "新しい種目名",
-    "renameLabel": "種目名を変更：{name}"
+    "newNameLabel": "新しいマシン（種目名）",
+    "renameLabel": "マシン（種目名）を変更：{name}"
   },
   "photo": {
     "title": "写真から種目を判定",

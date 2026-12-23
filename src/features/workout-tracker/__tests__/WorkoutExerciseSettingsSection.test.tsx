@@ -12,22 +12,27 @@ afterEach(() => {
 const names = () => listWorkoutExercises().map((ex) => ex.name);
 const row = (name: string) =>
   within(
-    screen.getByLabelText(`種目名を変更：${name}`).closest("li") as HTMLElement,
+    screen
+      .getByLabelText(`マシン（種目名）を変更：${name}`)
+      .closest("li") as HTMLElement,
   );
 
 it("種目を追加・改名・削除できる", () => {
   render(<WorkoutExerciseSettingsSection />);
   jest.spyOn(window, "confirm").mockReturnValue(true);
 
-  fireEvent.change(screen.getByLabelText("新しい種目名"), {
+  fireEvent.change(screen.getByLabelText("新しいマシン（種目名）"), {
     target: { value: "腹筋ローラー" },
   });
   fireEvent.click(screen.getByRole("button", { name: "種目を追加" }));
   expect(names()).toContain("腹筋ローラー");
 
-  fireEvent.change(screen.getByLabelText("種目名を変更：腹筋ローラー"), {
-    target: { value: "アブローラー" },
-  });
+  fireEvent.change(
+    screen.getByLabelText("マシン（種目名）を変更：腹筋ローラー"),
+    {
+      target: { value: "アブローラー" },
+    },
+  );
   fireEvent.click(
     row("腹筋ローラー").getByRole("button", { name: "名前を保存" }),
   );
@@ -44,9 +49,11 @@ it("種別を切り替えると、その種別の種目を出す", () => {
 
   fireEvent.click(screen.getByRole("radio", { name: texts.form.labelRunning }));
 
-  expect(screen.getByLabelText("種目名を変更：ランニング")).toBeInTheDocument();
   expect(
-    screen.queryByLabelText("種目名を変更：ベンチプレス"),
+    screen.getByLabelText("マシン（種目名）を変更：ランニング"),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByLabelText("マシン（種目名）を変更：ベンチプレス"),
   ).not.toBeInTheDocument();
 });
 
@@ -68,7 +75,7 @@ it("取り込みのあとは一覧を読み直す", () => {
   );
 
   expect(
-    screen.getByLabelText("種目名を変更：同期した種目"),
+    screen.getByLabelText("マシン（種目名）を変更：同期した種目"),
   ).toBeInTheDocument();
 });
 
