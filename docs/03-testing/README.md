@@ -77,7 +77,7 @@ npx cross-env TZ=Asia/Tokyo jest --forceExit \
 | `src/features/sync/__tests__/workoutExercises.integration.test.ts`                 | 運動の種目データの同期・バックアップ・復元。                                                                                                                                                                                                                                                                     |
 | `src/features/budget/__tests__/useBudgetAllowanceItemsReload.integration.test.tsx` | 収入・固定費・変動費の一覧を読み直した後の追加で、読み直した項目が残ること（古い state を基に保存しないこと）と、開いたフォームが閉じること。                                                                                                                                                                    |
 
-Firestore を使う流れでは、`snapshotRoundTrip.integration.test.ts` のように `firebase/firestore` をメモリ上の Map で動くフェイクに置き換え、`@/lib/firebase` の `getOrCreateUser` は固定のユーザーを返すようにします。実際の Firebase には接続しません。
+Firestore を使う流れでは、`snapshotRoundTrip.integration.test.ts` のように `firebase/firestore` をメモリ上の Map で動くフェイクに置き換え、`@/lib/firebase` の `getSignedInUser` は固定のユーザーを返すようにします。実際の Firebase には接続しません。
 
 **テストの後片付け**
 
