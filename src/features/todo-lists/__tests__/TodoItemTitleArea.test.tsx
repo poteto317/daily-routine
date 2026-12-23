@@ -11,7 +11,7 @@ describe("TodoItemTitleArea", () => {
     title: "テストタスク",
     isCompleted: false,
     isEditing: false,
-    editingTitle: "",
+    readEditingTitleAction: () => "",
     isDragActive: false,
     isSelected: false,
     onChangeTitleAction: jest.fn(),
@@ -91,7 +91,7 @@ describe("TodoItemTitleArea", () => {
         <TodoItemTitleArea
           {...defaultProps}
           isEditing={true}
-          editingTitle="編集中テキスト"
+          readEditingTitleAction={() => "編集中テキスト"}
         />,
       );
       expect(screen.getByRole("textbox")).toBeInTheDocument();
@@ -103,7 +103,7 @@ describe("TodoItemTitleArea", () => {
         <TodoItemTitleArea
           {...defaultProps}
           isEditing={true}
-          editingTitle="X"
+          readEditingTitleAction={() => "X"}
         />,
       );
       expect(screen.queryByRole("button")).not.toBeInTheDocument();
@@ -114,7 +114,7 @@ describe("TodoItemTitleArea", () => {
         <TodoItemTitleArea
           {...defaultProps}
           isEditing={true}
-          editingTitle="テストタスク"
+          readEditingTitleAction={() => "テストタスク"}
         />,
       );
       expect(
@@ -130,7 +130,7 @@ describe("TodoItemTitleArea", () => {
         <TodoItemTitleArea
           {...defaultProps}
           isEditing={true}
-          editingTitle="テスト"
+          readEditingTitleAction={() => "テスト"}
           onCommitEditAction={onCommitEditAction}
         />,
       );
@@ -144,7 +144,7 @@ describe("TodoItemTitleArea", () => {
         <TodoItemTitleArea
           {...defaultProps}
           isEditing={true}
-          editingTitle="テスト"
+          readEditingTitleAction={() => "テスト"}
           onCancelEditAction={onCancelEditAction}
         />,
       );
@@ -158,7 +158,7 @@ describe("TodoItemTitleArea", () => {
         <TodoItemTitleArea
           {...defaultProps}
           isEditing={true}
-          editingTitle="テスト"
+          readEditingTitleAction={() => "テスト"}
           onCommitEditAction={onCommitEditAction}
         />,
       );
@@ -172,7 +172,7 @@ describe("TodoItemTitleArea", () => {
         <TodoItemTitleArea
           {...defaultProps}
           isEditing={true}
-          editingTitle=""
+          readEditingTitleAction={() => ""}
           onChangeTitleAction={onChangeTitleAction}
         />,
       );

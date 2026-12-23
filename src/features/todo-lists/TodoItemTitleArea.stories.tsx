@@ -27,7 +27,7 @@ export const Default: Story = {
     title: "牛乳を買う",
     isCompleted: false,
     isEditing: false,
-    editingTitle: "",
+    readEditingTitleAction: () => "",
     isDragActive: false,
   },
 };
@@ -38,7 +38,7 @@ export const Completed: Story = {
     title: "牛乳を買う",
     isCompleted: true,
     isEditing: false,
-    editingTitle: "",
+    readEditingTitleAction: () => "",
     isDragActive: false,
   },
 };
@@ -49,7 +49,7 @@ export const Editing: Story = {
     title: "牛乳を買う",
     isCompleted: false,
     isEditing: true,
-    editingTitle: "牛乳を買う",
+    readEditingTitleAction: () => "牛乳を買う",
     isDragActive: false,
   },
 };
@@ -60,7 +60,7 @@ export const EditingEmpty: Story = {
     title: "牛乳を買う",
     isCompleted: false,
     isEditing: true,
-    editingTitle: "",
+    readEditingTitleAction: () => "",
     isDragActive: false,
   },
 };
@@ -71,7 +71,7 @@ export const DragActive: Story = {
     title: "ドラッグ中のアイテム",
     isCompleted: false,
     isEditing: false,
-    editingTitle: "",
+    readEditingTitleAction: () => "",
     isDragActive: true,
   },
 };
@@ -82,7 +82,7 @@ export const ClickToToggle: Story = {
     title: "牛乳を買う",
     isCompleted: false,
     isEditing: false,
-    editingTitle: "",
+    readEditingTitleAction: () => "",
     isDragActive: false,
   },
   play: async ({ canvasElement, args }) => {
@@ -101,7 +101,7 @@ export const TypeAndSubmit: Story = {
     title: "牛乳を買う",
     isCompleted: false,
     isEditing: true,
-    editingTitle: "牛乳を買う",
+    readEditingTitleAction: () => "牛乳を買う",
     isDragActive: false,
   },
   play: async ({ canvasElement, args }) => {
@@ -120,7 +120,7 @@ export const EscapeToCancel: Story = {
     title: "牛乳を買う",
     isCompleted: false,
     isEditing: true,
-    editingTitle: "変更中...",
+    readEditingTitleAction: () => "変更中...",
     isDragActive: false,
   },
   play: async ({ canvasElement, args }) => {

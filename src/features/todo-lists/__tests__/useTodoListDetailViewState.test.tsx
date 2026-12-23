@@ -35,7 +35,6 @@ describe("useTodoListDetailViewState", () => {
     const { result } = renderHook(() =>
       useTodoListDetailViewState({
         list: { ...list, hideCompleted: true },
-        onAddItem: jest.fn(),
         onUpdateItemTitle: jest.fn(),
         onUpdateListTitle: jest.fn(),
         onUpdateListHideCompleted: jest.fn(),
@@ -54,7 +53,6 @@ describe("useTodoListDetailViewState", () => {
     const { result } = renderHook(() =>
       useTodoListDetailViewState({
         list,
-        onAddItem: jest.fn(),
         onUpdateItemTitle: jest.fn(),
         onUpdateListTitle: jest.fn(),
         onUpdateListHideCompleted,
@@ -76,7 +74,6 @@ describe("useTodoListDetailViewState", () => {
     const { result } = renderHook(() =>
       useTodoListDetailViewState({
         list,
-        onAddItem: jest.fn(),
         onUpdateItemTitle,
         onUpdateListTitle: jest.fn(),
         onUpdateListHideCompleted: jest.fn(),
@@ -89,10 +86,10 @@ describe("useTodoListDetailViewState", () => {
     });
 
     expect(result.current.editingItemId).toBe("item-1");
-    expect(result.current.editingItemTitle).toBe("Task 1");
+    expect(result.current.readEditingItemTitle()).toBe("Task 1");
 
     act(() => {
-      result.current.setEditingItemTitle("Updated Task");
+      result.current.writeEditingItemTitle("Updated Task");
     });
 
     act(() => {
@@ -112,7 +109,6 @@ describe("useTodoListDetailViewState", () => {
     const { result } = renderHook(() =>
       useTodoListDetailViewState({
         list,
-        onAddItem: jest.fn(),
         onUpdateItemTitle: jest.fn(),
         onUpdateListTitle,
         onUpdateListHideCompleted: jest.fn(),
@@ -126,10 +122,10 @@ describe("useTodoListDetailViewState", () => {
     });
 
     expect(result.current.editingListTitle).toBe(true);
-    expect(result.current.editingListTitleValue).toBe("Inbox");
+    expect(result.current.readEditingListTitle()).toBe("Inbox");
 
     act(() => {
-      result.current.setEditingListTitleValue("Work");
+      result.current.writeEditingListTitle("Work");
     });
 
     act(() => {
@@ -138,58 +134,5 @@ describe("useTodoListDetailViewState", () => {
 
     expect(onUpdateListTitle).toHaveBeenCalledWith("list-1", "Work");
     expect(result.current.editingListTitle).toBe(false);
-  });
-
-  it("Todo追加入力を処理し、成功時に入力をリセットする", () => {
-    const onAddItem = jest.fn();
-    const { result } = renderHook(() =>
-      useTodoListDetailViewState({
-        list,
-        onAddItem,
-        onUpdateItemTitle: jest.fn(),
-        onUpdateListTitle: jest.fn(),
-        onUpdateListHideCompleted: jest.fn(),
-        categories: [],
-      }),
-    );
-
-    act(() => {
-      result.current.setInputText(" New Task ");
-    });
-
-    let didAdd = false;
-    act(() => {
-      didAdd = result.current.handleAdd();
-    });
-
-    expect(didAdd).toBe(true);
-    expect(onAddItem).toHaveBeenCalledWith("list-1", "New Task");
-    expect(result.current.inputText).toBe("");
-  });
-
-  it("空入力ではTodo追加しない", () => {
-    const onAddItem = jest.fn();
-    const { result } = renderHook(() =>
-      useTodoListDetailViewState({
-        list,
-        onAddItem,
-        onUpdateItemTitle: jest.fn(),
-        onUpdateListTitle: jest.fn(),
-        onUpdateListHideCompleted: jest.fn(),
-        categories: [],
-      }),
-    );
-
-    act(() => {
-      result.current.setInputText("   ");
-    });
-
-    let didAdd = true;
-    act(() => {
-      didAdd = result.current.handleAdd();
-    });
-
-    expect(didAdd).toBe(false);
-    expect(onAddItem).not.toHaveBeenCalled();
   });
 });

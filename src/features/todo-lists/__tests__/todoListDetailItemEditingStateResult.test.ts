@@ -2,23 +2,24 @@ import { createTodoListDetailItemEditingStateResult } from "../todoListDetailIte
 
 describe("createTodoListDetailItemEditingStateResult", () => {
   it("item editing state の公開 shape を返す", () => {
+    const readEditingItemTitle = jest.fn();
     const setEditingItemId = jest.fn();
-    const setEditingItemTitle = jest.fn();
+    const writeEditingItemTitle = jest.fn();
     const startEditItem = jest.fn();
 
     expect(
       createTodoListDetailItemEditingStateResult({
         editingItemId: "item-1",
-        editingItemTitle: "Task 1",
+        readEditingItemTitle,
         setEditingItemId,
-        setEditingItemTitle,
+        writeEditingItemTitle,
         startEditItem,
       }),
     ).toEqual({
       editingItemId: "item-1",
-      editingItemTitle: "Task 1",
+      readEditingItemTitle,
       setEditingItemId,
-      setEditingItemTitle,
+      writeEditingItemTitle,
       startEditItem,
     });
   });

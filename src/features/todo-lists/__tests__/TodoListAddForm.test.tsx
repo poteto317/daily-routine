@@ -1,67 +1,47 @@
 import { render, screen, fireEvent } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { TodoListAddForm } from "../TodoListAddForm";
 
-const defaultProps = {
-  inputRef: { current: null },
-  inputText: "",
-  onChangeTextAction: jest.fn(),
-  onAddAction: jest.fn(),
-};
+const onAddAction = jest.fn();
+const input = () => screen.getByPlaceholderText("Todoを追加...");
+const addButton = () => screen.getByRole("button", { name: "追加" });
 
 beforeEach(() => {
   jest.clearAllMocks();
+  render(<TodoListAddForm onAddAction={onAddAction} />);
 });
 
 describe("TodoListAddForm", () => {
-  it("テキスト入力フィールドを表示する", () => {
-    render(<TodoListAddForm {...defaultProps} />);
-    expect(screen.getByPlaceholderText("Todoを追加...")).toBeInTheDocument();
+  it("入力した文字を表示し、追加ボタンを有効にする", async () => {
+    expect(addButton()).toBeDisabled();
+    await userEvent.type(input(), "牛乳");
+    expect(input()).toHaveValue("牛乳");
+    expect(addButton()).toBeEnabled();
   });
 
-  it("入力変更で onChangeTextAction が呼ばれる", () => {
-    render(<TodoListAddForm {...defaultProps} />);
-    fireEvent.change(screen.getByPlaceholderText("Todoを追加..."), {
-      target: { value: "新しいTodo" },
-    });
-    expect(defaultProps.onChangeTextAction).toHaveBeenCalledWith("新しいTodo");
+  it.each([
+    ["Enter", () => userEvent.keyboard("{Enter}")],
+    ["追加ボタン", () => userEvent.click(addButton())],
+  ])("%s で追加すると、空にしてフォーカスを外す", async (_, add) => {
+    await userEvent.type(input(), " 牛乳 ");
+    await add();
+    expect(onAddAction.mock.calls).toEqual([["牛乳"]]);
+    expect(input()).toHaveValue("");
+    expect(input()).not.toHaveFocus();
   });
 
-  it("追加ボタンクリックで onAddAction が呼ばれる", () => {
-    render(<TodoListAddForm {...defaultProps} inputText="テスト" />);
-    fireEvent.click(screen.getByRole("button", { name: "追加" }));
-    expect(defaultProps.onAddAction).toHaveBeenCalledTimes(1);
+  it("空白だけのときは追加せず、文字とフォーカスを残す", async () => {
+    await userEvent.type(input(), "  {Enter}");
+    expect(addButton()).toBeDisabled();
+    expect(onAddAction).not.toHaveBeenCalled();
+    expect(input()).toHaveValue("  ");
+    expect(input()).toHaveFocus();
   });
 
-  it("inputText が空のとき追加ボタンが disabled になる", () => {
-    render(<TodoListAddForm {...defaultProps} inputText="" />);
-    expect(screen.getByRole("button", { name: "追加" })).toBeDisabled();
-  });
-
-  it("inputText が空白のみのとき追加ボタンが disabled になる", () => {
-    render(<TodoListAddForm {...defaultProps} inputText="   " />);
-    expect(screen.getByRole("button", { name: "追加" })).toBeDisabled();
-  });
-
-  it("inputText が入力されているとき追加ボタンが有効になる", () => {
-    render(<TodoListAddForm {...defaultProps} inputText="テスト" />);
-    expect(screen.getByRole("button", { name: "追加" })).toBeEnabled();
-  });
-
-  it("Enter キーで onAddAction が呼ばれる", () => {
-    render(<TodoListAddForm {...defaultProps} inputText="テスト" />);
-    fireEvent.keyDown(screen.getByPlaceholderText("Todoを追加..."), {
-      key: "Enter",
-    });
-    expect(defaultProps.onAddAction).toHaveBeenCalledTimes(1);
-  });
-
-  it("IME 変換中の Enter では onAddAction が呼ばれない", () => {
-    render(<TodoListAddForm {...defaultProps} inputText="テスト" />);
-    fireEvent.keyDown(screen.getByPlaceholderText("Todoを追加..."), {
-      key: "Enter",
-      nativeEvent: { isComposing: true },
-      isComposing: true,
-    });
-    expect(defaultProps.onAddAction).not.toHaveBeenCalled();
+  it("日本語の変換中の Enter では追加しない", async () => {
+    await userEvent.type(input(), "牛乳");
+    fireEvent.keyDown(input(), { key: "Enter", isComposing: true });
+    expect(onAddAction).not.toHaveBeenCalled();
+    expect(input()).toHaveValue("牛乳");
   });
 });

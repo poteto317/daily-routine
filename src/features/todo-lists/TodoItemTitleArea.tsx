@@ -1,6 +1,6 @@
 "use client";
 
-import { isImeComposingKeyDown } from "@/lib/isImeComposingKeyDown";
+import { TodoEditingTitleInput } from "./TodoEditingTitleInput";
 import { TodoItemTitleButton } from "./TodoItemTitleButton";
 
 type TodoItemTitleAreaProps = {
@@ -8,7 +8,7 @@ type TodoItemTitleAreaProps = {
   title: string;
   isCompleted: boolean;
   isEditing: boolean;
-  editingTitle: string;
+  readEditingTitleAction: () => string;
   isDragActive: boolean;
   isSelected: boolean;
   onChangeTitleAction: (v: string) => void;
@@ -20,14 +20,14 @@ type TodoItemTitleAreaProps = {
 
 /**
  * Todoアイテムのタイトルエリア。
- * 編集中は <input> を、通常時は TodoItemTitleButton を表示する。
+ * 編集中は TodoEditingTitleInput を、通常時は TodoItemTitleButton を表示する。
  */
 export const TodoItemTitleArea = ({
   itemId,
   title,
   isCompleted,
   isEditing,
-  editingTitle,
+  readEditingTitleAction,
   isDragActive,
   isSelected,
   onChangeTitleAction,
@@ -38,17 +38,12 @@ export const TodoItemTitleArea = ({
 }: TodoItemTitleAreaProps) => {
   if (isEditing) {
     return (
-      <input
-        type="text"
+      <TodoEditingTitleInput
         autoFocus
-        value={editingTitle}
-        onChange={(e) => onChangeTitleAction(e.target.value)}
-        onBlur={onCommitEditAction}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && !isImeComposingKeyDown(e))
-            onCommitEditAction();
-          if (e.key === "Escape") onCancelEditAction();
-        }}
+        readTitleAction={readEditingTitleAction}
+        onChangeTitleAction={onChangeTitleAction}
+        onCommitAction={onCommitEditAction}
+        onCancelAction={onCancelEditAction}
         aria-label={`「${title}」のタイトルを編集`}
         data-item-id={itemId}
         className="flex-1 min-w-0 text-sm px-1 py-0.5 border-b-2 border-teal-400 bg-transparent text-gray-800 dark:text-gray-100 focus:outline-none"

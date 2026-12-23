@@ -2,8 +2,7 @@ import { normalizeTitle } from "./todoListTitleNormalization";
 
 export const addTodoItemFromDetailInput = (params: {
   inputText: string;
-  listId: string;
-  onAddItem: (listId: string, title: string) => void;
+  onAdd: (title: string) => void;
   clearInput: () => void;
   /**
    * 追加成功時に入力欄からフォーカスを外す。
@@ -14,14 +13,14 @@ export const addTodoItemFromDetailInput = (params: {
    */
   blurInput: () => void;
 }): boolean => {
-  const { inputText, listId, onAddItem, clearInput, blurInput } = params;
+  const { inputText, onAdd, clearInput, blurInput } = params;
   const normalized = normalizeTitle(inputText);
 
   if (!normalized) {
     return false;
   }
 
-  onAddItem(listId, normalized);
+  onAdd(normalized);
   clearInput();
   blurInput();
   return true;

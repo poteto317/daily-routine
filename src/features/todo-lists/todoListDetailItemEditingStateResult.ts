@@ -2,22 +2,22 @@ import type { Dispatch, SetStateAction } from "react";
 
 type TodoListDetailItemEditingStateResultInput = {
   editingItemId: string | null;
-  editingItemTitle: string;
+  readEditingItemTitle: () => string;
   setEditingItemId: Dispatch<SetStateAction<string | null>>;
-  setEditingItemTitle: Dispatch<SetStateAction<string>>;
   startEditItem: (itemId: string, currentTitle: string) => void;
+  writeEditingItemTitle: (title: string) => void;
 };
 
 export const createTodoListDetailItemEditingStateResult = ({
   editingItemId,
-  editingItemTitle,
+  readEditingItemTitle,
   setEditingItemId,
-  setEditingItemTitle,
   startEditItem,
+  writeEditingItemTitle,
 }: TodoListDetailItemEditingStateResultInput) => ({
   editingItemId,
-  editingItemTitle,
+  readEditingItemTitle,
   setEditingItemId,
-  setEditingItemTitle,
   startEditItem,
+  writeEditingItemTitle,
 });

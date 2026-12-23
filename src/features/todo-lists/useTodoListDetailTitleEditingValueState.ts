@@ -1,15 +1,17 @@
 import { useRef, useState } from "react";
+import { useEditingTitleRef } from "./useEditingTitleRef";
 
 export const useTodoListDetailTitleEditingValueState = () => {
   const [editingListTitle, setEditingListTitle] = useState(false);
-  const [editingListTitleValue, setEditingListTitleValue] = useState("");
+  const { readTitle: readEditingListTitle, writeTitle: writeEditingListTitle } =
+    useEditingTitleRef();
   const listTitleInputRef = useRef<HTMLInputElement>(null);
 
   return {
     editingListTitle,
-    editingListTitleValue,
     listTitleInputRef,
+    readEditingListTitle,
     setEditingListTitle,
-    setEditingListTitleValue,
+    writeEditingListTitle,
   };
 };

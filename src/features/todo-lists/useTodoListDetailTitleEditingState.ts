@@ -14,28 +14,28 @@ export const useTodoListDetailTitleEditingState = ({
 }: UseTodoListDetailTitleEditingStateParams) => {
   const {
     editingListTitle,
-    editingListTitleValue,
+    readEditingListTitle,
     listTitleInputRef,
     setEditingListTitle,
-    setEditingListTitleValue,
+    writeEditingListTitle,
   } = useTodoListDetailTitleEditingValueState();
   const { cancelEditListTitle, commitEditListTitle, startEditListTitle } =
     useTodoListDetailTitleEditingActions({
       listId,
       listTitle,
-      editingListTitleValue,
+      readEditingListTitle,
       onUpdateListTitle,
       setEditingListTitle,
-      setEditingListTitleValue,
+      writeEditingListTitle,
     });
 
   return {
     cancelEditListTitle,
     commitEditListTitle,
     editingListTitle,
-    editingListTitleValue,
+    readEditingListTitle,
     listTitleInputRef,
-    setEditingListTitleValue,
+    writeEditingListTitle,
     startEditListTitle,
   };
 };

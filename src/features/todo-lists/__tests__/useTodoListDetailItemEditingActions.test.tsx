@@ -8,7 +8,7 @@ describe("useTodoListDetailItemEditingActions", () => {
 
     const { result } = renderHook(() =>
       useTodoListDetailItemEditingActions({
-        editingItemTitle: "Updated Task",
+        readEditingItemTitle: () => "Updated Task",
         listId: "list-1",
         onUpdateItemTitle,
         setEditingItemId,

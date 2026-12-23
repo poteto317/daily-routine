@@ -13,7 +13,7 @@ export const useTodoListDetailItemEditing = ({
 }: UseTodoListDetailItemEditingParams) => {
   const itemEditingState = useTodoListDetailItemEditingState();
   const itemEditingActions = useTodoListDetailItemEditingActions({
-    editingItemTitle: itemEditingState.editingItemTitle,
+    readEditingItemTitle: itemEditingState.readEditingItemTitle,
     listId,
     onUpdateItemTitle,
     setEditingItemId: itemEditingState.setEditingItemId,

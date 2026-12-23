@@ -1,16 +1,16 @@
 "use client";
 
 import type { RefObject } from "react";
-import { isImeComposingKeyDown } from "@/lib/isImeComposingKeyDown";
+import { TodoEditingTitleInput } from "./TodoEditingTitleInput";
 import type { TodoList } from "./types";
 import texts from "./locales/ja.json";
 
 export type TodoListHeaderProps = {
   list: TodoList;
   editingListTitle: boolean;
-  editingListTitleValue: string;
+  readEditingListTitleAction: () => string;
   listTitleInputRef: RefObject<HTMLInputElement | null>;
-  onChangeListTitleValueAction: (value: string) => void;
+  onChangeEditingListTitleAction: (value: string) => void;
   onCommitEditListTitleAction: () => void;
   onCancelEditListTitleAction: () => void;
   onStartEditListTitleAction: () => void;
@@ -23,26 +23,21 @@ export type TodoListHeaderProps = {
 export const TodoListHeader = ({
   list,
   editingListTitle,
-  editingListTitleValue,
+  readEditingListTitleAction,
   listTitleInputRef,
-  onChangeListTitleValueAction,
+  onChangeEditingListTitleAction,
   onCommitEditListTitleAction,
   onCancelEditListTitleAction,
   onStartEditListTitleAction,
 }: TodoListHeaderProps) => (
   <div className="flex items-start gap-2 mb-6">
     {editingListTitle ? (
-      <input
-        ref={listTitleInputRef}
-        type="text"
-        value={editingListTitleValue}
-        onChange={(e) => onChangeListTitleValueAction(e.target.value)}
-        onBlur={onCommitEditListTitleAction}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && !isImeComposingKeyDown(e))
-            onCommitEditListTitleAction();
-          if (e.key === "Escape") onCancelEditListTitleAction();
-        }}
+      <TodoEditingTitleInput
+        inputRef={listTitleInputRef}
+        readTitleAction={readEditingListTitleAction}
+        onChangeTitleAction={onChangeEditingListTitleAction}
+        onCommitAction={onCommitEditListTitleAction}
+        onCancelAction={onCancelEditListTitleAction}
         className="flex-1 text-xl font-bold px-2 py-0.5 border-b-2 border-teal-400 bg-transparent text-gray-900 dark:text-black focus:outline-none"
       />
     ) : (

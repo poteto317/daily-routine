@@ -34,9 +34,9 @@ const mapTodoListDetailChromeProps = (
     header: {
       list: props.list,
       editingListTitle: viewState.editingListTitle,
-      editingListTitleValue: viewState.editingListTitleValue,
+      readEditingListTitleAction: viewState.readEditingListTitle,
       listTitleInputRef: viewState.listTitleInputRef,
-      onChangeListTitleValueAction: viewState.setEditingListTitleValue,
+      onChangeEditingListTitleAction: viewState.writeEditingListTitle,
       onCommitEditListTitleAction: viewState.commitEditListTitle,
       onCancelEditListTitleAction: viewState.cancelEditListTitle,
       onStartEditListTitleAction: viewState.startEditListTitle,
@@ -109,8 +109,8 @@ const mapSortableItemActionProps = (
   const { viewState, uiControllers, selection } = composition;
   return {
     editingItemId: viewState.editingItemId,
-    editingItemTitle: viewState.editingItemTitle,
-    setEditingItemTitleAction: viewState.setEditingItemTitle,
+    readEditingItemTitleAction: viewState.readEditingItemTitle,
+    writeEditingItemTitleAction: viewState.writeEditingItemTitle,
     commitEditItemAction: viewState.commitEditItem,
     cancelEditItemAction: viewState.cancelEditItem,
     startEditItemAction: viewState.startEditItem,
@@ -137,14 +137,11 @@ const mapTodoListDetailSortableItemsProps = (
   ...mapSortableItemActionProps(composition, props),
 });
 
-/** viewState から追加フォームの props を組み立てる。 */
+/** 追加フォームの props を組み立てる。 */
 const mapTodoListDetailAddFormProps = (
-  composition: TodoListDetailComposition,
+  props: TodoListDetailViewProps,
 ): TodoListAddFormProps => ({
-  inputRef: composition.viewState.inputRef,
-  inputText: composition.viewState.inputText,
-  onChangeTextAction: composition.viewState.setInputText,
-  onAddAction: composition.viewState.handleAdd,
+  onAddAction: (title) => props.onAddItemAction(props.list.id, title),
 });
 
 /** Body の sortableItems と addForm の props をまとめる。 */
@@ -153,7 +150,7 @@ const mapTodoListDetailBodyProps = (
   props: TodoListDetailViewProps,
 ): TodoListDetailBodyProps => ({
   sortableItems: mapTodoListDetailSortableItemsProps(composition, props),
-  addForm: mapTodoListDetailAddFormProps(composition),
+  addForm: mapTodoListDetailAddFormProps(props),
 });
 
 /** Chrome と Body のセクション props をまとめて返す。 */

@@ -21,10 +21,10 @@ describe("useTodoListDetailTitleEditingState", () => {
     const onUpdateListTitle = jest.fn();
     const valueState = {
       editingListTitle: true,
-      editingListTitleValue: "Inbox",
+      readEditingListTitle: jest.fn(() => "Inbox"),
       listTitleInputRef: { current: null },
       setEditingListTitle: jest.fn(),
-      setEditingListTitleValue: jest.fn(),
+      writeEditingListTitle: jest.fn(),
     };
     const actions = {
       cancelEditListTitle: jest.fn(),
@@ -50,18 +50,18 @@ describe("useTodoListDetailTitleEditingState", () => {
     expect(useTodoListDetailTitleEditingActions).toHaveBeenCalledWith({
       listId: "list-1",
       listTitle: "Inbox",
-      editingListTitleValue: "Inbox",
+      readEditingListTitle: valueState.readEditingListTitle,
       onUpdateListTitle,
       setEditingListTitle: valueState.setEditingListTitle,
-      setEditingListTitleValue: valueState.setEditingListTitleValue,
+      writeEditingListTitle: valueState.writeEditingListTitle,
     });
     expect(result.current).toEqual({
       cancelEditListTitle: actions.cancelEditListTitle,
       commitEditListTitle: actions.commitEditListTitle,
       editingListTitle: true,
-      editingListTitleValue: "Inbox",
+      readEditingListTitle: valueState.readEditingListTitle,
       listTitleInputRef: { current: null },
-      setEditingListTitleValue: valueState.setEditingListTitleValue,
+      writeEditingListTitle: valueState.writeEditingListTitle,
       startEditListTitle: actions.startEditListTitle,
     });
   });

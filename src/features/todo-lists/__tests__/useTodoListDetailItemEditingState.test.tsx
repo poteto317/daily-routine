@@ -19,35 +19,35 @@ describe("useTodoListDetailItemEditingState", () => {
 
     expect(createTodoListDetailItemEditingStateResult).toHaveBeenCalledWith({
       editingItemId: null,
-      editingItemTitle: "",
+      readEditingItemTitle: expect.any(Function),
       setEditingItemId: expect.any(Function),
-      setEditingItemTitle: expect.any(Function),
+      writeEditingItemTitle: expect.any(Function),
       startEditItem: expect.any(Function),
     });
 
     expect(result.current.editingItemId).toBeNull();
-    expect(result.current.editingItemTitle).toBe("");
+    expect(result.current.readEditingItemTitle()).toBe("");
 
     act(() => {
       result.current.startEditItem("item-1", "Task 1");
     });
 
     expect(result.current.editingItemId).toBe("item-1");
-    expect(result.current.editingItemTitle).toBe("Task 1");
+    expect(result.current.readEditingItemTitle()).toBe("Task 1");
 
     act(() => {
-      result.current.setEditingItemTitle("Updated Task");
+      result.current.writeEditingItemTitle("Updated Task");
       result.current.setEditingItemId(null);
     });
 
     expect(result.current.editingItemId).toBeNull();
-    expect(result.current.editingItemTitle).toBe("Updated Task");
+    expect(result.current.readEditingItemTitle()).toBe("Updated Task");
     expect(createTodoListDetailItemEditingStateResult).toHaveBeenLastCalledWith(
       {
         editingItemId: null,
-        editingItemTitle: "Updated Task",
+        readEditingItemTitle: expect.any(Function),
         setEditingItemId: expect.any(Function),
-        setEditingItemTitle: expect.any(Function),
+        writeEditingItemTitle: expect.any(Function),
         startEditItem: expect.any(Function),
       },
     );

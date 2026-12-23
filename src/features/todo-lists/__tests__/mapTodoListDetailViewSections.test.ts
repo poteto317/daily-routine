@@ -40,8 +40,6 @@ const viewProps = {
 } as unknown as TodoListDetailViewProps;
 
 const handleUpdateAllItemsBgColor = jest.fn();
-const setInputText = jest.fn();
-const handleAdd = jest.fn();
 const startEditListTitle = jest.fn();
 
 const composition = {
@@ -59,22 +57,18 @@ const composition = {
     categoryLookup: new Map(),
     collapsedItemIds: new Set<string>(),
     editingItemId: null,
-    editingItemTitle: "",
+    readEditingItemTitle: jest.fn(() => ""),
     editingListTitle: true,
-    editingListTitleValue: "Edited",
-    inputRef: { current: null },
-    inputText: "next",
+    readEditingListTitle: jest.fn(() => "Edited"),
     listTitleInputRef: { current: null },
     progress: { completed: 1, total: 2, percentage: 50 },
     visibleItems: [],
-    setEditingItemTitle: jest.fn(),
-    setEditingListTitleValue: jest.fn(),
-    setInputText,
+    writeEditingItemTitle: jest.fn(),
+    writeEditingListTitle: jest.fn(),
     cancelEditItem: jest.fn(),
     cancelEditListTitle: jest.fn(),
     commitEditItem: jest.fn(),
     commitEditListTitle: jest.fn(),
-    handleAdd,
     startEditItem: jest.fn(),
     startEditListTitle,
     toggleCollapseItem: jest.fn(),
@@ -157,7 +151,7 @@ describe("mapTodoListDetailViewSections", () => {
   it("list と title 編集系を chrome.header に載せる", () => {
     expect(sections.chrome.header.list).toBe(list);
     expect(sections.chrome.header.editingListTitle).toBe(true);
-    expect(sections.chrome.header.editingListTitleValue).toBe("Edited");
+    expect(sections.chrome.header.readEditingListTitleAction()).toBe("Edited");
     expect(sections.chrome.header.onStartEditListTitleAction).toBe(
       startEditListTitle,
     );
@@ -188,10 +182,8 @@ describe("mapTodoListDetailViewSections", () => {
     );
   });
 
-  it("addForm の input と Action キーを viewState から載せる", () => {
-    expect(sections.body.addForm.inputRef).toBe(composition.viewState.inputRef);
-    expect(sections.body.addForm.inputText).toBe("next");
-    expect(sections.body.addForm.onChangeTextAction).toBe(setInputText);
-    expect(sections.body.addForm.onAddAction).toBe(handleAdd);
+  it("addForm の追加に、表示中のリストの ID を付ける", () => {
+    sections.body.addForm.onAddAction("牛乳");
+    expect(viewProps.onAddItemAction).toHaveBeenCalledWith("list-1", "牛乳");
   });
 });
