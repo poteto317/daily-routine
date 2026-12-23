@@ -12,7 +12,7 @@ firebase functions:secrets:set ANTHROPIC_API_KEY
 ```
 
 - `SCRUM_BOARD_CREDENTIALS` には、対象プロジェクトへ起票できるログイン情報を `ユーザー名:パスワード` 形式で入力します。Functions が `/api/auth/login` へ JSON で送ってセッション Cookie を取得し、起票後に `/api/auth/logout` でログアウトします。
-- `ANTHROPIC_API_KEY` には Claude の API キーを入力します。整形が不要なら `none` を入力します。
+- `ANTHROPIC_API_KEY` には Claude の API キーを入力します。このキーは、運動記録の写真からの種目判定（`identifyWorkoutExercise`）でも使います。`none` を入力すると、報告の整形を省略し、写真の判定も使えなくなります。
 
 既定の起票先は `https://scrum-board-ajs5phscdq-an.a.run.app` のプロジェクト ID `8` です。検証用の起票先を使う場合は、対象の `firebase-functions/.env.<project-id>` に次を設定します。
 
@@ -23,7 +23,7 @@ SCRUM_BOARD_PROJECT_ID=8
 
 列名は「受付」で固定です。起票先を変える場合（検証用を含む）は、先にそのプロジェクトに「受付」列を作ります。列が無いと起票に失敗し、Todo などの別の列には起票しません。
 
-Secret や起票先を変更したら `firebase deploy --only functions:onBugReportCreated` で反映します。開発用エミュレータから送信を試す場合は、`firebase-functions/.env.local` に検証用の起票先を、`firebase-functions/.secret.local` にその認証情報を設定します。Claude を呼ばない検証では、同じ `.secret.local` に `ANTHROPIC_API_KEY=none` を設定します。
+Secret や起票先を変更したら `firebase deploy --only functions:onBugReportCreated` で反映します。`ANTHROPIC_API_KEY` を変更した場合と、写真からの種目判定を初めて公開する場合は、`firebase deploy --only functions:identifyWorkoutExercise` も実行します。開発用エミュレータから送信を試す場合は、`firebase-functions/.env.local` に検証用の起票先を、`firebase-functions/.secret.local` にその認証情報を設定します。Claude を呼ばない検証では、同じ `.secret.local` に `ANTHROPIC_API_KEY=none` を設定します。
 
 ## 不具合報告の処理上限
 
