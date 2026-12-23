@@ -4,27 +4,8 @@ import { useState } from "react";
 import { menuConfig } from "@/config";
 import { getTodoLists } from "@/features/todo-lists/storage";
 import { toTodoListMenuItemId } from "@/hooks/dynamicTodoMenuItems";
-import { sortByMenuOrder } from "@/hooks/headerMenuOrder";
+import { REORDERABLE_MENU_IDS, sortByMenuOrder } from "@/hooks/headerMenuOrder";
 import texts from "../locales/ja.json";
-
-/** ハンバーガーメニューで並び替え可能な機能項目の ID セット */
-const REORDERABLE_MENU_IDS = new Set([
-  "journal",
-  "weekly-log",
-  "calendar",
-  "statistics",
-  "pomodoro",
-  "worktracker",
-  "weight-tracker",
-  "workout-tracker",
-  "meal",
-  "budget",
-  "weather",
-  "preset",
-  "todo-lists",
-  "todo-list-management",
-  "bug-report",
-]);
 
 let _dragFromIndex: number | null = null;
 

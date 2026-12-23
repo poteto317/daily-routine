@@ -1,13 +1,7 @@
 import { arrayMove } from "@dnd-kit/sortable";
 import { toTodoListMenuItemId } from "@/hooks/dynamicTodoMenuItems";
-import {
-  buildMenuOrderNaturalIds,
-  sortByMenuOrder,
-} from "@/hooks/headerMenuOrder";
+import { buildFullMenuOrder } from "@/hooks/headerMenuOrder";
 import type { TodoList } from "./types";
-
-/** 旧来の「Todoリスト」全体の並び位置を表すメニュー ID。並び替えの結果には残さない。 */
-const LEGACY_TODO_LISTS_MENU_ID = "todo-lists";
 
 type ReorderTodoListsInMenuOrderParams = {
   /** 並べ替える前の生の配列（非表示を含む全件） */
@@ -36,18 +30,7 @@ export const reorderTodoListsInMenuOrder = ({
 }: ReorderTodoListsInMenuOrderParams): string[] | null => {
   const listMenuIds = lists.map((list) => toTodoListMenuItemId(list.id));
   const listMenuIdSet = new Set(listMenuIds);
-  const naturalIds = buildMenuOrderNaturalIds(listMenuIds);
-  const naturalIdSet = new Set(naturalIds);
-  const extraIds = Array.from(new Set(menuOrder)).filter(
-    (id) => !naturalIdSet.has(id) && id !== LEGACY_TODO_LISTS_MENU_ID,
-  );
-  const candidates = [...naturalIds, ...extraIds];
-  const ordered = sortByMenuOrder(
-    candidates,
-    (id) => id,
-    candidates,
-    menuOrder,
-  );
+  const ordered = buildFullMenuOrder(menuOrder, listMenuIds);
   const displayed = ordered.filter((id) => listMenuIdSet.has(id));
   const fromIndex = displayed.indexOf(toTodoListMenuItemId(activeListId));
   const toIndex = displayed.indexOf(toTodoListMenuItemId(overListId));

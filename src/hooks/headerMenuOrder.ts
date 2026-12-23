@@ -97,6 +97,46 @@ export const buildMenuOrderNaturalIds = (todoListMenuIds: string[]): string[] =>
     return [item.id];
   });
 
+/** 旧来の「Todoリスト」全体の並び位置を表すメニュー ID */
+export const LEGACY_TODO_LISTS_MENU_ID = "todo-lists";
+
+/** 設定画面で並び替えられるメニュー項目の ID */
+export const REORDERABLE_MENU_IDS: ReadonlySet<string> = new Set([
+  "journal",
+  "weekly-log",
+  "calendar",
+  "statistics",
+  "pomodoro",
+  "worktracker",
+  "weight-tracker",
+  "workout-tracker",
+  "meal",
+  "budget",
+  "weather",
+  "preset",
+  LEGACY_TODO_LISTS_MENU_ID,
+  "todo-list-management",
+  "bug-report",
+]);
+
+/**
+ * 全メニュー項目を今の順に並べた配列を返す（menuOrder を書き直すときの基準）。
+ * menuOrder にだけある未知の ID（新しい版の端末が書いた ID・削除済みリストの ID）は残す。
+ * 旧来の "todo-lists" は、menuOrder にあるだけなら外す（todoListMenuIds に渡せば残る）。
+ */
+export const buildFullMenuOrder = (
+  menuOrder: string[],
+  todoListMenuIds: string[],
+): string[] => {
+  const naturalIds = buildMenuOrderNaturalIds(todoListMenuIds);
+  const naturalIdSet = new Set(naturalIds);
+  const extraIds = Array.from(new Set(menuOrder)).filter(
+    (id) => !naturalIdSet.has(id) && id !== LEGACY_TODO_LISTS_MENU_ID,
+  );
+  const candidates = [...naturalIds, ...extraIds];
+  return sortByMenuOrder(candidates, (id) => id, candidates, menuOrder);
+};
+
 type OrderHeaderMenuItemsParams = {
   staticItems: HeaderMenuItem[];
   dynamicItems: HeaderMenuItem[];
