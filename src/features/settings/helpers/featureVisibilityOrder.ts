@@ -1,6 +1,7 @@
 import {
   buildFullMenuOrder,
   buildMenuOrderNaturalIds,
+  isTodoListMenuItemId,
   LEGACY_TODO_LISTS_MENU_ID,
   REORDERABLE_MENU_IDS,
 } from "@/hooks/headerMenuOrder";
@@ -49,9 +50,11 @@ export const getFullMenuOrder = (
     return gatherTodoLists(ordered, todoListMenuIds, visibleTodoListMenuIds);
   }
 
-  // 未掲載のままだと末尾に回るので、定義上の直前の項目の後ろへ移す
+  // 後で作るリストが出る位置に合わせる。削除済みリストの ID があればその最後の直後、
+  // 無ければ定義上の直前の項目の後ろ（未掲載のままだと末尾に回る）
   const naturalIds = buildMenuOrderNaturalIds(rowTodoListIds);
   const previousId =
+    [...menuOrder].reverse().find(isTodoListMenuItemId) ??
     naturalIds[naturalIds.indexOf(LEGACY_TODO_LISTS_MENU_ID) - 1];
   const rest = ordered.filter((id) => id !== LEGACY_TODO_LISTS_MENU_ID);
   rest.splice(rest.indexOf(previousId) + 1, 0, LEGACY_TODO_LISTS_MENU_ID);

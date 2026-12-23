@@ -125,4 +125,14 @@ describe("featureVisibilityOrder", () => {
 
     expect(order.slice(0, 3)).toEqual(["journal", L1, L2]);
   });
+
+  it("0 件で削除済みリストの ID があれば、新しいリストが出る位置に行を置く", () => {
+    const order = getFullMenuOrder(["todo-list-old", "journal"], []);
+
+    expect(order.slice(0, 3)).toEqual([
+      "todo-list-old",
+      "todo-lists",
+      "journal",
+    ]);
+  });
 });
