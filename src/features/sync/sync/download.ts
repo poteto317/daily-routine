@@ -1,5 +1,5 @@
 import { doc, getDoc } from "firebase/firestore";
-import { FirebaseError, getOrCreateUser } from "@/lib/firebase";
+import { FirebaseError, getSignedInUser } from "@/lib/firebase";
 import { getFirestoreInstance } from "@/lib/firebaseFirestore";
 import {
   getCurrentUserId,
@@ -26,7 +26,7 @@ import texts from "../locales/ja.json";
  * ダウンロード後はローカルとリモートが一致するため、hasRemoteChanges / hasLocalChanges は常に false。
  */
 const performDownloadOperation = async (): Promise<Partial<SyncStatus>> => {
-  const user = await getOrCreateUser();
+  const user = await getSignedInUser();
   setCurrentUserId(user.uid);
   migrateToUserStorage(user.uid);
   const firestore = getFirestoreInstance();

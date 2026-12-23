@@ -3,7 +3,7 @@ import * as repository from "../apiKeyRepository";
 import * as generator from "../apiKeyGenerator";
 
 jest.mock("@/lib/firebase", () => ({
-  getOrCreateUser: jest.fn().mockResolvedValue({ uid: "user-1" }),
+  getSignedInUser: jest.fn().mockResolvedValue({ uid: "user-1" }),
 }));
 jest.mock("../apiKeyRepository");
 jest.mock("../apiKeyGenerator");

@@ -1,4 +1,4 @@
-import { getOrCreateUser } from "@/lib/firebase";
+import { getSignedInUser } from "@/lib/firebase";
 import { generateApiKey, hashApiKey } from "./apiKeyGenerator";
 import {
   deleteApiKeyHashes,
@@ -12,7 +12,7 @@ import {
  * 戻り値の平文キーは呼び出し側が 1 回だけ表示する（保存しない）。
  */
 export const issueApiKey = async (readOnly: boolean): Promise<string> => {
-  const user = await getOrCreateUser();
+  const user = await getSignedInUser();
   const key = generateApiKey();
   const hash = await hashApiKey(key);
   const previousHashes = await listApiKeyHashes(user.uid);
@@ -22,11 +22,11 @@ export const issueApiKey = async (readOnly: boolean): Promise<string> => {
 };
 
 export const revokeApiKeys = async (): Promise<void> => {
-  const user = await getOrCreateUser();
+  const user = await getSignedInUser();
   await deleteApiKeyHashes(await listApiKeyHashes(user.uid));
 };
 
 export const hasApiKey = async (): Promise<boolean> => {
-  const user = await getOrCreateUser();
+  const user = await getSignedInUser();
   return (await listApiKeyHashes(user.uid)).length > 0;
 };

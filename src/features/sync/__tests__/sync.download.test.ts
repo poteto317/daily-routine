@@ -4,7 +4,7 @@ jest.mock("@/hooks/headerSyncReload", () => ({
 
 import {
   mockExistingSyncDocument,
-  mockGetOrCreateUser,
+  mockGetSignedInUser,
   mockMissingSyncDocument,
   setupSyncTestEnvironment,
 } from "./sync.test.utils";
@@ -324,7 +324,7 @@ describe("sync download", () => {
     jest.useFakeTimers();
     try {
       // 永遠に解決しない Promise を返す
-      mockGetOrCreateUser.mockReturnValue(new Promise(() => {}));
+      mockGetSignedInUser.mockReturnValue(new Promise(() => {}));
 
       const promise = downloadFromFirestore({ reload: false });
       jest.advanceTimersByTime(SYNC_TIMEOUT_MS + 100);
@@ -414,7 +414,7 @@ describe("sync download", () => {
     it("タイムアウトすると、再読み込みを呼ばずに失敗する", async () => {
       jest.useFakeTimers();
       try {
-        mockGetOrCreateUser.mockReturnValue(new Promise(() => {}));
+        mockGetSignedInUser.mockReturnValue(new Promise(() => {}));
 
         const promise = downloadFromFirestore();
         jest.advanceTimersByTime(SYNC_TIMEOUT_MS + 100);

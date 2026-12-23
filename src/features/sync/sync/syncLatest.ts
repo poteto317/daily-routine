@@ -1,5 +1,5 @@
 import { doc, getDoc } from "firebase/firestore";
-import { FirebaseError, getOrCreateUser } from "@/lib/firebase";
+import { FirebaseError, getSignedInUser } from "@/lib/firebase";
 import { getFirestoreInstance } from "@/lib/firebaseFirestore";
 import { getSyncErrorMessage } from "./errorMessage";
 import { downloadFromFirestore } from "./download";
@@ -16,7 +16,7 @@ export const syncLatestData = async (): Promise<SyncLatestAction> => {
   try {
     setSyncStatus({ isSyncing: true, error: null });
 
-    const user = await getOrCreateUser();
+    const user = await getSignedInUser();
     const firestore = getFirestoreInstance();
     const docRef = doc(firestore, "users", user.uid);
     const docSnap = await getDoc(docRef);

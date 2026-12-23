@@ -5,7 +5,7 @@ import {
   type FirestoreError,
   type Unsubscribe,
 } from "firebase/firestore";
-import { getOrCreateUser } from "@/lib/firebase";
+import { getSignedInUser } from "@/lib/firebase";
 import { getFirestoreInstance } from "@/lib/firebaseFirestore";
 
 type UserDocListener = {
@@ -38,11 +38,11 @@ const attachFirestoreListen = (uid: string): void => {
 
 const runEnsureOnce = async (): Promise<void> => {
   try {
-    const user = await getOrCreateUser();
+    const user = await getSignedInUser();
     if (listeners.size === 0 || firestoreUnsub) return;
     attachFirestoreListen(user.uid);
   } catch {
-    // getOrCreateUser 失敗は現行どおり status を変えない
+    // getSignedInUser 失敗は現行どおり status を変えない
   }
 };
 
@@ -70,7 +70,7 @@ const ensureListening = async (): Promise<void> => {
 
 /**
  * users/{uid} の onSnapshot をアプリ全体で 1 本に共有する。
- * 呼び出し直後に解除関数を返す（getOrCreateUser 待ち中でもキャンセル可）。
+ * 呼び出し直後に解除関数を返す（getSignedInUser 待ち中でもキャンセル可）。
  */
 export const subscribeUserDoc = (listener: UserDocListener): Unsubscribe => {
   const id = Symbol("userDocListener");

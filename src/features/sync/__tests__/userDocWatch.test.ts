@@ -3,7 +3,7 @@ import type { DocumentSnapshot, FirestoreError } from "firebase/firestore";
 
 const mockOnSnapshot = jest.fn();
 const mockDoc = jest.fn(() => ({ path: "users/user-1" }));
-const mockGetOrCreateUser = jest.fn();
+const mockGetSignedInUser = jest.fn();
 const mockGetFirestoreInstance = jest.fn(() => ({}));
 jest.mock("firebase/firestore", () => ({
   doc: (...args: unknown[]) => mockDoc(...(args as [])),
@@ -16,8 +16,7 @@ jest.mock("@/lib/firebaseFirestore", () => ({
 }));
 
 jest.mock("@/lib/firebase", () => ({
-  getOrCreateUser: (...args: unknown[]) =>
-    mockGetOrCreateUser(...(args as [])),
+  getSignedInUser: (...args: unknown[]) => mockGetSignedInUser(...(args as [])),
 }));
 
 import {
@@ -33,7 +32,7 @@ describe("subscribeUserDoc", () => {
     jest.clearAllMocks();
     resetUserDocWatchForTests();
     mockOnSnapshot.mockReturnValue(jest.fn());
-    mockGetOrCreateUser.mockImplementation(
+    mockGetSignedInUser.mockImplementation(
       () =>
         new Promise<{ uid: string }>((resolve, reject) => {
           resolveUser = resolve;
@@ -78,7 +77,7 @@ describe("subscribeUserDoc", () => {
     expect(mockOnSnapshot.mock.results[0].value).toHaveBeenCalledTimes(1);
   });
 
-  it("getOrCreateUser 解決前は onSnapshot せず、全キャンセルなら張らない", async () => {
+  it("getSignedInUser 解決前は onSnapshot せず、全キャンセルなら張らない", async () => {
     const unsub = subscribeUserDoc({ onData: jest.fn(), onError: jest.fn() });
     expect(mockOnSnapshot).not.toHaveBeenCalled();
     unsub();
@@ -98,7 +97,7 @@ describe("subscribeUserDoc", () => {
     expect(mockOnSnapshot).toHaveBeenCalledTimes(1);
   });
 
-  it("getOrCreateUser 失敗では onSnapshot しない", async () => {
+  it("getSignedInUser 失敗では onSnapshot しない", async () => {
     subscribeUserDoc({ onData: jest.fn(), onError: jest.fn() });
     rejectUser(new Error("auth failed"));
     await Promise.resolve();
@@ -106,18 +105,28 @@ describe("subscribeUserDoc", () => {
     expect(mockOnSnapshot).not.toHaveBeenCalled();
   });
 
-
   it("共有試行が失敗したあと残購読があればもう 1 回 ensure する", async () => {
-    mockGetOrCreateUser.mockReset();
-    mockGetOrCreateUser
+    mockGetSignedInUser.mockReset();
+    mockGetSignedInUser
       .mockRejectedValueOnce(new Error("auth failed"))
       .mockResolvedValueOnce({ uid: "user-1" });
 
     subscribeUserDoc({ onData: jest.fn(), onError: jest.fn() });
     await new Promise((resolve) => setImmediate(resolve));
     await new Promise((resolve) => setImmediate(resolve));
-    expect(mockGetOrCreateUser).toHaveBeenCalledTimes(2);
+    expect(mockGetSignedInUser).toHaveBeenCalledTimes(2);
     expect(mockOnSnapshot).toHaveBeenCalledTimes(1);
+  });
+
+  it("2 回とも失敗したら onSnapshot せず、それ以上は試さない", async () => {
+    mockGetSignedInUser.mockReset();
+    mockGetSignedInUser.mockRejectedValue(new Error("not signed in"));
+
+    subscribeUserDoc({ onData: jest.fn(), onError: jest.fn() });
+    await new Promise((resolve) => setImmediate(resolve));
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(mockGetSignedInUser).toHaveBeenCalledTimes(2);
+    expect(mockOnSnapshot).not.toHaveBeenCalled();
   });
 
   it("onSnapshot エラーは残っている listener に届く", async () => {

@@ -59,7 +59,7 @@ jest.mock("@/lib/firebase", () => {
   }
 
   return {
-    getOrCreateUser: jest.fn(),
+    getSignedInUser: jest.fn(),
     getAuthInstance: jest.fn(() => ({ currentUser: null })),
     FirebaseError: MockFirebaseError,
   };
@@ -110,9 +110,9 @@ export const mockServerTimestamp =
   >;
 export const mockGetFirestoreInstance =
   getFirestoreInstance as jest.MockedFunction<typeof getFirestoreInstance>;
-export const mockGetOrCreateUser =
-  firebaseLib.getOrCreateUser as jest.MockedFunction<
-    typeof firebaseLib.getOrCreateUser
+export const mockGetSignedInUser =
+  firebaseLib.getSignedInUser as jest.MockedFunction<
+    typeof firebaseLib.getSignedInUser
   >;
 
 export const mockExistingSyncDocument = (data: unknown): void => {
@@ -132,7 +132,7 @@ export const setupSyncTestEnvironment = (): void => {
   setCurrentUserId(null);
   jest.clearAllMocks();
   localStorage.clear();
-  mockGetOrCreateUser.mockResolvedValue({ uid: "user-1" } as never);
+  mockGetSignedInUser.mockResolvedValue({ uid: "user-1" } as never);
   mockGetFirestoreInstance.mockReturnValue({} as never);
   mockCollection.mockImplementation((...args) => {
     const path = args.slice(1).join("/");
