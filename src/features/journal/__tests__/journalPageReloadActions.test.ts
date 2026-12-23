@@ -31,13 +31,13 @@ describe("journalPageReloadActions", () => {
       titleInput: "",
       contentInput: "",
       dateInput: null,
-      recentEntries: [todayEntry],
+      sortedEntries: [todayEntry],
     };
     const setTodayEntry = jest.fn();
     const setTitleInput = jest.fn();
     const setContentInput = jest.fn();
     const setDateInput = jest.fn();
-    const setRecentEntries = jest.fn();
+    const setSortedEntries = jest.fn();
 
     (getTodayJournalEntry as jest.Mock).mockReturnValue(todayEntry);
     (getJournalHistory as jest.Mock).mockReturnValue(history);
@@ -48,7 +48,7 @@ describe("journalPageReloadActions", () => {
       setTitleInput,
       setContentInput,
       setDateInput,
-      setRecentEntries,
+      setSortedEntries,
     })();
 
     expect(createReloadedJournalViewState).toHaveBeenCalledWith(
@@ -59,6 +59,6 @@ describe("journalPageReloadActions", () => {
     expect(setTitleInput).toHaveBeenCalledWith("");
     expect(setContentInput).toHaveBeenCalledWith("");
     expect(setDateInput).toHaveBeenCalledWith(null);
-    expect(setRecentEntries).toHaveBeenCalledWith([todayEntry]);
+    expect(setSortedEntries).toHaveBeenCalledWith([todayEntry]);
   });
 });

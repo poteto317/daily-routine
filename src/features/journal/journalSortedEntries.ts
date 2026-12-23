@@ -1,6 +1,6 @@
 import type { JournalEntry, JournalHistory } from "@/types/routine";
 
-export const getRecentJournalEntries = (
+export const getSortedJournalEntries = (
   history: JournalHistory,
 ): JournalEntry[] => {
   return Object.values(history)
@@ -10,6 +10,5 @@ export const getRecentJournalEntries = (
         right.date.localeCompare(left.date) ||
         right.updatedAt.localeCompare(left.updatedAt)
       );
-    })
-    .slice(0, 30);
+    });
 };

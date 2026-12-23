@@ -316,7 +316,7 @@ export const buildInitialData = (): TestCategory[] => [
       },
       {
         id: "3-3",
-        label: "直近30件の履歴表示",
+        label: "今週の一覧と過去のカレンダー表示",
         pc: "unchecked",
         sp: "unchecked",
         note: "",

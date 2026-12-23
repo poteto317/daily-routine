@@ -37,7 +37,7 @@ describe("JournalPage", () => {
     titleInput: "",
     contentInput: "",
     dateInput: null,
-    recentEntries: [sampleEntry],
+    sortedEntries: [sampleEntry],
     openForm: jest.fn(),
     openEditForm: jest.fn(),
     setEditingEntry: jest.fn(),
@@ -55,7 +55,7 @@ describe("JournalPage", () => {
     jest.clearAllMocks();
   });
 
-  it("基本レイアウトとタイトル、JournalTodayCard、JournalRecentEntries をレンダリングする", () => {
+  it("基本レイアウトとタイトル、JournalTodayCard、JournalPastEntries をレンダリングする", () => {
     mockUseJournalPageState.mockReturnValue(createState() as never);
 
     render(<JournalPage />);
@@ -84,7 +84,7 @@ describe("JournalPage", () => {
         titleInput: "過去のタイトル",
         contentInput: "過去の内容編集",
         dateInput: pastEntry.date,
-        recentEntries: [sampleEntry, pastEntry],
+        sortedEntries: [sampleEntry, pastEntry],
       }) as never,
     );
 

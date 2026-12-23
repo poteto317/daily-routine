@@ -18,7 +18,7 @@ describe("useJournalPageDataState", () => {
     jest.clearAllMocks();
   });
 
-  it("storage と初期 view state から todayEntry/recentEntries を初期化する", () => {
+  it("storage と初期 view state から todayEntry/sortedEntries を初期化する", () => {
     const todayEntry = {
       id: "today",
       date: "2024-01-12",
@@ -34,7 +34,7 @@ describe("useJournalPageDataState", () => {
       contentInput: "",
       dateInput: null,
       showForm: false,
-      recentEntries: [todayEntry],
+      sortedEntries: [todayEntry],
     };
     (getTodayJournalEntry as jest.Mock).mockReturnValue(todayEntry);
     (getJournalHistory as jest.Mock).mockReturnValue(history);
@@ -48,6 +48,6 @@ describe("useJournalPageDataState", () => {
     );
     expect(result.current.initialState).toBe(initialState);
     expect(result.current.todayEntry).toBe(todayEntry);
-    expect(result.current.recentEntries).toEqual([todayEntry]);
+    expect(result.current.sortedEntries).toEqual([todayEntry]);
   });
 });

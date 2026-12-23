@@ -10,14 +10,14 @@ export const createLoadJournalDataAction = (params: {
   setTitleInput: SetValue<string>;
   setContentInput: SetValue<string>;
   setDateInput: SetValue<string | null>;
-  setRecentEntries: SetValue<JournalEntry[]>;
+  setSortedEntries: SetValue<JournalEntry[]>;
 }) => {
   const {
     setTodayEntry,
     setTitleInput,
     setContentInput,
     setDateInput,
-    setRecentEntries,
+    setSortedEntries,
   } = params;
 
   return () => {
@@ -29,6 +29,6 @@ export const createLoadJournalDataAction = (params: {
     setTitleInput(pageData.titleInput);
     setContentInput(pageData.contentInput);
     setDateInput(pageData.dateInput);
-    setRecentEntries(pageData.recentEntries);
+    setSortedEntries(pageData.sortedEntries);
   };
 };

@@ -30,7 +30,7 @@ describe("useJournalPageReloadAction", () => {
       setTitleInput: jest.fn(),
       setContentInput: jest.fn(),
       setDateInput: jest.fn(),
-      setRecentEntries: jest.fn(),
+      setSortedEntries: jest.fn(),
     };
     const { result } = renderHook(() => useJournalPageReloadAction(params));
 

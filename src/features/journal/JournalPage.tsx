@@ -2,7 +2,7 @@
 
 import { CardPanel } from "@/components";
 import { JournalEditCard } from "./components/JournalEditCard";
-import { JournalRecentEntries } from "./components/JournalRecentEntries";
+import { JournalPastEntries } from "./components/JournalPastEntries";
 import { JournalTodayCard } from "./components/JournalTodayCard";
 import { useJournalPageState } from "./useJournalPageState";
 import journalTexts from "./locales/ja.json";
@@ -53,8 +53,9 @@ export const JournalPage = () => {
           />
         )}
 
-        <JournalRecentEntries
-          entries={state.recentEntries}
+        <JournalPastEntries
+          entries={state.sortedEntries}
+          today={state.today}
           onEditEntry={state.openEditForm}
           onDeleteEntry={state.handleDeleteEntry}
         />

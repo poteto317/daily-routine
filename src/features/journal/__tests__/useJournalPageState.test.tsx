@@ -58,8 +58,8 @@ describe("useJournalPageState", () => {
       dateInput: null,
       showForm: false,
     },
-    recentEntries: [],
-    setRecentEntries: jest.fn(),
+    sortedEntries: [],
+    setSortedEntries: jest.fn(),
     setTodayEntry: jest.fn(),
     todayEntry: null,
   };
@@ -99,7 +99,7 @@ describe("useJournalPageState", () => {
       setTitleInput: formState.setTitleInput,
       setContentInput: formState.setContentInput,
       setDateInput: formState.setDateInput,
-      setRecentEntries: dataState.setRecentEntries,
+      setSortedEntries: dataState.setSortedEntries,
       setShowForm: formState.setShowForm,
     });
     expect(useJournalPageActions).toHaveBeenCalledWith({ bound: true });
@@ -108,7 +108,7 @@ describe("useJournalPageState", () => {
       dateInput: "2024-01-10",
       editingEntry: null,
       openEditForm: formState.openEditForm,
-      recentEntries: [],
+      sortedEntries: [],
       showForm: false,
       titleInput: "",
       today: "2024-01-12",

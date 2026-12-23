@@ -12,7 +12,7 @@ describe("journalPageActionBindings", () => {
       setTitleInput: jest.fn(),
       setContentInput: jest.fn(),
       setDateInput: jest.fn(),
-      setRecentEntries: jest.fn(),
+      setSortedEntries: jest.fn(),
       setShowForm: jest.fn(),
     };
 

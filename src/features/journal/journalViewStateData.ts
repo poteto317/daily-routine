@@ -6,7 +6,7 @@ export type JournalViewState = {
   titleInput: string;
   contentInput: string;
   dateInput: string | null;
-  recentEntries: JournalEntry[];
+  sortedEntries: JournalEntry[];
   showForm: boolean;
 };
 
@@ -21,7 +21,7 @@ export const createInitialJournalViewState = (
     titleInput: pageData.titleInput,
     contentInput: pageData.contentInput,
     dateInput: pageData.dateInput,
-    recentEntries: pageData.recentEntries,
+    sortedEntries: pageData.sortedEntries,
     showForm: false,
   };
 };
@@ -37,6 +37,6 @@ export const createReloadedJournalViewState = (
     titleInput: pageData.titleInput,
     contentInput: pageData.contentInput,
     dateInput: pageData.dateInput,
-    recentEntries: pageData.recentEntries,
+    sortedEntries: pageData.sortedEntries,
   };
 };
