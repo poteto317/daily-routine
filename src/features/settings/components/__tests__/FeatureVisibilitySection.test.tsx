@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { DragEndEvent } from "@dnd-kit/core";
+import { getTodoLists } from "@/features/todo-lists/storage";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { FeatureVisibilitySection } from "../FeatureVisibilitySection";
 import { VISIBLE_FEATURE_ITEMS } from "../../state/constants";
@@ -41,6 +42,12 @@ const dragEnd = (active: string, over: string | null) =>
   });
 
 describe("FeatureVisibilitySection", () => {
+  const defaultTodoLists = jest.mocked(getTodoLists).getMockImplementation();
+
+  afterEach(() => {
+    jest.mocked(getTodoLists).mockImplementation(defaultTodoLists!);
+  });
+
   it("menuOrder の順に並べる", () => {
     render(
       <FeatureVisibilitySection
@@ -96,6 +103,49 @@ describe("FeatureVisibilitySection", () => {
     const [order] = setMenuOrderAction.mock.calls[0];
     expect(order.slice(0, 2)).toEqual(["weekly-log", "journal"]);
     expect(order).toContain("todo-list-a");
+  });
+
+  it("「Todoリスト」の行を動かすと全リストがまとまって移動する", () => {
+    jest.mocked(getTodoLists).mockReturnValue([
+      { id: "a", title: "買い物", items: [], createdAt: "", updatedAt: "" },
+      { id: "b", title: "仕事", items: [], createdAt: "", updatedAt: "" },
+    ]);
+    const setMenuOrderAction = jest.fn();
+    render(
+      <FeatureVisibilitySection
+        menuOrder={["todo-list-a", "journal", "todo-list-b"]}
+        setMenuOrderAction={setMenuOrderAction}
+        visibleFeatures={allOn}
+        setVisibleFeatures={jest.fn()}
+      />,
+    );
+
+    dragEnd("todoLists", "journal");
+
+    const [order] = setMenuOrderAction.mock.calls[0];
+    expect(order.slice(0, 3)).toEqual([
+      "journal",
+      "todo-list-a",
+      "todo-list-b",
+    ]);
+  });
+
+  it("Todoリストが 0 件でも行を動かすと todo-lists を保存する", () => {
+    jest.mocked(getTodoLists).mockReturnValue([]);
+    const setMenuOrderAction = jest.fn();
+    render(
+      <FeatureVisibilitySection
+        menuOrder={[]}
+        setMenuOrderAction={setMenuOrderAction}
+        visibleFeatures={allOn}
+        setVisibleFeatures={jest.fn()}
+      />,
+    );
+
+    dragEnd("todoLists", "journal");
+
+    const [order] = setMenuOrderAction.mock.calls[0];
+    expect(order.slice(0, 2)).toEqual(["todo-lists", "journal"]);
   });
 
   it.each([

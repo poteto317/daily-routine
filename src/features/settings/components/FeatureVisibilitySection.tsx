@@ -4,6 +4,7 @@ import { closestCenter, DndContext, type DragEndEvent } from "@dnd-kit/core";
 import { rectSortingStrategy, SortableContext } from "@dnd-kit/sortable";
 import { getTodoLists } from "@/features/todo-lists/storage";
 import { restrictToSortableListBounds } from "@/features/todo-lists/restrictToSortableListBounds";
+import { isTodoListVisible } from "@/features/todo-lists/todoListVisibilityPredicate";
 import { useTodoDndSensors } from "@/features/todo-lists/useTodoDndSensors";
 import { toTodoListMenuItemId } from "@/hooks/dynamicTodoMenuItems";
 import { type VisibleFeaturesState } from "../state/featureVisibility";
@@ -41,10 +42,14 @@ export const FeatureVisibilitySection = ({
   setMenuOrderAction,
 }: Props) => {
   const sensors = useTodoDndSensors();
-  const todoListMenuIds = getTodoLists().map((list) =>
-    toTodoListMenuItemId(list.id),
+  const todoLists = getTodoLists();
+  const toMenuId = (list: { id: string }) => toTodoListMenuItemId(list.id);
+  const todoListMenuIds = todoLists.map(toMenuId);
+  const fullOrder = getFullMenuOrder(
+    menuOrder,
+    todoListMenuIds,
+    todoLists.filter(isTodoListVisible).map(toMenuId),
   );
-  const fullOrder = getFullMenuOrder(menuOrder, todoListMenuIds);
   const { sortable, fixed } = splitFeatureItems(
     FEATURE_VISIBILITY_ITEMS,
     fullOrder,
