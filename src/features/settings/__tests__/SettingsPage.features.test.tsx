@@ -82,6 +82,22 @@ describe("SettingsPage features", () => {
     expect(screen.queryAllByText("運動の種目")).toHaveLength(count);
   });
 
+  it.each([
+    [true, 1],
+    [false, 0],
+  ])("天気の現在地の欄は天気予報が %s のとき %d 件出す", (enabled, count) => {
+    mockGetSettings.mockReturnValue({
+      ...defaultSettings,
+      visibleFeatures: {
+        ...defaultSettings.visibleFeatures,
+        weather: enabled,
+      },
+    });
+    render(<SettingsPage />);
+
+    expect(screen.queryAllByText("🌤️ 天気の現在地")).toHaveLength(count);
+  });
+
   it("ポモドーロ設定は保存ボタンなしで即時保存される", async () => {
     render(<SettingsPage />);
     const focusInput = screen

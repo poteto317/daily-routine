@@ -2,7 +2,6 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import {
   WeatherPage,
   mockCacheWeatherData,
-  mockClearPreferredWeatherLocation,
   mockFetchWeatherData,
   mockGetPreferredWeatherLocation,
   mockSavePreferredWeatherLocation,
@@ -66,7 +65,7 @@ describe("WeatherPage current location", () => {
     });
   });
 
-  it("保存済み現在地をリセットすると東京の天気に戻る", async () => {
+  it("保存済みの現在地があってもリセットのボタンは表示しない", async () => {
     mockGetPreferredWeatherLocation.mockReturnValue({
       latitude: 34,
       longitude: 135,
@@ -74,21 +73,9 @@ describe("WeatherPage current location", () => {
 
     render(<WeatherPage />);
 
-    await waitFor(() => {
-      expect(mockFetchWeatherData).toHaveBeenCalledWith(34, 135, true);
-    });
-
-    fireEvent.click(
-      await screen.findByRole("button", { name: "現在地をリセット" }),
-    );
-
-    await waitFor(() => {
-      expect(mockClearPreferredWeatherLocation).toHaveBeenCalledTimes(1);
-      expect(mockFetchWeatherData).toHaveBeenCalledWith(
-        35.6762,
-        139.6503,
-        true,
-      );
-    });
+    await screen.findByRole("button", { name: "現在地を使用" });
+    expect(
+      screen.queryByRole("button", { name: "現在地をリセット" }),
+    ).not.toBeInTheDocument();
   });
 });

@@ -5,7 +5,6 @@ import {
   loadCurrentLocationWeather,
   loadInitialWeatherState,
   loadWeatherByCoordinates,
-  resetPreferredLocationAndLoad,
 } from "../page/pageStateActions";
 
 describe("weather pageStateActions", () => {
@@ -45,7 +44,6 @@ describe("weather pageStateActions", () => {
       }),
     ).resolves.toEqual({
       weatherData: cached,
-      hasPreferredLocation: false,
       locationStatus: "",
       fromCache: true,
     });
@@ -63,7 +61,6 @@ describe("weather pageStateActions", () => {
       }),
     ).resolves.toEqual({
       weatherData,
-      hasPreferredLocation: true,
       locationStatus: "現在地の天気を表示中",
       fromCache: false,
     });
@@ -81,7 +78,6 @@ describe("weather pageStateActions", () => {
       }),
     ).resolves.toEqual({
       weatherData,
-      hasPreferredLocation: false,
       locationStatus: "東京の天気を表示中",
       fromCache: false,
     });
@@ -103,29 +99,10 @@ describe("weather pageStateActions", () => {
       }),
     ).resolves.toEqual({
       weatherData,
-      hasPreferredLocation: true,
       locationStatus: "現在地の天気を表示中",
     });
     expect(savePreferred).toHaveBeenCalledWith(34, 135);
     expect(loadWeather).toHaveBeenCalledWith(34, 135);
-  });
-
-  it("現在地リセットで東京に戻す", async () => {
-    const clearPreferred = jest.fn();
-    const loadWeather = jest.fn().mockResolvedValue(weatherData);
-
-    await expect(
-      resetPreferredLocationAndLoad({
-        clearPreferredWeatherLocation: clearPreferred,
-        loadWeatherByCoordinates: loadWeather,
-      }),
-    ).resolves.toEqual({
-      weatherData,
-      hasPreferredLocation: false,
-      locationStatus: WEATHER_STATUS_MESSAGES.locationReset,
-    });
-    expect(clearPreferred).toHaveBeenCalled();
-    expect(loadWeather).toHaveBeenCalledWith(35.6762, 139.6503);
   });
 
   it("エラーメッセージを解決する", () => {

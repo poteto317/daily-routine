@@ -3,13 +3,10 @@ import type { WeatherPageState } from "./types";
 import { createWeatherLocationActionHandlersResult } from "./weatherLocationActionHandlersResult";
 import { createLocationErrorClearedState } from "./viewStateActions";
 import { useWeatherCurrentLocationAction } from "./useWeatherCurrentLocationAction";
-import { useWeatherResetPreferredLocationAction } from "./useWeatherResetPreferredLocationAction";
 
 type WeatherLocationViewState = Omit<
   WeatherPageState,
-  | "clearLocationError"
-  | "handleUseCurrentLocation"
-  | "handleResetPreferredLocation"
+  "clearLocationError" | "handleUseCurrentLocation"
 >;
 
 type UseWeatherLocationActionHandlersArgs = {
@@ -36,10 +33,6 @@ export const useWeatherLocationActionHandlers = ({
     loadWeatherByCoordinates,
     setLocationStatus: updateLocationStatus,
   });
-  const handleResetPreferredLocation = useWeatherResetPreferredLocationAction({
-    applyViewState,
-    loadWeatherByCoordinates,
-  });
 
   const clearLocationError = useCallback(() => {
     applyViewState(createLocationErrorClearedState());
@@ -47,7 +40,6 @@ export const useWeatherLocationActionHandlers = ({
 
   return createWeatherLocationActionHandlersResult({
     clearLocationError,
-    handleResetPreferredLocation,
     handleUseCurrentLocation,
   });
 };

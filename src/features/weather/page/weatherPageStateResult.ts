@@ -5,9 +5,7 @@ type WeatherPageStateResultArgs = WeatherPageState;
 export const createWeatherPageStateResult = ({
   clearLocationError,
   error,
-  handleResetPreferredLocation,
   handleUseCurrentLocation,
-  hasPreferredLocation,
   isLoading,
   isLocationLoading,
   locationError,
@@ -18,12 +16,10 @@ export const createWeatherPageStateResult = ({
     weatherData,
     isLoading,
     isLocationLoading,
-    hasPreferredLocation,
     error,
     locationError,
     locationStatus,
     clearLocationError,
     handleUseCurrentLocation,
-    handleResetPreferredLocation,
   };
 };

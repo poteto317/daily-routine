@@ -19,12 +19,10 @@ export const useWeatherPageState = (): WeatherPageState => {
     weatherData: viewState.weatherData,
     isLoading: viewState.isLoading,
     isLocationLoading: viewState.isLocationLoading,
-    hasPreferredLocation: viewState.hasPreferredLocation,
     error: viewState.error,
     locationError: viewState.locationError,
     locationStatus: viewState.locationStatus,
     clearLocationError: locationState.clearLocationError,
     handleUseCurrentLocation: locationState.handleUseCurrentLocation,
-    handleResetPreferredLocation: locationState.handleResetPreferredLocation,
   });
 };

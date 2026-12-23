@@ -9,9 +9,7 @@ const meta = {
   parameters: { layout: "padded" },
   args: {
     isLocationLoading: false,
-    hasPreferredLocation: false,
     onUseCurrentLocation: fn(),
-    onResetPreferredLocation: fn(),
   },
 } satisfies Meta<typeof WeatherDataView>;
 
@@ -133,10 +131,6 @@ const sampleData: WeatherData = {
 
 export const Default: Story = {
   args: { data: sampleData },
-};
-
-export const WithPreferredLocation: Story = {
-  args: { data: sampleData, hasPreferredLocation: true },
 };
 
 export const LocationLoading: Story = {

@@ -33,10 +33,6 @@ const mockSavePreferredWeatherLocation =
   weatherCache.savePreferredWeatherLocation as jest.MockedFunction<
     typeof weatherCache.savePreferredWeatherLocation
   >;
-const mockClearPreferredWeatherLocation =
-  weatherCache.clearPreferredWeatherLocation as jest.MockedFunction<
-    typeof weatherCache.clearPreferredWeatherLocation
-  >;
 const mockGetUserLocation = geolocation.getUserLocation as jest.MockedFunction<
   typeof geolocation.getUserLocation
 >;
@@ -112,36 +108,6 @@ describe("useWeatherPageState", () => {
 
     expect(mockSavePreferredWeatherLocation).toHaveBeenCalledWith(34, 135);
     expect(mockFetchWeatherData).toHaveBeenCalledWith(34, 135, true);
-    expect(result.current.hasPreferredLocation).toBe(true);
-  });
-
-  it("現在地リセットで東京に戻す", async () => {
-    const { result } = renderHook(() => useWeatherPageState());
-
-    await waitFor(() => expect(result.current.isLoading).toBe(false));
-
-    await act(async () => {
-      await result.current.handleResetPreferredLocation();
-    });
-
-    expect(mockClearPreferredWeatherLocation).toHaveBeenCalled();
-    expect(mockFetchWeatherData).toHaveBeenCalledWith(35.6762, 139.6503, true);
-    expect(result.current.hasPreferredLocation).toBe(false);
-  });
-
-  it("現在地リセット失敗で error を設定する", async () => {
-    const { result } = renderHook(() => useWeatherPageState());
-
-    await waitFor(() => expect(result.current.isLoading).toBe(false));
-
-    mockFetchWeatherData.mockRejectedValueOnce(new Error("reset failed"));
-
-    await act(async () => {
-      await result.current.handleResetPreferredLocation();
-    });
-
-    expect(result.current.error).toBe("reset failed");
-    expect(result.current.locationStatus).toBe("");
   });
 
   it("現在地取得失敗で locationError を設定する", async () => {

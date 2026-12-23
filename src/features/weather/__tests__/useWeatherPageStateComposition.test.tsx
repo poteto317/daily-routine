@@ -34,7 +34,6 @@ describe("useWeatherPageState composition", () => {
         weatherData: null,
         isLoading: false,
         isLocationLoading: false,
-        hasPreferredLocation: false,
         error: null,
         locationError: null,
         locationStatus: "東京の天気を表示中",
@@ -42,7 +41,6 @@ describe("useWeatherPageState composition", () => {
     });
     (useWeatherLocationState as jest.Mock).mockReturnValue({
       clearLocationError: jest.fn(),
-      handleResetPreferredLocation: jest.fn(),
       handleUseCurrentLocation: jest.fn(),
     });
     (createWeatherPageStateResult as jest.Mock).mockReturnValue({
@@ -65,13 +63,11 @@ describe("useWeatherPageState composition", () => {
       weatherData: null,
       isLoading: false,
       isLocationLoading: false,
-      hasPreferredLocation: false,
       error: null,
       locationError: null,
       locationStatus: "東京の天気を表示中",
       clearLocationError: expect.any(Function),
       handleUseCurrentLocation: expect.any(Function),
-      handleResetPreferredLocation: expect.any(Function),
     });
     expect(result.current).toEqual({ composed: true });
   });
