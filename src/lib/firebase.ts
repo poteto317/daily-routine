@@ -7,7 +7,7 @@ import {
   getFCMToken,
   onForegroundMessage,
 } from "./firebase-modules/messaging";
-import { getOrCreateUser, getAuthInstance } from "./firebase-modules/auth";
+import { getSignedInUser, getAuthInstance } from "./firebase-modules/auth";
 import { getStorageInstance } from "./firebase-modules/storage";
 import {
   initializeAppCheckIfBrowser,
@@ -22,7 +22,7 @@ export {
   deleteFCMToken,
   getFCMToken,
   onForegroundMessage,
-  getOrCreateUser,
+  getSignedInUser,
   getStorageInstance,
   getAuthInstance,
   isAppCheckReady,

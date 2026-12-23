@@ -1,4 +1,4 @@
-import { FirebaseError, getOrCreateUser } from "@/lib/firebase";
+import { FirebaseError, getSignedInUser } from "@/lib/firebase";
 import { saveSyncDataToLocal } from "./localData";
 import {
   deleteLatestSyncData,
@@ -43,7 +43,7 @@ export const pruneSyncSnapshots = async (
 export const getSyncSnapshots = (): Promise<SyncSnapshotMeta[]> =>
   runSnapshotTask(
     async () => {
-      const user = await getOrCreateUser();
+      const user = await getSignedInUser();
       return listSnapshotsNewestFirst(user.uid);
     },
     {
@@ -56,7 +56,7 @@ export const getSyncSnapshots = (): Promise<SyncSnapshotMeta[]> =>
 export const applySyncSnapshot = (snapshotId: string): Promise<void> =>
   runSnapshotTask(
     async () => {
-      const user = await getOrCreateUser();
+      const user = await getSignedInUser();
       const snapshot = await readSnapshot(user.uid, snapshotId);
       if (!snapshot) {
         throw new FirebaseError(texts.syncError.noRemoteData, "no-remote-data");
@@ -84,7 +84,7 @@ export const applySyncSnapshot = (snapshotId: string): Promise<void> =>
 export const deleteSyncSnapshot = (snapshotId: string): Promise<void> =>
   runSnapshotTask(
     async () => {
-      const user = await getOrCreateUser();
+      const user = await getSignedInUser();
       const snapshots = await listSnapshotsNewestFirst(user.uid);
       const deletedIndex = snapshots.findIndex(
         (snapshot) => snapshot.id === snapshotId,

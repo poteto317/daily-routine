@@ -132,7 +132,7 @@ jest.mock("@/lib/firebaseFirestore", () => ({
 jest.mock("@/lib/firebase", () => ({
   FirebaseError: jest.requireActual("@/lib/firebase-modules/error")
     .FirebaseError,
-  getOrCreateUser: async () => ({ uid: "user-1" }),
+  getSignedInUser: async () => ({ uid: "user-1" }),
 }));
 
 const LATEST_PATH = "users/user-1";

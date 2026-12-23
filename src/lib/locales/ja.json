@@ -2,6 +2,7 @@
   "firebaseAuth": {
     "configIncomplete": "クラウド設定が不完全です",
     "notInitialized": "認証機能が初期化されていません",
+    "notSignedIn": "ログインしていません",
     "serverSideNotAvailable": "認証機能はサーバー側では使用できません"
   },
   "firebaseFirestore": {

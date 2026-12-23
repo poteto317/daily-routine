@@ -7,7 +7,7 @@ import { resetUserDocWatchForTests } from "../sync/userDocWatch";
 // ---------- firebase モック ----------
 const mockOnSnapshot = jest.fn();
 const mockDoc = jest.fn(() => ({ path: "users/user-1" }));
-const mockGetOrCreateUser = jest.fn();
+const mockGetSignedInUser = jest.fn();
 jest.mock("firebase/firestore", () => ({
   doc: (...args: unknown[]) => mockDoc(...(args as [])),
   onSnapshot: (...args: unknown[]) => mockOnSnapshot(...(args as [])),
@@ -18,8 +18,7 @@ jest.mock("@/lib/firebaseFirestore", () => ({
 }));
 
 jest.mock("@/lib/firebase", () => ({
-  getOrCreateUser: (...args: unknown[]) =>
-    mockGetOrCreateUser(...(args as [])),
+  getSignedInUser: (...args: unknown[]) => mockGetSignedInUser(...(args as [])),
 }));
 // ------------------------------------
 
@@ -76,7 +75,7 @@ describe("watchRemoteChanges", () => {
     jest.clearAllMocks();
     resetWatchRemoteForTests();
     resetUserDocWatchForTests();
-    mockGetOrCreateUser.mockResolvedValue({ uid: "user-1" });
+    mockGetSignedInUser.mockResolvedValue({ uid: "user-1" });
     mockOnSnapshot.mockReturnValue(() => undefined);
   });
 
@@ -218,7 +217,9 @@ describe("watchRemoteChanges", () => {
       }),
     );
 
-    expect(mockSetSyncStatusFromComparison).toHaveBeenCalledWith(Date.parse(iso));
+    expect(mockSetSyncStatusFromComparison).toHaveBeenCalledWith(
+      Date.parse(iso),
+    );
   });
 
   it.each([
@@ -257,8 +258,8 @@ describe("watchRemoteChanges", () => {
     );
   });
 
-  it("getOrCreateUser が失敗しても解除関数を返し onSnapshot せず status も変えない", async () => {
-    mockGetOrCreateUser.mockRejectedValue(new Error("auth error"));
+  it("getSignedInUser が失敗しても解除関数を返し onSnapshot せず status も変えない", async () => {
+    mockGetSignedInUser.mockRejectedValue(new Error("auth error"));
 
     const result = watchRemoteChanges(jest.fn());
     await flush();

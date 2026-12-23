@@ -1,6 +1,6 @@
 import {
   mockGetDocs,
-  mockGetOrCreateUser,
+  mockGetSignedInUser,
   mockSetDoc,
   mockWriteBatch,
   setupSyncTestEnvironment,
@@ -126,7 +126,7 @@ describe("sync upload", () => {
   it("書き込み中にユーザーが切り替わっても、アップロードしたユーザーの履歴だけを整理する", async () => {
     mockSetDoc.mockImplementationOnce(async () => {
       storageCore.setCurrentUserId("user-2");
-      mockGetOrCreateUser.mockResolvedValue({ uid: "user-2" } as never);
+      mockGetSignedInUser.mockResolvedValue({ uid: "user-2" } as never);
     });
 
     await uploadToFirestore();

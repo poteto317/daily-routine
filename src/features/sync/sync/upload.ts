@@ -1,4 +1,4 @@
-import { FirebaseError, getOrCreateUser } from "@/lib/firebase";
+import { FirebaseError, getSignedInUser } from "@/lib/firebase";
 import {
   getCurrentUserId,
   getLocalChangeGeneration,
@@ -36,7 +36,7 @@ type PreparedUpload = {
 };
 
 const prepareUploadData = async (): Promise<PreparedUpload> => {
-  const user = await getOrCreateUser();
+  const user = await getSignedInUser();
   setCurrentUserId(user.uid);
   migrateToUserStorage(user.uid);
   const syncedAt = Date.now();

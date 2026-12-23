@@ -93,12 +93,12 @@ describe("lib/firebase", () => {
     expect(mod.isFirebaseConfigured).toBe(false);
   });
 
-  it("設定不足時のgetOrCreateUserはconfiguration-not-foundを投げる", async () => {
+  it("設定不足時のgetSignedInUserはconfiguration-not-foundを投げる", async () => {
     mockFirebaseSdk();
 
     const mod = await import("../firebase");
 
-    await expect(mod.getOrCreateUser()).rejects.toMatchObject({
+    await expect(mod.getSignedInUser()).rejects.toMatchObject({
       name: "FirebaseError",
       code: "auth/configuration-not-found",
     });

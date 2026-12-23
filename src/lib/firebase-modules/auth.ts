@@ -1,4 +1,4 @@
-import { signInAnonymously, type Auth, type User } from "firebase/auth";
+import type { Auth, User } from "firebase/auth";
 import { isFirebaseConfigured } from "./config";
 import { FirebaseError } from "./error";
 import { getFirebaseState } from "./state";
@@ -18,10 +18,12 @@ const requireInitializedAuth = (): Auth => {
 };
 
 /**
- * ログイン中のユーザーを返す。未ログインなら匿名ログインしてそのユーザーを返す。
+ * 起動時の照会が終わるのを待って、ログイン中のユーザーを返す。
+ * 未ログインなら FirebaseError を投げる。匿名ログインはしない（照会の前に始まった
+ * 購読などが、別の匿名ユーザーを作ってログインを置き換えるのを防ぐため）。
  * Firebase の設定が不完全・Auth が未初期化なら FirebaseError を投げる。
  */
-export const getOrCreateUser = async (): Promise<User> => {
+export const getSignedInUser = async (): Promise<User> => {
   if (!isFirebaseConfigured) {
     throw new FirebaseError(
       texts.firebaseAuth.configIncomplete,
@@ -31,10 +33,15 @@ export const getOrCreateUser = async (): Promise<User> => {
 
   const auth = requireInitializedAuth();
 
-  if (auth.currentUser) return auth.currentUser;
+  await auth.authStateReady();
+  if (!auth.currentUser) {
+    throw new FirebaseError(
+      texts.firebaseAuth.notSignedIn,
+      "auth/no-current-user",
+    );
+  }
 
-  const userCredential = await signInAnonymously(auth);
-  return userCredential.user;
+  return auth.currentUser;
 };
 
 /**
