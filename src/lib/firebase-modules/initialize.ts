@@ -5,17 +5,9 @@ import {
   indexedDBLocalPersistence,
   initializeAuth,
 } from "firebase/auth";
-import { getMessaging, isSupported } from "firebase/messaging";
-import { getStorage } from "firebase/storage";
 import { initializeAppCheckIfBrowser } from "./appCheck";
 import { firebaseConfig, isFirebaseConfigured } from "./config";
-import { getFirebaseState, setFirebaseState } from "./state";
-
-let messagingInitialization: Promise<void> | null = null;
-
-export const waitForFirebaseMessaging = async (): Promise<void> => {
-  await messagingInitialization;
-};
+import { setFirebaseState } from "./state";
 
 export const initializeFirebaseIfConfigured = () => {
   if (!isFirebaseConfigured) return;
@@ -38,17 +30,5 @@ export const initializeFirebaseIfConfigured = () => {
         browserSessionPersistence,
       ],
     }),
-    storage: getStorage(app),
   });
-
-  messagingInitialization = isSupported()
-    .then((supported) => {
-      const { app: currentApp } = getFirebaseState();
-      if (supported && currentApp) {
-        setFirebaseState({ messaging: getMessaging(currentApp) });
-      }
-    })
-    .catch(() => {
-      // Messaging の未対応や初期化失敗で Firebase Auth と Firestore を止めない。
-    });
 };

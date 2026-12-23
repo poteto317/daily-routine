@@ -40,7 +40,7 @@ type FirebaseAppMock = {
 };
 
 /**
- * lib/firebase が読み込む Firebase SDK 4 モジュールをまとめてモックする。
+ * lib/firebase が読み込む Firebase SDK のモジュールをまとめてモックする。
  * firebase/app だけはテストごとに振る舞いを変えるため引数で受け取る。
  * jest.doMock は巻き上げられないので、import より前に呼ぶこと。
  */
@@ -52,16 +52,9 @@ function mockFirebaseSdk(
   },
 ) {
   jest.doMock("firebase/app", () => appMock);
-  jest.doMock("firebase/messaging", () => ({
-    getMessaging: jest.fn(),
-    getToken: jest.fn(),
-    onMessage: jest.fn(),
-    isSupported: jest.fn(async () => false),
-  }));
   jest.doMock("firebase/firestore", () => ({
     getFirestore: jest.fn(() => ({})),
   }));
-  jest.doMock("firebase/storage", () => ({ getStorage: jest.fn() }));
   jest.doMock("firebase/auth", () => ({
     initializeAuth: jest.fn(),
     signInAnonymously: jest.fn(),
@@ -112,25 +105,6 @@ describe("lib/firebase", () => {
     expect(() => mod.getFirestoreInstance()).toThrow(
       "データベースが初期化されていません",
     );
-  });
-
-  it("設定不足時のgetStorageInstanceはstorage-not-availableを投げる", async () => {
-    mockFirebaseSdk();
-
-    const mod = await import("../firebase");
-
-    expect(() => mod.getStorageInstance()).toThrow(
-      "ストレージが初期化されていません",
-    );
-  });
-
-  it("messaging未初期化時のonForegroundMessageはnullを返す", async () => {
-    mockFirebaseSdk();
-
-    const mod = await import("../firebase");
-
-    const result = mod.onForegroundMessage(() => undefined);
-    expect(result).toBeNull();
   });
 });
 
@@ -210,7 +184,7 @@ describe("initializeFirebaseIfConfigured の分岐", () => {
     expect(mockGetApp).toHaveBeenCalledTimes(1);
   });
 
-  it("サイトキーがあるとき App Check を Auth・Firestore・Storage より先に初期化する", async () => {
+  it("サイトキーがあるとき App Check を Auth・Firestore より先に初期化する", async () => {
     const previousSiteKey = process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY;
     process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY = "test-site-key";
     const mockInitializeApp = jest.fn(() => ({ name: "[DEFAULT]" }));
@@ -229,7 +203,6 @@ describe("initializeFirebaseIfConfigured の分岐", () => {
       const db = mod.getFirestoreInstance();
       expect(mod.getFirestoreInstance()).toBe(db);
       expect(getFirestore).toHaveBeenCalledTimes(1);
-      const { getStorage } = await import("firebase/storage");
 
       expect(initializeAppCheck).toHaveBeenCalledTimes(1);
       const appCheckOrder = (initializeAppCheck as jest.Mock).mock
@@ -239,9 +212,6 @@ describe("initializeFirebaseIfConfigured の分岐", () => {
       );
       expect(appCheckOrder).toBeLessThan(
         (getFirestore as jest.Mock).mock.invocationCallOrder[0],
-      );
-      expect(appCheckOrder).toBeLessThan(
-        (getStorage as jest.Mock).mock.invocationCallOrder[0],
       );
     } finally {
       if (previousSiteKey === undefined) {

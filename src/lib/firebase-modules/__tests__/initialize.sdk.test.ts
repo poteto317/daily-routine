@@ -9,10 +9,6 @@ jest.mock("firebase/auth", () =>
     "../../../../node_modules/@firebase/auth/dist/browser-cjs/index.js",
   ),
 );
-jest.mock("firebase/messaging", () => ({
-  getMessaging: jest.fn(),
-  isSupported: jest.fn(async () => false),
-}));
 jest.mock("../config", () => ({
   firebaseConfig: {
     apiKey: "k",
