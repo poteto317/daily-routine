@@ -44,7 +44,7 @@ npm run dev    # http://localhost:3000 を開き、「匿名」または「テ�
 ### 3-1. 画面の表示と切り替え
 
 - 入口は `src/app/page.tsx`。URL は 1 つで、画面は `PageType` の状態で切り替える SPA です。
-- `src/features/routine/pages/PageLayout.tsx` が画面を選び、`pageComponentRegistry.ts`（画面の対応表）と `lazyPageComponents.ts`（`next/dynamic` による遅延読み込み）から各機能のページを読み込みます。
+- `src/features/routine/pages/PageLayout.tsx` が画面を選び、`FeaturePage.tsx` が、`pageLoaders.ts`（画面と `import()` の対応表）から各機能のページのコードを読み込んで表示します。
 - 最後に開いた画面は localStorage に保存され、リロード後も復元されます。
 
 ### 3-2. ログインとユーザーごとのデータ
