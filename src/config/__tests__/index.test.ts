@@ -22,6 +22,14 @@ describe("config exports", () => {
     expect(budgetItem).not.toHaveProperty("badge");
   });
 
+  it("運動記録メニューにはベータバッジを設定しない", () => {
+    const workoutItem = menuConfig.menuItems.find(
+      (item) => item.id === "workout-tracker",
+    );
+    expect(workoutItem).toBeDefined();
+    expect(workoutItem).not.toHaveProperty("badge");
+  });
+
   it("ジャーナルメニューにはベータバッジを設定しない", () => {
     const journalItem = menuConfig.menuItems.find(
       (item) => item.id === "journal",
