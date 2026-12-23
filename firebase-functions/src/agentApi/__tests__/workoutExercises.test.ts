@@ -77,3 +77,26 @@ it("空PATCH・未知フィールド・不存在を拒否する", () => {
   );
   expectApiError(() => ops.remove(ctx({ id: "gone" })), 404, "not_found");
 });
+it("削除した初期種目は印を残し、一覧と参照から除く", () => {
+  const preset = { ...strength, id: "workout-default-strength-squat" };
+  const data = { workoutExercises: [preset], workoutRecordHistory: {} };
+  const removed = ops.remove(ctx({ data, id: preset.id }));
+  const tombstone = {
+    ...preset,
+    deleted: true,
+    updatedAt: "2026-10-08T00:00:00.000Z",
+  };
+  expect(removed.changes).toEqual({ workoutExercises: [tombstone] });
+
+  const after = { ...data, ...removed.changes };
+  expect(ops.list(ctx({ data: after })).body).toEqual({ exercises: [] });
+  expectApiError(
+    () => ops.remove(ctx({ data: after, id: preset.id })),
+    404,
+    "not_found",
+  );
+  const created = ops.create(
+    ctx({ data: after, body: { name: preset.name, label: "strength" } }),
+  );
+  expect(created.changes!.workoutExercises).toContainEqual(tombstone);
+});

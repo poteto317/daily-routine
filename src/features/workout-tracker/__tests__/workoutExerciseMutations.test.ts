@@ -2,7 +2,6 @@ import type { WorkoutExercise } from "@/types/routine";
 import {
   createWorkoutExercise,
   renameWorkoutExerciseInList,
-  removeWorkoutExerciseFromList,
 } from "../workoutExerciseMutations";
 
 const exercise: WorkoutExercise = {
@@ -33,12 +32,6 @@ it("改名は元配列と種目を変えず作成日時を保存する", () => {
   const updated = renameWorkoutExerciseInList(list, "one", " プレス ", "now");
   expect(updated).toEqual({ ...exercise, name: "プレス", updatedAt: "now" });
   expect(list[0]).toEqual(exercise);
-});
-it("削除は元配列を変えず、見つからないIDは拒否する", () => {
-  const list = Object.freeze([exercise]);
-  expect(removeWorkoutExerciseFromList(list, "one")).toEqual([]);
-  expect(list).toEqual([exercise]);
-  expect(() => removeWorkoutExerciseFromList(list, "missing")).toThrow();
 });
 it("改名は同種別の重複を拒否し別種別の同名を許可する", () => {
   const other = { ...exercise, id: "two", name: "別種目" };

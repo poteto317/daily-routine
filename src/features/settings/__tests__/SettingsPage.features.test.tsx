@@ -66,6 +66,22 @@ describe("SettingsPage features", () => {
     expect(screen.getByText("報告・問い合わせ")).toBeInTheDocument();
   });
 
+  it.each([
+    [true, 1],
+    [false, 0],
+  ])("運動の種目の欄は運動記録が %s のとき %d 件出す", (enabled, count) => {
+    mockGetSettings.mockReturnValue({
+      ...defaultSettings,
+      visibleFeatures: {
+        ...defaultSettings.visibleFeatures,
+        workoutTracker: enabled,
+      },
+    });
+    render(<SettingsPage />);
+
+    expect(screen.queryAllByText("運動の種目")).toHaveLength(count);
+  });
+
   it("ポモドーロ設定は保存ボタンなしで即時保存される", async () => {
     render(<SettingsPage />);
     const focusInput = screen

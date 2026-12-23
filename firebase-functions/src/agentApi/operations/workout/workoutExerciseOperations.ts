@@ -3,7 +3,12 @@ import { generateId } from "../idGenerator";
 import { createdOutcome, deletedOutcome, okOutcome } from "../outcomes";
 import type { ResourceOperations } from "../types";
 import { parseWorkoutLabelQuery } from "./workoutQueryParams";
-import { readExercises, findExercise } from "./workoutExerciseStore";
+import {
+  activeExercises,
+  readExercises,
+  findExercise,
+  removeExercise,
+} from "./workoutExerciseStore";
 import {
   parseWorkoutExerciseCreateInput,
   parseWorkoutExerciseNamePatch,
@@ -18,7 +23,7 @@ export const workoutExerciseOperations: ResourceOperations = {
   list: ({ data, query }) => {
     const label = parseWorkoutLabelQuery(query.label);
     return okOutcome({
-      exercises: readExercises(data).filter(
+      exercises: activeExercises(readExercises(data)).filter(
         (ex) => label === undefined || ex.label === label,
       ),
     });
@@ -51,11 +56,10 @@ export const workoutExerciseOperations: ResourceOperations = {
       },
     );
   },
-  remove: ({ data, id }) => {
+  remove: ({ data, id, now }) => {
     const exercises = readExercises(data);
-    findExercise(exercises, id);
-    return deletedOutcome(id, {
-      workoutExercises: exercises.filter((ex) => ex.id !== id),
-    });
+    const target = findExercise(exercises, id);
+    const workoutExercises = removeExercise(exercises, target, now);
+    return deletedOutcome(id, { workoutExercises });
   },
 };

@@ -3,7 +3,7 @@ import { useWorkoutTrackerPageState } from "../page/useWorkoutTrackerPageState";
 import * as storage from "../storage";
 
 jest.mock("../storage", () => ({
-  getWorkoutExercises: jest.fn(() => [
+  listWorkoutExercises: jest.fn(() => [
     {
       id: "ベンチプレス",
       name: "ベンチプレス",

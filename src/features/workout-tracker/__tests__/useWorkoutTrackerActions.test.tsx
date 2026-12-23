@@ -6,7 +6,7 @@ import { addWorkoutRecord, deleteWorkoutRecord } from "../storage";
 import { validateWorkoutRecordForm } from "../workoutRecordFormValidation";
 
 jest.mock("../storage", () => ({
-  getWorkoutExercises: jest.fn(() => [
+  listWorkoutExercises: jest.fn(() => [
     {
       id: "ベンチプレス",
       name: "ベンチプレス",

@@ -18,17 +18,17 @@ afterEach(() => {
 
 it("種目の改名と削除で過去記録の名前を変えない", () => {
   const exercise = addWorkoutExercise({
-    name: " ベンチプレス ",
+    name: " ベンチ ",
     label: "strength",
   });
-  expect(exercise.name).toBe("ベンチプレス");
+  expect(exercise.name).toBe("ベンチ");
   saveWorkoutRecordHistory({
     "2026-10-08": [
       {
         id: "old",
         date: "2026-10-08",
         label: "strength",
-        exerciseName: "ベンチプレス",
+        exerciseName: "ベンチ",
         weightKg: 50,
         reps: 10,
         createdAt: "2026-10-08T00:00:00Z",
@@ -41,7 +41,7 @@ it("種目の改名と削除で過去記録の名前を変えない", () => {
   deleteWorkoutExercise(exercise.id);
   expect(getWorkoutExercises()).toEqual([]);
   expect(getWorkoutRecordHistory()["2026-10-08"][0].exerciseName).toBe(
-    "ベンチプレス",
+    "ベンチ",
   );
 });
 it("同種別の重複を拒否し、別種別の同名と自分自身の改名は許可する", () => {

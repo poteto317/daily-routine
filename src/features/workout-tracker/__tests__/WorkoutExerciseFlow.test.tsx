@@ -39,7 +39,13 @@ it("種目を追加すると選択され、改名・削除しても記録時の�
   fireEvent.change(screen.getByLabelText("種目名を変更：ベンチ"), {
     target: { value: "プレス" },
   });
-  fireEvent.click(screen.getByRole("button", { name: "名前を保存" }));
+  const row = (name: string) =>
+    within(
+      screen
+        .getByLabelText(`種目名を変更：${name}`)
+        .closest("li") as HTMLElement,
+    );
+  fireEvent.click(row("ベンチ").getByRole("button", { name: "名前を保存" }));
   expect(
     within(selectExercise()).getByRole("option", { name: "プレス" }),
   ).toBeInTheDocument();
@@ -48,12 +54,14 @@ it("種目を追加すると選択され、改名・削除しても記録時の�
     .spyOn(window, "confirm")
     .mockReturnValueOnce(false)
     .mockReturnValue(true);
-  fireEvent.click(screen.getByRole("button", { name: "種目を削除" }));
+  fireEvent.click(row("プレス").getByRole("button", { name: "種目を削除" }));
   expect(getWorkoutExercises()).toHaveLength(1);
-  fireEvent.click(screen.getByRole("button", { name: "種目を削除" }));
+  fireEvent.click(row("プレス").getByRole("button", { name: "種目を削除" }));
   expect(selectExercise()).toHaveValue("");
   expect(getAllWorkoutRecords()[0].exerciseName).toBe("ベンチ");
-  expect(screen.getByText(/ベンチ/)).toBeInTheDocument();
+  expect(
+    screen.getByText(/ベンチ/, { ignore: "option, script, style" }),
+  ).toBeInTheDocument();
 });
 it("種別の切替で選択を解除し候補を絞る", () => {
   const strength = addWorkoutExercise({ name: "ベンチ", label: "strength" });
@@ -138,4 +146,20 @@ it("同期ダウンロード後は開いている画面の候補と記録を更�
     within(selectExercise()).getByRole("option", { name: "同期した種目" }),
   ).toBeInTheDocument();
   expect(screen.getByText(/APIの記録/)).toBeInTheDocument();
+});
+
+it("初期種目を選んで記録できる", () => {
+  render(<WorkoutTrackerPage />);
+  fireEvent.change(selectExercise(), {
+    target: { value: "workout-default-strength-bench-press" },
+  });
+  fireEvent.change(screen.getByPlaceholderText(texts.form.weightPlaceholder), {
+    target: { value: "60" },
+  });
+  fireEvent.change(screen.getByPlaceholderText(texts.form.repsPlaceholder), {
+    target: { value: "10" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "追加" }));
+  expect(getAllWorkoutRecords()[0].exerciseName).toBe("ベンチプレス");
+  expect(getWorkoutExercises()).toEqual([]);
 });

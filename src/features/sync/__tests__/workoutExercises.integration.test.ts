@@ -1,6 +1,8 @@
 import {
   addWorkoutExercise,
+  deleteWorkoutExercise,
   getWorkoutExercises,
+  listWorkoutExercises,
   saveWorkoutExercises,
 } from "@/features/workout-tracker/storage";
 import {
@@ -16,7 +18,7 @@ import {
 afterEach(() => localStorage.clear());
 it("種目だけのデータを同期・バックアップに含め、復元してもIDを維持する", () => {
   const exercise = addWorkoutExercise({
-    name: "スクワット",
+    name: "ブルガリアンスクワット",
     label: "strength",
   });
   const payload = collectLocalSyncData();
@@ -26,6 +28,20 @@ it("種目だけのデータを同期・バックアップに含め、復元し�
   saveWorkoutExercises([]);
   saveSyncDataToLocal(payload);
   expect(getWorkoutExercises()).toEqual([exercise]);
+});
+it("削除した初期種目は同期とバックアップの往復後も出ない", () => {
+  const id = "workout-default-strength-squat";
+  deleteWorkoutExercise(id);
+  const synced = collectLocalSyncData();
+  const backup = collectRecordTransferData();
+  for (const restore of [
+    () => saveSyncDataToLocal(synced),
+    () => RECORD_TRANSFER_FIELDS.forEach((field) => field.restore(backup)),
+  ]) {
+    saveWorkoutExercises([]);
+    restore();
+    expect(listWorkoutExercises().map((ex) => ex.id)).not.toContain(id);
+  }
 });
 it("古い同期やバックアップでは維持し、明示的な空なら削除する", () => {
   const exercise = addWorkoutExercise({ name: "ジョグ", label: "running" });

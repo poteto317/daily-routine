@@ -10,6 +10,7 @@ export {
 
 export {
   getWorkoutExercises,
+  listWorkoutExercises,
   saveWorkoutExercises,
   addWorkoutExercise,
   renameWorkoutExercise,

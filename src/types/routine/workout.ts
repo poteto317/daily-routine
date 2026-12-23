@@ -7,6 +7,8 @@ export interface WorkoutExercise {
   label: WorkoutLabel;
   createdAt: string;
   updatedAt: string;
+  /** 削除した初期種目の印。保存データにだけ残し、一覧には出さない */
+  deleted?: boolean;
 }
 
 interface WorkoutRecordBase {

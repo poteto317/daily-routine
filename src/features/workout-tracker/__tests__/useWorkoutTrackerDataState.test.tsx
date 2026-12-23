@@ -1,10 +1,10 @@
 import { act, renderHook } from "@testing-library/react";
 import type { WorkoutRecord } from "@/types/routine";
 import { useWorkoutTrackerDataState } from "../page/useWorkoutTrackerDataState";
-import { getAllWorkoutRecords, getWorkoutExercises } from "../storage";
+import { getAllWorkoutRecords, listWorkoutExercises } from "../storage";
 
 jest.mock("../storage", () => ({
-  getWorkoutExercises: jest.fn(() => [
+  listWorkoutExercises: jest.fn(() => [
     {
       id: "ベンチプレス",
       name: "ベンチプレス",
@@ -19,8 +19,8 @@ jest.mock("../storage", () => ({
 const mockGetAllWorkoutRecords = getAllWorkoutRecords as jest.MockedFunction<
   typeof getAllWorkoutRecords
 >;
-const mockGetWorkoutExercises = getWorkoutExercises as jest.MockedFunction<
-  typeof getWorkoutExercises
+const mockGetWorkoutExercises = listWorkoutExercises as jest.MockedFunction<
+  typeof listWorkoutExercises
 >;
 
 const record: WorkoutRecord = {

@@ -3,7 +3,7 @@ import { buildWorkoutRecordDeleteConfirmMessage } from "../workoutRecordConfirmM
 import {
   addWorkoutRecord,
   deleteWorkoutRecord,
-  getWorkoutExercises,
+  listWorkoutExercises,
 } from "../storage";
 import {
   validateWorkoutRecordForm,
@@ -28,7 +28,7 @@ export const createAddWorkoutRecordHandler = ({
   setError,
 }: CreateAddWorkoutRecordHandlerParams) => {
   return (values: WorkoutRecordFormValues) => {
-    const result = validateWorkoutRecordForm(values, getWorkoutExercises());
+    const result = validateWorkoutRecordForm(values, listWorkoutExercises());
     if (!result.valid) {
       setError(result.error);
       return;
