@@ -10,11 +10,9 @@ import {
 } from "../storage";
 import texts from "../locales/ja.json";
 
-/** 保存成功後に選択と一覧を更新する操作を組み立てる。 */
+/** 保存成功後に一覧を更新する操作を組み立てる。 */
 export const createWorkoutExerciseMutationActions = ({
   label,
-  selectedId,
-  select,
   reload,
   setError,
   confirm,
@@ -36,7 +34,9 @@ export const createWorkoutExerciseMutationActions = ({
     }
   };
   const add = (name: string) =>
-    run(() => select(addWorkoutExercise({ name, label }).id));
+    run(() => {
+      addWorkoutExercise({ name, label });
+    });
   const rename = (id: string, name: string) =>
     run(() => {
       renameWorkoutExercise(id, name);
@@ -46,10 +46,7 @@ export const createWorkoutExerciseMutationActions = ({
       !confirm(texts.exercises.confirmDelete.replace("{name}", exercise.name))
     )
       return false;
-    return run(() => {
-      deleteWorkoutExercise(exercise.id);
-      if (selectedId === exercise.id) select("");
-    });
+    return run(() => deleteWorkoutExercise(exercise.id));
   };
   return { add, rename, remove };
 };
