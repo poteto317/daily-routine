@@ -1,11 +1,11 @@
 import { act, renderHook } from "@testing-library/react";
 
-jest.mock("@/features/settings", () => ({
+jest.mock("@/features/settings/storage", () => ({
   getSettings: jest.fn(),
   saveMenuOrder: jest.fn(),
 }));
 
-import { getSettings, saveMenuOrder } from "@/features/settings";
+import { getSettings, saveMenuOrder } from "@/features/settings/storage";
 import {
   STATICS_AFTER_LISTS,
   STATICS_BEFORE_LISTS,

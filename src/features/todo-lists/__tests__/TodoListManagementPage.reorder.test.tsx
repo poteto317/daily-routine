@@ -49,8 +49,8 @@ jest.mock("../sync", () => ({
   saveTodoListsToLocal: jest.fn(),
 }));
 
-jest.mock("@/features/settings", () => ({
-  ...jest.requireActual("@/features/settings"),
+jest.mock("@/features/settings/storage", () => ({
+  ...jest.requireActual("@/features/settings/storage"),
   getSettings: jest.fn(),
   saveMenuOrder: jest.fn(),
 }));
@@ -59,7 +59,7 @@ import {
   DEFAULT_SETTINGS,
   getSettings,
   saveMenuOrder,
-} from "@/features/settings";
+} from "@/features/settings/storage";
 import {
   STATICS_AFTER_LISTS,
   STATICS_BEFORE_LISTS,

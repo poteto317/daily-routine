@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { getSettings, saveMenuOrder } from "@/features/settings";
+import { getSettings, saveMenuOrder } from "@/features/settings/storage";
 import { reorderTodoListsInMenuOrder } from "./todoListManagementReorder";
 import type { TodoList } from "./types";
 
