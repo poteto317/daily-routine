@@ -6,12 +6,7 @@ import {
   type DraftImage,
   type DraftRequester,
 } from "./draftIssueWithClaude";
-
-/** API キーが Claude を使わない設定（trim して空、または none）かを判定する */
-export const isClaudeDisabledKey = (apiKey: string): boolean => {
-  const trimmed = apiKey.trim();
-  return trimmed.length === 0 || trimmed.toLowerCase() === "none";
-};
+import { isClaudeDisabledKey } from "../claude/isClaudeDisabledKey";
 
 /** 起票内容の出どころ。整形が呼ばれなければ none、呼ばれて採用できなければ fallback */
 export type IssueContentSource = "claude" | "fallback" | "none";

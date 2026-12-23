@@ -1,6 +1,7 @@
 /** @jest-environment node */
 import Anthropic from "@anthropic-ai/sdk";
-import { createIssueDrafter, isClaudeDisabledKey } from "../createIssueDrafter";
+import { createIssueDrafter } from "../createIssueDrafter";
+import { isClaudeDisabledKey } from "../../claude/isClaudeDisabledKey";
 import type { BugReportContentSource } from "../buildIssueContent";
 import type { DraftImage, DraftRequester } from "../draftIssueWithClaude";
 

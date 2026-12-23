@@ -25,5 +25,4 @@ export const bugReportProjectDailyLimit = defineString(
   },
 );
 
-/** Claude による起票内容の整形に使う。使わない場合は none を登録する */
-export const anthropicApiKey = defineSecret("ANTHROPIC_API_KEY");
+export { anthropicApiKey } from "../claude/anthropicApiKey";
