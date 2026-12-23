@@ -14,8 +14,9 @@ export {
   updateWorkSession,
   deleteWorkSession,
   getAllWorkSessions,
-  getSessionsByTemplateId,
+  getSessionsByTemplate,
   getSessionsByWorkName,
-  getTemplateStats,
+  calculateTemplateStats,
   getWorkNameStats,
+  type WorkSessionsByTemplate,
 } from "./storage";

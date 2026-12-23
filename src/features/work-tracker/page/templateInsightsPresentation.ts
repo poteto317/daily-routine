@@ -16,14 +16,6 @@ type InsightCard = {
   valueClassName: string;
 };
 
-export const EMPTY_TEMPLATE_STATS: TemplateStatsSummary = {
-  count: 0,
-  averageDuration: 0,
-  bestDuration: 0,
-  latestDuration: 0,
-  trend: "first",
-};
-
 export const getTemplateInsightCards = (
   stats: TemplateStatsSummary,
   formatDuration: (seconds: number) => string,

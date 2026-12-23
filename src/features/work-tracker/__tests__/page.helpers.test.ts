@@ -1,4 +1,3 @@
-import { getSessionsByTemplateId } from "@/lib/storage";
 import type { WorkSession } from "@/types/routine";
 import {
   formatWorkSessionStatsSummary,
@@ -6,7 +5,6 @@ import {
   getSessionHistoryMeta,
 } from "../page/sessionHistoryPresentation";
 import {
-  EMPTY_TEMPLATE_STATS,
   getTemplateInsightCards,
   getTrendMessage,
 } from "../page/templateInsightsPresentation";
@@ -29,11 +27,9 @@ import {
   isSessionImprovement,
   isSessionNewRecord,
 } from "../page/sessionHistoryMeta";
-import { getWorkSessionHistory } from "../storageData";
+import { calculateTemplateStats } from "../storageStats";
 
-jest.mock("../storageData", () => ({
-  getWorkSessionHistory: jest.fn(),
-}));
+const EMPTY_TEMPLATE_STATS = calculateTemplateStats([]);
 
 const olderSession: WorkSession = {
   id: "older",
@@ -88,21 +84,10 @@ describe("work-tracker page helpers", () => {
     ]);
   });
 
-  it("新しい順の履歴で同じテンプレートの直前の回と比較する", () => {
-    const otherTemplateSession: WorkSession = {
-      ...olderSession,
-      id: "other-template",
-      workTemplateId: "t2",
-      startTime: "2026-02-12T10:00:00.000Z",
-      createdAt: "2026-02-12T10:00:00.000Z",
-      duration: 120,
-    };
-    jest.mocked(getWorkSessionHistory).mockReturnValue({
-      "2026-02-12": [olderSession, otherTemplateSession, newerSession],
-    });
+  it("同じテンプレートの新しい順の記録で、直前の回と比較する", () => {
+    const templateSessions = [newerSession, olderSession];
 
-    expect(getSessionsByTemplateId("t1")).toEqual([newerSession, olderSession]);
-    expect(getSessionHistoryMeta(newerSession)).toEqual(
+    expect(getSessionHistoryMeta(newerSession, templateSessions)).toEqual(
       expect.objectContaining({
         moodOption: expect.objectContaining({ value: "good", emoji: "😊" }),
         stats: expect.objectContaining({ count: 2, bestDuration: 130 }),
@@ -110,7 +95,9 @@ describe("work-tracker page helpers", () => {
         isNewRecord: true,
       }),
     );
-    expect(getSessionHistoryMeta(olderSession).isImprovement).toBe(false);
+    expect(
+      getSessionHistoryMeta(olderSession, templateSessions).isImprovement,
+    ).toBe(false);
   });
 
   it("気分と新記録を判定する", () => {

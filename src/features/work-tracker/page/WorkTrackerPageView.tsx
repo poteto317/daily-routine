@@ -36,6 +36,7 @@ export const WorkTrackerPage = () => {
               selectedMood={state.selectedMood}
               selectedTemplate={state.selectedTemplate}
               templates={state.templates}
+              sessionsByTemplate={state.sessionsByTemplate}
               showTemplateDropdown={state.showTemplateDropdown}
               setWorkName={state.setWorkName}
               setNotes={state.setNotes}
@@ -48,6 +49,7 @@ export const WorkTrackerPage = () => {
           )}
           <WorkTrackerSessionHistory
             sessions={state.sessions}
+            sessionsByTemplate={state.sessionsByTemplate}
             onDeleteSession={state.handleDeleteSession}
           />
         </CardPanel>

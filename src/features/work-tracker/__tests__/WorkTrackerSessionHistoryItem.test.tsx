@@ -1,11 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import type { WorkSession } from "@/types/routine";
 import { WorkTrackerSessionHistoryItem } from "../page/components/WorkTrackerSessionHistoryItem";
-import { getWorkSessionHistory } from "../storageData";
-
-jest.mock("../storageData", () => ({
-  getWorkSessionHistory: jest.fn(),
-}));
 
 const makeSession = (
   id: string,
@@ -21,11 +16,14 @@ const makeSession = (
   duration,
 });
 
-const renderHistoryItem = (session: WorkSession, history: WorkSession[]) => {
-  jest.mocked(getWorkSessionHistory).mockReturnValue({ "2026-02-12": history });
+const renderHistoryItem = (
+  session: WorkSession,
+  templateSessions: WorkSession[],
+) => {
   render(
     <WorkTrackerSessionHistoryItem
       session={session}
+      templateSessions={templateSessions}
       onDeleteSession={jest.fn()}
     />,
   );
@@ -36,7 +34,7 @@ describe("WorkTrackerSessionHistoryItem のバッジ", () => {
   const previous = makeSession("previous", "10", 140);
 
   it("最短かつ直前より速い回には新記録だけを表示する", () => {
-    renderHistoryItem(latest, [previous, latest]);
+    renderHistoryItem(latest, [latest, previous]);
 
     expect(screen.getByText("🎉 新記録")).toBeInTheDocument();
     expect(screen.queryByText("📈 改善")).not.toBeInTheDocument();
@@ -44,7 +42,7 @@ describe("WorkTrackerSessionHistoryItem のバッジ", () => {
 
   it("最短には届かないが直前より速い回には改善だけを表示する", () => {
     const personalBest = makeSession("best", "09", 120);
-    renderHistoryItem(latest, [personalBest, previous, latest]);
+    renderHistoryItem(latest, [latest, previous, personalBest]);
 
     expect(screen.getByText("📈 改善")).toBeInTheDocument();
     expect(screen.queryByText("🎉 新記録")).not.toBeInTheDocument();

@@ -14,15 +14,18 @@ describe("createWorkTrackerSessionsStateResult", () => {
         createdAt: "2026-03-07T10:00:00.000Z",
       },
     ];
+    const sessionsByTemplate = new Map([["t1", sessions]]);
     const setSessions = jest.fn();
 
     expect(
       createWorkTrackerSessionsStateResult({
         sessions,
+        sessionsByTemplate,
         setSessions,
       }),
     ).toEqual({
       sessions,
+      sessionsByTemplate,
       setSessions,
     });
   });

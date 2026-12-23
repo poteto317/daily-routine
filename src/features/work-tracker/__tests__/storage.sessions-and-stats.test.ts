@@ -1,9 +1,10 @@
 import {
   addWorkSession,
+  calculateTemplateStats,
   deleteWorkSession,
   getAllWorkSessions,
+  getSessionsByTemplate,
   getSessionsByWorkName,
-  getTemplateStats,
   getTodayWorkSessions,
   getWorkNameStats,
   updateWorkSession,
@@ -52,7 +53,7 @@ describe("work-tracker storage sessions/stats", () => {
     ]);
   });
 
-  it("getTodayWorkSessions/getAllWorkSessions/getTemplateStatsが集計できる", () => {
+  it("getTodayWorkSessions/getAllWorkSessions/calculateTemplateStatsが集計できる", () => {
     const history = {
       "2026-02-12": [
         {
@@ -81,7 +82,7 @@ describe("work-tracker storage sessions/stats", () => {
 
     const today = getTodayWorkSessions();
     const all = getAllWorkSessions();
-    const stats = getTemplateStats("t1");
+    const stats = calculateTemplateStats(all);
 
     expect(today).toHaveLength(1);
     expect(all[0].id).toBe("s1");
@@ -212,6 +213,50 @@ describe("work-tracker storage sessions/stats の境界と絞り込み", () => {
       } as never);
 
       expect(getTodayWorkSessions()).toEqual([todaySession()]);
+    });
+  });
+
+  describe("テンプレートごとの記録", () => {
+    it("テンプレートごとに分け、日付をまたいで新しい順に並べる", () => {
+      mockGetStorageItem.mockReturnValue({
+        "2026-02-10": [session("a", "設計", "2026-02-10T09:00:00.000Z")],
+        "2026-02-11": [
+          {
+            ...session("x", "実装", "2026-02-11T09:00:00.000Z"),
+            workTemplateId: "t2",
+          },
+        ],
+        "2026-02-12": [
+          session("b", "設計", "2026-02-12T08:00:00.000Z"),
+          session("c", "設計", "2026-02-12T09:00:00.000Z"),
+        ],
+      } as never);
+
+      const byTemplate = getSessionsByTemplate();
+
+      expect([...byTemplate.keys()]).toEqual(["t1", "t2"]);
+      expect(byTemplate.get("t1")?.map(({ id }) => id)).toEqual([
+        "c",
+        "b",
+        "a",
+      ]);
+      expect(byTemplate.get("t2")?.map(({ id }) => id)).toEqual(["x"]);
+      expect(mockGetStorageItem).toHaveBeenCalledTimes(1);
+    });
+
+    it("履歴が無ければ空", () => {
+      expect(getSessionsByTemplate().size).toBe(0);
+    });
+
+    it("配列でない日と、null の記録を除く", () => {
+      const valid = session("a", "設計", "2026-02-10T09:00:00.000Z");
+      mockGetStorageItem.mockReturnValue({
+        "2026-02-08": null,
+        "2026-02-09": { id: "broken" },
+        "2026-02-10": [null, valid, "broken"],
+      } as never);
+
+      expect([...getSessionsByTemplate().values()]).toEqual([[valid]]);
     });
   });
 

@@ -9,7 +9,7 @@ type WorkTrackerPageActionBindingsArgs = {
   elapsedTime: number;
   notes: string;
   getStartTime: () => Date | null;
-  setSessions: SetValue<WorkSession[]>;
+  setSessions: (sessions: WorkSession[]) => void;
   setTemplates: SetValue<WorkTemplate[]>;
   setWorkName: SetValue<string>;
   setNotes: SetValue<string>;

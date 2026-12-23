@@ -23,6 +23,7 @@ describe("workTrackerPageStateResult", () => {
       duration: 3600,
       createdAt: "2026-03-07T10:00:00.000Z",
     };
+    const sessionsByTemplate = new Map([["t1", [session]]]);
     const template = {
       id: "t1",
       name: "設計",
@@ -34,6 +35,7 @@ describe("workTrackerPageStateResult", () => {
     expect(
       createWorkTrackerPageStateResult({
         sessions: [session],
+        sessionsByTemplate,
         templates: [template],
         isRunning: false,
         elapsedTime: 3600,
@@ -57,6 +59,7 @@ describe("workTrackerPageStateResult", () => {
       }),
     ).toEqual({
       sessions: [session],
+      sessionsByTemplate,
       templates: [template],
       isRunning: false,
       elapsedTime: 3600,
