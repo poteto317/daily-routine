@@ -8,6 +8,7 @@ const mockSync = jest.fn<symbol, [unknown]>(() => Symbol("sync"));
 const mockCleanup = jest.fn<symbol, [unknown]>(() => Symbol("cleanup"));
 const mockReport = jest.fn<symbol, [unknown]>(() => Symbol("report"));
 const mockApi = jest.fn<symbol, [unknown]>(() => Symbol("api"));
+const mockIdentify = jest.fn<symbol, [unknown]>(() => Symbol("identify"));
 
 jest.mock("firebase-admin/app", () => ({
   getApps: mockGetApps,
@@ -17,7 +18,9 @@ jest.mock("firebase-admin/firestore", () => ({
   getFirestore: mockGetFirestore,
 }));
 jest.mock("firebase-admin/messaging", () => ({}));
-jest.mock("firebase-functions/options", () => ({ setGlobalOptions: mockOptions }));
+jest.mock("firebase-functions/options", () => ({
+  setGlobalOptions: mockOptions,
+}));
 jest.mock("../sync", () => ({ syncRoutines: mockSync }));
 jest.mock("../notificationCleanup", () => ({
   cleanupNotifications: mockCleanup,
@@ -26,6 +29,9 @@ jest.mock("../bugReport/onBugReportCreated", () => ({
   onBugReportCreated: mockReport,
 }));
 jest.mock("../agentApi/agentApi", () => ({ agentApi: mockApi }));
+jest.mock("../workoutPhoto/identifyWorkoutExercise", () => ({
+  identifyWorkoutExercise: mockIdentify,
+}));
 
 describe("Firebase Functions の起動", () => {
   beforeEach(() => {
@@ -60,6 +66,7 @@ describe("Firebase Functions の起動", () => {
         [mockCleanup, entry.cleanupNotifications],
         [mockReport, entry.onBugReportCreated],
         [mockApi, entry.agentApi],
+        [mockIdentify, entry.identifyWorkoutExercise],
       ] as const) {
         expect(factory).toHaveBeenCalledTimes(1);
         expect(mockOptions.mock.invocationCallOrder[0]).toBeLessThan(
