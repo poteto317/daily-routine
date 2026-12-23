@@ -36,6 +36,8 @@ const selectPhoto = async () => {
   });
 };
 
+const sentSignal = () => request.mock.calls[0][2] as AbortSignal;
+
 /** 手で種目を選んで記録を追加する */
 const addRecord = () => {
   fireEvent.change(screen.getByPlaceholderText(texts.form.weightPlaceholder), {
@@ -75,26 +77,32 @@ it("判定した種目を種目名の欄にセットする", async () => {
   expect(screen.getByRole("status")).toHaveTextContent(first.name);
 });
 
-it.each(operations)("%s後の応答は反映しない", async (_name, operate) => {
-  let resolve!: (ids: string[]) => void;
-  request.mockReturnValue(new Promise((res) => (resolve = res)));
-  render(<WorkoutTrackerPage />);
-  await selectPhoto();
-  operate();
-  const value = (exerciseSelect() as HTMLSelectElement).value;
-  expect(screen.queryByText(texts.photo.busy)).not.toBeInTheDocument();
-  await act(async () => resolve([strength()[0].id]));
-  expect(exerciseSelect()).toHaveValue(value);
-  expect(screen.getByRole("status")).toBeEmptyDOMElement();
-});
+it.each(operations)(
+  "%s後の応答は反映せず、送信も止める",
+  async (_name, operate) => {
+    let resolve!: (ids: string[]) => void;
+    request.mockReturnValue(new Promise((res) => (resolve = res)));
+    render(<WorkoutTrackerPage />);
+    await selectPhoto();
+    expect(sentSignal().aborted).toBe(false);
+    operate();
+    expect(sentSignal().aborted).toBe(true);
+    const value = (exerciseSelect() as HTMLSelectElement).value;
+    expect(screen.queryByText(texts.photo.busy)).not.toBeInTheDocument();
+    await act(async () => resolve([strength()[0].id]));
+    expect(exerciseSelect()).toHaveValue(value);
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  },
+);
 
-it("記録を追加した後の応答は反映しない", async () => {
+it("記録を追加した後の応答は反映せず、送信も止める", async () => {
   let resolve!: (ids: string[]) => void;
   request.mockReturnValue(new Promise((res) => (resolve = res)));
   render(<WorkoutTrackerPage />);
   fireEvent.change(exerciseSelect(), { target: { value: strength()[1].id } });
   await selectPhoto();
   addRecord();
+  expect(sentSignal().aborted).toBe(true);
   expect(exerciseSelect()).toHaveValue("");
   await act(async () => resolve([strength()[0].id]));
   expect(exerciseSelect()).toHaveValue("");

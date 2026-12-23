@@ -58,15 +58,21 @@ const loadBitmap = (file: File): Promise<ImageBitmap> =>
 
 /**
  * 選ばれた写真を、判定に送る JPEG の base64 にする。
- * できない場合は UnreadablePhotoError を投げる。
+ * できない場合は UnreadablePhotoError を、中止されていたら signal.reason を投げる。
+ * 画像の読み込みは途中で止められないので、終わった後の描き直しだけをやめる。
  */
-export const prepareWorkoutPhoto = async (file: File): Promise<string> => {
+export const prepareWorkoutPhoto = async (
+  file: File,
+  signal: AbortSignal,
+): Promise<string> => {
   if (file.size > MAX_INPUT_BYTES) throw new UnreadablePhotoError();
   let bitmap: ImageBitmap | null = null;
   try {
     bitmap = await loadBitmap(file);
+    signal.throwIfAborted();
     return encodeAsJpeg(bitmap);
   } catch {
+    signal.throwIfAborted();
     throw new UnreadablePhotoError();
   } finally {
     bitmap?.close();

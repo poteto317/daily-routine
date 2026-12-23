@@ -1,10 +1,11 @@
 "use client";
 
-import { useId, type ChangeEvent } from "react";
+import { useId, useRef, type ChangeEvent } from "react";
 import type { WorkoutExercise } from "@/types/routine";
 import texts from "../../locales/ja.json";
 import type { WorkoutPhotoError } from "../../photo/toWorkoutPhotoError";
 import { useWorkoutPhotoIdentification } from "../../photo/useWorkoutPhotoIdentification";
+import { WorkoutPhotoCancelButton } from "./WorkoutPhotoCancelButton";
 
 const errorMessages: Record<WorkoutPhotoError, string> = {
   limit: texts.photo.errorLimit,
@@ -31,6 +32,7 @@ export const WorkoutPhotoIdentify = ({
   onSelectAction,
 }: WorkoutPhotoIdentifyProps) => {
   const titleId = useId();
+  const groupRef = useRef<HTMLDivElement>(null);
   const {
     status,
     view,
@@ -38,6 +40,7 @@ export const WorkoutPhotoIdentify = ({
     candidates,
     isEmpty,
     identify,
+    cancel,
     selectExercise,
   } = useWorkoutPhotoIdentification(exercises, onSelectAction);
   if (status === "unavailable") return null;
@@ -66,7 +69,13 @@ export const WorkoutPhotoIdentify = ({
   );
 
   return (
-    <div role="group" aria-labelledby={titleId} className="space-y-2">
+    <div
+      ref={groupRef}
+      role="group"
+      aria-labelledby={titleId}
+      tabIndex={-1}
+      className="space-y-2"
+    >
       <p id={titleId} className="text-xs text-gray-500 dark:text-gray-600">
         {texts.photo.title}
       </p>
@@ -82,12 +91,22 @@ export const WorkoutPhotoIdentify = ({
           {texts.photo.signedOut}
         </p>
       )}
-      <div role="status" className="text-sm text-gray-700">
-        {view.type === "busy" && texts.photo.busy}
-        {selected &&
-          texts.photo.selectedTemplate.replace("{name}", selected.name)}
-        {candidates.length > 0 && texts.photo.candidates}
-        {isEmpty && texts.photo.empty}
+      {/* 判定が終わった瞬間に「中止」を押しても下の候補に当たらないよう、高さを保つ */}
+      <div className="flex min-h-9 items-center justify-between gap-2">
+        <div role="status" className="text-sm text-gray-700">
+          {view.type === "busy" && texts.photo.busy}
+          {view.type === "cancelled" && texts.photo.cancelled}
+          {selected &&
+            texts.photo.selectedTemplate.replace("{name}", selected.name)}
+          {candidates.length > 0 && texts.photo.candidates}
+          {isEmpty && texts.photo.empty}
+        </div>
+        {view.type === "busy" && (
+          <WorkoutPhotoCancelButton
+            onCancelAction={cancel}
+            focusFallbackRef={groupRef}
+          />
+        )}
       </div>
       {candidates.length > 0 && (
         <div className="flex flex-wrap gap-2">

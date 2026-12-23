@@ -10,6 +10,7 @@ jest.mock("@/lib/firebase", () => ({
 }));
 
 const callable = jest.fn();
+const { signal } = new AbortController();
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -21,14 +22,14 @@ it("東京リージョンのcallableへ画像と種目のidと名前だけを送
   const exercises = [
     { id: "a", name: "ベンチ", label: "strength", createdAt: "x" },
   ];
-  await expect(requestWorkoutExerciseIds("QUJD", exercises)).resolves.toEqual([
-    "a",
-  ]);
+  await expect(
+    requestWorkoutExerciseIds("QUJD", exercises, signal),
+  ).resolves.toEqual(["a"]);
   expect(getFunctions).toHaveBeenCalledWith("firebase-app", "asia-northeast1");
   expect(httpsCallable).toHaveBeenCalledWith(
     "functions-instance",
     "identifyWorkoutExercise",
-    { timeout: 70_000 },
+    { timeout: 70_000, signal },
   );
   expect(callable).toHaveBeenCalledWith({
     image: "QUJD",
@@ -41,7 +42,7 @@ it("種目は先頭の200件まで、名前は200文字で切る", async () => {
     id: String(i),
     name: "あ".repeat(201),
   }));
-  await requestWorkoutExerciseIds("QUJD", exercises);
+  await requestWorkoutExerciseIds("QUJD", exercises, signal);
   const sent = callable.mock.calls[0][0].exercises;
   expect(sent).toHaveLength(200);
   expect(sent[199].id).toBe("199");

@@ -14,13 +14,15 @@ export type WorkoutPhotoIdentification =
   | { type: "busy" }
   | { type: "selected"; exerciseId: string }
   | { type: "candidates"; exerciseIds: string[] }
+  | { type: "cancelled" }
   | { type: "error"; error: WorkoutPhotoError };
 
 const IDLE: WorkoutPhotoIdentification = { type: "idle" };
 
 /**
  * 写真から種目を判定する操作と、その状態を管理する。
- * ログイン状態が変わった後やアンマウント後に終わった要求の結果は捨てる。
+ * ログイン状態が変わった後やアンマウント後に終わった要求の結果は捨て、
+ * 送信中なら通信も止める。
  */
 export const useWorkoutPhotoIdentification = (
   exercises: WorkoutExercise[],
@@ -32,19 +34,28 @@ export const useWorkoutPhotoIdentification = (
     view: WorkoutPhotoIdentification;
   }>({ generation: 0, view: IDLE });
   // 実行中の要求。二重送信を防ぎ、後から始めた要求と区別する
-  const requestRef = useRef<{ generation: number } | null>(null);
-  const mountedRef = useRef(true);
+  const requestRef = useRef<{
+    generation: number;
+    controller: AbortController;
+  } | null>(null);
   // 応答の時点の種目と反映先を使うため、描画のたびに控える
   const latestRef = useRef({ exercises, onSelectAction });
   useLayoutEffect(() => {
     latestRef.current = { exercises, onSelectAction };
   });
   useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-    };
+    const abortRequest = () => requestRef.current?.controller.abort();
+    return abortRequest;
   }, []);
+  // ログイン状態が変わったら、前の状態で始めた要求を中止する。
+  // 描画より先に、変わった後の要求が始まっていることがあるので、世代を確かめる
+  useEffect(
+    () => () => {
+      const request = requestRef.current;
+      if (request?.generation === generation) request.controller.abort();
+    },
+    [generation],
+  );
 
   const filterCurrentIds = (ids: string[]) =>
     ids.filter((id) =>
@@ -58,11 +69,10 @@ export const useWorkoutPhotoIdentification = (
 
   const identify = async (file: File) => {
     if (requestRef.current?.generation === generationRef.current) return;
-    const request = { generation: generationRef.current };
+    const controller = new AbortController();
+    const request = { generation: generationRef.current, controller };
     const isStale = () =>
-      !mountedRef.current ||
-      requestRef.current !== request ||
-      request.generation !== generationRef.current;
+      controller.signal.aborted || request.generation !== generationRef.current;
     const show = (view: WorkoutPhotoIdentification) =>
       setResult({ generation: request.generation, view });
 
@@ -71,14 +81,17 @@ export const useWorkoutPhotoIdentification = (
       return;
     }
 
+    // 残っているのは、ログイン状態が変わる前の要求だけ
+    requestRef.current?.controller.abort();
     requestRef.current = request;
     show({ type: "busy" });
     try {
-      const image = await prepareWorkoutPhoto(file);
+      const image = await prepareWorkoutPhoto(file, controller.signal);
       if (isStale()) return;
       const ids = await requestWorkoutExerciseIds(
         image,
         latestRef.current.exercises,
+        controller.signal,
       );
       if (isStale()) return;
       const matched = filterCurrentIds(ids);
@@ -91,8 +104,19 @@ export const useWorkoutPhotoIdentification = (
     } catch (error) {
       if (isStale()) return;
       show({ type: "error", error: toWorkoutPhotoError(error) });
+    } finally {
+      // SDK の時間切れでは送信が続くので、終わったら理由を問わず止める
+      controller.abort();
+      if (requestRef.current === request) requestRef.current = null;
     }
+  };
+
+  const cancel = () => {
+    const request = requestRef.current;
+    if (request?.generation !== generationRef.current) return;
     requestRef.current = null;
+    request.controller.abort();
+    setResult({ generation: request.generation, view: { type: "cancelled" } });
   };
 
   // ログイン状態が変わる前の結果は表示しない
@@ -117,6 +141,7 @@ export const useWorkoutPhotoIdentification = (
     candidates,
     isEmpty,
     identify,
+    cancel,
     selectExercise,
   };
 };

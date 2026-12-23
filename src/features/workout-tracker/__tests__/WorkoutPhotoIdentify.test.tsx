@@ -76,6 +76,10 @@ const select = async (input = fileInput()) => {
   });
 };
 const busy = () => screen.queryByText(texts.photo.busy);
+const cancelButton = () =>
+  screen.queryByRole("button", { name: texts.photo.cancel });
+const clickCancel = () => fireEvent.click(cancelButton()!);
+const sentSignal = () => request.mock.calls[0][2] as AbortSignal;
 const setMessage = (name: string) =>
   texts.photo.selectedTemplate.replace("{name}", name);
 
@@ -112,7 +116,11 @@ it.each([
 ])("%sから判定を始められる", async (_name, input) => {
   setup();
   await select(input());
-  expect(request).toHaveBeenCalledWith("QUJD", exercises);
+  expect(request).toHaveBeenCalledWith(
+    "QUJD",
+    exercises,
+    expect.any(AbortSignal),
+  );
 });
 
 it.each([
@@ -326,4 +334,169 @@ it("StrictModeでeffectがやり直されても結果を反映する", async () 
   await select();
   expect(onSelectAction).toHaveBeenCalledWith("2");
   expect(screen.getByText(setMessage("スクワット"))).toBeInTheDocument();
+});
+
+describe("中止", () => {
+  it("判定中だけボタンを出す", async () => {
+    const response = deferred<string[]>();
+    request.mockReturnValue(response.promise);
+    setup();
+    expect(cancelButton()).not.toBeInTheDocument();
+    await select();
+    expect(cancelButton()).toBeInTheDocument();
+    await act(async () => response.resolve(["1"]));
+    expect(cancelButton()).not.toBeInTheDocument();
+  });
+
+  it("応答を待たずに写真を選べるようにし、中止したことを知らせて送信を止める", async () => {
+    request.mockReturnValue(deferred<string[]>().promise);
+    setup();
+    await select();
+    clickCancel();
+    expect(cameraInput()).toBeEnabled();
+    expect(fileInput()).toBeEnabled();
+    expect(busy()).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(texts.photo.cancelled);
+    expect(sentSignal().aborted).toBe(true);
+  });
+
+  it.each([
+    [
+      "成功",
+      (old: ReturnType<typeof deferred<string[]>>) => old.resolve(["1"]),
+    ],
+    [
+      "失敗",
+      (old: ReturnType<typeof deferred<string[]>>) =>
+        old.reject(new Error("x")),
+    ],
+  ])("後から届いた%sを反映しない", async (_name, settle) => {
+    const old = deferred<string[]>();
+    request.mockReturnValue(old.promise);
+    setup();
+    await select();
+    clickCancel();
+    await act(async () => settle(old));
+    expect(onSelectAction).not.toHaveBeenCalled();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(texts.photo.cancelled);
+  });
+
+  it("画像の処理中に中止したら送らない", async () => {
+    const image = deferred<string>();
+    prepare.mockReturnValue(image.promise);
+    setup();
+    await select();
+    clickCancel();
+    expect(prepare.mock.calls[0][1].aborted).toBe(true);
+    await act(async () => image.resolve("QUJD"));
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it("直後に送り直した要求は、前の要求が終わっても判定中のまま残り、止まらない", async () => {
+    const old = deferred<string[]>();
+    const next = deferred<string[]>();
+    request.mockReturnValueOnce(old.promise).mockReturnValueOnce(next.promise);
+    setup();
+    await select();
+    clickCancel();
+    await select();
+    await act(async () => old.reject(new Error("x")));
+    expect(busy()).toBeInTheDocument();
+    expect(request.mock.calls[1][2].aborted).toBe(false);
+    await select();
+    expect(request).toHaveBeenCalledTimes(2);
+    await act(async () => next.resolve(["2"]));
+    expect(onSelectAction.mock.calls).toEqual([["2"]]);
+  });
+
+  it("StrictModeでも、送信中の要求は中止するまで止まらない", async () => {
+    request.mockReturnValue(deferred<string[]>().promise);
+    render(<StrictMode>{element()}</StrictMode>);
+    act(() => emitAuth(userA));
+    await select();
+    expect(sentSignal().aborted).toBe(false);
+    clickCancel();
+    expect(sentSignal().aborted).toBe(true);
+  });
+});
+
+describe("送信を止める", () => {
+  it("ログインが変わったとき", async () => {
+    request.mockReturnValue(deferred<string[]>().promise);
+    setup();
+    await select();
+    act(() => emitAuth(userB));
+    expect(sentSignal().aborted).toBe(true);
+  });
+
+  it("ログインの変更が描画される前に始めた要求は止めず、前の要求だけを止める", async () => {
+    request.mockReturnValueOnce(deferred<string[]>().promise);
+    request.mockResolvedValueOnce(["2"]);
+    setup();
+    await select();
+    // 判定中は入力が無効なので、描画の前に有効になった入力の change として起こす
+    const input = fileInput();
+    await act(async () => {
+      emitAuth(userB);
+      input.disabled = false;
+      fireEvent.change(input, {
+        target: { files: [new File(["x"], "b.jpg", { type: "image/jpeg" })] },
+      });
+    });
+    expect(sentSignal().aborted).toBe(true);
+    expect(request).toHaveBeenCalledTimes(2);
+    expect(onSelectAction.mock.calls).toEqual([["2"]]);
+    expect(busy()).not.toBeInTheDocument();
+  });
+
+  it("画面を離れたとき", async () => {
+    request.mockReturnValue(deferred<string[]>().promise);
+    const view = setup();
+    await select();
+    view.unmount();
+    expect(sentSignal().aborted).toBe(true);
+  });
+
+  it("時間切れになったとき", async () => {
+    const code = "functions/deadline-exceeded";
+    request.mockRejectedValue(Object.assign(new Error(code), { code }));
+    setup();
+    await select();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      texts.photo.errorFailed,
+    );
+    expect(sentSignal().aborted).toBe(true);
+  });
+});
+
+describe("「中止」が消えるときのフォーカス", () => {
+  const endings: [
+    string,
+    (response: ReturnType<typeof deferred<string[]>>) => void,
+  ][] = [
+    ["中止", () => clickCancel()],
+    ["成功", (response) => response.resolve(["1"])],
+    ["失敗", (response) => response.reject(new Error("x"))],
+    ["ログインの変更", () => emitAuth(userB)],
+  ];
+
+  it.each(endings)("%sで、判定の欄へ移す", async (_name, end) => {
+    const response = deferred<string[]>();
+    request.mockReturnValue(response.promise);
+    setup();
+    await select();
+    cancelButton()!.focus();
+    await act(async () => end(response));
+    expect(screen.getByRole("group")).toHaveFocus();
+  });
+
+  it("ほかの場所にあれば動かさない", async () => {
+    const response = deferred<string[]>();
+    request.mockReturnValue(response.promise);
+    setup();
+    await select();
+    await act(async () => response.resolve(["1"]));
+    expect(document.body).toHaveFocus();
+  });
 });
