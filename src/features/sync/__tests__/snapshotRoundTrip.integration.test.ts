@@ -29,6 +29,9 @@ type MockDocData = Record<string, unknown>;
 /** Firestore のドキュメントをパス（users/{uid}/syncSnapshots/{id} など）で保持する */
 const mockFirestoreDocs = new Map<string, MockDocData>();
 
+/** トランザクションの読み取りと確定の間に、別の端末の更新などを挟む */
+const mockBeforeCommit = jest.fn(async () => {});
+
 jest.mock("firebase/firestore", () => {
   type CollectionRef = { type: "collection"; path: string };
   type DocRef = { type: "doc"; path: string; id: string };
@@ -45,8 +48,11 @@ jest.mock("firebase/firestore", () => {
       id: path.split("/").pop()!,
       exists: () => data !== undefined,
       data: () => data,
+      metadata: { hasPendingWrites: false },
     };
   };
+
+  const getDocFromServer = async (ref: DocRef) => toSnapshot(ref.path);
 
   const isDirectChild = (collectionPath: string, path: string) =>
     path.startsWith(`${collectionPath}/`) &&
@@ -80,8 +86,8 @@ jest.mock("firebase/firestore", () => {
       max?: OrderedQuery["max"],
     ): OrderedQuery => ({ collectionRef, order, max }),
     limit: (count: number) => ({ count }),
-    getDoc: async (ref: DocRef) => toSnapshot(ref.path),
-    getDocs: async ({ collectionRef, order, max }: OrderedQuery) => {
+    getDocFromServer,
+    getDocsFromServer: async ({ collectionRef, order, max }: OrderedQuery) => {
       const sign = order.direction === "desc" ? -1 : 1;
       const docs = [...mockFirestoreDocs.keys()]
         .filter((path) => isDirectChild(collectionRef.path, path))
@@ -94,11 +100,37 @@ jest.mock("firebase/firestore", () => {
         );
       return { docs: docs.slice(0, max?.count) };
     },
-    setDoc: async (ref: DocRef, data: MockDocData) => {
-      mockFirestoreDocs.set(ref.path, JSON.parse(JSON.stringify(data)));
-    },
-    deleteDoc: async (ref: DocRef) => {
-      mockFirestoreDocs.delete(ref.path);
+    // 本物と同じく、読んだ文書が変わっていたら失敗し、書き込みは最後にまとめて反映する
+    runTransaction: async (
+      _db: unknown,
+      update: (transaction: unknown) => Promise<void>,
+    ) => {
+      const reads = new Map<string, MockDocData | undefined>();
+      const writes: Array<() => void> = [];
+      await update({
+        get: async (ref: DocRef) => {
+          if (writes.length > 0) throw new Error("書き込みの後は読めない");
+          reads.set(ref.path, mockFirestoreDocs.get(ref.path));
+          return getDocFromServer(ref);
+        },
+        set: (ref: DocRef, data: MockDocData) => {
+          writes.push(() => {
+            mockFirestoreDocs.set(ref.path, JSON.parse(JSON.stringify(data)));
+          });
+        },
+        delete: (ref: DocRef) => {
+          writes.push(() => {
+            mockFirestoreDocs.delete(ref.path);
+          });
+        },
+      });
+      await mockBeforeCommit();
+      for (const [path, data] of reads) {
+        if (mockFirestoreDocs.get(path) !== data) {
+          throw Object.assign(new Error("aborted"), { code: "aborted" });
+        }
+      }
+      writes.forEach((write) => write());
     },
     writeBatch: () => {
       const sets: Array<[DocRef, MockDocData]> = [];
@@ -310,5 +342,36 @@ describe("同期スナップショットの保存→復元の流れ", () => {
       isSyncing: false,
       error: expect.any(String),
     });
+  });
+
+  it("削除の確定の前に別の端末が更新したら、同期データも履歴も変えずに失敗する", async () => {
+    saveRoutines([routineA]);
+    await uploadToFirestore();
+    const [latest] = await getSyncSnapshots();
+    const newer = { lastModified: Date.now() + 1000 };
+    mockBeforeCommit.mockImplementationOnce(async () => {
+      mockFirestoreDocs.set(LATEST_PATH, newer);
+    });
+
+    await expect(deleteSyncSnapshot(latest!.id)).rejects.toMatchObject({
+      code: "snapshot-delete-failed",
+    });
+
+    expect(mockFirestoreDocs.get(LATEST_PATH)).toBe(newer);
+    await expect(getSyncSnapshots()).resolves.toHaveLength(1);
+  });
+
+  it("確定に失敗した削除は、何も変えず、やり直すと終わる", async () => {
+    saveRoutines([routineA]);
+    await uploadToFirestore();
+    const [latest] = await getSyncSnapshots();
+    const before = new Map(mockFirestoreDocs);
+    mockBeforeCommit.mockRejectedValueOnce(new Error("unavailable"));
+
+    await expect(deleteSyncSnapshot(latest!.id)).rejects.toBeDefined();
+    expect(mockFirestoreDocs).toEqual(before);
+
+    await deleteSyncSnapshot(latest!.id);
+    expect(mockFirestoreDocs.size).toBe(0);
   });
 });

@@ -100,6 +100,7 @@ describe("useBugReportForm", () => {
   it.each([
     [new Error("network"), texts.status.submitError],
     [{ code: "functions/resource-exhausted" }, texts.status.imageQuotaExceeded],
+    [{ code: "unavailable" }, texts.status.submitUnconfirmed],
   ])(
     "送信失敗時は対応する案内を表示し、入力と画像選択を保持する",
     async (error, message) => {

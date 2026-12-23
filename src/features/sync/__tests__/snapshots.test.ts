@@ -297,6 +297,12 @@ describe("sync snapshots", () => {
           data: () => undefined,
         }) as never;
       }
+      if (ref.path === "users/user-1") {
+        return Promise.resolve({
+          exists: () => true,
+          data: () => ({ lastModified: 20 }),
+        }) as never;
+      }
       return Promise.resolve({
         exists: () => true,
         id: "snapshot-next",

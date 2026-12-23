@@ -144,6 +144,14 @@ export const DETAILED_TEST_CASES_GROUP_14_15: DetailTestCaseMap = {
       sp: "unchecked",
       note: "",
     },
+    {
+      id: "15-2-3",
+      scenario: "オフラインでダウンロード",
+      expected: "30秒以内に失敗し、ローカルデータは変わらない",
+      pc: "unchecked",
+      sp: "unchecked",
+      note: "",
+    },
   ],
   "15-3": [
     {

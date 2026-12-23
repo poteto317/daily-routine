@@ -1,4 +1,4 @@
-import { doc, getDoc } from "firebase/firestore";
+import { doc, getDocFromServer } from "firebase/firestore";
 import { FirebaseError, getSignedInUser } from "@/lib/firebase";
 import { getFirestoreInstance } from "@/lib/firebaseFirestore";
 import {
@@ -15,7 +15,7 @@ import { saveSyncDataToLocal, collectLocalSyncData } from "./localData";
 import { setSyncStatus } from "./statusStore";
 import { extractTimestamp } from "./timestamp";
 import { SYNC_TIMEOUT_MS } from "./constants";
-import { withSyncTimeout } from "./withSyncTimeout";
+import { withTimeout } from "@/lib/withTimeout";
 import { saveSyncedContentHash } from "./syncedContentHash";
 import type { SyncData, SyncStatus } from "./types";
 import texts from "../locales/ja.json";
@@ -23,15 +23,27 @@ import texts from "../locales/ja.json";
 /**
  * Firestore からのダウンロード操作を実行する。
  * 同期ステータス管理・ページリロード・エラーハンドリングを含まない処理関数。
+ * オフラインのときに手元の古い内容で成功しないよう、サーバーから読む。
+ * 変更の検知のために購読中なので、切断に SDK が気付くまでは、最後に受け取ったサーバーの内容が返ることがある。
  * ダウンロード後はローカルとリモートが一致するため、hasRemoteChanges / hasLocalChanges は常に false。
  */
-const performDownloadOperation = async (): Promise<Partial<SyncStatus>> => {
+const performDownloadOperation = async (
+  signal: AbortSignal,
+): Promise<Partial<SyncStatus>> => {
   const user = await getSignedInUser();
+  signal.throwIfAborted();
   setCurrentUserId(user.uid);
   migrateToUserStorage(user.uid);
   const firestore = getFirestoreInstance();
   const docRef = doc(firestore, "users", user.uid);
-  const docSnap = await getDoc(docRef);
+  const docSnap = await getDocFromServer(docRef);
+  // 時間切れの後に届いたデータで、端末のデータを変えない
+  signal.throwIfAborted();
+  // 時間切れになったアップロードが送信待ちだと、サーバーに無い自分の内容が返る。
+  // 同期済みと記録すると、ページを閉じたときに編集が失われたことに気付けない
+  if (docSnap.metadata.hasPendingWrites) {
+    throw new FirebaseError(texts.syncError.downloadFailed, "pending-writes");
+  }
 
   if (!docSnap.exists()) {
     throw new FirebaseError(texts.syncError.noRemoteData, "no-remote-data");
@@ -75,7 +87,7 @@ export const downloadFromFirestore = async (options?: {
   try {
     setSyncStatus({ isSyncing: true, error: null });
 
-    const status = await withSyncTimeout(
+    const status = await withTimeout(
       performDownloadOperation,
       SYNC_TIMEOUT_MS,
       texts.syncError.timeout,

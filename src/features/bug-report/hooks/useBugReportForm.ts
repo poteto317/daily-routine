@@ -8,6 +8,7 @@ import {
 } from "../api";
 import { isBugReportImagesEnabled } from "../constants";
 import { validateBugReportInput } from "../helpers";
+import { isReportUnconfirmed } from "../isReportUnconfirmed";
 import { useBugReportImages } from "./useBugReportImages";
 import { useBugReportInputState } from "./useBugReportInputState";
 import { useBugReportSubmitStatus } from "./useBugReportSubmitStatus";
@@ -81,7 +82,9 @@ export const useBugReportForm = ({
             ? texts.status.anonymousNotAllowed
             : typeof code === "string" && code === APP_CHECK_UNAVAILABLE_CODE
               ? texts.status.appCheckUnavailable
-              : texts.status.submitError,
+              : isReportUnconfirmed(error)
+                ? texts.status.submitUnconfirmed
+                : texts.status.submitError,
       );
     } finally {
       isSubmittingRef.current = false;

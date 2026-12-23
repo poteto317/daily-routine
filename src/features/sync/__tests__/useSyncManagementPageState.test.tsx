@@ -4,6 +4,8 @@ jest.mock("../sync", () => ({
   applySyncSnapshot: jest.fn(),
   deleteSyncSnapshot: jest.fn(),
   getSyncSnapshots: jest.fn(),
+  isSnapshotTaskTimeout: (error: unknown) =>
+    (error as { code?: string }).code === "sync-timeout",
 }));
 
 jest.mock("@/hooks/headerSyncReload", () => ({

@@ -5,7 +5,8 @@ import {
 } from "../apiKeyRepository";
 import { API_KEY_TTL_MS } from "../apiKeyTtl";
 
-const mockBatch = { set: jest.fn(), delete: jest.fn(), commit: jest.fn() };
+const mockTransaction = { set: jest.fn(), delete: jest.fn() };
+const mockCommit = jest.fn();
 const mockGetDocs = jest.fn();
 const FIXED_NOW = 1_700_000_000_000;
 
@@ -19,17 +20,23 @@ jest.mock("firebase/firestore", () => ({
   }),
   query: (target: unknown, constraint: unknown) => ({ target, constraint }),
   where: (field: string, op: string, value: string) => ({ field, op, value }),
-  getDocs: (q: unknown) => mockGetDocs(q),
+  getDocsFromServer: (q: unknown) => mockGetDocs(q),
   serverTimestamp: () => "SERVER_TS",
   Timestamp: {
     fromMillis: (ms: number) => ({ kind: "Timestamp", ms }),
   },
-  writeBatch: () => mockBatch,
+  runTransaction: async (
+    _db: unknown,
+    update: (transaction: unknown) => Promise<void>,
+  ) => {
+    await update(mockTransaction);
+    await mockCommit();
+  },
 }));
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockBatch.commit.mockResolvedValue(undefined);
+  mockCommit.mockResolvedValue(undefined);
 });
 
 describe("listApiKeyHashes", () => {
@@ -51,12 +58,12 @@ describe("listApiKeyHashes", () => {
 });
 
 describe("replaceApiKeyHash", () => {
-  it("新しいハッシュの作成と旧ハッシュの削除を 1 回のバッチでコミットする", async () => {
+  it("新しいハッシュの作成と旧ハッシュの削除を 1 回のトランザクションでコミットする", async () => {
     jest.spyOn(Date, "now").mockReturnValue(FIXED_NOW);
     await replaceApiKeyHash("user-1", "hash-new", ["old-1", "old-2"], false);
 
-    expect(mockBatch.set).toHaveBeenCalledTimes(1);
-    expect(mockBatch.set).toHaveBeenCalledWith(
+    expect(mockTransaction.set).toHaveBeenCalledTimes(1);
+    expect(mockTransaction.set).toHaveBeenCalledWith(
       { path: "apiKeys/hash-new" },
       {
         uid: "user-1",
@@ -65,15 +72,19 @@ describe("replaceApiKeyHash", () => {
       },
     );
     jest.restoreAllMocks();
-    expect(mockBatch.delete).toHaveBeenCalledTimes(2);
-    expect(mockBatch.delete).toHaveBeenCalledWith({ path: "apiKeys/old-1" });
-    expect(mockBatch.delete).toHaveBeenCalledWith({ path: "apiKeys/old-2" });
-    expect(mockBatch.commit).toHaveBeenCalledTimes(1);
+    expect(mockTransaction.delete).toHaveBeenCalledTimes(2);
+    expect(mockTransaction.delete).toHaveBeenCalledWith({
+      path: "apiKeys/old-1",
+    });
+    expect(mockTransaction.delete).toHaveBeenCalledWith({
+      path: "apiKeys/old-2",
+    });
+    expect(mockCommit).toHaveBeenCalledTimes(1);
   });
 
   it("読み取り専用なら scope: read を保存する", async () => {
     await replaceApiKeyHash("user-1", "hash-new", [], true);
-    expect(mockBatch.set).toHaveBeenCalledWith(
+    expect(mockTransaction.set).toHaveBeenCalledWith(
       { path: "apiKeys/hash-new" },
       expect.objectContaining({ scope: "read" }),
     );
@@ -81,13 +92,13 @@ describe("replaceApiKeyHash", () => {
 
   it("旧ハッシュが無ければ作成のみ", async () => {
     await replaceApiKeyHash("user-1", "hash-new", [], false);
-    expect(mockBatch.set).toHaveBeenCalledTimes(1);
-    expect(mockBatch.delete).not.toHaveBeenCalled();
-    expect(mockBatch.commit).toHaveBeenCalledTimes(1);
+    expect(mockTransaction.set).toHaveBeenCalledTimes(1);
+    expect(mockTransaction.delete).not.toHaveBeenCalled();
+    expect(mockCommit).toHaveBeenCalledTimes(1);
   });
 
   it("コミットに失敗したらエラーを伝播する", async () => {
-    mockBatch.commit.mockRejectedValue(new Error("permission-denied"));
+    mockCommit.mockRejectedValue(new Error("permission-denied"));
     await expect(
       replaceApiKeyHash("user-1", "hash-new", ["old-1"], false),
     ).rejects.toThrow("permission-denied");
@@ -95,16 +106,16 @@ describe("replaceApiKeyHash", () => {
 });
 
 describe("deleteApiKeyHashes", () => {
-  it("すべてのハッシュを 1 回のバッチで削除する", async () => {
+  it("すべてのハッシュを 1 回のトランザクションで削除する", async () => {
     await deleteApiKeyHashes(["h1", "h2", "h3"]);
 
-    expect(mockBatch.delete).toHaveBeenCalledTimes(3);
-    expect(mockBatch.set).not.toHaveBeenCalled();
-    expect(mockBatch.commit).toHaveBeenCalledTimes(1);
+    expect(mockTransaction.delete).toHaveBeenCalledTimes(3);
+    expect(mockTransaction.set).not.toHaveBeenCalled();
+    expect(mockCommit).toHaveBeenCalledTimes(1);
   });
 
   it("コミットに失敗したらエラーを伝播する", async () => {
-    mockBatch.commit.mockRejectedValue(new Error("unavailable"));
+    mockCommit.mockRejectedValue(new Error("unavailable"));
     await expect(deleteApiKeyHashes(["h1"])).rejects.toThrow("unavailable");
   });
 });

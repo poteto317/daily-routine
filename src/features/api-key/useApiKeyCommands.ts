@@ -1,5 +1,9 @@
 import { useCallback, useState } from "react";
-import { issueApiKey, revokeApiKeys } from "./apiKeyService";
+import {
+  ApiKeyOutcomeUnknownError,
+  issueApiKey,
+  revokeApiKeys,
+} from "./apiKeyService";
 import texts from "./locales/ja.json";
 
 /** 発行直後に表示するキーと、その権限 */
@@ -34,13 +38,19 @@ export const useApiKeyCommands = ({
       setError(null);
       try {
         await task();
-      } catch {
-        setError(errorMessage);
+      } catch (error) {
+        if (error instanceof ApiKeyOutcomeUnknownError) {
+          // 表示中のキーは無効になった可能性がある
+          setIssued(null);
+          setError(texts.errors.unknown);
+        } else {
+          setError(errorMessage);
+        }
       } finally {
         setIsWorking(false);
       }
     },
-    [setError],
+    [setError, setIssued],
   );
 
   const handleIssue = useCallback(async () => {

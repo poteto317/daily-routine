@@ -7,12 +7,48 @@ import * as todoListsStorage from "@/features/todo-lists/storage";
 jest.mock("firebase/firestore", () => {
   const setDoc = jest.fn();
   const deleteDoc = jest.fn();
+  const getDoc = jest.fn();
+  const getDocs = jest.fn();
   return {
     collection: jest.fn(),
     deleteDoc,
     doc: jest.fn(),
-    getDoc: jest.fn(),
-    getDocs: jest.fn(),
+    getDoc,
+    getDocs,
+    getDocFromServer: async (ref: unknown) => ({
+      metadata: { hasPendingWrites: false },
+      ...(await getDoc(ref)),
+    }),
+    // 本物の応答には必ず metadata がある。指定の無い文書は、サーバーに届いた物として扱う
+    getDocsFromServer: async (target: unknown) => {
+      const result = await getDocs(target);
+      return {
+        docs: result.docs.map((entry: object) => ({
+          metadata: { hasPendingWrites: false },
+          ...entry,
+        })),
+      };
+    },
+    // 書いた内容はためておき、最後に setDoc / deleteDoc の呼び出しにする。
+    // まとめての反映と競合は、snapshotRoundTrip.integration.test.ts の代役で確かめる
+    runTransaction: jest.fn(
+      async (_db: unknown, update: (transaction: unknown) => Promise<void>) => {
+        const writes: Array<() => unknown> = [];
+        await update({
+          get: async (ref: unknown) => {
+            if (writes.length > 0) throw new Error("書き込みの後は読めない");
+            return getDoc(ref);
+          },
+          set: (ref: unknown, data: unknown) => {
+            writes.push(() => setDoc(ref, data));
+          },
+          delete: (ref: unknown) => {
+            writes.push(() => deleteDoc(ref));
+          },
+        });
+        for (const write of writes) await write();
+      },
+    ),
     limit: jest.fn((count: number) => ({ limit: count })),
     orderBy: jest.fn(),
     setDoc,
@@ -95,6 +131,10 @@ export const mockDeleteDoc = firestore.deleteDoc as jest.MockedFunction<
 export const mockSetDoc = firestore.setDoc as jest.MockedFunction<
   typeof firestore.setDoc
 >;
+export const mockRunTransaction =
+  firestore.runTransaction as jest.MockedFunction<
+    typeof firestore.runTransaction
+  >;
 export const mockWriteBatch = firestore.writeBatch as jest.MockedFunction<
   typeof firestore.writeBatch
 >;

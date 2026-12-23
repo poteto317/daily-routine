@@ -4,6 +4,7 @@ jest.mock("@/hooks/headerSyncReload", () => ({
 
 import {
   mockExistingSyncDocument,
+  mockGetDoc,
   mockGetSignedInUser,
   mockMissingSyncDocument,
   setupSyncTestEnvironment,
@@ -17,6 +18,7 @@ import { reloadAfterDownload } from "@/hooks/headerSyncReload";
 import * as storageCore from "@/lib/storage/core";
 import * as journalStorage from "@/features/journal/storage";
 import * as presetStorage from "@/features/preset/storage";
+import { getCurrentUserId } from "@/lib/storage/core";
 import * as routineStorage from "@/features/routine/storage";
 import * as settingsStorage from "@/features/settings/storage";
 import * as workoutTrackerStorage from "@/features/workout-tracker/storage";
@@ -338,6 +340,59 @@ describe("sync download", () => {
       jest.useRealTimers();
     }
   });
+
+  it("送信待ちの自分の内容が返ったら、同期済みにせず失敗する", async () => {
+    mockGetDoc.mockResolvedValue({
+      exists: () => true,
+      data: () => ({ routines: [], lastModified: Date.now() }),
+      metadata: { hasPendingWrites: true },
+    } as never);
+    const before = JSON.stringify(getSyncStatus().lastSyncTime);
+
+    await expect(downloadFromFirestore()).rejects.toMatchObject({
+      code: "download-failed",
+    });
+
+    expect(routineStorage.saveRoutines).not.toHaveBeenCalled();
+    expect(JSON.stringify(getSyncStatus().lastSyncTime)).toBe(before);
+    expect(localStorage.getItem("user:user-1:synced-content-hash")).toBeNull();
+  });
+
+  it.each(["ログインの確認", "データの取得"])(
+    "%s が時間切れの後に終わっても、端末のデータとユーザーの設定を変えない",
+    async (stage) => {
+      jest.useFakeTimers();
+      try {
+        mockExistingSyncDocument({ routines: [], lastModified: Date.now() });
+        let respond!: () => void;
+        const target =
+          stage === "ログインの確認" ? mockGetSignedInUser : mockGetDoc;
+        const value =
+          stage === "ログインの確認"
+            ? { uid: "user-1" }
+            : { exists: () => true, data: () => ({ routines: [] }) };
+        target.mockReturnValue(
+          new Promise((resolve) => {
+            respond = () => resolve(value as never);
+          }) as never,
+        );
+
+        const settled = downloadFromFirestore().catch((e: unknown) => e);
+        await jest.advanceTimersByTimeAsync(SYNC_TIMEOUT_MS);
+        await settled;
+        const before = JSON.stringify({ ...localStorage });
+        const userId = getCurrentUserId();
+        respond();
+        await jest.runAllTimersAsync();
+
+        expect(routineStorage.saveRoutines).not.toHaveBeenCalled();
+        expect(JSON.stringify({ ...localStorage })).toBe(before);
+        expect(getCurrentUserId()).toBe(userId);
+      } finally {
+        jest.useRealTimers();
+      }
+    },
+  );
 
   describe("ダウンロードの後の再読み込み", () => {
     // 2 回呼ぶ誤りも捕まえるため、呼ばれたかはすべて回数（0 回を含む）で確かめる

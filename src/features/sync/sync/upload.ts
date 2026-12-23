@@ -16,7 +16,7 @@ import { saveUploadWithSnapshot } from "./snapshotStore";
 import { setSyncStatus } from "./statusStore";
 import { buildSyncUploadData, buildUploadSuccessStatus } from "./uploadState";
 import { SYNC_TIMEOUT_MS } from "./constants";
-import { withSyncTimeout } from "./withSyncTimeout";
+import { withTimeout } from "@/lib/withTimeout";
 import { saveSyncedContentHash } from "./syncedContentHash";
 import {
   confirmLargeSyncUploadOrThrow,
@@ -118,7 +118,7 @@ export const uploadToFirestore = async (
     }
 
     setSyncStatus({ isSyncing: true, error: null });
-    const { status, snapshotId } = await withSyncTimeout(
+    const { status, snapshotId } = await withTimeout(
       () => performUploadOperation(prepared),
       SYNC_TIMEOUT_MS,
       texts.syncError.timeout,

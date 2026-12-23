@@ -1,11 +1,10 @@
-import { collection, doc, serverTimestamp, setDoc } from "firebase/firestore";
 import { getFunctions, httpsCallable } from "firebase/functions";
 import { getAuthInstance, isAppCheckReady } from "@/lib/firebase";
-import { getFirestoreInstance } from "@/lib/firebaseFirestore";
-import { BUG_REPORTS_COLLECTION, isBugReportImagesEnabled } from "./constants";
+import { isBugReportImagesEnabled } from "./constants";
 import { collectBugReportMeta } from "./collectBugReportMeta";
 import { buildBugReportPayload } from "./helpers";
 import { encodeBugReportImages } from "./imageUpload";
+import { saveTextReport } from "./saveTextReport";
 import type { BugReportInput, BugReportMeta } from "./types";
 
 type ImageReportRequest = BugReportInput & {
@@ -73,12 +72,5 @@ export const submitBugReport = async (
     return data.reportId;
   }
 
-  const firestore = getFirestoreInstance();
-  const docRef = doc(collection(firestore, BUG_REPORTS_COLLECTION));
-  await setDoc(docRef, {
-    ...payload,
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-  });
-  return docRef.id;
+  return saveTextReport(user.uid, input, payload);
 };
