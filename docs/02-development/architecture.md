@@ -65,9 +65,9 @@ sequenceDiagram
   Note over User,Client: 手動アップロード時
   User->>Client: 「クラウドにアップロード」実行
   Client->>Client: 全機能のデータを集約・シリアライズ
-  Client->>FS: users/{uid} を上書き保存 (setDoc)
-  Client->>Snap: users/{uid}/syncSnapshots/{id} に履歴保存 (最大5件)
+  Client->>FS: users/{uid} の上書きと、syncSnapshots/{id} への履歴の追加を 1 つのバッチで保存
   Client-->>User: アップロード完了通知
+  Client->>Snap: 5 件を超えた古い履歴を削除（完了の後。失敗したら次のアップロードで回収）
 
   Note over User,Client: 他端末・APIによる更新検知
   FS-->>Client: リアルタイムリスナーが lastModified 変化を検知
@@ -200,11 +200,11 @@ src/features/{feature-name}/
 
 **同期スナップショット（`src/features/sync/sync/`、公開窓口は `snapshots.ts`）**
 
-| ファイル                | 役割                                                                                                                                                                                                                      |
-| :---------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `snapshots.ts`          | 履歴の保存（最大 5 件を超える古いものは削除）・一覧・復元・削除の手順。最新の履歴を削除したときは、次に新しい履歴を最新の同期データ `users/{uid}` にする（次が無ければ `users/{uid}` も削除する）。                       |
-| `snapshotStore.ts`      | Firestore の読み書きだけを行う。履歴 `users/{uid}/syncSnapshots/{id}` の一覧（新しい順）・1 件取得・追加・削除と、最新の同期データ `users/{uid}` の上書き・削除。                                                         |
-| `snapshotTaskStatus.ts` | `runSnapshotTask`。操作の間は同期中の状態にし、成功したら同期中を解除（復元では変更ありの表示も解除）、失敗したらエラー文言を同期状態に残して操作ごとのコード（`snapshot-list-failed` など）の `FirebaseError` を投げる。 |
+| ファイル                | 役割                                                                                                                                                                                                                        |
+| :---------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `snapshots.ts`          | 履歴の整理（最大 5 件を超える古いものを、アップロードの完了後に削除）・一覧・復元・削除の手順。最新の履歴を削除したときは、次に新しい履歴を最新の同期データ `users/{uid}` にする（次が無ければ `users/{uid}` も削除する）。 |
+| `snapshotStore.ts`      | Firestore の読み書きだけを行う。履歴 `users/{uid}/syncSnapshots/{id}` の一覧（新しい順）・1 件取得・削除、最新の同期データ `users/{uid}` の上書き・削除と、アップロード時に両方を 1 つのバッチで書く処理。                  |
+| `snapshotTaskStatus.ts` | `runSnapshotTask`。操作の間は同期中の状態にし、成功したら同期中を解除（復元では変更ありの表示も解除）、失敗したらエラー文言を同期状態に残して操作ごとのコード（`snapshot-list-failed` など）の `FirebaseError` を投げる。   |
 
 **ルーティンのグループ修復（`src/features/routine/hooks/`、修復の入口は `routineGroupRepairModel.ts`）**
 
