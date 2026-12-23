@@ -13,6 +13,7 @@ type HeaderMenuProps = {
   currentPage: PageType;
   filteredMenuItems: HeaderMenuItem[];
   user: User | null;
+  isLogoutDisabled: boolean;
   onNavigateAction: (page: PageType) => void;
   onLogoutAction: () => Promise<void>;
 };
@@ -23,6 +24,7 @@ export const HeaderMenu = ({
   currentPage,
   filteredMenuItems,
   user,
+  isLogoutDisabled,
   onNavigateAction,
   onLogoutAction,
 }: HeaderMenuProps) => {
@@ -59,6 +61,7 @@ export const HeaderMenu = ({
             currentPage={currentPage}
             filteredMenuItems={filteredMenuItems}
             user={user}
+            isLogoutDisabled={isLogoutDisabled}
             setMenuItemRef={setMenuItemRef}
             onNavigateClick={handleNavigateClick}
             onLogoutClick={handleLogoutClick}

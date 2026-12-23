@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { HeaderSyncButton } from "../HeaderSyncButton";
 
 describe("HeaderSyncButton", () => {
@@ -15,6 +15,7 @@ describe("HeaderSyncButton", () => {
           hasLocalChanges: true,
           error: null,
         }}
+        disabled={false}
         onSyncAction={() => undefined}
       />,
     );
@@ -40,6 +41,7 @@ describe("HeaderSyncButton", () => {
           hasLocalChanges: false,
           error: null,
         }}
+        disabled={false}
         onSyncAction={() => undefined}
       />,
     );
@@ -65,10 +67,33 @@ describe("HeaderSyncButton", () => {
           hasLocalChanges: false,
           error: null,
         }}
+        disabled={false}
         onSyncAction={() => undefined}
       />,
     );
 
     expect(container.querySelector(".bg-amber-500")).toBeNull();
+  });
+
+  it("disabled なら同期中でなくても押せない", () => {
+    const onSyncAction = jest.fn();
+    render(
+      <HeaderSyncButton
+        mode="upload"
+        syncStatus={{
+          isSyncing: false,
+          lastSyncTime: null,
+          hasRemoteChanges: false,
+          hasLocalChanges: true,
+          error: null,
+        }}
+        disabled
+        onSyncAction={onSyncAction}
+      />,
+    );
+    const button = screen.getByRole("button");
+    expect(button).toBeDisabled();
+    fireEvent.click(button);
+    expect(onSyncAction).not.toHaveBeenCalled();
   });
 });

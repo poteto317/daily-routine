@@ -4,11 +4,13 @@ import { onAuthStateChanged } from "firebase/auth";
 import { getAuthInstance, isFirebaseConfigured } from "@/lib/firebase";
 import { subscribeLocalAuthUser } from "@/services/authService";
 import type { AuthSyncDeps } from "@/hooks/authSyncDeps";
+import { restoreProvisionalUser } from "./provisionalUser";
 
 type UseAuthSyncSubscriptionArgs = {
   handleAuthStateChanged: (user: User | null) => void;
   setLoading: (value: boolean) => void;
   setIsAdminLoading: (value: boolean) => void;
+  setProvisionalUid: (uid: string | null) => void;
   deps: AuthSyncDeps;
 };
 
@@ -16,6 +18,7 @@ export const useAuthSyncSubscription = ({
   handleAuthStateChanged,
   setLoading,
   setIsAdminLoading,
+  setProvisionalUid,
   deps,
 }: UseAuthSyncSubscriptionArgs) => {
   useEffect(() => {
@@ -39,9 +42,11 @@ export const useAuthSyncSubscription = ({
 
     try {
       const auth = getAuthInstance();
+      restoreProvisionalUser(setProvisionalUid);
       return onAuthStateChanged(auth, handleAuthStateChanged);
     } catch {
       const timer = setTimeout(() => {
+        setProvisionalUid(null);
         setLoading(false);
         setIsAdminLoading(false);
       }, 0);
@@ -50,5 +55,11 @@ export const useAuthSyncSubscription = ({
         clearTimeout(timer);
       };
     }
-  }, [deps, handleAuthStateChanged, setLoading, setIsAdminLoading]);
+  }, [
+    deps,
+    handleAuthStateChanged,
+    setLoading,
+    setIsAdminLoading,
+    setProvisionalUid,
+  ]);
 };

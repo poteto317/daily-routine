@@ -78,12 +78,19 @@ export const syncRoutinesToFirebase = async (
   try {
     const endpoint = syncEndpoint(url);
     const auth = getAuthInstance();
-    const owner = auth.currentUser;
-    if (!endpoint || !owner || owner.uid !== ownerUid) return false;
+    const ownerAtCall = auth.currentUser;
+    if (!endpoint || (ownerAtCall && ownerAtCall.uid !== ownerUid))
+      return false;
 
     const notificationRoutines = toNotificationRoutines(routines);
     syncQueue = syncQueue
-      .then(() => syncForOwner(auth, owner, endpoint, notificationRoutines))
+      .then(async () => {
+        // 起動時の照会が終わる前の編集は、終わってから送る。列の中で待ち、呼んだ順を保つ
+        if (!ownerAtCall) await auth.authStateReady();
+        const owner = ownerAtCall ?? auth.currentUser;
+        if (owner?.uid !== ownerUid) return false;
+        return syncForOwner(auth, owner, endpoint, notificationRoutines);
+      })
       .catch(() => false);
     return await syncQueue;
   } catch {

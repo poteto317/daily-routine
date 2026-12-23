@@ -22,6 +22,7 @@ const mockUser = {
 const baseAuthValue: AuthContextType = {
   user: mockUser,
   loading: false,
+  provisionalUid: null,
   isAdmin: false,
   isAdminLoading: false,
   signIn: fn(),

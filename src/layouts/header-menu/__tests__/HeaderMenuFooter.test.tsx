@@ -6,6 +6,7 @@ import type { User } from "firebase/auth";
 describe("HeaderMenuFooter", () => {
   const defaultProps = {
     user: null,
+    isLogoutDisabled: false,
     logoutItemIndex: 5,
     setMenuItemRef: jest.fn(),
     onLogoutClick: jest.fn(),
@@ -67,5 +68,14 @@ describe("HeaderMenuFooter", () => {
     fireEvent.keyDown(logoutButton, { key: "ArrowDown" });
 
     expect(defaultProps.onMenuItemKeyDown).toHaveBeenCalledTimes(1);
+  });
+
+  it("isLogoutDisabled ならログアウトできない", () => {
+    render(<HeaderMenuFooter {...defaultProps} isLogoutDisabled />);
+
+    const logoutButton = screen.getByRole("menuitem");
+    expect(logoutButton).toBeDisabled();
+    fireEvent.click(logoutButton);
+    expect(defaultProps.onLogoutClick).not.toHaveBeenCalled();
   });
 });

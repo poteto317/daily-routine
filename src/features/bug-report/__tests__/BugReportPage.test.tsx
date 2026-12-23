@@ -80,6 +80,23 @@ describe("BugReportPage", () => {
     expect(mockedSubmit).not.toHaveBeenCalled();
   });
 
+  it("照会中は入力欄も案内も出さず、終わると入力欄を出す", () => {
+    mockUseAuth.mockReturnValue({ user: null, loading: true } as never);
+    const view = render(<BugReportPage />);
+    expect(screen.getByRole("status")).toHaveTextContent(texts.page.loading);
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+
+    mockUseAuth.mockReturnValue({
+      user: { uid: "user-1", isAnonymous: false },
+      loading: false,
+    });
+    view.rerender(<BugReportPage />);
+    expect(
+      screen.getByLabelText(texts.form.descriptionLabel),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(texts.page.loading)).not.toBeInTheDocument();
+  });
+
   it("内容未入力で送信するとバリデーションエラーを表示する", async () => {
     render(<BugReportPage />);
 

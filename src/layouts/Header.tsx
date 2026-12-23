@@ -58,7 +58,8 @@ export const Header = ({
 }: HeaderProps) => {
   const { syncStatus, handleUploadClick, handleDownloadClick } =
     useHeaderSyncController(headerSyncDeps);
-  const { user, signOut, isAdmin } = useAuth();
+  // 照会中は、同期を始めず、ログアウトもさせない（終わるまでの編集が別のキーに保存されるため）
+  const { user, loading, signOut, isAdmin } = useAuth();
   const {
     isMenuOpen,
     setIsMenuOpenAction,
@@ -87,11 +88,13 @@ export const Header = ({
           <HeaderSyncButton
             mode="upload"
             syncStatus={syncStatus}
+            disabled={loading}
             onSyncAction={handleUploadClick}
           />
           <HeaderSyncButton
             mode="download"
             syncStatus={syncStatus}
+            disabled={loading}
             onSyncAction={handleDownloadClick}
           />
           {currentPage === "home" && (
@@ -106,6 +109,7 @@ export const Header = ({
             currentPage={currentPage}
             filteredMenuItems={filteredMenuItems}
             user={user}
+            isLogoutDisabled={loading}
             onNavigateAction={onMenuNavigateAction}
             onLogoutAction={onLogoutAction}
           />

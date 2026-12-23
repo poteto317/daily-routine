@@ -7,12 +7,14 @@ type SyncStatus = ReturnType<typeof getSyncStatus>;
 type HeaderSyncButtonProps = {
   mode: "upload" | "download";
   syncStatus: SyncStatus;
+  disabled: boolean;
   onSyncAction: () => Promise<void> | void;
 };
 
 export const HeaderSyncButton = ({
   mode,
   syncStatus,
+  disabled,
   onSyncAction,
 }: HeaderSyncButtonProps) => {
   const isUpload = mode === "upload";
@@ -25,7 +27,7 @@ export const HeaderSyncButton = ({
   return (
     <button
       onClick={onSyncAction}
-      disabled={syncStatus.isSyncing}
+      disabled={disabled || syncStatus.isSyncing}
       className={`relative inline-flex items-center justify-center w-10 h-10 rounded-full border transition-colors disabled:opacity-60 disabled:cursor-not-allowed shadow-sm text-gray-700 dark:text-gray-800 ${
         shouldHighlight
           ? "border-amber-400 bg-amber-50 hover:bg-amber-100 dark:border-amber-500 dark:bg-amber-100 dark:hover:bg-amber-200"

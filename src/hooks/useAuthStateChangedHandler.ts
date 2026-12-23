@@ -12,14 +12,17 @@ import {
   setCurrentUserId,
 } from "@/lib/storage/core";
 import { runDateKeyMigrationOnce } from "@/lib/dateKeyMigration";
+import { isFirebaseConfigured } from "@/lib/firebase";
 import type { AuthSyncDeps } from "@/hooks/authSyncDeps";
 import { createAuthStateChangedHandler } from "./authSyncHandlers";
+import { rememberAuthResult } from "./provisionalUser";
 
 export type UseAuthSyncParams = {
   setUser: Dispatch<SetStateAction<User | null>>;
   setIsAdmin: Dispatch<SetStateAction<boolean>>;
   setLoading: Dispatch<SetStateAction<boolean>>;
   setIsAdminLoading: Dispatch<SetStateAction<boolean>>;
+  setProvisionalUid: Dispatch<SetStateAction<string | null>>;
 };
 
 export const useAuthStateChangedHandler = ({
@@ -27,6 +30,7 @@ export const useAuthStateChangedHandler = ({
   setIsAdmin,
   setLoading,
   setIsAdminLoading,
+  setProvisionalUid,
   deps,
 }: UseAuthSyncParams & { deps: AuthSyncDeps }) => {
   const mountedRef = useRef(true);
@@ -61,11 +65,22 @@ export const useAuthStateChangedHandler = ({
         checkIsAdmin: deps.checkIsAdmin,
         isMounted,
       })(user);
+      // 同じ描画で user と入れ替え、表示中の画面を作り直さない
+      setProvisionalUid(null);
+      if (isFirebaseConfigured) rememberAuthResult(user?.uid ?? null);
 
       if (user && routines && functionsUrl) {
         void deps.syncRoutinesToFirebase(routines, functionsUrl, user.uid);
       }
     },
-    [deps, isMounted, setIsAdmin, setIsAdminLoading, setLoading, setUser],
+    [
+      deps,
+      isMounted,
+      setIsAdmin,
+      setIsAdminLoading,
+      setLoading,
+      setProvisionalUid,
+      setUser,
+    ],
   );
 };

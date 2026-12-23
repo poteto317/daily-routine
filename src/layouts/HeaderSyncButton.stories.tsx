@@ -7,7 +7,7 @@ const meta = {
   title: "Layouts/HeaderSyncButton",
   component: HeaderSyncButton,
   parameters: { layout: "padded" },
-  args: { onSyncAction: fn() },
+  args: { disabled: false, onSyncAction: fn() },
 } satisfies Meta<typeof HeaderSyncButton>;
 
 export default meta;
@@ -48,6 +48,11 @@ export const Syncing: Story = {
     mode: "upload",
     syncStatus: { ...idleStatus, isSyncing: true },
   },
+};
+
+/** 起動時の照会が終わるまでは押せない */
+export const Disabled: Story = {
+  args: { mode: "upload", syncStatus: idleStatus, disabled: true },
 };
 
 /** アップロードボタンをクリック → onSyncAction が呼ばれる */
