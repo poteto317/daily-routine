@@ -14,7 +14,8 @@ afterEach(() => {
   localStorage.clear();
   jest.restoreAllMocks();
 });
-const selectExercise = () => screen.getByRole("combobox", { name: "種目名" });
+const selectExercise = () =>
+  screen.getByRole("combobox", { name: "マシン（種目名）" });
 const renderSettings = () => {
   const view = render(<WorkoutExerciseSettingsSection />);
   fireEvent.click(screen.getByText("種目を管理"));
@@ -22,14 +23,16 @@ const renderSettings = () => {
 };
 const row = (name: string) =>
   within(
-    screen.getByLabelText(`種目名を変更：${name}`).closest("li") as HTMLElement,
+    screen
+      .getByLabelText(`マシン（種目名）を変更：${name}`)
+      .closest("li") as HTMLElement,
   );
 const history = (name: RegExp) =>
   screen.getByText(name, { ignore: "option, script, style" });
 
 it("設定欄の追加・改名・削除が記録画面へ反映し、記録時の名前が残る", () => {
   let settings = renderSettings();
-  fireEvent.change(screen.getByLabelText("新しい種目名"), {
+  fireEvent.change(screen.getByLabelText("新しいマシン（種目名）"), {
     target: { value: "ベンチ" },
   });
   fireEvent.click(screen.getByRole("button", { name: "種目を追加" }));
@@ -53,7 +56,7 @@ it("設定欄の追加・改名・削除が記録画面へ反映し、記録時�
   page.unmount();
 
   settings = renderSettings();
-  fireEvent.change(screen.getByLabelText("種目名を変更：ベンチ"), {
+  fireEvent.change(screen.getByLabelText("マシン（種目名）を変更：ベンチ"), {
     target: { value: "胸の日" },
   });
   fireEvent.click(row("ベンチ").getByRole("button", { name: "名前を保存" }));
