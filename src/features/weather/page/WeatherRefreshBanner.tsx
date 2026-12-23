@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, type RefObject } from "react";
+import { useRef, type RefObject } from "react";
+import { useFocusFallbackOnRemove } from "@/hooks/useFocusFallbackOnRemove";
 import { WEATHER_REFRESH_TEXT } from "../texts";
 import type { WeatherRefreshStatus } from "./types";
 
@@ -18,14 +19,7 @@ export const WeatherRefreshBanner = ({
   const bannerRef = useRef<HTMLDivElement>(null);
   const isRefreshing = status === "refreshing";
 
-  // 後始末は帯が DOM から外れる前に動くので、フォーカスがまだ中にあるかが分かる
-  useLayoutEffect(() => {
-    const banner = bannerRef.current;
-    const fallback = focusFallbackRef.current;
-    return () => {
-      if (banner?.contains(document.activeElement)) fallback?.focus();
-    };
-  }, [focusFallbackRef]);
+  useFocusFallbackOnRemove(bannerRef, focusFallbackRef);
 
   return (
     <div
