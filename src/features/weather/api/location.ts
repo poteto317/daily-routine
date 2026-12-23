@@ -6,10 +6,15 @@ import {
   writeCachedLocationName,
 } from "./locationNameCache";
 
-const getFallbackLocation = (latitude: number, longitude: number) =>
+const LOCATION_NAME_TIMEOUT_MS = 3_000;
+
+/** 地名が分からないときの表示 */
+export const formatCoordinates = (latitude: number, longitude: number) =>
   `${latitude.toFixed(2)}, ${longitude.toFixed(2)}`;
 
-const pickAddressName = (address: Record<string, unknown> | undefined): string | null => {
+const pickAddressName = (
+  address: Record<string, unknown> | undefined,
+): string | null => {
   if (!address) return null;
   const candidates = [
     address.city,
@@ -29,9 +34,14 @@ const requestLocationName = async (
   longitude: number,
 ): Promise<string> => {
   try {
-    const response = await fetch(buildNominatimReverseUrl(latitude, longitude));
+    const response = await fetch(
+      buildNominatimReverseUrl(latitude, longitude),
+      {
+        signal: AbortSignal.timeout(LOCATION_NAME_TIMEOUT_MS),
+      },
+    );
 
-    if (!response.ok) return getFallbackLocation(latitude, longitude);
+    if (!response.ok) return formatCoordinates(latitude, longitude);
 
     const data = await response.json();
     const name = pickAddressName(data.address);
@@ -40,10 +50,10 @@ const requestLocationName = async (
       return name;
     }
 
-    return getFallbackLocation(latitude, longitude);
+    return formatCoordinates(latitude, longitude);
   } catch (error) {
     console.error(WEATHER_CONSOLE_MESSAGES.locationFetchFailed, error);
-    return getFallbackLocation(latitude, longitude);
+    return formatCoordinates(latitude, longitude);
   }
 };
 

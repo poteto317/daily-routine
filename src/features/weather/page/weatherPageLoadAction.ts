@@ -1,5 +1,8 @@
-import { fetchWeatherData } from "../weather-api";
-import { cacheWeatherData } from "../weather-cache";
+import { fetchWeatherDataInStages } from "../weather-api";
+import {
+  cacheWeatherData,
+  updateCachedWeatherLocation,
+} from "../weather-cache";
 import { loadWeatherByCoordinates } from "./pageStateActions";
 
 export const createWeatherPageLoadAction = () => {
@@ -7,8 +10,9 @@ export const createWeatherPageLoadAction = () => {
     return loadWeatherByCoordinates({
       latitude,
       longitude,
-      fetchWeatherData,
+      fetchWeatherDataInStages,
       cacheWeatherData,
+      updateCachedWeatherLocation,
     });
   };
 };

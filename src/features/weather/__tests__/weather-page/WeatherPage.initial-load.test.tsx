@@ -1,7 +1,7 @@
 import { render, waitFor } from "@testing-library/react";
 import {
   WeatherPage,
-  mockFetchWeatherData,
+  mockFetchWeatherDataInStages,
   mockGetPreferredWeatherLocation,
   restoreGeolocation,
   setupWeatherPageMocks,
@@ -26,7 +26,7 @@ describe("WeatherPage initial load", () => {
     render(<WeatherPage />);
 
     await waitFor(() => {
-      expect(mockFetchWeatherData).toHaveBeenCalledWith(
+      expect(mockFetchWeatherDataInStages).toHaveBeenCalledWith(
         35.6762,
         139.6503,
         true,
@@ -44,8 +44,8 @@ describe("WeatherPage initial load", () => {
     render(<WeatherPage />);
 
     await waitFor(() => {
-      expect(mockFetchWeatherData).toHaveBeenCalledWith(34, 135, true);
-      expect(mockFetchWeatherData).not.toHaveBeenCalledWith(
+      expect(mockFetchWeatherDataInStages).toHaveBeenCalledWith(34, 135, true);
+      expect(mockFetchWeatherDataInStages).not.toHaveBeenCalledWith(
         35.6762,
         139.6503,
         true,

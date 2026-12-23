@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import {
   WeatherPage,
   mockCacheWeatherData,
-  mockFetchWeatherData,
+  mockFetchWeatherDataInStages,
   mockGetPreferredWeatherLocation,
   mockSavePreferredWeatherLocation,
   restoreGeolocation,
@@ -42,7 +42,7 @@ describe("WeatherPage current location", () => {
     render(<WeatherPage />);
 
     await waitFor(() => {
-      expect(mockFetchWeatherData).toHaveBeenCalledWith(
+      expect(mockFetchWeatherDataInStages).toHaveBeenCalledWith(
         35.6762,
         139.6503,
         true,
@@ -55,7 +55,7 @@ describe("WeatherPage current location", () => {
 
     await waitFor(() => {
       expect(getCurrentPosition).toHaveBeenCalledTimes(1);
-      expect(mockFetchWeatherData).toHaveBeenCalledWith(34, 135, true);
+      expect(mockFetchWeatherDataInStages).toHaveBeenCalledWith(34, 135, true);
       expect(mockCacheWeatherData).toHaveBeenCalledWith(
         expect.any(Object),
         34,

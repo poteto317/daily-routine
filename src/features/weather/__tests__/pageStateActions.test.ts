@@ -15,21 +15,71 @@ describe("weather pageStateActions", () => {
     hourly: [],
   };
 
-  it("fetch 後にキャッシュする", async () => {
-    const fetchWeatherData = jest.fn().mockResolvedValue(weatherData);
-    const cacheWeatherData = jest.fn();
+  const loadedWeather = { weatherData, lateWeatherData: null };
 
-    await expect(
-      loadWeatherByCoordinates({
+  const load = (lateLocation: Promise<string> | null) => {
+    const actions = {
+      fetchWeatherDataInStages: jest
+        .fn()
+        .mockResolvedValue({ weatherData, lateLocation }),
+      cacheWeatherData: jest.fn(),
+      updateCachedWeatherLocation: jest.fn(),
+    };
+    return {
+      actions,
+      loaded: loadWeatherByCoordinates({
         latitude: 35,
         longitude: 139,
-        fetchWeatherData,
-        cacheWeatherData,
+        ...actions,
       }),
-    ).resolves.toEqual(weatherData);
+    };
+  };
 
-    expect(fetchWeatherData).toHaveBeenCalledWith(35, 139, true);
-    expect(cacheWeatherData).toHaveBeenCalledWith(weatherData, 35, 139);
+  it("地名も決まっていれば、予報を保存してそのまま返す", async () => {
+    const { actions, loaded } = load(null);
+
+    await expect(loaded).resolves.toEqual({
+      weatherData,
+      lateWeatherData: null,
+    });
+    expect(actions.fetchWeatherDataInStages).toHaveBeenCalledWith(
+      35,
+      139,
+      true,
+    );
+    expect(actions.cacheWeatherData).toHaveBeenCalledWith(weatherData, 35, 139);
+  });
+
+  it("地名を待たずに予報を保存して返し、地名が決まったら保存も替える", async () => {
+    let resolveLocation: (name: string) => void = () => {};
+    const { actions, loaded } = load(
+      new Promise((resolve) => (resolveLocation = resolve)),
+    );
+
+    const { lateWeatherData } = await loaded;
+    expect(actions.cacheWeatherData).toHaveBeenCalledWith(weatherData, 35, 139);
+    expect(actions.updateCachedWeatherLocation).not.toHaveBeenCalled();
+
+    resolveLocation("千代田区");
+    await expect(lateWeatherData).resolves.toEqual({
+      ...weatherData,
+      location: "千代田区",
+    });
+    expect(actions.updateCachedWeatherLocation).toHaveBeenCalledWith(
+      weatherData,
+      35,
+      139,
+      "千代田区",
+    );
+  });
+
+  it("後から来た地名が表示中と同じなら、保存も表示も替えない", async () => {
+    const { actions, loaded } = load(Promise.resolve(weatherData.location));
+
+    const { lateWeatherData } = await loaded;
+
+    await expect(lateWeatherData).resolves.toBeNull();
+    expect(actions.updateCachedWeatherLocation).not.toHaveBeenCalled();
   });
 
   it("初期ロードでキャッシュがあればそれを使う", async () => {
@@ -44,6 +94,7 @@ describe("weather pageStateActions", () => {
       }),
     ).resolves.toEqual({
       weatherData: cached,
+      lateWeatherData: null,
       locationStatus: "",
       fromCache: true,
     });
@@ -51,7 +102,7 @@ describe("weather pageStateActions", () => {
   });
 
   it("初期ロードでキャッシュがなければ取得する", async () => {
-    const loadWeather = jest.fn().mockResolvedValue(weatherData);
+    const loadWeather = jest.fn().mockResolvedValue(loadedWeather);
 
     await expect(
       loadInitialWeatherState({
@@ -60,7 +111,7 @@ describe("weather pageStateActions", () => {
         loadWeatherByCoordinates: loadWeather,
       }),
     ).resolves.toEqual({
-      weatherData,
+      ...loadedWeather,
       locationStatus: "現在地の天気を表示中",
       fromCache: false,
     });
@@ -68,7 +119,7 @@ describe("weather pageStateActions", () => {
   });
 
   it("希望地点がなければ東京の座標で取得する", async () => {
-    const loadWeather = jest.fn().mockResolvedValue(weatherData);
+    const loadWeather = jest.fn().mockResolvedValue(loadedWeather);
 
     await expect(
       loadInitialWeatherState({
@@ -77,7 +128,7 @@ describe("weather pageStateActions", () => {
         loadWeatherByCoordinates: loadWeather,
       }),
     ).resolves.toEqual({
-      weatherData,
+      ...loadedWeather,
       locationStatus: "東京の天気を表示中",
       fromCache: false,
     });
@@ -86,7 +137,7 @@ describe("weather pageStateActions", () => {
 
   it("現在地使用で保存して取得する", async () => {
     const savePreferred = jest.fn();
-    const loadWeather = jest.fn().mockResolvedValue(weatherData);
+    const loadWeather = jest.fn().mockResolvedValue(loadedWeather);
 
     await expect(
       loadCurrentLocationWeather({
@@ -98,7 +149,7 @@ describe("weather pageStateActions", () => {
         loadWeatherByCoordinates: loadWeather,
       }),
     ).resolves.toEqual({
-      weatherData,
+      ...loadedWeather,
       locationStatus: "現在地の天気を表示中",
     });
     expect(savePreferred).toHaveBeenCalledWith(34, 135);

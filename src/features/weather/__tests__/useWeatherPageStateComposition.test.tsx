@@ -30,6 +30,7 @@ describe("useWeatherPageState composition", () => {
     (createWeatherPageLoadAction as jest.Mock).mockReturnValue(loadWeather);
     (useInitialWeatherState as jest.Mock).mockReturnValue({
       applyViewState: jest.fn(),
+      replaceWeatherData: jest.fn(),
       viewState: {
         weatherData: null,
         isLoading: false,
@@ -57,6 +58,7 @@ describe("useWeatherPageState composition", () => {
     });
     expect(useWeatherLocationState).toHaveBeenCalledWith({
       applyViewState: expect.any(Function),
+      replaceWeatherData: expect.any(Function),
       loadWeatherByCoordinates: expect.any(Function),
     });
     expect(createWeatherPageStateResult).toHaveBeenCalledWith({

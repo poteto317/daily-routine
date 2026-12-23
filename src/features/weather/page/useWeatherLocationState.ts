@@ -1,4 +1,8 @@
-import type { WeatherPageState } from "./types";
+import type {
+  LoadWeatherByCoordinates,
+  ReplaceWeatherData,
+  WeatherPageState,
+} from "./types";
 import { useWeatherLocationActionHandlers } from "./useWeatherLocationActionHandlers";
 
 type WeatherLocationViewState = Omit<
@@ -8,18 +12,18 @@ type WeatherLocationViewState = Omit<
 
 type UseWeatherLocationStateArgs = {
   applyViewState: (patch: Partial<WeatherLocationViewState>) => void;
-  loadWeatherByCoordinates: (
-    latitude: number,
-    longitude: number,
-  ) => Promise<NonNullable<WeatherPageState["weatherData"]>>;
+  loadWeatherByCoordinates: LoadWeatherByCoordinates;
+  replaceWeatherData: ReplaceWeatherData;
 };
 
 export const useWeatherLocationState = ({
   applyViewState,
   loadWeatherByCoordinates,
+  replaceWeatherData,
 }: UseWeatherLocationStateArgs) => {
   return useWeatherLocationActionHandlers({
     applyViewState,
     loadWeatherByCoordinates,
+    replaceWeatherData,
   });
 };

@@ -1,12 +1,13 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 
-jest.mock("../weather-api", () => ({ fetchWeatherData: jest.fn() }));
+jest.mock("../weather-api", () => ({ fetchWeatherDataInStages: jest.fn() }));
 jest.mock("../weather-cache", () => ({
   cacheWeatherData: jest.fn(),
   clearPreferredWeatherLocation: jest.fn(),
   getCachedWeatherData: jest.fn(() => null),
   getPreferredWeatherLocation: jest.fn(() => null),
   savePreferredWeatherLocation: jest.fn(),
+  updateCachedWeatherLocation: jest.fn(),
 }));
 jest.mock("../page/geolocation", () => ({
   getUserLocation: jest.fn(),
@@ -18,9 +19,10 @@ import * as geolocation from "../page/geolocation";
 import { useWeatherPageState } from "../page/useWeatherPageState";
 import { WEATHER_STATUS_MESSAGES } from "../texts";
 
-const mockFetchWeatherData = weatherApi.fetchWeatherData as jest.MockedFunction<
-  typeof weatherApi.fetchWeatherData
->;
+const mockFetchWeatherDataInStages =
+  weatherApi.fetchWeatherDataInStages as jest.MockedFunction<
+    typeof weatherApi.fetchWeatherDataInStages
+  >;
 const mockGetCachedWeatherData =
   weatherCache.getCachedWeatherData as jest.MockedFunction<
     typeof weatherCache.getCachedWeatherData
@@ -42,11 +44,14 @@ describe("useWeatherPageState", () => {
     jest.clearAllMocks();
     mockGetCachedWeatherData.mockReturnValue(null);
     mockGetPreferredWeatherLocation.mockReturnValue(null);
-    mockFetchWeatherData.mockResolvedValue({
-      location: "東京",
-      lastUpdated: "2026-02-13T00:00:00.000Z",
-      forecasts: [],
-      hourly: [],
+    mockFetchWeatherDataInStages.mockResolvedValue({
+      weatherData: {
+        location: "東京",
+        lastUpdated: "2026-02-13T00:00:00.000Z",
+        forecasts: [],
+        hourly: [],
+      },
+      lateLocation: null,
     });
   });
 
@@ -57,7 +62,11 @@ describe("useWeatherPageState", () => {
       expect(result.current.isLoading).toBe(false);
     });
 
-    expect(mockFetchWeatherData).toHaveBeenCalledWith(35.6762, 139.6503, true);
+    expect(mockFetchWeatherDataInStages).toHaveBeenCalledWith(
+      35.6762,
+      139.6503,
+      true,
+    );
     expect(result.current.weatherData?.location).toBe("東京");
   });
 
@@ -77,14 +86,14 @@ describe("useWeatherPageState", () => {
     });
 
     expect(result.current.weatherData?.location).toBe("cached");
-    expect(mockFetchWeatherData).not.toHaveBeenCalled();
+    expect(mockFetchWeatherDataInStages).not.toHaveBeenCalled();
     expect(logSpy).toHaveBeenCalledWith(WEATHER_STATUS_MESSAGES.cacheLoaded);
 
     logSpy.mockRestore();
   });
 
   it("初期ロード失敗で error を設定する", async () => {
-    mockFetchWeatherData.mockRejectedValue(new Error("fetch failed"));
+    mockFetchWeatherDataInStages.mockRejectedValue(new Error("fetch failed"));
 
     const { result } = renderHook(() => useWeatherPageState());
 
@@ -107,7 +116,7 @@ describe("useWeatherPageState", () => {
     });
 
     expect(mockSavePreferredWeatherLocation).toHaveBeenCalledWith(34, 135);
-    expect(mockFetchWeatherData).toHaveBeenCalledWith(34, 135, true);
+    expect(mockFetchWeatherDataInStages).toHaveBeenCalledWith(34, 135, true);
   });
 
   it("現在地取得失敗で locationError を設定する", async () => {

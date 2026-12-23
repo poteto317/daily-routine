@@ -38,13 +38,14 @@ describe("getLocationName", () => {
     jest.restoreAllMocks();
   });
 
-  it("座標と日本語指定を含む URL を、ヘッダーを指定せずに呼び出す", async () => {
+  it("座標と日本語指定を含む URL を、ヘッダーを指定せず、時間切れだけを付けて呼び出す", async () => {
     respondWith({ address: { city: "千代田区" } });
 
     await getLocationName(LAT, LON);
 
     expect(mockFetch).toHaveBeenCalledWith(
       "https://nominatim.openstreetmap.org/reverse?format=json&lat=35.68&lon=139.65&accept-language=ja",
+      { signal: expect.any(AbortSignal) },
     );
   });
 

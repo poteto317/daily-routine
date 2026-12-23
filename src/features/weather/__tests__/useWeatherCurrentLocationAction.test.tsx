@@ -9,6 +9,7 @@ jest.mock("../page/geolocation", () => ({
 }));
 
 jest.mock("../page/pageStateActions", () => ({
+  applyLateWeatherData: jest.fn(),
   loadCurrentLocationWeather: jest.fn(),
 }));
 
@@ -53,6 +54,7 @@ describe("useWeatherCurrentLocationAction", () => {
         forecasts: [],
         hourly: [],
       },
+      lateWeatherData: null,
       locationStatus: WEATHER_STATUS_MESSAGES.currentLocation,
     };
     (loadCurrentLocationWeather as jest.Mock).mockResolvedValue(resultState);
@@ -60,6 +62,7 @@ describe("useWeatherCurrentLocationAction", () => {
     const { result } = renderHook(() =>
       useWeatherCurrentLocationAction({
         applyViewState,
+        replaceWeatherData: jest.fn(),
         loadWeatherByCoordinates,
         setLocationStatus,
       }),
@@ -94,6 +97,7 @@ describe("useWeatherCurrentLocationAction", () => {
     const { result } = renderHook(() =>
       useWeatherCurrentLocationAction({
         applyViewState,
+        replaceWeatherData: jest.fn(),
         loadWeatherByCoordinates: jest.fn(),
         setLocationStatus: jest.fn(),
       }),

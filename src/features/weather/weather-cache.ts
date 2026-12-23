@@ -5,6 +5,7 @@ export {
   getPreferredWeatherLocation,
   getCachedWeatherData,
   savePreferredWeatherLocation,
+  updateCachedWeatherLocation,
 } from "./cache";
 export {
   LOCATION_DIFF_THRESHOLD,
