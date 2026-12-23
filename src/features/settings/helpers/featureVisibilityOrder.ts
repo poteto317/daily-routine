@@ -16,10 +16,28 @@ type FeatureKey = keyof VisibleFeaturesState;
 const toRowTodoListIds = (todoListMenuIds: string[]): string[] =>
   todoListMenuIds.length > 0 ? todoListMenuIds : [LEGACY_TODO_LISTS_MENU_ID];
 
+/**
+ * 離れている Todoリストを、順を保って 1 か所にまとめる。
+ * 位置は anchorIds（表示中のリスト）の最初、無ければ全リストの最初。
+ */
+const gatherTodoLists = (
+  order: string[],
+  todoListMenuIds: string[],
+  anchorIds: string[] = todoListMenuIds,
+): string[] => {
+  const lists = order.filter((id) => todoListMenuIds.includes(id));
+  const anchor = lists.find((id) => anchorIds.includes(id)) ?? lists[0];
+  return order.flatMap((id) => {
+    if (!todoListMenuIds.includes(id)) return [id];
+    return id === anchor ? lists : [];
+  });
+};
+
 /** 並び替えの基準になる、全メニュー項目を今の順に並べた配列を返す。 */
 export const getFullMenuOrder = (
   menuOrder: string[],
   todoListMenuIds: string[],
+  visibleTodoListMenuIds: string[] = todoListMenuIds,
 ): string[] => {
   const rowTodoListIds = toRowTodoListIds(todoListMenuIds);
   const ordered = buildFullMenuOrder(menuOrder, rowTodoListIds);
@@ -27,7 +45,9 @@ export const getFullMenuOrder = (
   const needsPlacement =
     todoListMenuIds.length === 0 &&
     !menuOrder.includes(LEGACY_TODO_LISTS_MENU_ID);
-  if (!needsPlacement) return ordered;
+  if (!needsPlacement) {
+    return gatherTodoLists(ordered, todoListMenuIds, visibleTodoListMenuIds);
+  }
 
   // 未掲載のままだと末尾に回るので、定義上の直前の項目の後ろへ移す
   const naturalIds = buildMenuOrderNaturalIds(rowTodoListIds);
@@ -74,18 +94,6 @@ export const splitFeatureItems = <T extends { key: FeatureKey }>(
       .filter(({ ids }) => ids.length === 0)
       .map(({ item }) => item),
   };
-};
-
-/** 離れている Todoリストを、最初のリストの位置へ順を保ってまとめる。 */
-const gatherTodoLists = (
-  order: string[],
-  todoListMenuIds: string[],
-): string[] => {
-  const lists = order.filter((id) => todoListMenuIds.includes(id));
-  return order.flatMap((id) => {
-    if (!todoListMenuIds.includes(id)) return [id];
-    return id === lists[0] ? lists : [];
-  });
 };
 
 /**

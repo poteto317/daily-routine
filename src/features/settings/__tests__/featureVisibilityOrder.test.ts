@@ -119,4 +119,10 @@ describe("featureVisibilityOrder", () => {
       "journal",
     ]);
   });
+
+  it("Todoリストの行は、非表示のリストではなく表示中のリストの位置に置く", () => {
+    const order = getFullMenuOrder([L1, "journal", L2], [L1, L2], [L2]);
+
+    expect(order.slice(0, 3)).toEqual(["journal", L1, L2]);
+  });
 });
