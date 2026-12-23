@@ -1,4 +1,5 @@
 import type { User } from "firebase/auth";
+import { preloadPage } from "@/features/routine/pages/pageLoaders";
 import type { PageType } from "@/features/routine/pages/types";
 import { useHeaderMenuInteraction } from "@/hooks/useHeaderMenuInteraction";
 import type { HeaderMenuItem } from "@/hooks/useHeaderMenuItems";
@@ -64,6 +65,7 @@ export const HeaderMenu = ({
             isLogoutDisabled={isLogoutDisabled}
             setMenuItemRef={setMenuItemRef}
             onNavigateClick={handleNavigateClick}
+            onPreload={preloadPage}
             onLogoutClick={handleLogoutClick}
             onMenuItemKeyDown={handleMenuItemKeyDown}
           />

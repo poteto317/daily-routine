@@ -13,6 +13,7 @@ const meta = {
     isLogoutDisabled: false,
     setMenuItemRef: fn(),
     onNavigateClick: fn(),
+    onPreload: fn(),
     onLogoutClick: fn(),
     onMenuItemKeyDown: fn(),
   },

@@ -5,6 +5,7 @@ import type { HeaderMenuItem } from "@/hooks/useHeaderMenuItems";
 
 const mockSetMenuItemRef = jest.fn();
 const mockOnNavigateClick = jest.fn();
+const mockOnPreload = jest.fn();
 const mockOnMenuItemKeyDown = jest.fn();
 const mockOnBeforeNavigate = jest.fn();
 
@@ -25,6 +26,7 @@ const renderButton = (item: HeaderMenuItem, currentPage: string = "home") => {
       }
       setMenuItemRef={mockSetMenuItemRef}
       onNavigateClick={mockOnNavigateClick}
+      onPreload={mockOnPreload}
       onMenuItemKeyDown={mockOnMenuItemKeyDown}
     />,
   );
@@ -160,6 +162,19 @@ describe("HeaderMenuItemButton", () => {
       await expect(
         userEvent.click(screen.getByRole("menuitem")),
       ).resolves.not.toThrow();
+    });
+  });
+
+  describe("画面のコードの先読み", () => {
+    it.each([
+      ["マウスを乗せる", () => userEvent.hover(screen.getByRole("menuitem"))],
+      ["フォーカスを移す", () => userEvent.tab()],
+    ])("%sと、その画面を先読みし、移動はしない", async (_, touch) => {
+      renderButton(baseItem);
+      expect(mockOnPreload).not.toHaveBeenCalled();
+      await touch();
+      expect(mockOnPreload.mock.calls).toEqual([["journal"]]);
+      expect(mockOnNavigateClick).not.toHaveBeenCalled();
     });
   });
 

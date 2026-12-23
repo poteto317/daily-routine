@@ -7,6 +7,8 @@ type Props = {
   currentPage: PageType;
   setMenuItemRef: (index: number, element: HTMLButtonElement | null) => void;
   onNavigateClick: (page: PageType) => void;
+  /** 押す前に、開く画面のコードを先に取得する */
+  onPreload: (page: PageType) => void;
   onMenuItemKeyDown: (
     event: React.KeyboardEvent<HTMLButtonElement>,
     index: number,
@@ -19,6 +21,7 @@ export const HeaderMenuItemButton = ({
   currentPage,
   setMenuItemRef,
   onNavigateClick,
+  onPreload,
   onMenuItemKeyDown,
 }: Props) => {
   const isActiveItem =
@@ -37,6 +40,8 @@ export const HeaderMenuItemButton = ({
         item.onBeforeNavigate?.();
         onNavigateClick(item.route);
       }}
+      onPointerEnter={() => onPreload(item.route)}
+      onFocus={() => onPreload(item.route)}
       onKeyDown={(event) => onMenuItemKeyDown(event, index)}
       role="menuitem"
       className={`w-full text-left px-4 py-3 flex items-center gap-3 whitespace-nowrap transition-colors ${
