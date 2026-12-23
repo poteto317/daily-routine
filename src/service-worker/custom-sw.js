@@ -16,11 +16,13 @@ import {
 // Workboxの事前キャッシュ（ビルド時に__WB_MANIFESTが注入される）
 precacheAndRoute(self.__WB_MANIFEST || []);
 
-// HTMLドキュメントはNetworkFirstで通常はネットワーク優先、失敗時のみキャッシュへフォールバックする
+// HTMLドキュメントは通常はネットワーク優先。失敗したときと、応答が3秒以内に始まらないときはキャッシュを使う。
+// 秒数を指定しないと、つながっているが遅い回線では、失敗と確定するまで白い画面で待ち続ける
 registerRoute(
   ({ request }) => request.destination === "document",
   new NetworkFirst({
     cacheName: DOCUMENT_CACHE_NAME,
+    networkTimeoutSeconds: 3,
     plugins: [
       new ExpirationPlugin({
         maxEntries: 10,
