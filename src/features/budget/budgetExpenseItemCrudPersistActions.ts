@@ -5,55 +5,31 @@ import {
   updateBudgetExpenseItem,
   updateBudgetExpenseItemKind,
 } from "./budgetExpenseItemMutations";
-import { normalizeCategoryName } from "@/lib/normalizeCategoryName";
+import {
+  type CreateItemParams,
+  type UpdateItemParams,
+  type DeleteItemParams,
+  persistAddedItem,
+  updateItemAndPersist,
+  deleteItemAndPersist,
+} from "./budgetItemPersistence";
 
 type PersistBudgetExpenseItems = (items: BudgetExpenseItem[]) => void;
-export type ConfirmDelete = (message: string) => boolean;
+export type { ConfirmDelete } from "./budgetItemPersistence";
 
-export const createBudgetExpenseItemAndPersist = (params: {
-  items: BudgetExpenseItem[];
-  nameInput: string;
-  amount: number;
-  kind: BudgetExpenseItemKind;
-  persist: PersistBudgetExpenseItems;
-}): BudgetExpenseItem[] | null => {
-  const { items, nameInput, amount, kind, persist } = params;
+export const createBudgetExpenseItemAndPersist = (
+  params: CreateItemParams<BudgetExpenseItem> & { kind: BudgetExpenseItemKind },
+): BudgetExpenseItem[] | null => {
+  const { items, nameInput, amount, kind } = params;
   const nextItems = addBudgetExpenseItem(items, nameInput, amount, kind);
 
-  if (nextItems === items) {
-    return null;
-  }
-
-  persist(nextItems);
-  return nextItems;
+  return persistAddedItem(params, nextItems);
 };
 
-/**
- * 支出項目の名前と金額を同時に変更してpersistする。
- * 2つのフィールドを別々のAndPersist呼び出しに分けると、どちらも変更前のitemsを
- * 参照するため後勝ちで一方の変更が失われる。1回の呼び出しで両方を反映する。
- */
-export const updateBudgetExpenseItemAndPersist = (params: {
-  items: BudgetExpenseItem[];
-  itemId: string;
-  name: string;
-  amount: number;
-  persist: PersistBudgetExpenseItems;
-}): BudgetExpenseItem[] | null => {
-  const { items, itemId, name, amount, persist } = params;
-  const normalized = normalizeCategoryName(name);
-  if (!normalized) return null;
-
-  const currentItem = items.find((item) => item.id === itemId);
-  if (!currentItem) return null;
-  if (currentItem.name === normalized && currentItem.amount === amount) {
-    return null;
-  }
-
-  const nextItems = updateBudgetExpenseItem(items, itemId, normalized, amount);
-  persist(nextItems);
-  return nextItems;
-};
+export const updateBudgetExpenseItemAndPersist = (
+  params: UpdateItemParams<BudgetExpenseItem>,
+): BudgetExpenseItem[] | null =>
+  updateItemAndPersist(params, updateBudgetExpenseItem);
 
 export const updateBudgetExpenseItemKindAndPersist = (params: {
   items: BudgetExpenseItem[];
@@ -72,26 +48,7 @@ export const updateBudgetExpenseItemKindAndPersist = (params: {
   return nextItems;
 };
 
-export const deleteBudgetExpenseItemAndPersist = (params: {
-  items: BudgetExpenseItem[];
-  item: BudgetExpenseItem;
-  message: string;
-  persist: PersistBudgetExpenseItems;
-  confirmDelete?: ConfirmDelete;
-}): BudgetExpenseItem[] | null => {
-  const {
-    items,
-    item,
-    message,
-    persist,
-    confirmDelete = window.confirm,
-  } = params;
-
-  if (!confirmDelete(message)) {
-    return null;
-  }
-
-  const nextItems = removeBudgetExpenseItem(items, item.id);
-  persist(nextItems);
-  return nextItems;
-};
+export const deleteBudgetExpenseItemAndPersist = (
+  params: DeleteItemParams<BudgetExpenseItem>,
+): BudgetExpenseItem[] | null =>
+  deleteItemAndPersist(params, removeBudgetExpenseItem);
