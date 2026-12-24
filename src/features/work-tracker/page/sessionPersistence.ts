@@ -5,7 +5,7 @@ import {
   updateWorkTemplateLastUsed,
 } from "@/lib/storage";
 
-type Params = {
+export type PersistWorkSessionParams = {
   workName: string;
   selectedMood: MoodType;
   elapsedTime: number;
@@ -19,7 +19,7 @@ export const persistWorkSession = ({
   elapsedTime,
   notes,
   startTime,
-}: Params) => {
+}: PersistWorkSessionParams) => {
   const template = getOrCreateWorkTemplate(workName.trim());
   updateWorkTemplateLastUsed(template.id);
 
