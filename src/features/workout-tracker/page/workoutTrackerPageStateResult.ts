@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { WorkoutLabel, WorkoutRecord } from "@/types/routine";
 import type { WorkoutRecordFormValues } from "../workoutRecordFormValidation";
 import type { WorkoutRecordDateGroup } from "../workoutRecordGrouping";
@@ -22,36 +23,23 @@ type CreateWorkoutTrackerPageStateResultParams = {
 /**
  * useWorkoutTrackerPageStateが公開する戻り値の形を組み立てる。
  */
-export const createWorkoutTrackerPageStateResult = ({
-  formValues,
-  formError,
-  groups,
-  setLabel,
-  setDate,
-  setExerciseId,
-  setWeightKg,
-  setReps,
-  setSets,
-  setCaloriesBurned,
-  onSubmitAction,
-  onDeleteRecordAction,
-  photoResetKey,
-  applyIdentifiedExerciseId,
-}: CreateWorkoutTrackerPageStateResultParams) => {
-  return {
-    formValues,
-    formError,
-    groups,
-    setLabel,
-    setDate,
-    setExerciseId,
-    setWeightKg,
-    setReps,
-    setSets,
-    setCaloriesBurned,
-    onSubmitAction,
-    onDeleteRecordAction,
-    photoResetKey,
-    applyIdentifiedExerciseId,
-  };
-};
+export const createWorkoutTrackerPageStateResult = (
+  args: CreateWorkoutTrackerPageStateResultParams,
+) =>
+  pickFields(
+    args,
+    "formValues",
+    "formError",
+    "groups",
+    "setLabel",
+    "setDate",
+    "setExerciseId",
+    "setWeightKg",
+    "setReps",
+    "setSets",
+    "setCaloriesBurned",
+    "onSubmitAction",
+    "onDeleteRecordAction",
+    "photoResetKey",
+    "applyIdentifiedExerciseId",
+  );
