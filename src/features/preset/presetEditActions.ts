@@ -1,6 +1,10 @@
 import type { Dispatch, SetStateAction } from "react";
 import type { Routine, RoutinePreset } from "@/types/routine";
-import { cancelPresetEdit, startPresetEdit } from "./presetEditStateActions";
+import {
+  cancelPresetEdit,
+  startPresetEdit,
+  type PresetEditState,
+} from "./presetEditStateActions";
 import { savePresetEditAndReload } from "./presetEditSaveWorkflow";
 import {
   PRESET_EDIT_ALERT_MISSING_FIELDS,
@@ -33,8 +37,10 @@ type SaveEditHandlerArgs = PresetEditSetters & {
   setPresets: Dispatch<SetStateAction<RoutinePreset[]>>;
 };
 
-const applyCanceledPresetEdit = (setters: PresetEditSetters): void => {
-  const nextState = cancelPresetEdit();
+const applyPresetEdit = (
+  setters: PresetEditSetters,
+  nextState: PresetEditState,
+): void => {
   setters.setEditingPresetId(nextState.editingPresetId);
   setters.setEditingPresetUpdatedAt(nextState.editingPresetUpdatedAt);
   setters.setEditPresetName(nextState.editPresetName);
@@ -44,22 +50,14 @@ const applyCanceledPresetEdit = (setters: PresetEditSetters): void => {
 
 export const createPresetStartEditHandler = ({
   presets,
-  setEditingPresetId,
-  setEditingPresetUpdatedAt,
-  setEditPresetName,
-  setEditPresetDescription,
-  setEditSourceDay,
   setSelectedPresetId,
   setSelectedDays,
+  ...setters
 }: StartEditHandlerArgs) => {
   return (presetId: string) => {
     const nextState = startPresetEdit(presets, presetId);
     if (!nextState.editingPresetId) return;
-    setEditingPresetId(nextState.editingPresetId);
-    setEditingPresetUpdatedAt(nextState.editingPresetUpdatedAt);
-    setEditPresetName(nextState.editPresetName);
-    setEditPresetDescription(nextState.editPresetDescription);
-    setEditSourceDay(nextState.editSourceDay);
+    applyPresetEdit(setters, nextState);
     setSelectedPresetId(null);
     setSelectedDays(new Set());
   };
@@ -67,7 +65,7 @@ export const createPresetStartEditHandler = ({
 
 export const createPresetCancelEditHandler = (setters: PresetEditSetters) => {
   return () => {
-    applyCanceledPresetEdit(setters);
+    applyPresetEdit(setters, cancelPresetEdit());
   };
 };
 
@@ -80,11 +78,7 @@ export const createPresetSaveEditHandler = ({
   editSourceDay,
   currentRoutines,
   setPresets,
-  setEditingPresetId,
-  setEditingPresetUpdatedAt,
-  setEditPresetName,
-  setEditPresetDescription,
-  setEditSourceDay,
+  ...setters
 }: SaveEditHandlerArgs) => {
   return () => {
     const {
@@ -105,29 +99,15 @@ export const createPresetSaveEditHandler = ({
         window.alert(PRESET_EDIT_ALERT_MISSING_FIELDS);
       }
       if (
-        failureReason === "preset-not-found" ||
-        failureReason === "preset-conflict"
-      ) {
-        setPresets(nextPresets);
-        window.alert(PRESET_EDIT_ALERT_PRESET_NOT_FOUND);
-        applyCanceledPresetEdit({
-          setEditingPresetId,
-          setEditingPresetUpdatedAt,
-          setEditPresetName,
-          setEditPresetDescription,
-          setEditSourceDay,
-        });
-      }
-      return;
+        failureReason !== "preset-not-found" &&
+        failureReason !== "preset-conflict"
+      )
+        return;
     }
     setPresets(nextPresets);
-    window.alert(PRESET_EDIT_SAVED_MESSAGE);
-    applyCanceledPresetEdit({
-      setEditingPresetId,
-      setEditingPresetUpdatedAt,
-      setEditPresetName,
-      setEditPresetDescription,
-      setEditSourceDay,
-    });
+    window.alert(
+      saved ? PRESET_EDIT_SAVED_MESSAGE : PRESET_EDIT_ALERT_PRESET_NOT_FOUND,
+    );
+    applyPresetEdit(setters, cancelPresetEdit());
   };
 };

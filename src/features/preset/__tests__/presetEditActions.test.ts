@@ -103,17 +103,30 @@ describe("presetEditActions", () => {
       setSelectedDays,
     });
     startEdit("missing");
+    for (const setter of Object.values(setters))
+      expect(setter).not.toHaveBeenCalled();
+    expect(setSelectedPresetId).not.toHaveBeenCalled();
+    expect(setSelectedDays).not.toHaveBeenCalled();
+
     startEdit("p1");
 
     expect(setters.setEditingPresetId).toHaveBeenCalledWith("p1");
     expect(setters.setEditingPresetUpdatedAt).toHaveBeenCalledWith(
       preset.updatedAt,
     );
+    expect(setters.setEditPresetName).toHaveBeenCalledWith("朝ルーティン");
+    expect(setters.setEditPresetDescription).toHaveBeenCalledWith("desc");
+    expect(setters.setEditSourceDay).toHaveBeenCalledWith(1);
     expect(setSelectedPresetId).toHaveBeenCalledWith(null);
     expect(setSelectedDays).toHaveBeenCalledWith(new Set());
 
     createPresetCancelEditHandler(setters)();
     expect(cancelPresetEdit).toHaveBeenCalledTimes(1);
+    expect(setters.setEditingPresetId).toHaveBeenLastCalledWith(null);
+    expect(setters.setEditingPresetUpdatedAt).toHaveBeenLastCalledWith(null);
+    expect(setters.setEditPresetName).toHaveBeenLastCalledWith("");
+    expect(setters.setEditPresetDescription).toHaveBeenLastCalledWith("");
+    expect(setters.setEditSourceDay).toHaveBeenLastCalledWith(null);
 
     const saveEdit = createPresetSaveEditHandler({
       presets: [preset],
