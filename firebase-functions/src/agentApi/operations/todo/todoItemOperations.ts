@@ -14,6 +14,17 @@ import { insertItem, moveItem } from "./todoItemMovement";
 import { updateListItems } from "./todoListEntity";
 import { parseQueryCompleted, parseQueryListId } from "./todoQueryParams";
 import { findList, readLists, replaceList, toListChanges } from "./todoStore";
+import type { TodoItem, TodoList } from "./todoTypes";
+
+const toItemChanges = (
+  lists: TodoList[],
+  index: number,
+  items: TodoItem[],
+  now: Date,
+) => {
+  const updated = updateListItems(lists[index], items, now);
+  return toListChanges(replaceList(lists, index, updated));
+};
 
 const list: Operation = ({ data, query }) => {
   const listId = parseQueryListId(query.listId);
@@ -50,9 +61,7 @@ const create: Operation = ({ data, body, now }) => {
   );
   return createdOutcome(
     { item, index: items.indexOf(item) },
-    toListChanges(
-      replaceList(lists, found.index, updateListItems(found.list, items, now)),
-    ),
+    toItemChanges(lists, found.index, items, now),
   );
 };
 
@@ -76,9 +85,7 @@ const update: Operation = ({ data, id, body, now }) => {
       : moveItem(patched, position, input.moveToIndex);
   return okOutcome(
     { item: updated, index: items.indexOf(updated) },
-    toListChanges(
-      replaceList(lists, found.index, updateListItems(found.list, items, now)),
-    ),
+    toItemChanges(lists, found.index, items, now),
   );
 };
 
@@ -92,9 +99,7 @@ const remove: Operation = ({ data, id, query, now }) => {
   const items = found.list.items.filter((item) => item.id !== id);
   return deletedOutcome(
     id as string,
-    toListChanges(
-      replaceList(lists, found.index, updateListItems(found.list, items, now)),
-    ),
+    toItemChanges(lists, found.index, items, now),
   );
 };
 

@@ -351,6 +351,26 @@ describe("todoItemOperations", () => {
   });
 
   describe("remove", () => {
+    it("2番目のリストから削除しても先頭のリストと更新時刻は変えない", () => {
+      const other = { ...existingList, id: "other" };
+      const result = todoItemOperations.remove(
+        context({
+          data: { todoLists: [other, existingList] },
+          id: "item-1",
+          query: { listId: existingList.id },
+        }),
+      );
+      expect(result.changes?.todoLists).toEqual([
+        other,
+        {
+          ...existingList,
+          items: [existingList.items[1]],
+          updatedAt: NOW.toISOString(),
+        },
+      ]);
+      expect(existingList.items).toHaveLength(2);
+    });
+
     it("アイテムを削除し 200 を返す", () => {
       const outcome = todoItemOperations.remove(
         context({
