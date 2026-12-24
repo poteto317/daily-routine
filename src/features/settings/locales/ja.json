@@ -12,20 +12,6 @@
     "description": "ハンバーガーメニューに表示される機能の並び順をドラッグ＆ドロップで変更できます。「ルーティン」と「設定」は常に固定位置に表示されます。",
     "resetButton": "デフォルトに戻す"
   },
-  "todoListManagement": {
-    "title": "📝 Todoリスト管理",
-    "description": "ハンバーガーメニューに表示するTodoリストを管理します。各リストの表示・非表示を切り替えられます。",
-    "addButton": "＋ 新しいリストを追加",
-    "createTitle": "新しいリストを作成",
-    "titlePlaceholder": "リストのタイトル",
-    "createButton": "作成",
-    "cancelButton": "キャンセル",
-    "emptyMessage": "Todoリストはまだありません",
-    "emptyDescription": "「＋ 新しいリストを追加」からリストを作成してください",
-    "visibleLabel": "表示",
-    "hiddenLabel": "非表示",
-    "deleteConfirm": "「{title}」を削除しますか？この操作は元に戻せません。"
-  },
   "dataOption": {
     "selectAll": "✓ すべて選択",
     "deselectAll": "✕ すべて解除",
