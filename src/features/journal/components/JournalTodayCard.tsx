@@ -1,3 +1,4 @@
+import { EntryFormActions } from "@/components/EntryFormActions";
 import { type JournalEntry } from "@/types/routine";
 import journalTexts from "../locales/ja.json";
 import {
@@ -27,21 +28,17 @@ type JournalTodayCardProps = JournalFieldInputs & {
 };
 
 export const JournalTodayCard = ({
-  contentInput,
   dateInput,
   editingEntry,
   showForm,
-  titleInput,
   today,
   todayEntry,
   onCancel,
-  onContentChange,
-  onDateChange,
   onEditEntry,
   onOpenForm,
   onSave,
   onUpdate,
-  onTitleChange,
+  ...fields
 }: JournalTodayCardProps) => {
   const isEditing = editingEntry !== null;
   const dateValue = resolveJournalDateFieldValue(
@@ -75,32 +72,23 @@ export const JournalTodayCard = ({
       {showForm ? (
         <div className="space-y-4 mt-4">
           <JournalEntryFields
+            {...fields}
             card="todayCard"
             dateValue={dateValue}
             today={today}
-            titleInput={titleInput}
-            contentInput={contentInput}
-            onTitleChange={onTitleChange}
-            onContentChange={onContentChange}
-            onDateChange={onDateChange}
           />
 
-          <div className="flex gap-3">
-            <button
-              onClick={isEditing ? onUpdate : onSave}
-              className="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors font-medium"
-            >
-              {isEditing
+          <EntryFormActions
+            tone="purple"
+            onSubmit={isEditing ? onUpdate : onSave}
+            submitLabel={
+              isEditing
                 ? journalTexts.todayCard.updateLabel
-                : journalTexts.todayCard.saveLabel}
-            </button>
-            <button
-              onClick={onCancel}
-              className="px-4 py-2 bg-gray-300 dark:bg-gray-400 text-gray-700 dark:text-gray-900 rounded-lg hover:bg-gray-400 dark:hover:bg-gray-500 transition-colors font-medium"
-            >
-              {journalTexts.todayCard.cancelLabel}
-            </button>
-          </div>
+                : journalTexts.todayCard.saveLabel
+            }
+            cancelLabel={journalTexts.todayCard.cancelLabel}
+            onCancel={onCancel}
+          />
         </div>
       ) : todayEntry ? (
         <div className="mt-4">

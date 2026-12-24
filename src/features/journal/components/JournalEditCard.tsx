@@ -1,3 +1,4 @@
+import { EntryFormActions } from "@/components/EntryFormActions";
 import { useEffect, useRef } from "react";
 import type { JournalEntry } from "@/types/routine";
 import { CardPanel } from "@/components";
@@ -21,13 +22,9 @@ export const JournalEditCard = ({
   editingEntry,
   dateInput,
   today,
-  titleInput,
-  contentInput,
-  onTitleChange,
-  onContentChange,
-  onDateChange,
   onUpdate,
   onCancel,
+  ...fields
 }: JournalEditCardProps) => {
   const ref = useRef<HTMLDivElement>(null);
   // 一覧やカレンダーから編集を始めると、このカードは画面外になりやすい
@@ -49,6 +46,7 @@ export const JournalEditCard = ({
 
         <div className="space-y-4">
           <JournalEntryFields
+            {...fields}
             card="editCard"
             dateValue={resolveJournalDateFieldValue(
               dateInput,
@@ -56,27 +54,15 @@ export const JournalEditCard = ({
               today,
             )}
             today={today}
-            titleInput={titleInput}
-            contentInput={contentInput}
-            onTitleChange={onTitleChange}
-            onContentChange={onContentChange}
-            onDateChange={onDateChange}
           />
 
-          <div className="flex gap-3">
-            <button
-              onClick={onUpdate}
-              className="flex-1 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors font-medium"
-            >
-              {journalTexts.editCard.updateLabel}
-            </button>
-            <button
-              onClick={onCancel}
-              className="px-4 py-2 bg-gray-300 dark:bg-gray-400 text-gray-700 dark:text-gray-900 rounded-lg hover:bg-gray-400 dark:hover:bg-gray-500 transition-colors font-medium"
-            >
-              {journalTexts.editCard.cancelLabel}
-            </button>
-          </div>
+          <EntryFormActions
+            tone="amber"
+            onSubmit={onUpdate}
+            submitLabel={journalTexts.editCard.updateLabel}
+            cancelLabel={journalTexts.editCard.cancelLabel}
+            onCancel={onCancel}
+          />
         </div>
       </div>
     </CardPanel>

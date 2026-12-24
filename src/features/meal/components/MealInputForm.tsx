@@ -1,3 +1,4 @@
+import { EntryFormActions } from "@/components/EntryFormActions";
 import { type MealType } from "@/types/routine";
 import {
   MEAL_CANCEL_LABEL,
@@ -89,20 +90,13 @@ export const MealInputForm = ({
           placeholder={MEAL_NOTES_PLACEHOLDER}
         />
       </div>
-      <div className="flex gap-3">
-        <button
-          onClick={onSave}
-          className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium"
-        >
-          {MEAL_SAVE_LABEL}
-        </button>
-        <button
-          onClick={onCancel}
-          className="px-4 py-2 bg-gray-300 dark:bg-gray-400 text-gray-700 dark:text-gray-900 rounded-lg hover:bg-gray-400 dark:hover:bg-gray-500 transition-colors font-medium"
-        >
-          {MEAL_CANCEL_LABEL}
-        </button>
-      </div>
+      <EntryFormActions
+        tone="green"
+        submitLabel={MEAL_SAVE_LABEL}
+        cancelLabel={MEAL_CANCEL_LABEL}
+        onSubmit={onSave}
+        onCancel={onCancel}
+      />
     </div>
   );
 };
