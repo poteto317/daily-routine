@@ -1,3 +1,5 @@
+import { createDetailViewActions } from "./detailViewActionsFixture";
+import { createList } from "./todoFixtures";
 import { render, screen } from "@testing-library/react";
 
 jest.mock("../useTodoListDetailViewComposition", () => ({
@@ -39,41 +41,18 @@ jest.mock("../TodoListSortableItems", () => ({
 jest.mock("../TodoListAddForm", () => ({
   TodoListAddForm: jest.fn(() => <div data-testid="add-form" />),
 }));
-
 import { useTodoListDetailViewComposition } from "../useTodoListDetailViewComposition";
 import { TodoListToolbar } from "../TodoListToolbar";
 import { TodoListActionStatusBar } from "../TodoListActionStatusBar";
 import { TodoListDetailView } from "../TodoListDetailView";
 
-const list = {
-  id: "list-1",
-  title: "Inbox",
-  items: [],
-  createdAt: "2026-03-07T00:00:00.000Z",
-  updatedAt: "2026-03-07T00:00:00.000Z",
-};
+const list = createList();
 
 const defaultProps = {
   list,
   categories: [],
   clipboardItems: [],
-  onAddItemAction: jest.fn(),
-  onToggleItemAction: jest.fn(),
-  onDeleteItemAction: jest.fn(),
-  onIndentItemAction: jest.fn(),
-  onOutdentItemAction: jest.fn(),
-  onReorderItemsAction: jest.fn(),
-  onUpdateItemTitleAction: jest.fn(),
-  onUpdateListTitleAction: jest.fn(),
-  onUpdateItemBgColorAction: jest.fn(),
-  onUpdateAllItemsBgColorAction: jest.fn(),
-  onCutItemsAction: jest.fn(),
-  onPasteItemsAction: jest.fn(),
-  onSetClipboardAction: jest.fn(),
-  onClearClipboardAction: jest.fn(),
-  onUpdateListAddItemPositionAction: jest.fn(),
-  onUpdateListHideCompletedAction: jest.fn(),
-  onUpdateItemCategoryAction: jest.fn(),
+  ...createDetailViewActions(),
 };
 
 const defaultCompositionMock = {
