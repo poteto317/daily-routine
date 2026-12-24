@@ -3,7 +3,7 @@ import type { WeightRecord } from "@/types/routine";
 
 type SetValue<T> = Dispatch<SetStateAction<T>>;
 
-type WeightPageActionBindingsArgs = {
+export type WeightPageActionBindings = {
   weightInput: string;
   notesInput: string;
   setTodayRecord: SetValue<WeightRecord | null>;
@@ -21,7 +21,7 @@ export const createWeightPageActionBindings = ({
   setNotesInput,
   setShowForm,
   setRecentRecords,
-}: WeightPageActionBindingsArgs) => {
+}: WeightPageActionBindings) => {
   return {
     weightInput,
     notesInput,
