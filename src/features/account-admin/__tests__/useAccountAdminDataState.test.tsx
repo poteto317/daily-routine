@@ -1,3 +1,4 @@
+import { createTestAccount } from "./accountFixture";
 import { act, renderHook } from "@testing-library/react";
 
 jest.mock("../accountService", () => ({
@@ -16,23 +17,13 @@ jest.mock("../accountAdminErrorActions", () => ({
 jest.mock("../accountAdminDataStateResult", () => ({
   createAccountAdminDataStateResult: jest.fn(),
 }));
-
 import { checkIsAdmin, getAccounts } from "../accountService";
 import { createAccountAdminDataStateResult } from "../accountAdminDataStateResult";
 import { createAccountAdminErrorActions } from "../accountAdminErrorActions";
 import { createLoadAccountsAction } from "../accountAdminLoadActions";
 import { useAccountAdminDataState } from "../useAccountAdminDataState";
 
-const account = {
-  uid: "u1",
-  email: "user@example.com",
-  displayName: "ユーザー",
-  isAdmin: true,
-  isAnonymous: false,
-  isTestUser: false,
-  createdAt: "2026-03-07T00:00:00.000Z",
-  updatedAt: "2026-03-07T00:00:00.000Z",
-};
+const account = createTestAccount();
 
 describe("useAccountAdminDataState", () => {
   beforeEach(() => {

@@ -1,22 +1,13 @@
+import { createTestAccount } from "./accountFixture";
 import { renderHook } from "@testing-library/react";
 
 jest.mock("../accountAdminFormSubmitActions", () => ({
   createAccountAdminUpdateHandler: jest.fn(),
 }));
-
 import { createAccountAdminUpdateHandler } from "../accountAdminFormSubmitActions";
 import { useAccountAdminUpdateHandler } from "../useAccountAdminUpdateHandler";
 
-const account = {
-  uid: "u1",
-  email: "user@example.com",
-  displayName: "ユーザー",
-  isAdmin: true,
-  isAnonymous: false,
-  isTestUser: false,
-  createdAt: "2026-03-07T00:00:00.000Z",
-  updatedAt: "2026-03-07T00:00:00.000Z",
-};
+const account = createTestAccount();
 
 describe("useAccountAdminUpdateHandler", () => {
   it("update handler 用の依存を束ねる", () => {

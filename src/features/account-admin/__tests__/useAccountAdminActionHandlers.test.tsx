@@ -1,9 +1,9 @@
+import { createTestAccount } from "./accountFixture";
 import { act, renderHook } from "@testing-library/react";
 
 jest.mock("../accountAdminActionHandlersResult", () => ({
   createAccountAdminActionHandlersResult: jest.fn(),
 }));
-
 import { useAccountAdminActionHandlers } from "../useAccountAdminActionHandlers";
 
 jest.mock("../useAccountAdminCreateHandler", () => ({
@@ -17,22 +17,12 @@ jest.mock("../useAccountAdminUpdateHandler", () => ({
 jest.mock("../useAccountAdminDeleteHandler", () => ({
   useAccountAdminDeleteHandler: jest.fn(),
 }));
-
 import { createAccountAdminActionHandlersResult } from "../accountAdminActionHandlersResult";
 import { useAccountAdminCreateHandler } from "../useAccountAdminCreateHandler";
 import { useAccountAdminDeleteHandler } from "../useAccountAdminDeleteHandler";
 import { useAccountAdminUpdateHandler } from "../useAccountAdminUpdateHandler";
 
-const account = {
-  uid: "u1",
-  email: "user@example.com",
-  displayName: "ユーザー",
-  isAdmin: true,
-  isAnonymous: false,
-  isTestUser: false,
-  createdAt: "2026-03-07T00:00:00.000Z",
-  updatedAt: "2026-03-07T00:00:00.000Z",
-};
+const account = createTestAccount();
 
 describe("useAccountAdminActionHandlers", () => {
   beforeEach(() => {

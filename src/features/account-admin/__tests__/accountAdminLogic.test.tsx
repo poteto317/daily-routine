@@ -1,3 +1,4 @@
+import { createTestAccount } from "./accountFixture";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { useAccountAdminData } from "../useAccountAdminData";
 import { executeCreateAccount } from "../accountAdminCreateAction";
@@ -17,7 +18,6 @@ jest.mock("../accountService", () => ({
   getAccounts: jest.fn(),
   updateAccountRecord: jest.fn(),
 }));
-
 import {
   checkIsAdmin,
   createAccountRecord,
@@ -45,16 +45,7 @@ const mockUpdateAccountRecord = updateAccountRecord as jest.MockedFunction<
   typeof updateAccountRecord
 >;
 
-const account = {
-  uid: "u1",
-  email: "user@example.com",
-  displayName: "ユーザー",
-  isAdmin: true,
-  isAnonymous: false,
-  isTestUser: false,
-  createdAt: "2026-03-07T00:00:00.000Z",
-  updatedAt: "2026-03-07T00:00:00.000Z",
-};
+const account = createTestAccount();
 
 describe("account-admin logic", () => {
   beforeEach(() => {

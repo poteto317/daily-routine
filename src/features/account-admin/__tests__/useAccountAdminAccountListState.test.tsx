@@ -1,3 +1,4 @@
+import { createTestAccount } from "./accountFixture";
 import { act, renderHook } from "@testing-library/react";
 import { createAccountAdminAccountListStateResult } from "../accountAdminAccountListStateResult";
 import { useAccountAdminAccountListState } from "../useAccountAdminAccountListState";
@@ -6,16 +7,7 @@ jest.mock("../accountAdminAccountListStateResult", () => ({
   createAccountAdminAccountListStateResult: jest.fn(),
 }));
 
-const account = {
-  uid: "u1",
-  email: "user@example.com",
-  displayName: "ユーザー",
-  isAdmin: true,
-  isAnonymous: false,
-  isTestUser: false,
-  createdAt: "2026-03-07T00:00:00.000Z",
-  updatedAt: "2026-03-07T00:00:00.000Z",
-};
+const account = createTestAccount();
 
 describe("useAccountAdminAccountListState", () => {
   beforeEach(() => {
