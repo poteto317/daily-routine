@@ -41,10 +41,6 @@
     "newRecordLabel": "🎉 新記録",
     "improvementLabel": "📈 改善",
     "timerPrefix": "⏱️",
-    "bestLabel": "ベスト",
-    "averageLabel": "平均",
-    "countLabel": "回数",
-    "countSuffix": "回",
     "notePrefix": "💭"
   },
   "todaySummary": {
@@ -68,5 +64,11 @@
       "icon": "🎉",
       "message": "新記録達成！"
     }
+  },
+  "sessionStats": {
+    "countLabel": "回数",
+    "averageLabel": "平均",
+    "bestLabel": "ベスト",
+    "countSuffix": "回"
   }
 }

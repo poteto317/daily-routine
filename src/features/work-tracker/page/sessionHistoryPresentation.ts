@@ -43,6 +43,6 @@ export const formatWorkSessionStatsSummary = (params: {
 }): string => {
   const { bestDuration, averageDuration, count } = params;
   const { bestLabel, averageLabel, countLabel, countSuffix } =
-    workTrackerTexts.sessionHistoryItem;
+    workTrackerTexts.sessionStats;
   return `${bestLabel}: ${bestDuration} / ${averageLabel}: ${averageDuration} / ${countLabel}: ${count}${countSuffix}`;
 };

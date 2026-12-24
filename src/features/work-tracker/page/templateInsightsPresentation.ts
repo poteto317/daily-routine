@@ -22,21 +22,21 @@ export const getTemplateInsightCards = (
 ): InsightCard[] => [
   {
     id: "count",
-    title: "回数",
+    title: workTrackerTexts.sessionStats.countLabel,
     value: `${stats.count}`,
     className: "text-center p-2 bg-blue-50 dark:bg-blue-100 rounded",
     valueClassName: "text-lg font-bold text-blue-600 dark:text-blue-800",
   },
   {
     id: "best",
-    title: "ベスト",
+    title: workTrackerTexts.sessionStats.bestLabel,
     value: formatDuration(stats.bestDuration),
     className: "text-center p-2 bg-green-50 dark:bg-green-100 rounded",
     valueClassName: "text-lg font-bold text-green-600 dark:text-green-800",
   },
   {
     id: "average",
-    title: "平均",
+    title: workTrackerTexts.sessionStats.averageLabel,
     value: formatDuration(Math.round(stats.averageDuration)),
     className: "text-center p-2 bg-purple-50 dark:bg-purple-100 rounded",
     valueClassName: "text-lg font-bold text-purple-600 dark:text-purple-800",
