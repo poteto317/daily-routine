@@ -1,23 +1,6 @@
 import { getTodayString, toJstDateKey } from "@/lib/storage/core";
 import type { HourlyWeatherForecast } from "@/types/routine";
 
-const isTodayForecastDate = (
-  selectedDate: string | null,
-  now: Date = new Date(),
-): boolean => {
-  if (!selectedDate) return false;
-
-  return selectedDate === toJstDateKey(now);
-};
-
-const getDefaultSelectedForecastDate = (
-  dates: string[],
-  today: string = getTodayString(),
-): string | null => {
-  if (dates.length === 0) return null;
-  return dates.includes(today) ? today : (dates[0] ?? null);
-};
-
 export const resolveSelectedForecastDate = (
   dates: string[],
   selectedDate: string | null,
@@ -27,34 +10,10 @@ export const resolveSelectedForecastDate = (
     return selectedDate;
   }
 
-  return getDefaultSelectedForecastDate(dates, today);
+  return dates.includes(today) ? today : (dates[0] ?? null);
 };
 
-const limitHourlyForecasts = (
-  hourly: HourlyWeatherForecast[],
-): HourlyWeatherForecast[] => {
-  return hourly.slice(0, 24);
-};
-
-const getUpcomingHourlyForecasts = (
-  hourly: HourlyWeatherForecast[],
-  now: Date = new Date(),
-): HourlyWeatherForecast[] => {
-  return limitHourlyForecasts(
-    hourly.filter((entry) => new Date(entry.time) >= now),
-  );
-};
-
-const getHourlyForecastsForSelectedDate = (
-  hourly: HourlyWeatherForecast[],
-  selectedDate: string,
-): HourlyWeatherForecast[] => {
-  return limitHourlyForecasts(
-    hourly.filter(
-      (entry) => toJstDateKey(new Date(entry.time)) === selectedDate,
-    ),
-  );
-};
+const MAX_HOURLY_FORECASTS = 24;
 
 export const getHourlyForecastsForDate = (
   hourly: HourlyWeatherForecast[] | undefined,
@@ -62,10 +21,12 @@ export const getHourlyForecastsForDate = (
   now: Date = new Date(),
 ): HourlyWeatherForecast[] => {
   if (!hourly || !selectedDate) return [];
-
-  if (isTodayForecastDate(selectedDate, now)) {
-    return getUpcomingHourlyForecasts(hourly, now);
-  }
-
-  return getHourlyForecastsForSelectedDate(hourly, selectedDate);
+  // 今日だけは日付をまたいで現在時刻以降の予報を表示する。
+  const today = selectedDate === toJstDateKey(now);
+  return hourly
+    .filter((entry) => {
+      const time = new Date(entry.time);
+      return today ? time >= now : toJstDateKey(time) === selectedDate;
+    })
+    .slice(0, MAX_HOURLY_FORECASTS);
 };

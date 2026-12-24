@@ -4,6 +4,24 @@ import {
 } from "../page/hourlySelection";
 
 describe("hourlySelection", () => {
+  it("指定日の予報も入力順に24件で打ち切る", () => {
+    const hourly = Array.from({ length: 25 }, (_, i) => ({
+      time: "2026-02-10T15:00:00Z",
+      weather: "sunny" as const,
+      temperature: 25 - i,
+      precipitation: 0,
+      humidity: 40,
+      windSpeed: 2,
+    }));
+    expect(
+      getHourlyForecastsForDate(
+        hourly,
+        "2026-02-11",
+        new Date("2026-02-10T14:59:59Z"),
+      ),
+    ).toEqual(hourly.slice(0, 24));
+  });
+
   it("選んだ日が無ければ hourly を返さない", () => {
     expect(
       getHourlyForecastsForDate([], null, new Date("2026-02-10T10:00:00.000Z")),
