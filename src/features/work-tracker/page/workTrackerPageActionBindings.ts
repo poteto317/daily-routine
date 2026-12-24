@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { Dispatch, SetStateAction } from "react";
 import type { MoodType, WorkSession, WorkTemplate } from "@/types/routine";
 
@@ -21,38 +22,24 @@ type WorkTrackerPageActionBindingsArgs = {
   clearStartTime: () => void;
 };
 
-export const createWorkTrackerPageActionBindings = ({
-  workName,
-  selectedMood,
-  elapsedTime,
-  notes,
-  getStartTime,
-  setSessions,
-  setTemplates,
-  setWorkName,
-  setNotes,
-  setSelectedMood,
-  setSelectedTemplate,
-  setElapsedTime,
-  setShowInputForm,
-  setShowTemplateDropdown,
-  clearStartTime,
-}: WorkTrackerPageActionBindingsArgs) => {
-  return {
-    workName,
-    selectedMood,
-    elapsedTime,
-    notes,
-    getStartTime,
-    setSessions,
-    setTemplates,
-    setWorkName,
-    setNotes,
-    setSelectedMood,
-    setSelectedTemplate,
-    setElapsedTime,
-    setShowInputForm,
-    setShowTemplateDropdown,
-    clearStartTime,
-  };
-};
+export const createWorkTrackerPageActionBindings = (
+  args: WorkTrackerPageActionBindingsArgs,
+) =>
+  pickFields(
+    args,
+    "workName",
+    "selectedMood",
+    "elapsedTime",
+    "notes",
+    "getStartTime",
+    "setSessions",
+    "setTemplates",
+    "setWorkName",
+    "setNotes",
+    "setSelectedMood",
+    "setSelectedTemplate",
+    "setElapsedTime",
+    "setShowInputForm",
+    "setShowTemplateDropdown",
+    "clearStartTime",
+  );

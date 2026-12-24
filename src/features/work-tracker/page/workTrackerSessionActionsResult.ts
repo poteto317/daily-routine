@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 type WorkTrackerSessionActionsResultArgs = {
   handleCancelSession: () => void;
   handleDeleteSession: (sessionId: string) => void;
@@ -5,16 +6,13 @@ type WorkTrackerSessionActionsResultArgs = {
   resetForm: () => void;
 };
 
-export const createWorkTrackerSessionActionsResult = ({
-  handleCancelSession,
-  handleDeleteSession,
-  handleSaveSession,
-  resetForm,
-}: WorkTrackerSessionActionsResultArgs) => {
-  return {
-    handleCancelSession,
-    handleDeleteSession,
-    handleSaveSession,
-    resetForm,
-  };
-};
+export const createWorkTrackerSessionActionsResult = (
+  args: WorkTrackerSessionActionsResultArgs,
+) =>
+  pickFields(
+    args,
+    "handleCancelSession",
+    "handleDeleteSession",
+    "handleSaveSession",
+    "resetForm",
+  );
