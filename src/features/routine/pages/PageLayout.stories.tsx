@@ -1,9 +1,9 @@
+import { checkMenuButton } from "@/layouts/headerStoryActions";
+import { createStoryAuth } from "@/features/auth/context/storyAuth";
 import type { Decorator, Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn, userEvent, within } from "storybook/test";
-import type { User } from "firebase/auth";
+import { fn } from "storybook/test";
 import { PageLayout } from "./PageLayout";
 import { AuthContext } from "@/features/auth/context/AuthContextInstance";
-import type { AuthContextType } from "@/features/auth/context/types";
 
 // PageLayout は内部の Header が useAuth() を呼び出すため AuthContext.Provider が必要。
 //
@@ -11,23 +11,7 @@ import type { AuthContextType } from "@/features/auth/context/types";
 //（ページコンポーネントの複雑な hooks を避けられる）。
 // 機能ページを指定した場合は resolver が解決したページ内容が描画される。
 
-const mockUser = {
-  isAnonymous: false,
-  email: "user@example.com",
-} as User;
-
-const mockAuthValue: AuthContextType = {
-  user: mockUser,
-  loading: false,
-  provisionalUid: null,
-  isAdmin: false,
-  isAdminLoading: false,
-  signIn: fn(),
-  signUp: fn(),
-  signOut: fn(),
-  signInAnonymous: fn(),
-  signInAsTestUser: fn(),
-};
+const mockAuthValue = createStoryAuth();
 
 const withAuthContext: Decorator = (Story) => (
   <AuthContext.Provider value={mockAuthValue}>
@@ -72,10 +56,5 @@ export const OtherPage: Story = {
 /** ハンバーガーボタンをクリック → メニューが開く */
 export const ClickHamburger: Story = {
   args: { currentPage: "home", isEditMode: false },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const menuButton = canvas.getByRole("button", { name: "メニュー" });
-    await userEvent.click(menuButton);
-    expect(canvas.getByRole("menu")).toBeTruthy();
-  },
+  play: ({ canvasElement }) => checkMenuButton(canvasElement),
 };

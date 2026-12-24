@@ -1,9 +1,8 @@
+import { createStoryAuth } from "@/features/auth/context/storyAuth";
 import type { Decorator, Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn, userEvent, within } from "storybook/test";
-import type { User } from "firebase/auth";
+import { expect, userEvent, within } from "storybook/test";
 import { TestMatrixPage } from "./TestMatrixPage";
 import { AuthContext } from "@/features/auth/context/AuthContextInstance";
-import type { AuthContextType } from "@/features/auth/context/types";
 
 // TestMatrixPage は useAuth() を呼び出すため AuthContext.Provider が必要。
 // useTestMatrixPageState は localStorage からデータを読み込む
@@ -14,23 +13,7 @@ import type { AuthContextType } from "@/features/auth/context/types";
 //   AccessDenied: loading=false, isAdmin=false
 //   AdminView   : loading=false, isAdmin=true（初期データで表示）
 
-const mockUser = {
-  isAnonymous: false,
-  email: "admin@example.com",
-} as User;
-
-const baseAuthValue: AuthContextType = {
-  user: mockUser,
-  loading: false,
-  provisionalUid: null,
-  isAdmin: false,
-  isAdminLoading: false,
-  signIn: fn(),
-  signUp: fn(),
-  signOut: fn(),
-  signInAnonymous: fn(),
-  signInAsTestUser: fn(),
-};
+const baseAuthValue = createStoryAuth("admin@example.com");
 
 const withLoadingAuth: Decorator = (Story) => (
   <AuthContext.Provider value={{ ...baseAuthValue, loading: true }}>
