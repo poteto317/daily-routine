@@ -1,3 +1,8 @@
+import {
+  findGroupedItem,
+  appendGroupedItem,
+  replaceGroupedItem,
+} from "../groupedItems";
 import { readObject } from "../dataAccess";
 import type { SyncDocData } from "../../syncDoc";
 import type { Expense, ExpensesByMonth, FoundExpense } from "./expenseTypes";
@@ -22,11 +27,8 @@ export const findExpense = (
   expenses: ExpensesByMonth,
   id: string | undefined,
 ): FoundExpense | null => {
-  for (const [month, monthExpenses] of Object.entries(expenses)) {
-    const expense = monthExpenses.find((candidate) => candidate.id === id);
-    if (expense) return { month, expense };
-  }
-  return null;
+  const found = findGroupedItem(expenses, id);
+  return found && { month: found.key, expense: found.item };
 };
 
 /** month 指定ならその月、省略時は全月を月（YYYY-MM）の昇順に連結して返す */
@@ -45,8 +47,7 @@ export const addExpense = (
   expenses: ExpensesByMonth,
   expense: Expense,
 ): ExpensesByMonth => {
-  const month = toMonthKey(expense.date);
-  return { ...expenses, [month]: [...(expenses[month] ?? []), expense] };
+  return appendGroupedItem(expenses, toMonthKey(expense.date), expense);
 };
 
 /**
@@ -60,12 +61,7 @@ export const replaceExpense = (
 ): ExpensesByMonth => {
   const nextMonth = toMonthKey(updated.date);
   if (found.month === nextMonth) {
-    return {
-      ...expenses,
-      [found.month]: expenses[found.month].map((expense) =>
-        expense.id === updated.id ? updated : expense,
-      ),
-    };
+    return replaceGroupedItem(expenses, found.month, updated);
   }
   return {
     ...expenses,

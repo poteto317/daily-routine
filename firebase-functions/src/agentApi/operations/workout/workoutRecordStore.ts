@@ -1,3 +1,8 @@
+import {
+  findGroupedItem,
+  appendGroupedItem,
+  replaceGroupedItem,
+} from "../groupedItems";
 import type { SyncDocData } from "../../syncDoc";
 import { readObject } from "../dataAccess";
 import { notFound } from "../../errors";
@@ -13,10 +18,8 @@ export const findWorkoutRecord = (
   history: WorkoutHistory,
   id: string | undefined,
 ) => {
-  for (const [key, records] of Object.entries(history)) {
-    const record = records.find((record) => record.id === id);
-    if (record) return { key, record };
-  }
+  const found = findGroupedItem(history, id);
+  if (found) return { key: found.key, record: found.item };
   throw notFound("運動記録");
 };
 export const removeFromHistory = (
@@ -34,22 +37,15 @@ export const removeFromHistory = (
 export const appendWorkoutRecord = (
   history: WorkoutHistory,
   record: WorkoutRecord,
-): WorkoutHistory => ({
-  ...history,
-  [record.date]: [...(history[record.date] ?? []), record],
-});
+): WorkoutHistory => appendGroupedItem(history, record.date, record);
+
 export const replaceWorkoutRecord = (
   history: WorkoutHistory,
   key: string,
   record: WorkoutRecord,
 ): WorkoutHistory =>
   record.date === key
-    ? {
-        ...history,
-        [key]: history[key].map((item) =>
-          item.id === record.id ? record : item,
-        ),
-      }
+    ? replaceGroupedItem(history, key, record)
     : appendWorkoutRecord(removeFromHistory(history, key, record.id), record);
 
 export const listWorkoutRecords = (
