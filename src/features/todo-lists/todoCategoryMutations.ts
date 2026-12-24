@@ -2,7 +2,11 @@ import { arrayMove } from "@dnd-kit/sortable";
 import type { TodoCategory } from "./types";
 import type { TodoItemBgColorValue } from "./todoItemBgColor";
 import { createTodoCategory } from "./todoCategoryFactory";
-import { normalizeCategoryName } from "@/lib/normalizeCategoryName";
+import {
+  addCategory,
+  renameCategory,
+  removeCategory,
+} from "@/lib/categoryMutations";
 
 /**
  * カテゴリを追加する。名前が空白のみの場合は追加せず同じ配列を返す。
@@ -11,24 +15,15 @@ export const addTodoCategory = (
   categories: TodoCategory[],
   name: string,
   color?: TodoItemBgColorValue,
-): TodoCategory[] => {
-  const normalized = normalizeCategoryName(name);
-  if (!normalized) return categories;
-
-  return [...categories, createTodoCategory(normalized, color)];
-};
+): TodoCategory[] =>
+  addCategory(categories, name, (normalized) =>
+    createTodoCategory(normalized, color),
+  );
 
 /**
  * カテゴリ名を変更する。
  */
-export const renameTodoCategory = (
-  categories: TodoCategory[],
-  categoryId: string,
-  name: string,
-): TodoCategory[] =>
-  categories.map((category) =>
-    category.id === categoryId ? { ...category, name } : category,
-  );
+export const renameTodoCategory = renameCategory<TodoCategory>;
 
 /**
  * カテゴリの背景色を変更する。undefined を渡すとデフォルト（アイテム自身の
@@ -48,11 +43,7 @@ export const updateTodoCategoryColor = (
  * そのまま残す（一括書き換えはしない。表示側で参照先が見つからない場合は
  * 未分類として扱う）。
  */
-export const removeTodoCategory = (
-  categories: TodoCategory[],
-  categoryId: string,
-): TodoCategory[] =>
-  categories.filter((category) => category.id !== categoryId);
+export const removeTodoCategory = removeCategory<TodoCategory>;
 
 /**
  * カテゴリをfromIndexからtoIndexへ移動する。
