@@ -21,7 +21,7 @@ describe("AchievementCalendar render", () => {
   it("曜日ヘッダーと凡例が表示される", () => {
     renderCalendar();
 
-    calendarTexts.weekHeader.weekDays.forEach((label: string) => {
+    ["日", "月", "火", "水", "木", "金", "土"].forEach((label: string) => {
       expect(screen.getByText(label)).toBeInTheDocument();
     });
     calendarTexts.legend.items.forEach((item: { label: string }) => {
