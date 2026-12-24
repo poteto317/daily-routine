@@ -1,35 +1,22 @@
 import { useMemo } from "react";
-import type { BudgetCategory, Expense } from "@/types/routine";
-import type { EditingExpense } from "../expenseFormModels";
+import type { Expense } from "@/types/routine";
 import { buildBudgetCategoryLookup, resolveExpenseCategory } from "../helpers";
 import { sortExpensesByDateDesc } from "../budgetExpenseListSort";
 import budgetTexts from "../locales/ja.json";
-import { BudgetExpenseListItem } from "./BudgetExpenseListItem";
+import {
+  BudgetExpenseListItem,
+  type BudgetExpenseListItemProps,
+} from "./BudgetExpenseListItem";
 
-type BudgetExpenseListProps = {
-  categories: BudgetCategory[];
-  expenses: Expense[];
-  editingExpense: EditingExpense;
-  onStartEdit: (expense: Expense) => void;
-  onCancelEdit: () => void;
-  onSaveEdit: () => void;
-  onEditDateChange: (value: string) => void;
-  onEditAmountChange: (value: string) => void;
-  onEditCategoryIdChange: (value: string) => void;
-  onDelete: (expenseId: string) => void;
-};
+type BudgetExpenseListProps = Omit<
+  BudgetExpenseListItemProps,
+  "expense" | "category"
+> & { expenses: Expense[] };
 
 export const BudgetExpenseList = ({
   categories,
   expenses,
-  editingExpense,
-  onStartEdit,
-  onCancelEdit,
-  onSaveEdit,
-  onEditDateChange,
-  onEditAmountChange,
-  onEditCategoryIdChange,
-  onDelete,
+  ...rowProps
 }: BudgetExpenseListProps) => {
   const sortedExpenses = useMemo(
     () => sortExpensesByDateDesc(expenses),
@@ -54,17 +41,10 @@ export const BudgetExpenseList = ({
           {sortedExpenses.map((expense) => (
             <BudgetExpenseListItem
               key={expense.id}
+              {...rowProps}
               expense={expense}
               category={resolveExpenseCategory(categoryLookup, expense)}
               categories={categories}
-              editingExpense={editingExpense}
-              onStartEdit={onStartEdit}
-              onCancelEdit={onCancelEdit}
-              onSaveEdit={onSaveEdit}
-              onEditDateChange={onEditDateChange}
-              onEditAmountChange={onEditAmountChange}
-              onEditCategoryIdChange={onEditCategoryIdChange}
-              onDelete={onDelete}
             />
           ))}
         </div>

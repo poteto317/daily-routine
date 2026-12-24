@@ -3,7 +3,7 @@ import type { EditingExpense } from "../expenseFormModels";
 import { BudgetExpenseEditForm } from "./BudgetExpenseEditForm";
 import { BudgetExpenseRow } from "./BudgetExpenseRow";
 
-type BudgetExpenseListItemProps = {
+export type BudgetExpenseListItemProps = {
   expense: Expense;
   category: BudgetCategory | undefined;
   categories: BudgetCategory[];
