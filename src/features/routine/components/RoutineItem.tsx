@@ -1,26 +1,17 @@
 "use client";
 
-import { type Routine } from "@/types/routine";
-import { useSwipeActionSetting } from "@/features/settings/state/useSwipeActionSetting";
+import {
+  useRoutineItemActions,
+  type RoutineItemProps,
+} from "./useRoutineItemActions";
 import { SwipeableRoutineItem } from "@/components/SwipeableRoutineItem";
 import { useCurrentMinute } from "@/hooks/useCurrentMinute";
 import { RoutineCardContent } from "./RoutineCardContent";
-import {
-  createRoutineItemHandlers,
-  getRoutineItemCardClassName,
-} from "./routineItemModel";
+import { getRoutineItemCardClassName } from "./routineItemModel";
 import {
   ROUTINE_ITEM_DELETE_LABEL,
   ROUTINE_ITEM_EDIT_LABEL,
 } from "./routineItemPresentation";
-
-interface RoutineItemProps {
-  routine: Routine;
-  onToggle: (id: string) => void;
-  onEdit: (routine: Routine) => void;
-  onDelete: (id: string) => void;
-  isEditMode?: boolean;
-}
 
 /**
  * ルーティンアイテムコンポーネント
@@ -34,29 +25,17 @@ interface RoutineItemProps {
  * @param {boolean} [props.isEditMode=true] - 編集モードフラグ
  * @returns {JSX.Element}
  */
-export const RoutineItem = ({
-  routine,
-  onToggle,
-  onEdit,
-  onDelete,
-  isEditMode = true,
-}: RoutineItemProps) => {
+export const RoutineItem = (props: RoutineItemProps) => {
+  const { routine } = props;
   const nowMinute = useCurrentMinute();
-  const swipeAction = useSwipeActionSetting();
   const {
+    swipeAction,
+    isEditMode,
     handleCardClick,
     handleEditClick,
     handleDeleteClick,
-    handleSwipeAction,
-  } = createRoutineItemHandlers(
-    routine,
-    {
-      onToggle,
-      onEdit,
-      onDelete,
-    },
-    isEditMode,
-  );
+    onSwipeAction,
+  } = useRoutineItemActions(props);
 
   const cardContent = (
     <div
@@ -94,7 +73,7 @@ export const RoutineItem = ({
 
   return (
     <SwipeableRoutineItem
-      onSwipeAction={() => handleSwipeAction(routine)}
+      onSwipeAction={onSwipeAction}
       swipeActionType={swipeAction}
       isEditMode={isEditMode}
     >

@@ -5,7 +5,7 @@ import {
   isRoutinePast,
 } from "../helpers";
 
-type RoutineItemCallbacks = {
+export type RoutineItemCallbacks = {
   onToggle: (id: string) => void;
   onEdit: (routine: Routine) => void;
   onDelete: (id: string) => void;
