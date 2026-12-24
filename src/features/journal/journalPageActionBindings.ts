@@ -3,7 +3,7 @@ import type { JournalEntry } from "@/types/routine";
 
 type SetValue<T> = Dispatch<SetStateAction<T>>;
 
-type JournalPageActionBindingsArgs = {
+export type JournalPageActionBindings = {
   titleInput: string;
   contentInput: string;
   dateInput: string | null;
@@ -29,7 +29,7 @@ export const createJournalPageActionBindings = ({
   setDateInput,
   setSortedEntries,
   setShowForm,
-}: JournalPageActionBindingsArgs) => {
+}: JournalPageActionBindings) => {
   return {
     titleInput,
     contentInput,
