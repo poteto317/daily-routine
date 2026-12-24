@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 type LoginPageStateResultArgs = {
   email: string;
   error: string | null;
@@ -12,30 +13,18 @@ type LoginPageStateResultArgs = {
   toggleMode: () => void;
 };
 
-export const createLoginPageStateResult = ({
-  email,
-  error,
-  isSignUp,
-  loading,
-  password,
-  handleAnonymousLogin,
-  handleEmailChange,
-  handlePasswordChange,
-  handleSubmit,
-  handleTestLogin,
-  toggleMode,
-}: LoginPageStateResultArgs) => {
-  return {
-    email,
-    error,
-    isSignUp,
-    loading,
-    password,
-    handleAnonymousLogin,
-    handleEmailChange,
-    handlePasswordChange,
-    handleSubmit,
-    handleTestLogin,
-    toggleMode,
-  };
-};
+export const createLoginPageStateResult = (args: LoginPageStateResultArgs) =>
+  pickFields(
+    args,
+    "email",
+    "error",
+    "isSignUp",
+    "loading",
+    "password",
+    "handleAnonymousLogin",
+    "handleEmailChange",
+    "handlePasswordChange",
+    "handleSubmit",
+    "handleTestLogin",
+    "toggleMode",
+  );

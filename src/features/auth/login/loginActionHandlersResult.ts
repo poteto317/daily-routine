@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 type LoginActionHandlersResultArgs = {
   handleAnonymousLogin: () => Promise<void>;
   handleSubmit: (event: React.FormEvent) => Promise<void>;
@@ -5,16 +6,13 @@ type LoginActionHandlersResultArgs = {
   toggleMode: () => void;
 };
 
-export const createLoginActionHandlersResult = ({
-  handleAnonymousLogin,
-  handleSubmit,
-  handleTestLogin,
-  toggleMode,
-}: LoginActionHandlersResultArgs) => {
-  return {
-    handleAnonymousLogin,
-    handleSubmit,
-    handleTestLogin,
-    toggleMode,
-  };
-};
+export const createLoginActionHandlersResult = (
+  args: LoginActionHandlersResultArgs,
+) =>
+  pickFields(
+    args,
+    "handleAnonymousLogin",
+    "handleSubmit",
+    "handleTestLogin",
+    "toggleMode",
+  );

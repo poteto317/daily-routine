@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 type CreateAuthActionsResultArgs = {
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string) => Promise<void>;
@@ -6,18 +7,12 @@ type CreateAuthActionsResultArgs = {
   signInAsTestUser: () => Promise<void>;
 };
 
-export const createAuthActionsResult = ({
-  signIn,
-  signUp,
-  signOut,
-  signInAnonymous,
-  signInAsTestUser,
-}: CreateAuthActionsResultArgs) => {
-  return {
-    signIn,
-    signUp,
-    signOut,
-    signInAnonymous,
-    signInAsTestUser,
-  };
-};
+export const createAuthActionsResult = (args: CreateAuthActionsResultArgs) =>
+  pickFields(
+    args,
+    "signIn",
+    "signUp",
+    "signOut",
+    "signInAnonymous",
+    "signInAsTestUser",
+  );

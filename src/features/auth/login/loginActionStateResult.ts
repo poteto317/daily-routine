@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 type CreateLoginActionStateResultArgs = {
   error: string | null;
   loading: boolean;
@@ -7,20 +8,15 @@ type CreateLoginActionStateResultArgs = {
   toggleMode: () => void;
 };
 
-export const createLoginActionStateResult = ({
-  error,
-  loading,
-  handleAnonymousLogin,
-  handleSubmit,
-  handleTestLogin,
-  toggleMode,
-}: CreateLoginActionStateResultArgs) => {
-  return {
-    error,
-    loading,
-    handleAnonymousLogin,
-    handleSubmit,
-    handleTestLogin,
-    toggleMode,
-  };
-};
+export const createLoginActionStateResult = (
+  args: CreateLoginActionStateResultArgs,
+) =>
+  pickFields(
+    args,
+    "error",
+    "loading",
+    "handleAnonymousLogin",
+    "handleSubmit",
+    "handleTestLogin",
+    "toggleMode",
+  );
