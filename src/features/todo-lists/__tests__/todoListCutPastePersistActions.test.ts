@@ -1,61 +1,32 @@
 import {
+  checkCutAndPersist,
+  checkEmptyCut,
+  checkMissingPasteTarget,
+} from "./cutPasteCases";
+import { createItem, createNamedList as createList } from "./todoFixtures";
+import {
   cutTodoItemsAndPersist,
   pasteTodoItemsAndPersist,
 } from "../todoListCutPastePersistActions";
-import type { TodoList, TodoListItem } from "../types";
 
 jest.mock("../todoListCutPasteActions", () => ({
   cutTodoItemsFromLists: jest.fn(),
   pasteTodoItemsToLists: jest.fn(),
 }));
-
 import {
   cutTodoItemsFromLists,
   pasteTodoItemsToLists,
 } from "../todoListCutPasteActions";
-
-const createItem = (overrides: Partial<TodoListItem> = {}): TodoListItem => ({
-  id: "item-1",
-  title: "Task",
-  isCompleted: false,
-  createdAt: "2026-03-07T00:00:00.000Z",
-  ...overrides,
-});
-
-const createList = (overrides: Partial<TodoList> = {}): TodoList => ({
-  id: "list-1",
-  title: "List 1",
-  items: [],
-  createdAt: "2026-03-07T00:00:00.000Z",
-  updatedAt: "2026-03-07T00:00:00.000Z",
-  ...overrides,
-});
 
 beforeEach(() => {
   jest.clearAllMocks();
 });
 
 describe("cutTodoItemsAndPersist", () => {
-  it("cutItems が存在するとき persist を呼び cutItems を返す", () => {
-    const lists = [createList()];
-    const persist = jest.fn();
-    const cutItems = [createItem({ id: "a" })];
-    const updatedLists = [createList({ items: [] })];
-    (cutTodoItemsFromLists as jest.Mock).mockReturnValue({
-      updatedLists,
-      cutItems,
-    });
-
-    const result = cutTodoItemsAndPersist({
-      lists,
-      listId: "list-1",
-      itemIds: new Set(["a"]),
-      persist,
-    });
-
-    expect(persist).toHaveBeenCalledWith(updatedLists);
-    expect(result).toBe(cutItems);
-  });
+  it(
+    "cutItems が存在するとき persist を呼び cutItems を返す",
+    checkCutAndPersist,
+  );
 
   it("複数 cutItems を返す（persist の戻り値でなく cutItems）", () => {
     const lists = [createList()];
@@ -78,24 +49,7 @@ describe("cutTodoItemsAndPersist", () => {
     expect(result[1].id).toBe("b");
   });
 
-  it("cutItems が空なら persist を呼ばず空配列を返す", () => {
-    const lists = [createList()];
-    const persist = jest.fn();
-    (cutTodoItemsFromLists as jest.Mock).mockReturnValue({
-      updatedLists: lists,
-      cutItems: [],
-    });
-
-    const result = cutTodoItemsAndPersist({
-      lists,
-      listId: "list-1",
-      itemIds: new Set(["missing"]),
-      persist,
-    });
-
-    expect(result).toEqual([]);
-    expect(persist).not.toHaveBeenCalled();
-  });
+  it("cutItems が空なら persist を呼ばず空配列を返す", checkEmptyCut);
 
   it("cutTodoItemsFromLists に正しいパラメータを渡す", () => {
     const lists = [createList()];
@@ -175,21 +129,10 @@ describe("pasteTodoItemsAndPersist", () => {
     expect(persist).not.toHaveBeenCalled();
   });
 
-  it("listId が存在しないリストなら persist も pasteTodoItemsToLists も呼ばない", () => {
-    const lists = [createList({ id: "list-1" })];
-    const persist = jest.fn();
-    const items = [createItem({ id: "a" })];
-
-    pasteTodoItemsAndPersist({
-      lists,
-      listId: "missing-list",
-      items,
-      persist,
-    });
-
-    expect(pasteTodoItemsToLists).not.toHaveBeenCalled();
-    expect(persist).not.toHaveBeenCalled();
-  });
+  it(
+    "listId が存在しないリストなら persist も pasteTodoItemsToLists も呼ばない",
+    checkMissingPasteTarget,
+  );
 
   it("lists が空配列のとき persist を呼ばない", () => {
     const persist = jest.fn();
