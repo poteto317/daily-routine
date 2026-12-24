@@ -1,3 +1,4 @@
+import { entry } from "./weeklyLogFixture";
 import * as coreStorage from "@/lib/storage/core";
 import {
   deleteWeeklyLog,
@@ -5,7 +6,6 @@ import {
   saveWeeklyLog,
   saveWeeklyLogHistory,
 } from "../weeklyLogStorage";
-import type { WeeklyLogEntry } from "@/types/routine";
 
 jest.mock("@/lib/storage/core");
 
@@ -18,18 +18,6 @@ const mockSetStorageItem = coreStorage.setStorageItem as jest.MockedFunction<
 const mockGenerateId = coreStorage.generateId as jest.MockedFunction<
   typeof coreStorage.generateId
 >;
-
-const entry = (
-  weekStart: string,
-  overrides: Partial<WeeklyLogEntry> = {},
-): WeeklyLogEntry => ({
-  id: `w-${weekStart}`,
-  weekStart,
-  content: `${weekStart} の内容`,
-  createdAt: "2026-11-06T12:00:00.000Z",
-  updatedAt: "2026-11-06T12:00:00.000Z",
-  ...overrides,
-});
 
 describe("weeklyLogStorage", () => {
   beforeEach(() => {
