@@ -46,6 +46,7 @@ describe("createScrumBoardItem", () => {
     await expect(
       createScrumBoardItem({
         ...params,
+        content: { ...params.content, body: "あ".repeat(9999) + "😀末" },
         credentials: "reporter:pa:ssword\r\n",
       }),
     ).resolves.toEqual({
@@ -93,7 +94,7 @@ describe("createScrumBoardItem", () => {
           projectId: 8,
           columnId: 1,
           title: "😀".repeat(200),
-          description: params.content.body,
+          description: "あ".repeat(9999) + "😀",
         }),
         redirect: "error",
       }),

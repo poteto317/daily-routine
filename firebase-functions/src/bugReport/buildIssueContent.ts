@@ -1,3 +1,5 @@
+import { sanitizeMention, truncateCodePoints } from "./issueText";
+export { sanitizeMention, ZERO_WIDTH_SPACE } from "./issueText";
 import {
   SCRUM_BOARD_DESCRIPTION_MAX_LENGTH,
   SCRUM_BOARD_TITLE_MAX_LENGTH,
@@ -42,17 +44,6 @@ export interface IssueDraft {
   body: string;
 }
 
-/**
- * ゼロ幅スペース（U+200B）。
- * 文字列リテラルに直接埋め込むと差分レビュー・検索・コピー&ペーストで破損し得るため、
- * 必ずこの定数経由で参照する。
- */
-export const ZERO_WIDTH_SPACE = "\u200B";
-
-/** かんばんアイテム本文内で @ メンションが通知スパムにならないようゼロ幅スペースを挿入する */
-export const sanitizeMention = (text: string): string =>
-  text.replace(/@/g, `@${ZERO_WIDTH_SPACE}`);
-
 const TITLE_SNIPPET_LENGTH = 50;
 const TITLE_PREFIX = "[アプリからの報告]";
 /** 添付画像と環境情報のための余裕を残す */
@@ -61,14 +52,6 @@ const FOOTER_NOTE =
   "> このアイテムはアプリの「報告・問い合わせ」から自動生成されました。";
 const DRAFT_FOOTER_NOTE =
   "> このアイテムはアプリの「報告・問い合わせ」から自動生成され、Claude で整形されました。";
-
-/** サロゲートペアを途中で切らないよう、コードポイント単位で切り詰める */
-const truncateCodePoints = (text: string, maxLength: number): string => {
-  const codePoints = Array.from(text);
-  return codePoints.length <= maxLength
-    ? text
-    : codePoints.slice(0, maxLength).join("");
-};
 
 /** 改行を含む連続した空白を 1 つにまとめ、前後の空白を除く */
 const collapseSpaces = (text: string): string =>

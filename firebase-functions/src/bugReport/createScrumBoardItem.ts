@@ -1,3 +1,5 @@
+import type { IssueContent } from "./buildIssueContent";
+import { truncateCodePoints } from "./issueText";
 import {
   SCRUM_BOARD_DESCRIPTION_MAX_LENGTH,
   SCRUM_BOARD_INTAKE_COLUMN_NAME,
@@ -29,7 +31,7 @@ interface ScrumBoardDestination {
 }
 
 interface CreateScrumBoardItemParams extends ScrumBoardDestination {
-  content: { title: string; body: string };
+  content: IssueContent;
 }
 
 interface AuthenticatedRequestOptions {
@@ -60,16 +62,15 @@ const resolveIntakeColumnId = (board: unknown): number => {
 const buildItemPayload = (
   projectId: number,
   columnId: number,
-  content: { title: string; body: string },
+  content: IssueContent,
 ) => ({
   projectId,
   columnId,
-  title: Array.from(content.title)
-    .slice(0, SCRUM_BOARD_TITLE_MAX_LENGTH)
-    .join(""),
-  description: Array.from(content.body)
-    .slice(0, SCRUM_BOARD_DESCRIPTION_MAX_LENGTH)
-    .join(""),
+  title: truncateCodePoints(content.title, SCRUM_BOARD_TITLE_MAX_LENGTH),
+  description: truncateCodePoints(
+    content.body,
+    SCRUM_BOARD_DESCRIPTION_MAX_LENGTH,
+  ),
 });
 
 const parseCreatedItemResult = (
@@ -119,7 +120,7 @@ const postScrumBoardItem = async (
   baseUrl: URL,
   projectId: number,
   columnId: number,
-  content: { title: string; body: string },
+  content: IssueContent,
   requestOptions: AuthenticatedRequestOptions,
 ): Promise<IssueResult> => {
   const response = await fetch(new URL("/api/items", baseUrl), {
