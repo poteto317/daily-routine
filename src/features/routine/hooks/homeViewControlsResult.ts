@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { RoutineCategory } from "@/types/routine";
 import type { HomeViewMode } from "../pages/homeTypes";
 
@@ -10,20 +11,15 @@ type HomeViewControlsResultArgs = {
   viewMode: HomeViewMode;
 };
 
-export const createHomeViewControlsResult = ({
-  filterCategory,
-  isEditMode,
-  setFilterCategoryAction,
-  setViewModeAction,
-  toggleEditModeAction,
-  viewMode,
-}: HomeViewControlsResultArgs) => {
-  return {
-    filterCategory,
-    isEditMode,
-    setFilterCategoryAction,
-    setViewModeAction,
-    toggleEditModeAction,
-    viewMode,
-  };
-};
+export const createHomeViewControlsResult = (
+  args: HomeViewControlsResultArgs,
+) =>
+  pickFields(
+    args,
+    "filterCategory",
+    "isEditMode",
+    "setFilterCategoryAction",
+    "setViewModeAction",
+    "toggleEditModeAction",
+    "viewMode",
+  );
