@@ -9,11 +9,7 @@ export const formatDuration = (minutes: number): string => {
   return `${hours}時間${mins}分`;
 };
 
-export const formatTimer = (seconds: number): string => {
-  const mins = Math.floor(seconds / 60);
-  const secs = seconds % 60;
-  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-};
+export { formatTimer } from "@/lib/formatTimer";
 
 export const formatTimerLong = (seconds: number): string => {
   const hours = Math.floor(seconds / 3600);
