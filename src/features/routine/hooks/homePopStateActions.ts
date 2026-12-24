@@ -1,18 +1,23 @@
 import type { MutableRefObject } from "react";
 import type { PageType } from "@/features/routine/pages/types";
 
-type HomePopStateCallbackRefs = {
+export type HomePopStateCallbackRefs = {
   showFormRef: MutableRefObject<boolean>;
   closeFormActionRef: MutableRefObject<() => void>;
   setCurrentPageActionRef: MutableRefObject<(page: PageType) => void>;
 };
 
-export const syncHomePopStateRefs = (params: {
+export type HomePopStateActions = {
   showForm: boolean;
   closeFormAction: () => void;
   setCurrentPageAction: (page: PageType) => void;
-  refs: HomePopStateCallbackRefs;
-}): void => {
+};
+
+export const syncHomePopStateRefs = (
+  params: HomePopStateActions & {
+    refs: HomePopStateCallbackRefs;
+  },
+): void => {
   const { showForm, closeFormAction, setCurrentPageAction, refs } = params;
 
   refs.showFormRef.current = showForm;

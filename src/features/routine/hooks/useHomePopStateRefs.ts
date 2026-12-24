@@ -1,18 +1,12 @@
-import type { PageType } from "@/features/routine/pages/types";
+import type { HomePopStateActions } from "./homePopStateActions";
 import { useHomePopStateRefSync } from "./useHomePopStateRefSync";
 import { useHomePopStateRefValues } from "./useHomePopStateRefValues";
-
-type UseHomePopStateRefsParams = {
-  showForm: boolean;
-  closeFormAction: () => void;
-  setCurrentPageAction: (page: PageType) => void;
-};
 
 export const useHomePopStateRefs = ({
   showForm,
   closeFormAction,
   setCurrentPageAction,
-}: UseHomePopStateRefsParams) => {
+}: HomePopStateActions) => {
   const refs = useHomePopStateRefValues({
     showForm,
     closeFormAction,
