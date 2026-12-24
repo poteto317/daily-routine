@@ -7,6 +7,7 @@ import {
   assertWorkerCsp,
   assertAppVersion,
   cspHeaderValues,
+  verifyResponses,
 } from "../verify-csp-nonce.mjs";
 
 const documentCsp = (nonce) =>
@@ -26,10 +27,7 @@ test("文書の CSP が 2 本、nonce 欠落、unsafe 付きなら失敗理由�
     "string",
   );
   assert.equal(
-    typeof assertDocumentCsp(
-      ["script-src 'self' 'strict-dynamic'"],
-      "abc",
-    ),
+    typeof assertDocumentCsp(["script-src 'self' 'strict-dynamic'"], "abc"),
     "string",
   );
   assert.equal(
@@ -120,4 +118,53 @@ test("HTML の appVersion と /api/version が一致しなければ失敗する"
   ]) {
     assert.equal(typeof assertAppVersion(page, body), "string");
   }
+});
+
+const documentResponse = (nonce) => ({
+  ok: true,
+  rawHeaders: ["Content-Security-Policy", documentCsp(nonce)],
+  text: `<script nonce="${nonce}">{"appVersion":"v1"}</script>`,
+});
+
+test("文書2件、版、両ワーカーを順に検査し理由をまとめる", async () => {
+  const worker = {
+    ok: true,
+    rawHeaders: ["Content-Security-Policy", workerCsp],
+  };
+  const responses = [
+    documentResponse("abc"),
+    { ...documentResponse("abc"), text: '<script nonce="xyz">' },
+    { ok: true, text: '{"version":"v2"}' },
+    worker,
+    { ok: true, rawHeaders: [] },
+  ];
+  const paths = [];
+  const reasons = await verifyResponses("http://localhost", async (url) => {
+    paths.push(new URL(url).pathname);
+    return responses.shift();
+  });
+  assert.deepEqual(paths, [
+    "/",
+    "/",
+    "/api/version",
+    "/sw.js",
+    "/firebase-messaging-sw.js",
+  ]);
+  assert.deepEqual(reasons, [
+    'script に応答の nonce が無い: <script nonce="xyz">',
+    "2 回の nonce が同じ",
+    "HTML の appVersion が /api/version と違う: v1 / v2",
+    "ワーカーの CSP が 1 本ではない: 0",
+  ]);
+});
+
+test("ホーム取得失敗時は両方のステータスを報告し、後続取得を行わない", async () => {
+  const responses = [
+    { ok: true, status: 200 },
+    { ok: false, status: 503 },
+  ];
+  await assert.rejects(
+    verifyResponses("", async () => responses.shift()),
+    /ホームの取得に失敗: 200 503/,
+  );
 });
