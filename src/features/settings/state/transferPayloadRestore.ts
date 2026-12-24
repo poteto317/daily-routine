@@ -1,3 +1,4 @@
+import { isRecord } from "@/lib/isRecord";
 import { DATA_TRANSFER_ERROR_MESSAGES } from "./errorMessages";
 
 /** エクスポート・インポートで読み書きする JSON の中身 */
@@ -95,7 +96,7 @@ export const objectField = <T>(
   errorMessage = DATA_TRANSFER_ERROR_MESSAGES.invalidFieldFormat(key),
 ): TransferField =>
   createTransferField(key, save, (value) => {
-    if (typeof value !== "object" || Array.isArray(value)) {
+    if (!isRecord(value)) {
       throw new Error(errorMessage);
     }
   });

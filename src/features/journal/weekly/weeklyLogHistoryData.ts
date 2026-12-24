@@ -1,3 +1,4 @@
+import { isRecord } from "@/lib/isRecord";
 import { toUtcDate } from "@/lib/dateKeyWeek";
 import { type WeeklyLogEntry, type WeeklyLogHistory } from "@/types/routine";
 
@@ -13,9 +14,6 @@ const isWeekStartKey = (key: string): boolean => {
     date.getUTCDay() === 1
   );
 };
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** 壊れた値は null。weekStart は置き場所（キー）を正とする */
 const toWeeklyLogEntry = (
