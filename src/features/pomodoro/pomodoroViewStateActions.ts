@@ -1,16 +1,14 @@
 import type { Dispatch, SetStateAction } from "react";
 import type { TimerState } from "./pomodoroDisplay";
-import { applyPomodoroCompletion } from "./pomodoroTimerActions";
+import {
+  applyPomodoroCompletion,
+  type TimerControlState,
+  type PomodoroCompletionArgs,
+} from "./pomodoroTimerActions";
 
 type SetBoolean = Dispatch<SetStateAction<boolean>>;
 type SetNumber = Dispatch<SetStateAction<number>>;
 type SetTimerState = Dispatch<SetStateAction<TimerState>>;
-
-type TimerControlState = {
-  nextIsRunning: boolean;
-  nextTimerState: TimerState;
-  nextTimeLeft: number;
-};
 
 type InitialPomodoroViewStateArgs = {
   focusMinutes: number;
@@ -34,19 +32,6 @@ type InitialPomodoroViewState = {
 type ApplyTimerControlStateArgs = {
   nextState: TimerControlState;
   setIsRunning: SetBoolean;
-  setTimerState: SetTimerState;
-  setTimeLeft: SetNumber;
-};
-
-type RunPomodoroCompletionArgs = {
-  timerState: TimerState;
-  focusMinutes: number;
-  breakMinutes: number;
-  audio: HTMLAudioElement | null;
-  incrementTodayPomodoros: () => number;
-  getTodayPomodoros: () => number;
-  setIsRunning: SetBoolean;
-  setCompletedToday: SetNumber;
   setTimerState: SetTimerState;
   setTimeLeft: SetNumber;
 };
@@ -77,9 +62,7 @@ export const applyPomodoroTimerControlState = ({
   setTimeLeft(nextState.nextTimeLeft);
 };
 
-export const runPomodoroCompletion = (
-  args: RunPomodoroCompletionArgs,
-): void => {
+export const runPomodoroCompletion = (args: PomodoroCompletionArgs): void => {
   applyPomodoroCompletion(args);
 };
 
