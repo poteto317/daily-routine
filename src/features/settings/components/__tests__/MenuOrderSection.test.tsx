@@ -45,14 +45,70 @@ describe("MenuOrderSection", () => {
     expect(screen.getByText("業務日誌")).toBeInTheDocument();
   });
 
-  it("リセットボタンをクリックすると初期順序でsetMenuOrderActionが呼ばれる", () => {
-    render(<MenuOrderSection {...defaultProps} />);
-
+  it("リセット時は非表示のTodoも含めて定義順に戻す", () => {
+    const list = { items: [], createdAt: "", updatedAt: "" };
+    jest.mocked(getTodoLists).mockReturnValueOnce([
+      { ...list, id: "a", title: "非表示", isHidden: true },
+      { ...list, id: "b", title: "買い物" },
+    ]);
+    render(
+      <MenuOrderSection
+        {...defaultProps}
+        menuOrder={["budget", "todo-list-b", "journal"]}
+      />,
+    );
+    expect(screen.queryByText("非表示")).not.toBeInTheDocument();
     fireEvent.click(
       screen.getByRole("button", { name: texts.menuOrder.resetButton }),
     );
+    expect(defaultProps.setMenuOrderAction).toHaveBeenCalledWith([
+      "journal",
+      "weekly-log",
+      "weight-tracker",
+      "workout-tracker",
+      "pomodoro",
+      "worktracker",
+      "meal",
+      "budget",
+      "weather",
+      "calendar",
+      "statistics",
+      "preset",
+      "todo-list-a",
+      "todo-list-b",
+      "todo-list-management",
+      "bug-report",
+    ]);
+  });
 
-    expect(defaultProps.setMenuOrderAction).toHaveBeenCalled();
+  it("別の一覧へのドロップではどちらの順序も保存しない", () => {
+    const first = render(<MenuOrderSection {...defaultProps} />);
+    const second = render(<MenuOrderSection {...defaultProps} />);
+    fireEvent.dragStart(first.container.querySelectorAll("li")[0]);
+    fireEvent.drop(second.container.querySelectorAll("li")[1]);
+    expect(defaultProps.setMenuOrderAction).not.toHaveBeenCalled();
+  });
+
+  it("ドラッグ中に一覧を閉じても次の一覧に移動元を引き継がない", () => {
+    const first = render(<MenuOrderSection {...defaultProps} />);
+    fireEvent.dragStart(first.container.querySelectorAll("li")[0]);
+    first.unmount();
+    const second = render(<MenuOrderSection {...defaultProps} />);
+    fireEvent.drop(second.container.querySelectorAll("li")[1]);
+    expect(defaultProps.setMenuOrderAction).not.toHaveBeenCalled();
+  });
+
+  it("ドロップまたはドラッグ終了後の再ドロップは無視する", () => {
+    const { container } = render(<MenuOrderSection {...defaultProps} />);
+    const [from, to] = container.querySelectorAll("li");
+    fireEvent.dragStart(from);
+    fireEvent.dragEnd(from);
+    fireEvent.drop(to);
+    expect(defaultProps.setMenuOrderAction).not.toHaveBeenCalled();
+    fireEvent.dragStart(from);
+    fireEvent.drop(to);
+    fireEvent.drop(to);
+    expect(defaultProps.setMenuOrderAction).toHaveBeenCalledTimes(1);
   });
 
   it("項目のドラッグアンドドロップで並び替えが発生する", () => {

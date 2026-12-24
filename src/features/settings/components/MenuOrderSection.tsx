@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { menuConfig } from "@/config";
 import { getTodoLists } from "@/features/todo-lists/storage";
 import { toTodoMenuItem } from "@/hooks/dynamicTodoMenuItems";
@@ -11,8 +11,6 @@ import {
 } from "../helpers/menuOrderVisibility";
 import type { VisibleFeaturesState } from "../state/featureVisibility";
 import texts from "../locales/ja.json";
-
-let _dragFromIndex: number | null = null;
 
 type Props = {
   menuOrder: string[];
@@ -27,6 +25,7 @@ export const MenuOrderSection = ({
   setMenuOrderAction,
   visibleFeatures,
 }: Props) => {
+  const dragFromIndex = useRef<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const todoLists = getTodoLists();
   const todoListMenuItems = todoLists.map(toTodoMenuItem);
@@ -52,6 +51,11 @@ export const MenuOrderSection = ({
     todoLists,
     visibleFeatures,
   );
+
+  const clearDrag = () => {
+    dragFromIndex.current = null;
+    setDragOverIndex(null);
+  };
 
   const handleReorder = (fromIndex: number, toIndex: number) => {
     const ids = reorderVisibleIds(
@@ -90,7 +94,7 @@ export const MenuOrderSection = ({
             key={item.id}
             draggable
             onDragStart={() => {
-              _dragFromIndex = index;
+              dragFromIndex.current = index;
             }}
             onDragOver={(e) => {
               e.preventDefault();
@@ -98,16 +102,11 @@ export const MenuOrderSection = ({
             }}
             onDrop={(e) => {
               e.preventDefault();
-              if (_dragFromIndex !== null && _dragFromIndex !== index) {
-                handleReorder(_dragFromIndex, index);
-              }
-              _dragFromIndex = null;
-              setDragOverIndex(null);
+              const from = dragFromIndex.current;
+              clearDrag();
+              if (from !== null && from !== index) handleReorder(from, index);
             }}
-            onDragEnd={() => {
-              _dragFromIndex = null;
-              setDragOverIndex(null);
-            }}
+            onDragEnd={clearDrag}
             className={`flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-200 rounded-lg border transition-shadow cursor-default ${
               dragOverIndex === index
                 ? "border-blue-400 dark:border-blue-500 shadow-md"
