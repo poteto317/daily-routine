@@ -1,3 +1,4 @@
+import { getWeatherDescription } from "../api/weatherCode";
 import {
   formatDate,
   formatHourlyTime,
@@ -10,6 +11,15 @@ describe("weather page format", () => {
   afterEach(() => {
     jest.useRealTimers();
   });
+
+  it.each(["foggy", "constructor", "__proto__"])(
+    "未知の種別 %s では各表示の既定値を保つ",
+    (value) => {
+      expect(getWeatherIcon(value as never)).toBe("🌤️");
+      expect(getWeatherLabel(value as never)).toBe("晴れ");
+      expect(getWeatherDescription(value as never)).toBe("");
+    },
+  );
 
   describe("getWeatherIcon", () => {
     it.each([

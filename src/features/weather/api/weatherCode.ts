@@ -1,3 +1,4 @@
+import { getWeatherPresentation } from "../weatherPresentation";
 import { type WeatherForecast } from "@/types/routine";
 import { WEATHER_DESCRIPTIONS } from "../texts";
 
@@ -22,18 +23,6 @@ export const mapWeatherCodeToType = (
 export const getWeatherDescription = (
   weather: WeatherForecast["weather"],
 ): string => {
-  switch (weather) {
-    case "sunny":
-      return WEATHER_DESCRIPTIONS.sunny;
-    case "partly-cloudy":
-      return WEATHER_DESCRIPTIONS.partlyCloudy;
-    case "cloudy":
-      return WEATHER_DESCRIPTIONS.cloudy;
-    case "rainy":
-      return WEATHER_DESCRIPTIONS.rainy;
-    case "snowy":
-      return WEATHER_DESCRIPTIONS.snowy;
-    default:
-      return "";
-  }
+  const entry = getWeatherPresentation(weather);
+  return entry ? WEATHER_DESCRIPTIONS[entry.textKey] : "";
 };
