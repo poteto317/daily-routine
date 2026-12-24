@@ -567,3 +567,13 @@ describe("buildIssueContent — スクリーンショットセクション (Issu
     expect(content.body).not.toMatch(/@evil/);
   });
 });
+
+it("入力・説明・整形結果で前置と空白を整えてからメンションを無害化する", () => {
+  const title = "  【不具合報告】\n [アプリからの報告]  @abc\t 通知 ";
+  const expected = `[アプリからの報告] @${ZERO_WIDTH_SPACE}abc 通知`;
+  expect(buildIssueTitle({ ...baseReport, title })).toBe(expected);
+  expect(buildIssueTitle({ ...baseReport, description: title })).toBe(expected);
+  expect(buildIssueContent(baseReport, { title, body: "本文" }).title).toBe(
+    expected,
+  );
+});

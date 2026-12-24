@@ -1,10 +1,10 @@
-import { sanitizeMention, truncateCodePoints } from "./issueText";
-export { sanitizeMention, ZERO_WIDTH_SPACE } from "./issueText";
-import {
-  SCRUM_BOARD_DESCRIPTION_MAX_LENGTH,
-  SCRUM_BOARD_TITLE_MAX_LENGTH,
-} from "./constants";
+import { SCRUM_BOARD_DESCRIPTION_MAX_LENGTH } from "./constants";
 import { REPORT_IMAGE_URL_TTL_MINUTES } from "./imageFormats";
+import { sanitizeMention, truncateCodePoints } from "./issueText";
+import { formatIssueTitle } from "./issueTitle";
+
+export { sanitizeMention, ZERO_WIDTH_SPACE } from "./issueText";
+export { stripTitlePrefix } from "./issueTitle";
 
 /**
  * かんばんアイテムの本文整形に必要な不具合報告データ（firebase 非依存の構造型）。
@@ -44,8 +44,6 @@ export interface IssueDraft {
   body: string;
 }
 
-const TITLE_SNIPPET_LENGTH = 50;
-const TITLE_PREFIX = "[アプリからの報告]";
 /** 添付画像と環境情報のための余裕を残す */
 const DRAFT_BODY_MAX_LENGTH = 5_000;
 const FOOTER_NOTE =
@@ -53,43 +51,8 @@ const FOOTER_NOTE =
 const DRAFT_FOOTER_NOTE =
   "> このアイテムはアプリの「報告・問い合わせ」から自動生成され、Claude で整形されました。";
 
-/** 改行を含む連続した空白を 1 つにまとめ、前後の空白を除く */
-const collapseSpaces = (text: string): string =>
-  text.replace(/\s+/g, " ").trim();
-
-/**
- * タイトル先頭の前置（と続く空白）。入力タイトル・説明・Claude の整形結果に含まれる場合に
- * 二重にしないため取り除く（全角括弧の表記も対象）
- */
-const LEADING_TITLE_PREFIX_PATTERN =
-  /^(?:[[［【](?:アプリからの報告|不具合報告)[\]］】]\s*)+/;
-
-/**
- * タイトル先頭に連続する前置（[アプリからの報告]・全角括弧の表記を含む）と続く空白を取り除く。途中の前置は残す。
- * 前置だけのタイトルは空文字列になる。
- */
-export const stripTitlePrefix = (title: string): string =>
-  title.replace(LEADING_TITLE_PREFIX_PATTERN, "");
-
-/** 外部由来の印を必ず付け、@ を無害化してから上限に切り詰める（無害化で文字数が増えるため、切り詰めは最後） */
-const toPrefixedTitle = (text: string): string =>
-  truncateCodePoints(
-    sanitizeMention(text ? `${TITLE_PREFIX} ${text}` : TITLE_PREFIX),
-    SCRUM_BOARD_TITLE_MAX_LENGTH,
-  );
-
-/**
- * Issue タイトルを決定する。ユーザー入力タイトルがあれば優先し、
- * 無ければ（前置だけの場合を含む）説明の先頭を要約して生成する。
- */
 export const buildIssueTitle = (report: BugReportContentSource): string =>
-  toPrefixedTitle(
-    stripTitlePrefix(collapseSpaces(report.title ?? "")) ||
-      truncateCodePoints(
-        stripTitlePrefix(collapseSpaces(report.description)),
-        TITLE_SNIPPET_LENGTH,
-      ),
-  );
+  formatIssueTitle(report.title ?? "", report.description);
 
 /**
  * スクリーンショット節の行を組み立てる（末尾に空行を含む）。
@@ -182,13 +145,6 @@ const buildEnvironmentLines = (
 };
 
 /**
- * Claude が整形したタイトルから Issue タイトルを作る。
- * 前置だけのタイトルは draftIssueWithClaude が empty_output として退けるため、ここには来ない。
- */
-const buildDraftIssueTitle = (draft: IssueDraft): string =>
-  toPrefixedTitle(stripTitlePrefix(collapseSpaces(draft.title)));
-
-/**
  * Claude が整形した本文にスクリーンショット節・環境情報・整形の注記を付けて Issue 本文を作る。
  * 元の説明文・再現手順は draft の本文に置き換わるため含めない。
  */
@@ -235,7 +191,7 @@ export const buildIssueContent = (
   draft?: IssueDraft | null,
   imageSection?: IssueImageSection,
 ): IssueContent => ({
-  title: draft ? buildDraftIssueTitle(draft) : buildIssueTitle(report),
+  title: draft ? formatIssueTitle(draft.title) : buildIssueTitle(report),
   body: draft
     ? buildDraftIssueBody(report, draft, imageSection)
     : buildIssueBody(report, imageSection),
