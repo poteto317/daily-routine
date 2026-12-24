@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { Dispatch, SetStateAction } from "react";
 import type { JournalEntry } from "@/types/routine";
 
@@ -23,44 +24,27 @@ type JournalPageStateResultArgs = {
 };
 
 /** 画面に渡す state。入力の変更は handle*Change だけ（素のセッターは含めない） */
-export const createJournalPageStateResult = ({
-  contentInput,
-  dateInput,
-  editingEntry,
-  sortedEntries,
-  showForm,
-  titleInput,
-  today,
-  todayEntry,
-  handleCancelForm,
-  handleContentChange,
-  handleDateChange,
-  handleDeleteEntry,
-  handleSaveEntry,
-  handleTitleChange,
-  handleUpdateEntry,
-  openEditForm,
-  openForm,
-  setEditingEntry,
-}: JournalPageStateResultArgs) => {
-  return {
-    contentInput,
-    dateInput,
-    editingEntry,
-    sortedEntries,
-    showForm,
-    titleInput,
-    today,
-    todayEntry,
-    handleCancelForm,
-    handleContentChange,
-    handleDateChange,
-    handleDeleteEntry,
-    handleSaveEntry,
-    handleTitleChange,
-    handleUpdateEntry,
-    openEditForm,
-    openForm,
-    setEditingEntry,
-  };
-};
+export const createJournalPageStateResult = (
+  args: JournalPageStateResultArgs,
+) =>
+  pickFields(
+    args,
+    "contentInput",
+    "dateInput",
+    "editingEntry",
+    "sortedEntries",
+    "showForm",
+    "titleInput",
+    "today",
+    "todayEntry",
+    "handleCancelForm",
+    "handleContentChange",
+    "handleDateChange",
+    "handleDeleteEntry",
+    "handleSaveEntry",
+    "handleTitleChange",
+    "handleUpdateEntry",
+    "openEditForm",
+    "openForm",
+    "setEditingEntry",
+  );

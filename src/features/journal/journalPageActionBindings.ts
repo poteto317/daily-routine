@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { Dispatch, SetStateAction } from "react";
 import type { JournalEntry } from "@/types/routine";
 
@@ -17,30 +18,20 @@ export type JournalPageActionBindings = {
   setShowForm: SetValue<boolean>;
 };
 
-export const createJournalPageActionBindings = ({
-  titleInput,
-  contentInput,
-  dateInput,
-  editingEntry,
-  handleCancelForm,
-  setTodayEntry,
-  setTitleInput,
-  setContentInput,
-  setDateInput,
-  setSortedEntries,
-  setShowForm,
-}: JournalPageActionBindings) => {
-  return {
-    titleInput,
-    contentInput,
-    dateInput,
-    editingEntry,
-    handleCancelForm,
-    setTodayEntry,
-    setTitleInput,
-    setContentInput,
-    setDateInput,
-    setSortedEntries,
-    setShowForm,
-  };
-};
+export const createJournalPageActionBindings = (
+  args: JournalPageActionBindings,
+) =>
+  pickFields(
+    args,
+    "titleInput",
+    "contentInput",
+    "dateInput",
+    "editingEntry",
+    "handleCancelForm",
+    "setTodayEntry",
+    "setTitleInput",
+    "setContentInput",
+    "setDateInput",
+    "setSortedEntries",
+    "setShowForm",
+  );

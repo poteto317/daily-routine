@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { JournalEntry } from "@/types/routine";
 
 type CreateJournalPageActionsResultParams = {
@@ -7,16 +8,13 @@ type CreateJournalPageActionsResultParams = {
   loadData: () => void;
 };
 
-export const createJournalPageActionsResult = ({
-  handleDeleteEntry,
-  handleSaveEntry,
-  handleUpdateEntry,
-  loadData,
-}: CreateJournalPageActionsResultParams) => {
-  return {
-    handleDeleteEntry,
-    handleSaveEntry,
-    handleUpdateEntry,
-    loadData,
-  };
-};
+export const createJournalPageActionsResult = (
+  args: CreateJournalPageActionsResultParams,
+) =>
+  pickFields(
+    args,
+    "handleDeleteEntry",
+    "handleSaveEntry",
+    "handleUpdateEntry",
+    "loadData",
+  );
