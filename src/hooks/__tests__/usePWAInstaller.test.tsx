@@ -1,3 +1,4 @@
+import { createNotificationDeps } from "./createNotificationDeps";
 import { renderHook } from "@testing-library/react";
 import type { RoutineNotificationDeps } from "@/hooks/routineNotificationDeps";
 
@@ -8,17 +9,11 @@ jest.mock("../useRoutineNotificationScheduling", () => ({
 jest.mock("../useMessagingServiceWorkerRegistration", () => ({
   useMessagingServiceWorkerRegistration: jest.fn(),
 }));
-
 import { useMessagingServiceWorkerRegistration } from "../useMessagingServiceWorkerRegistration";
 import { usePWAInstaller } from "../usePWAInstaller";
 import { useRoutineNotificationScheduling } from "../useRoutineNotificationScheduling";
 
-const deps: RoutineNotificationDeps = {
-  hasNotificationPermission: jest.fn(),
-  getRoutines: jest.fn(),
-  createNotificationSchedules: jest.fn(),
-  scheduleNotifications: jest.fn(),
-};
+const deps = createNotificationDeps();
 
 describe("usePWAInstaller", () => {
   it("registration hook と notification scheduling hook を compose する", () => {

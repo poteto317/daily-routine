@@ -1,19 +1,14 @@
+import { createNotificationDeps } from "./createNotificationDeps";
 import { act, renderHook } from "@testing-library/react";
 import type { RoutineNotificationDeps } from "@/hooks/routineNotificationDeps";
 
 jest.mock("../routineNotificationScheduling", () => ({
   scheduleRoutineNotificationsIfPermitted: jest.fn(),
 }));
-
 import { scheduleRoutineNotificationsIfPermitted } from "../routineNotificationScheduling";
 import { useRoutineNotificationScheduling } from "../useRoutineNotificationScheduling";
 
-const deps: RoutineNotificationDeps = {
-  hasNotificationPermission: jest.fn(),
-  getRoutines: jest.fn(),
-  createNotificationSchedules: jest.fn(),
-  scheduleNotifications: jest.fn(),
-};
+const deps = createNotificationDeps();
 
 describe("useRoutineNotificationScheduling", () => {
   it("通知 scheduling action を委譲する", async () => {
