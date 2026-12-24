@@ -1,15 +1,5 @@
-import type { User } from "firebase/auth";
+import { createUser } from "./authUserFixture";
 import { createAuthenticatedAuthStateHandler } from "@/hooks/authSyncAuthenticatedHandler";
-
-const createUser = (
-  overrides: Partial<Pick<User, "uid" | "email" | "isAnonymous">> = {},
-): User =>
-  ({
-    uid: "user-1",
-    email: "user@example.com",
-    isAnonymous: false,
-    ...overrides,
-  }) as User;
 
 describe("authSyncAuthenticatedHandler", () => {
   it("認証済みユーザーの state 適用と admin 同期を行う", async () => {

@@ -1,18 +1,8 @@
-import type { User } from "firebase/auth";
+import { createUser } from "./authUserFixture";
 import {
   applyAuthenticatedUserState,
   applySignedOutUserState,
 } from "@/hooks/authSyncStateActions";
-
-const createUser = (
-  overrides: Partial<Pick<User, "uid" | "email" | "isAnonymous">> = {},
-): User =>
-  ({
-    uid: "user-1",
-    email: "user@example.com",
-    isAnonymous: false,
-    ...overrides,
-  }) as User;
 
 describe("authSyncStateActions", () => {
   it("認証済みユーザー状態を反映する", () => {
