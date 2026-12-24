@@ -1,6 +1,6 @@
 import { type ReactNode } from "react";
 
-type SwipeActionType = "delete" | "edit" | "indent";
+export type SwipeActionType = "delete" | "edit" | "indent";
 
 type SwipeActionMeta = {
   actionColor: string;

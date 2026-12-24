@@ -1,12 +1,15 @@
 "use client";
 
-import { getSwipeActionMeta } from "./swipeable/getSwipeActionMeta";
+import {
+  getSwipeActionMeta,
+  type SwipeActionType,
+} from "./swipeable/getSwipeActionMeta";
 import { useSwipeGesture } from "./swipeable/useSwipeGesture";
 
 interface SwipeableRoutineItemProps {
   /** スワイプ完了時に呼ばれるコールバック。routineへの依存を持たない汎用シグネチャ */
   onSwipeAction: () => void;
-  swipeActionType?: "delete" | "edit" | "indent";
+  swipeActionType?: SwipeActionType;
   isEditMode?: boolean;
   children: React.ReactNode;
 }

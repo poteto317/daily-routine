@@ -1,12 +1,15 @@
 import { useCallback } from "react";
+import { useSwipeWindowEvents } from "./useSwipeWindowEvents";
 
 type Params = {
+  isDragging: boolean;
   handleStart: (clientX: number) => void;
   handleMove: (clientX: number) => void;
   handleEnd: () => void;
 };
 
 export const useSwipePointerHandlers = ({
+  isDragging,
   handleStart,
   handleMove,
   handleEnd,
@@ -25,10 +28,6 @@ export const useSwipePointerHandlers = ({
     [handleMove],
   );
 
-  const handleTouchEnd = useCallback(() => {
-    handleEnd();
-  }, [handleEnd]);
-
   const handleMouseDown = useCallback(
     (e: React.MouseEvent) => {
       handleStart(e.clientX);
@@ -36,10 +35,21 @@ export const useSwipePointerHandlers = ({
     [handleStart],
   );
 
+  const handleMouseMove = useCallback(
+    (e: MouseEvent) => handleMove(e.clientX),
+    [handleMove],
+  );
+
+  useSwipeWindowEvents({
+    isDragging,
+    onMouseMove: handleMouseMove,
+    onMouseUp: handleEnd,
+  });
+
   return {
     handleTouchStart,
     handleTouchMove,
-    handleTouchEnd,
+    handleTouchEnd: handleEnd,
     handleMouseDown,
   };
 };
