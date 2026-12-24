@@ -3,7 +3,7 @@ import type { MealRecord, MealType } from "@/types/routine";
 
 type SetValue<T> = Dispatch<SetStateAction<T>>;
 
-type MealPageActionBindingsArgs = {
+export type MealPageActionBindings = {
   mealTypeInput: MealType;
   timeInput: string;
   descriptionInput: string;
@@ -25,7 +25,7 @@ export const createMealPageActionBindings = ({
   setShowForm,
   setDescriptionInput,
   setNotesInput,
-}: MealPageActionBindingsArgs) => {
+}: MealPageActionBindings) => {
   return {
     mealTypeInput,
     timeInput,
