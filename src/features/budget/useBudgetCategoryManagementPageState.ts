@@ -1,41 +1,19 @@
 import { useBudgetCategoryManagementFormState } from "./useBudgetCategoryManagementFormState";
-import { useFormOpenAutoFocus } from "@/hooks/useFormOpenAutoFocus";
 import { useBudgetCategoryManagementDataState } from "./useBudgetCategoryManagementDataState";
-import { useCategoryNameEditing } from "@/hooks/useCategoryNameEditing";
+import { useCategoryManagementEditing } from "@/hooks/useCategoryManagementEditing";
 
 export const useBudgetCategoryManagementPageState = () => {
-  const { inputRef, nameInput, showForm, setNameInput, openForm, closeForm } =
-    useBudgetCategoryManagementFormState();
-
-  const { categories, handleCreate, handleRename, handleDelete } =
-    useBudgetCategoryManagementDataState({ nameInput, closeForm });
-
-  const {
-    editingCategoryId,
-    editingCategoryNameValue,
-    setEditingCategoryNameValue,
-    startEditCategoryName,
-    commitEditCategoryName,
-    cancelEditCategoryName,
-  } = useCategoryNameEditing({ handleRename });
-
-  useFormOpenAutoFocus({ inputRef, showForm });
-
+  const form = useBudgetCategoryManagementFormState();
+  const data = useBudgetCategoryManagementDataState({
+    nameInput: form.nameInput,
+    closeForm: form.closeForm,
+  });
+  const editing = useCategoryManagementEditing(form, data.handleRename);
   return {
-    categories,
-    inputRef,
-    nameInput,
-    showForm,
-    setNameInput,
-    openForm,
-    closeForm,
-    handleCreate,
-    handleDelete,
-    editingCategoryId,
-    editingCategoryNameValue,
-    setEditingCategoryNameValue,
-    startEditCategoryName,
-    commitEditCategoryName,
-    cancelEditCategoryName,
+    ...form,
+    ...editing,
+    categories: data.categories,
+    handleCreate: data.handleCreate,
+    handleDelete: data.handleDelete,
   };
 };

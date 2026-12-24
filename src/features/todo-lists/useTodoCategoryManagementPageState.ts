@@ -1,45 +1,21 @@
 import { useTodoCategoryManagementFormState } from "./useTodoCategoryManagementFormState";
-import { useFormOpenAutoFocus } from "@/hooks/useFormOpenAutoFocus";
 import { useTodoCategoryManagementDataState } from "./useTodoCategoryManagementDataState";
-import { useCategoryNameEditing } from "@/hooks/useCategoryNameEditing";
+import { useCategoryManagementEditing } from "@/hooks/useCategoryManagementEditing";
 import { useTodoCategoryDragAndDrop } from "./useTodoCategoryDragAndDrop";
 import { useColorPickerController } from "./useColorPickerController";
 
 export const useTodoCategoryManagementPageState = () => {
-  const {
-    inputRef,
-    nameInput,
-    colorInput,
-    showForm,
-    setNameInput,
-    setColorInput,
-    openForm,
-    closeForm,
-  } = useTodoCategoryManagementFormState();
-
-  const {
-    categories,
-    handleCreate,
-    handleRename,
-    handleUpdateColor,
-    handleDelete,
-    handleReorderCategories,
-  } = useTodoCategoryManagementDataState({ nameInput, colorInput, closeForm });
-
-  const dnd = useTodoCategoryDragAndDrop({
-    categories,
-    onReorderCategories: handleReorderCategories,
+  const form = useTodoCategoryManagementFormState();
+  const data = useTodoCategoryManagementDataState({
+    nameInput: form.nameInput,
+    closeForm: form.closeForm,
+    colorInput: form.colorInput,
   });
-
-  const {
-    editingCategoryId,
-    editingCategoryNameValue,
-    setEditingCategoryNameValue,
-    startEditCategoryName,
-    commitEditCategoryName,
-    cancelEditCategoryName,
-  } = useCategoryNameEditing({ handleRename });
-
+  const dnd = useTodoCategoryDragAndDrop({
+    categories: data.categories,
+    onReorderCategories: data.handleReorderCategories,
+  });
+  const editing = useCategoryManagementEditing(form, data.handleRename);
   // 各カテゴリ行の色編集ポップオーバーの開閉状態管理は、Todo詳細画面の
   // アイテム色ピッカーと同じ useColorPickerController を再利用する
   // （排他制御・外側クリック/Escでの自動クローズを流用するため）。
@@ -50,27 +26,13 @@ export const useTodoCategoryManagementPageState = () => {
     closeItemColorPicker: closeCategoryColorPicker,
   } = useColorPickerController();
 
-  useFormOpenAutoFocus({ inputRef, showForm });
-
   return {
-    categories,
-    inputRef,
-    nameInput,
-    colorInput,
-    showForm,
-    setNameInput,
-    setColorInput,
-    openForm,
-    closeForm,
-    handleCreate,
-    handleUpdateColor,
-    handleDelete,
-    editingCategoryId,
-    editingCategoryNameValue,
-    setEditingCategoryNameValue,
-    startEditCategoryName,
-    commitEditCategoryName,
-    cancelEditCategoryName,
+    ...form,
+    ...editing,
+    categories: data.categories,
+    handleCreate: data.handleCreate,
+    handleDelete: data.handleDelete,
+    handleUpdateColor: data.handleUpdateColor,
     colorEditingCategoryId,
     toggleCategoryColorPicker,
     closeCategoryColorPicker,
