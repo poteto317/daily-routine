@@ -1,6 +1,5 @@
+import type { WeightPageActionBindings } from "./weightPageActionBindings";
 import { useCallback } from "react";
-import type { Dispatch, SetStateAction } from "react";
-import type { WeightRecord } from "@/types/routine";
 import { createWeightTrackerMutationActionsResult } from "./weightTrackerMutationActionsResult";
 import {
   deleteWeightRecord,
@@ -14,18 +13,6 @@ import {
 } from "./weightPageStateActions";
 import { getTodayDateKey } from "./weightRecordQueries";
 
-type SetValue<T> = Dispatch<SetStateAction<T>>;
-
-type UseWeightTrackerMutationActionsParams = {
-  weightInput: string;
-  notesInput: string;
-  setTodayRecord: SetValue<WeightRecord | null>;
-  setWeightInput: SetValue<string>;
-  setNotesInput: SetValue<string>;
-  setShowForm: SetValue<boolean>;
-  setRecentRecords: SetValue<WeightRecord[]>;
-};
-
 export const useWeightTrackerMutationActions = ({
   weightInput,
   notesInput,
@@ -34,7 +21,7 @@ export const useWeightTrackerMutationActions = ({
   setNotesInput,
   setShowForm,
   setRecentRecords,
-}: UseWeightTrackerMutationActionsParams) => {
+}: WeightPageActionBindings) => {
   const handleSaveWeight = useCallback(() => {
     createSaveWeightHandler({
       // 保存する日付は、保存を押した時点の今日で決める。描画時の今日をハンドラに持たせると、

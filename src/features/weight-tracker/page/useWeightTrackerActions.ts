@@ -1,30 +1,11 @@
-import type { Dispatch, SetStateAction } from "react";
-import type { WeightRecord } from "@/types/routine";
+import type { WeightPageActionBindings } from "./weightPageActionBindings";
 import { createWeightTrackerActionsResult } from "./weightTrackerActionsResult";
 import { useWeightTrackerMutationActions } from "./useWeightTrackerMutationActions";
 import { useWeightTrackerReloadAction } from "./useWeightTrackerReloadAction";
 
-type SetValue<T> = Dispatch<SetStateAction<T>>;
-
-type UseWeightTrackerActionsParams = {
-  weightInput: string;
-  notesInput: string;
-  setTodayRecord: SetValue<WeightRecord | null>;
-  setWeightInput: SetValue<string>;
-  setNotesInput: SetValue<string>;
-  setShowForm: SetValue<boolean>;
-  setRecentRecords: SetValue<WeightRecord[]>;
-};
-
-export const useWeightTrackerActions = ({
-  weightInput,
-  notesInput,
-  setTodayRecord,
-  setWeightInput,
-  setNotesInput,
-  setShowForm,
-  setRecentRecords,
-}: UseWeightTrackerActionsParams) => {
+export const useWeightTrackerActions = (params: WeightPageActionBindings) => {
+  const { setTodayRecord, setWeightInput, setNotesInput, setRecentRecords } =
+    params;
   const { reloadWeightData } = useWeightTrackerReloadAction({
     setTodayRecord,
     setWeightInput,
@@ -32,15 +13,7 @@ export const useWeightTrackerActions = ({
     setRecentRecords,
   });
   const { handleDeleteRecord, handleSaveWeight } =
-    useWeightTrackerMutationActions({
-      weightInput,
-      notesInput,
-      setTodayRecord,
-      setWeightInput,
-      setNotesInput,
-      setShowForm,
-      setRecentRecords,
-    });
+    useWeightTrackerMutationActions(params);
 
   return createWeightTrackerActionsResult({
     handleDeleteRecord,
