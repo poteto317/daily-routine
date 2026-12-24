@@ -1,11 +1,11 @@
 import { isTodoListVisible } from "@/features/todo-lists/todoListVisibilityPredicate";
 import type { TodoList } from "@/features/todo-lists/types";
 import { toTodoListMenuItemId } from "@/hooks/dynamicTodoMenuItems";
-import { FEATURE_KEY_MAP } from "@/hooks/staticHeaderMenuItems";
+import {
+  FEATURE_KEY_MAP,
+  isFeatureMenuId,
+} from "@/hooks/staticHeaderMenuItems";
 import type { VisibleFeaturesState } from "../state/featureVisibility";
-
-const isFeatureMenuId = (id: string): id is keyof typeof FEATURE_KEY_MAP =>
-  Object.prototype.hasOwnProperty.call(FEATURE_KEY_MAP, id);
 
 /** 表示設定で OFF にしている機能のメニュー項目かどうか。 */
 export const isFeatureMenuHidden = (

@@ -18,12 +18,16 @@ describe("isFeatureMenuHidden", () => {
     expect(isFeatureMenuHidden("journal", features)).toBe(false);
   });
 
-  it.each(["bug-report", "todo-list-management", "toString"])(
-    "表示設定に対応するキーが無い %s は常に表示する",
-    (id) => {
-      expect(isFeatureMenuHidden(id, allOn)).toBe(false);
-    },
-  );
+  it.each([
+    "bug-report",
+    "todo-list-management",
+    "toString",
+    "constructor",
+    "__proto__",
+    "unknown-menu",
+  ])("表示設定に対応するキーが無い %s は常に表示する", (id) => {
+    expect(isFeatureMenuHidden(id, allOn)).toBe(false);
+  });
 });
 
 describe("filterVisibleMenuItems", () => {
