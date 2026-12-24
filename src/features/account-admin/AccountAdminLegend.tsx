@@ -7,8 +7,8 @@ export const AccountAdminLegend = () => {
         {ACCOUNT_ADMIN_LEGEND_TEXT.title}
       </h3>
       <ul className="text-xs text-gray-500 space-y-1">
-        {ACCOUNT_ADMIN_LEGEND_TEXT.items.map((item) => (
-          <li key={item}>• {item}</li>
+        {Object.entries(ACCOUNT_ADMIN_LEGEND_TEXT.items).map(([id, item]) => (
+          <li key={id}>• {item}</li>
         ))}
       </ul>
     </div>
