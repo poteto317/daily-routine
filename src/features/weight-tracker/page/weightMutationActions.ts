@@ -1,59 +1,32 @@
 import type { Dispatch, SetStateAction } from "react";
-import type { WeightHistory, WeightRecord } from "@/types/routine";
 import { WEIGHT_TRACKER_MESSAGES } from "./weightPagePresentation";
 import { deleteWeightAndReload, saveWeightAndReload } from "./pageStateActions";
-import { createLoadWeightDataAction } from "./weightReloadActions";
+import {
+  createLoadWeightDataAction,
+  type WeightReloadArgs,
+} from "./weightReloadActions";
 
-type WeightStateSetters = {
-  setTodayRecord: Dispatch<SetStateAction<WeightRecord | null>>;
-  setWeightInput: Dispatch<SetStateAction<string>>;
-  setNotesInput: Dispatch<SetStateAction<string>>;
+type CreateSaveHandlerArgs = WeightReloadArgs & {
   setShowForm: Dispatch<SetStateAction<boolean>>;
-  setRecentRecords: Dispatch<SetStateAction<WeightRecord[]>>;
+  today: string;
+  weightInput: string;
+  notesInput: string;
+  saveWeight: (date: string, weight: number, notes?: string) => void;
 };
 
-type WeightStorageReaders = {
-  getTodayWeightRecord: () => WeightRecord | null;
-  getWeightHistory: () => WeightHistory;
+type CreateDeleteHandlerArgs = WeightReloadArgs & {
+  deleteWeight: (date: string) => void;
 };
-
-type CreateSaveHandlerArgs = WeightStorageReaders &
-  WeightStateSetters & {
-    today: string;
-    weightInput: string;
-    notesInput: string;
-    saveWeight: (date: string, weight: number, notes?: string) => void;
-  };
-
-type CreateDeleteHandlerArgs = WeightStorageReaders &
-  Pick<
-    WeightStateSetters,
-    "setTodayRecord" | "setWeightInput" | "setNotesInput" | "setRecentRecords"
-  > & {
-    deleteWeight: (date: string) => void;
-  };
 
 export const createSaveWeightHandler = ({
   today,
   weightInput,
   notesInput,
   saveWeight,
-  getTodayWeightRecord,
-  getWeightHistory,
-  setTodayRecord,
-  setWeightInput,
-  setNotesInput,
   setShowForm,
-  setRecentRecords,
+  ...reloadArgs
 }: CreateSaveHandlerArgs) => {
-  const reloadData = createLoadWeightDataAction({
-    getTodayWeightRecord,
-    getWeightHistory,
-    setTodayRecord,
-    setWeightInput,
-    setNotesInput,
-    setRecentRecords,
-  });
+  const reloadData = createLoadWeightDataAction(reloadArgs);
 
   return () => {
     saveWeightAndReload({
@@ -70,21 +43,9 @@ export const createSaveWeightHandler = ({
 
 export const createDeleteWeightHandler = ({
   deleteWeight,
-  getTodayWeightRecord,
-  getWeightHistory,
-  setTodayRecord,
-  setWeightInput,
-  setNotesInput,
-  setRecentRecords,
+  ...reloadArgs
 }: CreateDeleteHandlerArgs) => {
-  const reloadData = createLoadWeightDataAction({
-    getTodayWeightRecord,
-    getWeightHistory,
-    setTodayRecord,
-    setWeightInput,
-    setNotesInput,
-    setRecentRecords,
-  });
+  const reloadData = createLoadWeightDataAction(reloadArgs);
 
   return (date: string) => {
     deleteWeightAndReload({
