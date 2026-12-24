@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import { makeRes } from "./responseFixture";
 import type { Request } from "firebase-functions/https";
 import type { Response } from "express";
 import { ApiError, rateLimited } from "../errors";
@@ -9,12 +10,6 @@ jest.mock("firebase-functions/logger", () => ({ error: jest.fn() }));
 
 const NOW = new Date("2026-10-03T00:00:00.000Z");
 const KEY = `drk_${"A".repeat(43)}`;
-
-const makeRes = () => {
-  const res = { set: jest.fn(), status: jest.fn(), json: jest.fn() };
-  res.status.mockReturnValue(res);
-  return res;
-};
 
 const makeReq = (
   overrides: Partial<{
