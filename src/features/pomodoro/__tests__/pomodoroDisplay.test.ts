@@ -46,6 +46,7 @@ describe("pomodoroDisplay", () => {
       expect(formatPomodoroTimer(9)).toBe("00:09");
       expect(formatPomodoroTimer(65)).toBe("01:05");
       expect(formatPomodoroTimer(1500)).toBe("25:00");
+      expect(formatPomodoroTimer(6001)).toBe("100:01");
     });
   });
 });
