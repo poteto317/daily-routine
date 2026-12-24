@@ -1,9 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import {
-  clearStorageOnFirstNavigation,
-  loginAnonymously,
-  navigateViaMenu,
-} from "./helpers";
+import { expect, test, type Page } from "./fixtures";
+import { loginAnonymously, navigateViaMenu } from "./helpers";
 
 /** 収入・固定費・変動費の設定画面まで遷移する */
 const openAllowanceSettings = async (page: Page) => {
@@ -23,10 +19,6 @@ const openIncomeItemForm = async (page: Page) => {
 };
 
 test.describe("収入・固定費・変動費の項目作成", () => {
-  test.beforeEach(async ({ page }) => {
-    await clearStorageOnFirstNavigation(page);
-  });
-
   // 「作成後に入力欄から blur してソフトウェアキーボードを閉じる」挙動は、
   // ここでは検証できない。作成に成功するとフォームがアンマウントされ、
   // その際ブラウザは明示的な blur() と区別のつかない blur イベントを発火し、

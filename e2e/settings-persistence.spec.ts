@@ -1,15 +1,7 @@
-import { expect, test } from "@playwright/test";
-import {
-  clearStorageOnFirstNavigation,
-  loginAnonymously,
-  navigateViaMenu,
-} from "./helpers";
+import { expect, test } from "./fixtures";
+import { loginAnonymously, navigateViaMenu } from "./helpers";
 
 test.describe("設定の永続化", () => {
-  test.beforeEach(async ({ page }) => {
-    await clearStorageOnFirstNavigation(page);
-  });
-
   test("ポモドーロの集中時間を変更するとリロード後も保持される", async ({
     page,
   }) => {

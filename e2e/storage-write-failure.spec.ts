@@ -1,9 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import {
-  clearStorageOnFirstNavigation,
-  loginAnonymously,
-  navigateViaMenu,
-} from "./helpers";
+import { expect, test, type Page } from "./fixtures";
+import { loginAnonymously, navigateViaMenu } from "./helpers";
 
 /**
  * 指定キーへの書き込みだけを失敗させる。
@@ -32,10 +28,6 @@ const failureBanner = (page: Page) =>
   page.getByRole("alert").filter({ hasText: "保存できる容量の上限" });
 
 test.describe("保存失敗の通知", () => {
-  test.beforeEach(async ({ page }) => {
-    await clearStorageOnFirstNavigation(page);
-  });
-
   test("保存に失敗すると警告バナーが見える状態で表示される", async ({
     page,
   }) => {

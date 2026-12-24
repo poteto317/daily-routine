@@ -1,15 +1,7 @@
-import { expect, test } from "@playwright/test";
-import {
-  clearStorageOnFirstNavigation,
-  loginAnonymously,
-  navigateViaMenu,
-} from "./helpers";
+import { expect, test } from "./fixtures";
+import { loginAnonymously, navigateViaMenu } from "./helpers";
 
 test.describe("ルーティン作成", () => {
-  test.beforeEach(async ({ page }) => {
-    await clearStorageOnFirstNavigation(page);
-  });
-
   test("匿名ログイン後にルーティンを作成すると一覧に表示される", async ({
     page,
   }) => {

@@ -19,7 +19,7 @@ npm run test:e2e:ui
 ### 前提条件と認証の仕組み
 
 - Firebase 未設定の環境でも動作するよう、ローカル疑似認証（`NEXT_PUBLIC_ENABLE_LOCAL_AUTH=true`）に対応しています。
-- 各テストの開始前に `e2e/helpers.ts` の `loginAnonymously` および `clearStorageOnFirstNavigation` を呼び出し、独立したクリーンな状態でテストを実行します。
+- 初回遷移時に localStorage をクリアするテストでは、`./fixtures` から `test` を読み込みます。ログインが必要な場合はテスト内で `loginAnonymously(page)` を呼び出します。
 
 ---
 
@@ -44,7 +44,7 @@ npm run test:e2e:ui
 
 - `loginAnonymously(page)`: 匿名ユーザーとしてのログイン処理
 - `navigateViaMenu(page, label)`: ハンバーガーメニューを開いて指定ラベルのページへ遷移
-- `clearStorageOnFirstNavigation(page)`: テスト開始時にブラウザの localStorage を初期化
+- `clearStorageOnFirstNavigation(page)`: 初回遷移時だけ localStorage を初期化し、再読み込み時は保持
 
 ---
 
