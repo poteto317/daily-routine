@@ -1,5 +1,6 @@
 import { type AppSettings } from "@/types/routine";
 import {
+  type AppearanceOption,
   getUpdatedSettingsForSwipeAction,
   SWIPE_ACTION_OPTIONS,
   THEME_OPTIONS,
@@ -31,31 +32,12 @@ export const AppearanceSection = ({
         <p className="text-xs text-gray-500 dark:text-gray-600 mb-3">
           {texts.appearance.themeDescription}
         </p>
-        <div className="space-y-2">
-          {THEME_OPTIONS.map((item) => (
-            <label
-              key={item.value}
-              className="flex items-center gap-3 p-3 border border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-200 transition-colors"
-            >
-              <input
-                type="radio"
-                name="theme"
-                value={item.value}
-                checked={settings.theme === item.value}
-                onChange={() => handleThemeChange(item.value)}
-                className="w-4 h-4 text-blue-600"
-              />
-              <div>
-                <div className="font-medium text-gray-900 dark:text-gray-900">
-                  {item.title}
-                </div>
-                <div className="text-xs text-gray-500 dark:text-gray-600">
-                  {item.description}
-                </div>
-              </div>
-            </label>
-          ))}
-        </div>
+        <AppearanceOptions
+          name="theme"
+          options={THEME_OPTIONS}
+          selected={settings.theme}
+          onChange={handleThemeChange}
+        />
       </div>
 
       <div>
@@ -65,36 +47,55 @@ export const AppearanceSection = ({
         <p className="text-xs text-gray-500 dark:text-gray-600 mb-3">
           {texts.appearance.swipeActionDescription}
         </p>
-        <div className="space-y-2">
-          {SWIPE_ACTION_OPTIONS.map((item) => (
-            <label
-              key={item.value}
-              className="flex items-center gap-3 p-3 border border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-200 transition-colors"
-            >
-              <input
-                type="radio"
-                name="swipeAction"
-                value={item.value}
-                checked={settings.swipeAction === item.value}
-                onChange={() =>
-                  setSettings(
-                    getUpdatedSettingsForSwipeAction(settings, item.value),
-                  )
-                }
-                className="w-4 h-4 text-blue-600"
-              />
-              <div>
-                <div className="font-medium text-gray-900 dark:text-gray-900">
-                  {item.title}
-                </div>
-                <div className="text-xs text-gray-500 dark:text-gray-600">
-                  {item.description}
-                </div>
-              </div>
-            </label>
-          ))}
-        </div>
+        <AppearanceOptions
+          name="swipeAction"
+          options={SWIPE_ACTION_OPTIONS}
+          selected={settings.swipeAction}
+          onChange={(value) =>
+            setSettings(getUpdatedSettingsForSwipeAction(settings, value))
+          }
+        />
       </div>
     </>
   );
 };
+
+function AppearanceOptions<T extends string>({
+  name,
+  options,
+  selected,
+  onChange,
+}: {
+  name: string;
+  options: AppearanceOption<T>[];
+  selected: T;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div className="space-y-2">
+      {options.map((item) => (
+        <label
+          key={item.value}
+          className="flex items-center gap-3 p-3 border border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-200 transition-colors"
+        >
+          <input
+            type="radio"
+            name={name}
+            value={item.value}
+            checked={selected === item.value}
+            onChange={() => onChange(item.value)}
+            className="w-4 h-4 text-blue-600"
+          />
+          <div>
+            <div className="font-medium text-gray-900 dark:text-gray-900">
+              {item.title}
+            </div>
+            <div className="text-xs text-gray-500 dark:text-gray-600">
+              {item.description}
+            </div>
+          </div>
+        </label>
+      ))}
+    </div>
+  );
+}
