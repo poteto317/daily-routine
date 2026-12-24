@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { Dispatch, SetStateAction } from "react";
 
 type CreateLoginActionRuntimeStateResultArgs = {
@@ -7,16 +8,6 @@ type CreateLoginActionRuntimeStateResultArgs = {
   setLoading: Dispatch<SetStateAction<boolean>>;
 };
 
-export const createLoginActionRuntimeStateResult = ({
-  error,
-  loading,
-  setError,
-  setLoading,
-}: CreateLoginActionRuntimeStateResultArgs) => {
-  return {
-    error,
-    loading,
-    setError,
-    setLoading,
-  };
-};
+export const createLoginActionRuntimeStateResult = (
+  args: CreateLoginActionRuntimeStateResultArgs,
+) => pickFields(args, "error", "loading", "setError", "setLoading");

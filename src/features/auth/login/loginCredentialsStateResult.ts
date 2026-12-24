@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { Dispatch, SetStateAction } from "react";
 
 type CreateLoginCredentialsStateResultArgs = {
@@ -7,16 +8,6 @@ type CreateLoginCredentialsStateResultArgs = {
   setPassword: Dispatch<SetStateAction<string>>;
 };
 
-export const createLoginCredentialsStateResult = ({
-  email,
-  password,
-  setEmail,
-  setPassword,
-}: CreateLoginCredentialsStateResultArgs) => {
-  return {
-    email,
-    password,
-    setEmail,
-    setPassword,
-  };
-};
+export const createLoginCredentialsStateResult = (
+  args: CreateLoginCredentialsStateResultArgs,
+) => pickFields(args, "email", "password", "setEmail", "setPassword");
