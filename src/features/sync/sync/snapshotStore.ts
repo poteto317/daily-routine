@@ -9,6 +9,7 @@ import {
   serverTimestamp,
   writeBatch,
   type Transaction,
+  type WriteBatch,
 } from "firebase/firestore";
 import { getFirestoreInstance } from "@/lib/firebaseFirestore";
 import { writeDirectly } from "@/lib/firestoreDirectWrite";
@@ -168,18 +169,17 @@ export const deleteSnapshot = async (
 ): Promise<void> => {
   // delete は文書が無くても成功する。旧形式の payload 欠落はそのまま通る。
   const batch = writeBatch(getFirestoreInstance());
-  batch.delete(getSnapshotPayloadRef(userId, snapshotId));
-  batch.delete(getSnapshotRef(userId, snapshotId));
+  deleteSnapshotIn(batch, userId, snapshotId);
   await batch.commit();
 };
 
 const deleteSnapshotIn = (
-  transaction: Transaction,
+  writer: Transaction | WriteBatch,
   userId: string,
   snapshotId: string,
 ): void => {
-  transaction.delete(getSnapshotPayloadRef(userId, snapshotId));
-  transaction.delete(getSnapshotRef(userId, snapshotId));
+  writer.delete(getSnapshotPayloadRef(userId, snapshotId));
+  writer.delete(getSnapshotRef(userId, snapshotId));
 };
 
 /** 利用者の操作で履歴を 1 件削除する。オフラインなら失敗し、後から反映されない */
