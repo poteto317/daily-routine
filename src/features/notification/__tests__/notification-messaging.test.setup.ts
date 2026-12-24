@@ -10,8 +10,10 @@ class FakeMessagePort {
   }
 }
 
+export const closeReceivingPort = jest.fn();
+
 class FakeMessageChannel {
-  port1 = new FakeMessagePort();
+  port1 = Object.assign(new FakeMessagePort(), { close: closeReceivingPort });
   port2 = new FakeMessagePort();
 
   constructor() {
