@@ -1,19 +1,11 @@
 /** @jest-environment node */
+import { contextAt } from "../operationContext";
 import { todoItemOperations } from "../../operations/todo/todoItemOperations";
 import type { TodoItem, TodoList } from "../../operations/todo/todoTypes";
-import type { OperationContext } from "../../operations/types";
 
 const NOW = new Date("2026-10-05T00:00:00.000Z");
 
-const context = (
-  overrides: Partial<OperationContext> = {},
-): OperationContext => ({
-  data: {},
-  query: {},
-  body: {},
-  now: NOW,
-  ...overrides,
-});
+const context = contextAt(NOW);
 
 describe("todoItemOperations", () => {
   const existingList = {
