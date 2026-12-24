@@ -2,11 +2,14 @@ import {
   mockExistingSyncDocument,
   mockMissingSyncDocument,
   mockGetDoc,
+  mockWriteBatch,
   mockSetDoc,
   setupSyncTestEnvironment,
 } from "./sync.test.utils";
 import { syncLatestData } from "../sync";
-import { getSyncStatus } from "../sync/statusStore";
+import { reloadAfterDownload } from "@/hooks/headerSyncReload";
+import { setSyncStatusFromComparison } from "../sync/remoteStatus";
+import { getSyncStatus, setSyncStatus } from "../sync/statusStore";
 import * as todoListsStorage from "@/features/todo-lists/storage";
 import * as routineStorage from "@/features/routine/storage";
 import {
@@ -16,6 +19,17 @@ import {
   todoCategoryFixture,
 } from "./sync.test.fixtures";
 import { seedSyncStorageReadMocks } from "./syncStorage.test.utils";
+
+jest.mock("@/hooks/headerSyncReload", () => ({
+  reloadAfterDownload: jest.fn(),
+}));
+jest.mock("../sync/remoteStatus", () => {
+  const actual = jest.requireActual("../sync/remoteStatus");
+  return {
+    ...actual,
+    setSyncStatusFromComparison: jest.fn(actual.setSyncStatusFromComparison),
+  };
+});
 
 describe("sync latest", () => {
   beforeEach(() => {
@@ -54,6 +68,11 @@ describe("sync latest", () => {
     const action = await syncLatestData();
 
     expect(action).toBe("downloaded");
+    expect(setSyncStatusFromComparison).toHaveBeenCalledWith(
+      remoteData.lastModified,
+    );
+    expect(mockGetDoc).toHaveBeenCalledTimes(2);
+    expect(reloadAfterDownload).not.toHaveBeenCalled();
     expect(routineStorage.saveRoutines).toHaveBeenCalledWith(
       remoteData.routines,
     );
@@ -81,14 +100,26 @@ describe("sync latest", () => {
     expect(mockSetDoc).toHaveBeenCalled();
   });
 
+  it("クラウドが空なら比較せずローカルの内容を1回だけ送信する", async () => {
+    (routineStorage.getRoutines as jest.Mock).mockReturnValue([routineFixture]);
+    mockMissingSyncDocument();
+    await expect(syncLatestData()).resolves.toBe("uploaded");
+    expect(setSyncStatusFromComparison).not.toHaveBeenCalled();
+    expect(mockWriteBatch).toHaveBeenCalledTimes(1);
+    expect(mockGetDoc).toHaveBeenCalledTimes(1);
+  });
+
   it("syncLatestDataはデータがどちらにもない場合に no-data を返す", async () => {
     (routineStorage.getRoutines as jest.Mock).mockReturnValue([]);
 
     mockMissingSyncDocument();
 
+    setSyncStatus({ lastSyncTime: 123 });
     const action = await syncLatestData();
 
     expect(action).toBe("no-data");
+    expect(getSyncStatus().lastSyncTime).toBe(123);
+    expect(setSyncStatusFromComparison).not.toHaveBeenCalled();
     expect(mockSetDoc).not.toHaveBeenCalled();
     expect(getSyncStatus()).toMatchObject({
       isSyncing: false,
