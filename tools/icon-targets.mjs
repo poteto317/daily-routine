@@ -37,3 +37,11 @@ export const readIconSvg = (workspaceRoot) => {
 
   return readFileSync(svgPath);
 };
+
+export const readIconInputs = (workspaceRoot) => ({
+  svgBuffer: readIconSvg(workspaceRoot),
+  targets: ICON_TARGETS.map((target) => ({
+    target,
+    outputPath: join(workspaceRoot, "public", target.file),
+  })),
+});

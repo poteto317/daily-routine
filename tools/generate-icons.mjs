@@ -1,17 +1,10 @@
-import { join } from "node:path";
 import { writeFileSync } from "node:fs";
 import sharp from "sharp";
-import {
-  ICON_TARGETS,
-  buildIconPipeline,
-  readIconSvg,
-} from "./icon-targets.mjs";
+import { buildIconPipeline, readIconInputs } from "./icon-targets.mjs";
 
-const workspaceRoot = process.cwd();
-const svgBuffer = readIconSvg(workspaceRoot);
+const { svgBuffer, targets } = readIconInputs(process.cwd());
 
-for (const target of ICON_TARGETS) {
-  const outputPath = join(workspaceRoot, "public", target.file);
+for (const { target, outputPath } of targets) {
   const png = await buildIconPipeline(sharp, svgBuffer, target)
     .png()
     .toBuffer();
