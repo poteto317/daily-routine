@@ -26,6 +26,31 @@ const collectTargetFiles = (dirPath, files) => {
   }
 };
 
+export const rewriteShorthand = (source, filePath) => {
+  const issues = [];
+  const nextSource = source.replace(
+    classAttributeRegex,
+    (fullMatch, open, classList, close, index) => {
+      let line;
+      const tokens = classList
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((before) => {
+          const after = rewriteClassToken(before, classReplacements);
+          if (before !== after) {
+            line ??= getLineNumber(source, index);
+            issues.push({ filePath, line, before, after });
+          }
+          return after;
+        });
+      return line === undefined
+        ? fullMatch
+        : `${open}${tokens.join(" ")}${close}`;
+    },
+  );
+  return { nextSource, issues };
+};
+
 export const scanTailwindShorthand = ({ rootDir, targetDir, shouldFix }) => {
   const files = [];
   const issues = [];
@@ -34,41 +59,12 @@ export const scanTailwindShorthand = ({ rootDir, targetDir, shouldFix }) => {
 
   for (const filePath of files) {
     const source = readFileSync(filePath, "utf-8");
-    let nextSource = source;
-    let modified = false;
-
-    nextSource = nextSource.replace(
-      classAttributeRegex,
-      (fullMatch, open, classList, close, index) => {
-        const classTokens = classList.split(/\s+/).filter(Boolean);
-        if (classTokens.length === 0) return fullMatch;
-
-        const replacedTokens = classTokens.map((token) =>
-          rewriteClassToken(token, classReplacements),
-        );
-
-        classTokens.forEach((token, tokenIndex) => {
-          const replacement = replacedTokens[tokenIndex];
-          if (token !== replacement) {
-            issues.push({
-              filePath,
-              line: getLineNumber(source, index),
-              before: token,
-              after: replacement,
-            });
-          }
-        });
-
-        if (shouldFix && classTokens.join(" ") !== replacedTokens.join(" ")) {
-          modified = true;
-          return `${open}${replacedTokens.join(" ")}${close}`;
-        }
-
-        return fullMatch;
-      },
+    const { nextSource, issues: fileIssues } = rewriteShorthand(
+      source,
+      filePath,
     );
-
-    if (shouldFix && modified) {
+    issues.push(...fileIssues);
+    if (shouldFix && source !== nextSource) {
       writeFileSync(filePath, nextSource, "utf-8");
     }
   }
