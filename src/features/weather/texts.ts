@@ -10,7 +10,7 @@ export const WEATHER_LOADING_STATE_TEXT =
   weatherTexts.weatherStatus.loadingState;
 export const WEATHER_STATUS_MESSAGES = weatherTexts.weatherStatus.messages;
 export const GEOLOCATION_MESSAGES = weatherTexts.geolocation;
-export const WEATHER_DAY_NAMES = weatherTexts.dayNames;
+export { WEEKDAY_LABELS as WEATHER_DAY_NAMES } from "@/config/weekdays";
 export const WEATHER_CONSOLE_MESSAGES = weatherTexts.consoleMessages;
 export const HOURLY_FORECAST_SECTION_TEXT = weatherTexts.hourlyForecast;
 export const WEEKLY_FORECAST_SECTION_TEXT = weatherTexts.weeklyForecast;
