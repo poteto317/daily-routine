@@ -9,7 +9,8 @@
  * 親コンポーネントがレンダリングする必要がある。
  */
 
-import type { TodoCategory, TodoItemBgColorValue, TodoListItem } from "./types";
+import type { TodoItemActions } from "./todoItemActions";
+import type { TodoCategory, TodoListItem } from "./types";
 import { TodoItemActionMenuEditButton } from "./TodoItemActionMenuEditButton";
 import { TodoItemActionMenuInsertButton } from "./TodoItemActionMenuInsertButton";
 import { TodoItemActionMenuIndentControls } from "./TodoItemActionMenuIndentControls";
@@ -17,7 +18,7 @@ import { TodoItemActionMenuColorSection } from "./TodoItemActionMenuColorSection
 import { TodoItemActionMenuCategorySection } from "./TodoItemActionMenuCategorySection";
 import { TodoItemActionMenuDeleteButton } from "./TodoItemActionMenuDeleteButton";
 
-type TodoItemActionMenuProps = {
+type TodoItemActionMenuProps = TodoItemActions & {
   item: Pick<TodoListItem, "id" | "title" | "bgColor" | "categoryId">;
   listId: string;
   categories: TodoCategory[];
@@ -29,19 +30,6 @@ type TodoItemActionMenuProps = {
   closeItemMenuAction: () => void;
   startEditItemAction: (id: string, title: string) => void;
   onInsertAfterAction: () => void;
-  onOutdentItemAction: (listId: string, itemId: string) => void;
-  onIndentItemAction: (listId: string, itemId: string) => void;
-  onUpdateItemBgColorAction: (
-    listId: string,
-    itemId: string,
-    bgColor: TodoItemBgColorValue | undefined,
-  ) => void;
-  onUpdateItemCategoryAction: (
-    listId: string,
-    itemId: string,
-    categoryId: string | undefined,
-  ) => void;
-  onDeleteItemAction: (listId: string, itemId: string, title: string) => void;
 };
 
 /** アクションメニューの ⋮ トリガーボタン。クリックでドロップダウンの開閉をトグルする。 */

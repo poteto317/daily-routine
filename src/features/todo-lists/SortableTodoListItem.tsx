@@ -1,14 +1,10 @@
 "use client";
 
+import type { TodoItemActions } from "./todoItemActions";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { SwipeableRoutineItem } from "@/components/SwipeableRoutineItem";
-import type {
-  TodoCategory,
-  TodoItemBgColorValue,
-  TodoList,
-  TodoListItem,
-} from "./types";
+import type { TodoCategory, TodoList, TodoListItem } from "./types";
 import { getTodoItemBgClass } from "./todoItemBgColor";
 import { resolveTodoItemDisplayBgColor } from "./todoCategoryLookup";
 import { getItemIndentLevel } from "./todoListItemIndentLevel";
@@ -22,7 +18,7 @@ import { TodoItemIndentButtons } from "./TodoItemIndentButtons";
 import { TodoItemDragHandle } from "./TodoItemDragHandle";
 import { TodoItemCollapseButton } from "./TodoItemCollapseButton";
 
-export type SortableTodoListItemProps = {
+export type SortableTodoListItemProps = TodoItemActions & {
   item: TodoListItem;
   list: TodoList;
   origIndex: number;
@@ -42,20 +38,7 @@ export type SortableTodoListItemProps = {
   isParent: boolean;
   isCollapsed: boolean;
   toggleCollapseItemAction: (id: string) => void;
-  onUpdateItemBgColorAction: (
-    listId: string,
-    itemId: string,
-    bgColor: TodoItemBgColorValue | undefined,
-  ) => void;
-  onUpdateItemCategoryAction: (
-    listId: string,
-    itemId: string,
-    categoryId: string | undefined,
-  ) => void;
   onToggleItemAction: (listId: string, itemId: string) => void;
-  onDeleteItemAction: (listId: string, itemId: string, title: string) => void;
-  onIndentItemAction: (listId: string, itemId: string) => void;
-  onOutdentItemAction: (listId: string, itemId: string) => void;
   onInsertAfterAction: () => void;
   itemMenuItemId: string | null;
   toggleItemMenuAction: (id: string) => void;
