@@ -5,25 +5,16 @@ import {
   resetWeightFormInputs,
 } from "./pageStateActions";
 
-type WeightStateSetters = {
+export type WeightReloadArgs = {
   setTodayRecord: Dispatch<SetStateAction<WeightRecord | null>>;
   setWeightInput: Dispatch<SetStateAction<string>>;
   setNotesInput: Dispatch<SetStateAction<string>>;
   setRecentRecords: Dispatch<SetStateAction<WeightRecord[]>>;
-};
-
-type WeightStorageReaders = {
   getTodayWeightRecord: () => WeightRecord | null;
   getWeightHistory: () => WeightHistory;
 };
 
-export const createLoadWeightDataAction = (
-  args: WeightStorageReaders &
-    Pick<
-      WeightStateSetters,
-      "setTodayRecord" | "setWeightInput" | "setNotesInput" | "setRecentRecords"
-    >,
-) => {
+export const createLoadWeightDataAction = (args: WeightReloadArgs) => {
   const {
     getTodayWeightRecord,
     getWeightHistory,

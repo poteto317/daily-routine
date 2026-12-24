@@ -14,6 +14,45 @@ describe("weightMutationActions", () => {
     updatedAt: "2024-01-12T07:00:00.000Z",
   };
 
+  afterEach(() => jest.restoreAllMocks());
+
+  it("無効な入力と削除の取り消しでは保存・削除・再読込・フォーム終了を行わない", () => {
+    const alert = jest.spyOn(window, "alert").mockImplementation(() => {});
+    const confirm = jest.spyOn(window, "confirm").mockReturnValue(false);
+    const reloadArgs = {
+      getTodayWeightRecord: jest.fn(),
+      getWeightHistory: jest.fn(),
+      setTodayRecord: jest.fn(),
+      setWeightInput: jest.fn(),
+      setNotesInput: jest.fn(),
+      setRecentRecords: jest.fn(),
+    };
+    const saveWeight = jest.fn();
+    const deleteWeight = jest.fn();
+    const setShowForm = jest.fn();
+    createSaveWeightHandler({
+      ...reloadArgs,
+      today: savedRecord.date,
+      weightInput: "0",
+      notesInput: "",
+      saveWeight,
+      setShowForm,
+    })();
+    createDeleteWeightHandler({ ...reloadArgs, deleteWeight })(
+      savedRecord.date,
+    );
+    expect(alert).toHaveBeenCalledTimes(1);
+    expect(confirm).toHaveBeenCalledTimes(1);
+    for (const fn of [
+      saveWeight,
+      deleteWeight,
+      setShowForm,
+      ...Object.values(reloadArgs),
+    ]) {
+      expect(fn).not.toHaveBeenCalled();
+    }
+  });
+
   it("save handler が保存・再読込・フォームクローズを行う", () => {
     const saveWeight = jest.fn();
     const setTodayRecord = jest.fn();
@@ -45,7 +84,7 @@ describe("weightMutationActions", () => {
   });
 
   it("delete handler が確認後に削除・再読込する", () => {
-    const confirmSpy = jest.spyOn(window, "confirm").mockReturnValue(true);
+    jest.spyOn(window, "confirm").mockReturnValue(true);
     const deleteWeight = jest.fn();
     const setTodayRecord = jest.fn();
     const setWeightInput = jest.fn();
@@ -72,7 +111,5 @@ describe("weightMutationActions", () => {
     expect(setWeightInput).toHaveBeenCalledWith("");
     expect(setNotesInput).toHaveBeenCalledWith("");
     expect(setRecentRecords).toHaveBeenCalledWith([remainingRecord]);
-
-    confirmSpy.mockRestore();
   });
 });
