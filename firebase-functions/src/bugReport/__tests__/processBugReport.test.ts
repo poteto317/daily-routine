@@ -402,7 +402,14 @@ describe("processBugReport", () => {
     expect(createIssue).toHaveBeenCalledTimes(1);
     expect(updateReport.mock.calls).toEqual([
       [{ status: "issued", ...issue, updatedAt: 1 }],
-      [{ status: "error", ...issue, errorMessage: failure.message, updatedAt: 2 }],
+      [
+        {
+          status: "error",
+          ...issue,
+          errorMessage: failure.message,
+          updatedAt: 2,
+        },
+      ],
     ]);
   });
 
