@@ -34,6 +34,11 @@ describe("TodoListManagementItem", () => {
     expect(screen.getByText("✅ Inbox")).toBeInTheDocument();
   });
 
+  it("操作欄の先頭に余分な空白を入れず表示状態を示す", () => {
+    render(<TodoListManagementItem {...defaultProps} />);
+    expect(screen.getByText("表示").previousSibling).toBeNull();
+  });
+
   it("タイトルをクリックすると onOpenListAction が呼ばれる", () => {
     const onOpenListAction = jest.fn();
     render(
