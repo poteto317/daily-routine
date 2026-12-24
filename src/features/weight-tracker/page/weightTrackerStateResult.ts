@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { Dispatch, SetStateAction } from "react";
 import type { WeightRecord } from "@/types/routine";
 
@@ -16,32 +17,21 @@ type WeightTrackerStateResultArgs = {
   handleDeleteRecord: (date: string) => void;
 };
 
-export const createWeightTrackerStateResult = ({
-  today,
-  todayRecord,
-  weightInput,
-  notesInput,
-  showForm,
-  recentRecords,
-  setWeightInput,
-  setNotesInput,
-  setShowForm,
-  handleSaveWeight,
-  handleCancelForm,
-  handleDeleteRecord,
-}: WeightTrackerStateResultArgs) => {
-  return {
-    today,
-    todayRecord,
-    weightInput,
-    notesInput,
-    showForm,
-    recentRecords,
-    setWeightInput,
-    setNotesInput,
-    setShowForm,
-    handleSaveWeight,
-    handleCancelForm,
-    handleDeleteRecord,
-  };
-};
+export const createWeightTrackerStateResult = (
+  args: WeightTrackerStateResultArgs,
+) =>
+  pickFields(
+    args,
+    "today",
+    "todayRecord",
+    "weightInput",
+    "notesInput",
+    "showForm",
+    "recentRecords",
+    "setWeightInput",
+    "setNotesInput",
+    "setShowForm",
+    "handleSaveWeight",
+    "handleCancelForm",
+    "handleDeleteRecord",
+  );

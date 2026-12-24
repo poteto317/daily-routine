@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { Dispatch, SetStateAction } from "react";
 import type { WeightRecord } from "@/types/routine";
 
@@ -13,22 +14,16 @@ export type WeightPageActionBindings = {
   setRecentRecords: SetValue<WeightRecord[]>;
 };
 
-export const createWeightPageActionBindings = ({
-  weightInput,
-  notesInput,
-  setTodayRecord,
-  setWeightInput,
-  setNotesInput,
-  setShowForm,
-  setRecentRecords,
-}: WeightPageActionBindings) => {
-  return {
-    weightInput,
-    notesInput,
-    setTodayRecord,
-    setWeightInput,
-    setNotesInput,
-    setShowForm,
-    setRecentRecords,
-  };
-};
+export const createWeightPageActionBindings = (
+  args: WeightPageActionBindings,
+) =>
+  pickFields(
+    args,
+    "weightInput",
+    "notesInput",
+    "setTodayRecord",
+    "setWeightInput",
+    "setNotesInput",
+    "setShowForm",
+    "setRecentRecords",
+  );
