@@ -1,23 +1,8 @@
+import { listenFailures } from "./listenFailures";
 import { runStorageWrite } from "../storageWrite";
-import {
-  STORAGE_WRITE_FAILED_EVENT,
-  replayLastStorageWriteFailure,
-  type StorageWriteFailureDetail,
-} from "../storageWriteFailureEvent";
+import { replayLastStorageWriteFailure } from "../storageWriteFailureEvent";
 
 /** 発火された detail を集めるリスナーを張る */
-const listenFailures = () => {
-  const details: StorageWriteFailureDetail[] = [];
-  const handle = (event: Event) => {
-    details.push((event as CustomEvent<StorageWriteFailureDetail>).detail);
-  };
-  window.addEventListener(STORAGE_WRITE_FAILED_EVENT, handle);
-  return {
-    details,
-    cleanup: () =>
-      window.removeEventListener(STORAGE_WRITE_FAILED_EVENT, handle),
-  };
-};
 
 describe("runStorageWrite", () => {
   afterEach(() => {
