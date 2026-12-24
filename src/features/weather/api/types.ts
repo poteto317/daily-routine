@@ -1,7 +1,4 @@
-import {
-  type HourlyWeatherForecast,
-  type WeatherForecast,
-} from "@/types/routine";
+export type { WeatherData } from "@/types/routine";
 
 export interface OpenMeteoResponse {
   latitude: number;
@@ -22,11 +19,4 @@ export interface OpenMeteoResponse {
     wind_speed_10m: number[];
     weather_code: number[];
   };
-}
-
-export interface WeatherData {
-  location: string;
-  lastUpdated: string;
-  forecasts: WeatherForecast[];
-  hourly?: HourlyWeatherForecast[];
 }
