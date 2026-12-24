@@ -1,3 +1,5 @@
+import { updateTodoList } from "./updateTodoList";
+import { updateTodoItem } from "./updateTodoItem";
 import type { TodoList, TodoListItem } from "./types";
 
 /**
@@ -20,8 +22,7 @@ export const addItemToList = (
   item: TodoListItem,
   insertAfterIndex?: number,
 ): TodoList[] =>
-  lists.map((list) => {
-    if (list.id !== listId) return list;
+  updateTodoList(lists, listId, (list) => {
     const newItems =
       insertAfterIndex !== undefined &&
       isValidInsertIndex(insertAfterIndex, list.items.length)
@@ -33,11 +34,7 @@ export const addItemToList = (
         : list.addItemPosition === "first"
           ? [item, ...list.items]
           : [...list.items, item];
-    return {
-      ...list,
-      items: newItems,
-      updatedAt: new Date().toISOString(),
-    };
+    return { items: newItems };
   });
 
 /**
@@ -48,19 +45,10 @@ export const toggleItemInList = (
   listId: string,
   itemId: string,
 ): TodoList[] =>
-  lists.map((list) =>
-    list.id === listId
-      ? {
-          ...list,
-          items: list.items.map((item) =>
-            item.id === itemId
-              ? { ...item, isCompleted: !item.isCompleted }
-              : item,
-          ),
-          updatedAt: new Date().toISOString(),
-        }
-      : list,
-  );
+  updateTodoItem(lists, listId, itemId, (item) => ({
+    ...item,
+    isCompleted: !item.isCompleted,
+  }));
 
 /**
  * アイテムをリストから削除する。
@@ -70,15 +58,9 @@ export const deleteItemFromList = (
   listId: string,
   itemId: string,
 ): TodoList[] =>
-  lists.map((list) =>
-    list.id === listId
-      ? {
-          ...list,
-          items: list.items.filter((item) => item.id !== itemId),
-          updatedAt: new Date().toISOString(),
-        }
-      : list,
-  );
+  updateTodoList(lists, listId, (list) => ({
+    items: list.items.filter((item) => item.id !== itemId),
+  }));
 
 /**
  * アイテムのタイトルを更新する。
@@ -89,14 +71,4 @@ export const updateItemTitleInList = (
   itemId: string,
   title: string,
 ): TodoList[] =>
-  lists.map((list) =>
-    list.id === listId
-      ? {
-          ...list,
-          items: list.items.map((item) =>
-            item.id === itemId ? { ...item, title } : item,
-          ),
-          updatedAt: new Date().toISOString(),
-        }
-      : list,
-  );
+  updateTodoItem(lists, listId, itemId, (item) => ({ ...item, title }));

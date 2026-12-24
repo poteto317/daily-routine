@@ -1,3 +1,4 @@
+import { updateTodoItem } from "./updateTodoItem";
 import type { TodoList } from "./types";
 
 /**
@@ -9,14 +10,4 @@ export const updateItemCategoryInList = (
   itemId: string,
   categoryId: string | undefined,
 ): TodoList[] =>
-  lists.map((list) =>
-    list.id === listId
-      ? {
-          ...list,
-          items: list.items.map((item) =>
-            item.id === itemId ? { ...item, categoryId } : item,
-          ),
-          updatedAt: new Date().toISOString(),
-        }
-      : list,
-  );
+  updateTodoItem(lists, listId, itemId, (item) => ({ ...item, categoryId }));
