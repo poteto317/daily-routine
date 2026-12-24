@@ -1,14 +1,10 @@
 "use client";
 
 import { useRef } from "react";
-import {
-  ANONYMOUS_REPORT_NOT_ALLOWED_CODE,
-  APP_CHECK_UNAVAILABLE_CODE,
-  submitBugReport,
-} from "../api";
+import { submitBugReport } from "../api";
+import { getSubmitErrorMessage } from "../submitErrorMessage";
 import { isBugReportImagesEnabled } from "../constants";
 import { validateBugReportInput } from "../helpers";
-import { isReportUnconfirmed } from "../isReportUnconfirmed";
 import { useBugReportImages } from "./useBugReportImages";
 import { useBugReportInputState } from "./useBugReportInputState";
 import { useBugReportSubmitStatus } from "./useBugReportSubmitStatus";
@@ -47,10 +43,11 @@ export const useBugReportForm = ({
     if (isSubmittingRef.current) {
       return;
     }
-    const validationError = validateBugReportInput({
+    const report = {
       description: input.description,
       stepsToReproduce: input.stepsToReproduce,
-    });
+    };
+    const validationError = validateBugReportInput(report);
     if (validationError) {
       submitStatus.setStatus("error");
       submitStatus.setErrorMessage(texts.validation[validationError]);
@@ -61,31 +58,13 @@ export const useBugReportForm = ({
     submitStatus.setStatus("submitting");
     submitStatus.setErrorMessage("");
     try {
-      await submit(
-        {
-          description: input.description,
-          stepsToReproduce: input.stepsToReproduce,
-        },
-        imageAttachments.images,
-      );
+      await submit(report, imageAttachments.images);
       submitStatus.setStatus("success");
       input.resetInput();
       imageAttachments.clearImages();
     } catch (error) {
       submitStatus.setStatus("error");
-      const code = (error as { code?: unknown } | null)?.code;
-      submitStatus.setErrorMessage(
-        code === "functions/resource-exhausted"
-          ? texts.status.imageQuotaExceeded
-          : typeof code === "string" &&
-              code === ANONYMOUS_REPORT_NOT_ALLOWED_CODE
-            ? texts.status.anonymousNotAllowed
-            : typeof code === "string" && code === APP_CHECK_UNAVAILABLE_CODE
-              ? texts.status.appCheckUnavailable
-              : isReportUnconfirmed(error)
-                ? texts.status.submitUnconfirmed
-                : texts.status.submitError,
-      );
+      submitStatus.setErrorMessage(getSubmitErrorMessage(error));
     } finally {
       isSubmittingRef.current = false;
     }
