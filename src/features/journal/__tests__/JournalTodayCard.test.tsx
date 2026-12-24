@@ -37,6 +37,21 @@ describe("JournalTodayCard", () => {
     jest.clearAllMocks();
   });
 
+  it("カード固有のIDと配色を保ち、タイトル・本文の変更を知らせる", () => {
+    render(<JournalTodayCard {...baseProps} showForm />);
+    const title = screen.getByLabelText("タイトル");
+    const content = screen.getByLabelText("本文");
+    expect(title).toHaveAttribute("id", "journal-title");
+    expect(content).toHaveAttribute("id", "journal-content");
+    for (const field of [title, content, screen.getByLabelText("日付")]) {
+      expect(field).toHaveClass("focus:ring-purple-500");
+    }
+    fireEvent.change(title, { target: { value: "新しい題" } });
+    fireEvent.change(content, { target: { value: "新しい本文" } });
+    expect(baseProps.onTitleChange).toHaveBeenCalledWith("新しい題");
+    expect(baseProps.onContentChange).toHaveBeenCalledWith("新しい本文");
+  });
+
   it("todayEntry なし・フォーム非表示のとき空ラベルを表示する", () => {
     render(<JournalTodayCard {...baseProps} />);
 
