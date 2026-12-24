@@ -21,23 +21,20 @@ function median(values) {
   return (sorted[mid] + sorted[sorted.length - 1 - mid]) / 2;
 }
 
+const isPositive = (value) => Number.isFinite(value) && value > 0;
+const isValidSample = (sample) =>
+  isPositive(sample?.lcp) && isPositive(sample.bytes);
+
 export function summarize(pairs) {
   if (
     !pairs.length ||
     pairs.length % 2 ||
-    pairs.some((pair) =>
-      ["before", "after"].some((key) => {
-        const sample = pair[key];
-        return (
-          !Number.isFinite(sample?.lcp) ||
-          sample.lcp <= 0 ||
-          !Number.isFinite(sample.bytes) ||
-          sample.bytes <= 0
-        );
-      }),
+    !pairs.every(
+      ({ before, after }) => isValidSample(before) && isValidSample(after),
     )
-  )
+  ) {
     throw Error("測定値が不足しています");
+  }
   const deltas = pairs.map(({ before, after }) => after.lcp - before.lcp);
   const stats = (key) => ({
     lcp: median(pairs.map((pair) => pair[key].lcp)),
@@ -111,6 +108,20 @@ async function measure(browser, origin, home) {
   }
 }
 
+export async function measureScreen(screen, measureOne, reportPair) {
+  const count = screen === "login" ? 12 : 6;
+  const pairs = [];
+  for (let i = 0; i < count; i++) {
+    const pair = {};
+    for (const key of order(i)) {
+      pair[key] = await measureOne(key);
+    }
+    pairs.push(pair);
+    reportPair(pair);
+  }
+  return pairs;
+}
+
 async function main() {
   const [before, after] = origins(process.argv.slice(2));
   const urls = { before, after };
@@ -119,14 +130,11 @@ async function main() {
   });
   try {
     for (const screen of ["login", "home"]) {
-      const pairs = [];
-      for (let i = 0; i < (screen === "login" ? 12 : 6); i++) {
-        const pair = {};
-        for (const key of order(i))
-          pair[key] = await measure(browser, urls[key], screen === "home");
-        pairs.push(pair);
-        console.log(JSON.stringify({ screen, pair }));
-      }
+      const pairs = await measureScreen(
+        screen,
+        (key) => measure(browser, urls[key], screen === "home"),
+        (pair) => console.log(JSON.stringify({ screen, pair })),
+      );
       console.log(JSON.stringify({ screen, summary: summarize(pairs) }));
     }
   } finally {
