@@ -1,33 +1,13 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
+import { useNameFormState } from "@/hooks/useNameFormState";
 import type { TodoItemBgColorValue } from "./todoItemBgColor";
 
-/** カテゴリ作成フォームの表示/非表示・入力値・フォーカス対象inputを管理する。 */
 export const useTodoCategoryManagementFormState = () => {
-  const [showForm, setShowForm] = useState(false);
-  const [nameInput, setNameInput] = useState("");
-  const [colorInput, setColorInput] = useState<
-    TodoItemBgColorValue | undefined
-  >(undefined);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const openForm = () => {
-    setShowForm(true);
-  };
-
+  const form = useNameFormState();
+  const [colorInput, setColorInput] = useState<TodoItemBgColorValue>();
   const closeForm = () => {
-    setShowForm(false);
-    setNameInput("");
+    form.closeForm();
     setColorInput(undefined);
   };
-
-  return {
-    inputRef,
-    nameInput,
-    colorInput,
-    showForm,
-    setNameInput,
-    setColorInput,
-    openForm,
-    closeForm,
-  };
+  return { ...form, colorInput, setColorInput, closeForm };
 };
