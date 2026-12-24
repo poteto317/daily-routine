@@ -45,7 +45,7 @@ const ADMIN_ONLY_MENU_IDS = new Set<FeatureMenuId>([
 ]);
 const ALWAYS_VISIBLE_MENU_IDS = new Set(["home", "settings", "bug-report"]);
 
-const isFeatureMenuId = (id: string): id is FeatureMenuId =>
+export const isFeatureMenuId = (id: string): id is FeatureMenuId =>
   Object.prototype.hasOwnProperty.call(FEATURE_KEY_MAP, id);
 const isAdminOnlyMenuId = (id: FeatureMenuId): boolean =>
   ADMIN_ONLY_MENU_IDS.has(id);
