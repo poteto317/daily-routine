@@ -1,8 +1,8 @@
+import { createDailyRoutine } from "../../__tests__/routineFixtures";
 import { act, render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { DEFAULT_SETTINGS, saveSettings } from "@/features/settings/storage";
 import { getUserScopedKey } from "@/lib/storage/core";
-import type { Routine } from "@/types/routine";
 import { RoutineItem } from "../RoutineItem";
 import { SortableRoutineItem } from "../SortableRoutineItem";
 
@@ -29,18 +29,7 @@ jest.mock("@dnd-kit/utilities", () => ({
 }));
 
 /** 毎日 09:00 開始の未完了ルーティン（曜日に左右されないよう、全曜日を対象にする） */
-const routine: Routine = {
-  id: "r1",
-  title: "朝のストレッチ",
-  startTime: "09:00",
-  duration: 30,
-  category: "health",
-  daysOfWeek: [0, 1, 2, 3, 4, 5, 6],
-  isCompleted: false,
-  sortOrder: 0,
-  createdAt: "2026-01-01T00:00:00.000Z",
-  updatedAt: "2026-01-01T00:00:00.000Z",
-};
+const routine = createDailyRoutine();
 
 const CASES: Array<[string, ReactElement]> = [
   [

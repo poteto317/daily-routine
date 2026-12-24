@@ -1,3 +1,4 @@
+import { makeRoutine } from "../../__tests__/routineFixtures";
 import { renderHook, act } from "@testing-library/react";
 import type { DragEndEvent, DragStartEvent } from "@dnd-kit/core";
 import { useRoutineDragState } from "../useRoutineDragState";
@@ -5,19 +6,6 @@ import type { Routine } from "@/types/routine";
 
 // 並び替えと開始時刻再計算の実装をそのまま使う
 // （arrayMove は @dnd-kit/sortable に依存するためモックは最小限にとどめる）
-
-const makeRoutine = (id: string, startTime: string): Routine => ({
-  id,
-  title: `Routine ${id}`,
-  startTime,
-  duration: 30,
-  category: "other",
-  daysOfWeek: [1],
-  isCompleted: false,
-  sortOrder: 0,
-  createdAt: "2024-01-01T00:00:00.000Z",
-  updatedAt: "2024-01-01T00:00:00.000Z",
-});
 
 const makeDragStartEvent = (id: string): DragStartEvent =>
   ({ active: { id } }) as unknown as DragStartEvent;

@@ -1,22 +1,5 @@
-import type { Routine } from "@/types/routine";
+import { createRoutine } from "./routineFixtures";
 import { assignSequentialStartTimes } from "../routineReorderScheduleModel";
-
-const createRoutine = (
-  id: string,
-  startTime: string,
-  duration: number,
-): Routine => ({
-  id,
-  title: id,
-  startTime,
-  duration,
-  category: "other",
-  daysOfWeek: [1],
-  isCompleted: false,
-  sortOrder: 0,
-  createdAt: "2026-08-29T00:00:00.000Z",
-  updatedAt: "2026-08-29T00:00:00.000Z",
-});
 
 describe("assignSequentialStartTimes", () => {
   it("指定範囲をanchorから各ルーティンの長さで連続配置する", () => {

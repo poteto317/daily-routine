@@ -1,18 +1,5 @@
+import { makeRoutine } from "../../__tests__/routineFixtures";
 import { reorderRoutinesWithSequentialTimes } from "../draggableRoutineListHelpers";
-import type { Routine } from "@/types/routine";
-
-const makeRoutine = (id: string, startTime: string): Routine => ({
-  id,
-  title: `Routine ${id}`,
-  startTime,
-  duration: 30,
-  category: "other",
-  daysOfWeek: [1],
-  isCompleted: false,
-  sortOrder: 0,
-  createdAt: "2024-01-01T00:00:00.000Z",
-  updatedAt: "2024-01-01T00:00:00.000Z",
-});
 
 describe("reorderRoutinesWithSequentialTimes", () => {
   const routines = [
