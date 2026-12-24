@@ -34,6 +34,19 @@ describe("BudgetAllowanceItemForm", () => {
     return { onChangeName, onChangeAmount, onCreate, onCancel, onChangeKind };
   };
 
+  it("変換中の Enter は名前欄でも金額欄でも作成しない", () => {
+    const { onCreate } = setup({ nameInput: "家賃", amountInput: "80000" });
+    fireEvent.keyDown(screen.getByRole("textbox"), {
+      key: "Enter",
+      isComposing: true,
+    });
+    fireEvent.keyDown(screen.getByRole("spinbutton"), {
+      key: "Enter",
+      keyCode: 229,
+    });
+    expect(onCreate).not.toHaveBeenCalled();
+  });
+
   it("名前を入力すると onChangeName が呼ばれる", () => {
     const { onChangeName } = setup();
 
