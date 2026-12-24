@@ -1,3 +1,4 @@
+import texts from "../locales/ja.json";
 import { type SyncStatus } from "@/features/sync";
 
 type SyncActionKind = "upload" | "download";
@@ -8,12 +9,12 @@ type SyncActionViewModel = {
 };
 
 export const SYNC_ACTIONS: SyncActionViewModel[] = [
-  { kind: "upload", label: "⬆️ クラウドにアップロード" },
-  { kind: "download", label: "⬇️ クラウドからダウンロード" },
+  { kind: "upload", label: texts.cloudSync.actions.upload },
+  { kind: "download", label: texts.cloudSync.actions.download },
 ];
 
 export const getSyncingStatusLabel = (isSyncing: boolean): string | null => {
-  return isSyncing ? "同期中..." : null;
+  return isSyncing ? texts.cloudSync.syncingLabel : null;
 };
 
 export const getFormattedLastSyncTime = (
@@ -43,14 +44,4 @@ export const getSyncActionButtonClassName = (
   return `${baseClassName} bg-purple-600 text-white hover:bg-purple-700 shadow-md hover:shadow-lg`;
 };
 
-export const CLOUD_SYNC_MESSAGES = {
-  confirmUpload:
-    "ローカルのデータをクラウドにアップロードします。クラウドのデータは上書きされます。\n\n続行しますか？",
-  uploadSuccess: "✅ クラウドへのアップロードが完了しました",
-  uploadError:
-    "❌ アップロードに失敗しました。通信環境を確認して再度お試しください",
-  confirmDownload:
-    "クラウドのデータをダウンロードします。ローカルのデータは上書きされます。\n\n続行しますか？",
-  downloadError:
-    "❌ ダウンロードに失敗しました。通信環境を確認して再度お試しください",
-} as const;
+export const CLOUD_SYNC_MESSAGES = { ...texts.cloudSync.messages } as const;

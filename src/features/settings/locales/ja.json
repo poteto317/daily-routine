@@ -72,23 +72,18 @@
     "hint": "💡 ヒント: 新しい端末では「ダウンロード」、既存の端末では「アップロード」を使用してください。",
     "lastSyncPrefix": "最終同期:",
     "errorPrefix": "❌ エラー:",
-    "actions": [
-      {
-        "kind": "upload",
-        "label": "⬆️ クラウドにアップロード"
-      },
-      {
-        "kind": "download",
-        "label": "⬇️ クラウドからダウンロード"
-      }
-    ],
+    "actions": {
+      "upload": "⬆️ クラウドにアップロード",
+      "download": "⬇️ クラウドからダウンロード"
+    },
     "messages": {
       "confirmUpload": "ローカルのデータをクラウドにアップロードします。クラウドのデータは上書きされます。\n\n続行しますか？",
       "uploadSuccess": "✅ クラウドへのアップロードが完了しました",
       "uploadError": "❌ アップロードに失敗しました。通信環境を確認して再度お試しください",
       "confirmDownload": "クラウドのデータをダウンロードします。ローカルのデータは上書きされます。\n\n続行しますか？",
       "downloadError": "❌ ダウンロードに失敗しました。通信環境を確認して再度お試しください"
-    }
+    },
+    "syncingLabel": "同期中..."
   },
   "defaultAndPomodoro": {
     "notificationBetaLabel": "Beta",
