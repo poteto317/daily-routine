@@ -4,29 +4,33 @@
 
 import texts from "./locales/ja.json";
 
-/**
- * 遅延分数に応じた遅延レベルのCSSクラスを取得
- */
-export const getDelaySeverityColorClass = (delayMinutes: number): string => {
-  if (delayMinutes >= 30)
-    return "bg-red-100 dark:bg-red-200 border-red-400 dark:border-red-500";
+const severity = {
+  minor: {
+    icon: "ℹ️",
+    colorClass:
+      "bg-yellow-100 dark:bg-yellow-200 border-yellow-400 dark:border-yellow-500",
+  },
+  moderate: {
+    icon: "⚠️",
+    colorClass:
+      "bg-orange-100 dark:bg-orange-200 border-orange-400 dark:border-orange-500",
+  },
+  major: {
+    icon: "🚨",
+    colorClass: "bg-red-100 dark:bg-red-200 border-red-400 dark:border-red-500",
+  },
+} as const;
 
-  if (delayMinutes >= 15)
-    return "bg-orange-100 dark:bg-orange-200 border-orange-400 dark:border-orange-500";
-
-  return "bg-yellow-100 dark:bg-yellow-200 border-yellow-400 dark:border-yellow-500";
+export const getDelaySeverity = (delayMinutes: number) => {
+  if (delayMinutes >= 30) return severity.major;
+  if (delayMinutes >= 15) return severity.moderate;
+  return severity.minor;
 };
 
-/**
- * 遅延分数に応じた遅延レベルのアイコンを取得
- */
-export const getDelaySeverityIcon = (delayMinutes: number): string => {
-  if (delayMinutes >= 30) return "🚨";
-
-  if (delayMinutes >= 15) return "⚠️";
-
-  return "ℹ️";
-};
+export const getDelaySeverityColorClass = (delayMinutes: number): string =>
+  getDelaySeverity(delayMinutes).colorClass;
+export const getDelaySeverityIcon = (delayMinutes: number): string =>
+  getDelaySeverity(delayMinutes).icon;
 
 /**
  * 遅延表示用の最終更新時刻を整形
