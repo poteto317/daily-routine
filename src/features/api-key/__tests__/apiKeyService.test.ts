@@ -189,6 +189,18 @@ describe("応答が無いとき", () => {
     );
   });
 
+  it("書込後の再照会中に時間切れになったら結果不明を返し、書き直さない", async () => {
+    mockedRepository.listApiKeyHashes
+      .mockResolvedValueOnce(["hash-old"])
+      .mockReturnValueOnce(new Promise(() => {}));
+    mockedRepository.replaceApiKeyHash.mockRejectedValueOnce(disconnected);
+    expect(await settleAfter30s(issueApiKey(false))).toBeInstanceOf(
+      ApiKeyOutcomeUnknownError,
+    );
+    expect(mockedRepository.listApiKeyHashes).toHaveBeenCalledTimes(2);
+    expect(mockedRepository.replaceApiKeyHash).toHaveBeenCalledTimes(1);
+  });
+
   it("有無の確認も 30 秒で失敗する", async () => {
     mockedRepository.listApiKeyHashes.mockReturnValue(new Promise(() => {}));
 
