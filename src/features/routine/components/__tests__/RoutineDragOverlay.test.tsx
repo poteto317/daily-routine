@@ -1,6 +1,6 @@
+import { createDragRoutine } from "../../__tests__/routineFixtures";
 import { render, screen } from "@testing-library/react";
 import { RoutineDragOverlay } from "../RoutineDragOverlay";
-import type { Routine } from "@/types/routine";
 
 jest.mock("../helpers", () => ({
   getRoutineCardStyle: jest.fn(() => "mock-card-style"),
@@ -15,18 +15,7 @@ jest.mock("../helpers", () => ({
   getRoutineTitleClassName: jest.fn(() => "mock-title-class"),
 }));
 
-const routine: Routine = {
-  id: "r1",
-  title: "朝のストレッチ",
-  startTime: "07:00",
-  duration: 30,
-  category: "health",
-  daysOfWeek: [1],
-  isCompleted: false,
-  sortOrder: 0,
-  createdAt: "2024-01-01T00:00:00.000Z",
-  updatedAt: "2024-01-01T00:00:00.000Z",
-};
+const routine = createDragRoutine();
 
 describe("RoutineDragOverlay", () => {
   it("routine が null の場合は何も描画しない", () => {

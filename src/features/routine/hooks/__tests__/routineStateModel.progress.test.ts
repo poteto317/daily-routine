@@ -1,4 +1,4 @@
-import type { Routine } from "@/types/routine";
+import { createCompletedRoutine } from "../../__tests__/routineFixtures";
 import {
   applyDailyProgressToRoutines,
   buildDailyProgressFromRoutines,
@@ -7,18 +7,7 @@ import {
   stripCompletionState,
 } from "../routineStateModel";
 
-const baseRoutine: Routine = {
-  id: "r1",
-  title: "朝活",
-  startTime: "08:00",
-  duration: 30,
-  category: "health",
-  daysOfWeek: [1],
-  isCompleted: true,
-  sortOrder: 1,
-  createdAt: "2026-02-13T00:00:00.000Z",
-  updatedAt: "2026-02-13T00:00:00.000Z",
-};
+const baseRoutine = createCompletedRoutine();
 
 describe("routineStateModel progress", () => {
   it("stripCompletionStateは完了状態を除去", () => {

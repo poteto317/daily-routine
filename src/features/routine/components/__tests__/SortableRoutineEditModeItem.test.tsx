@@ -1,7 +1,7 @@
+import { createDragRoutine } from "../../__tests__/routineFixtures";
 import { createEvent, fireEvent, render, screen } from "@testing-library/react";
 import { useSortable } from "@dnd-kit/sortable";
 import { SortableRoutineEditModeItem } from "../SortableRoutineEditModeItem";
-import type { Routine } from "@/types/routine";
 
 // ---------- dnd-kit モック ----------
 jest.mock("@dnd-kit/sortable", () => ({
@@ -48,18 +48,7 @@ jest.mock("../helpers", () => ({
   },
 }));
 
-const routine: Routine = {
-  id: "r1",
-  title: "朝のストレッチ",
-  startTime: "07:00",
-  duration: 30,
-  category: "health",
-  daysOfWeek: [1],
-  isCompleted: false,
-  sortOrder: 0,
-  createdAt: "2024-01-01T00:00:00.000Z",
-  updatedAt: "2024-01-01T00:00:00.000Z",
-};
+const routine = createDragRoutine();
 
 describe("SortableRoutineEditModeItem", () => {
   it("Todoと同じドラッグハンドル（⠿）を表示する", () => {
