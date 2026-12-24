@@ -23,29 +23,13 @@ export const syncLatestData = async (): Promise<SyncLatestAction> => {
     const localLastModified = getLocalLastModified();
     const remoteExists = docSnap.exists();
 
-    if (!remoteExists) {
-      const plan = resolveSyncLatestPlan({
-        remoteExists,
-        hasLocalData: hasLocalData(),
-        localLastModified,
-        remoteLastModified: 0,
-        now: Date.now(),
-      });
-
-      if (plan.nextStatus) {
-        setSyncStatus(plan.nextStatus);
-      }
-
-      if (plan.effect === "upload") {
-        await uploadToFirestore();
-      }
-
-      return plan.action;
+    let remoteLastModified = 0;
+    if (remoteExists) {
+      const remoteData = docSnap.data() as Partial<SyncData>;
+      remoteLastModified = extractTimestamp(remoteData.lastModified);
+      setSyncStatusFromComparison(remoteLastModified);
     }
 
-    const remoteData = docSnap.data() as Partial<SyncData>;
-    const remoteLastModified = extractTimestamp(remoteData.lastModified);
-    setSyncStatusFromComparison(remoteLastModified);
     const plan = resolveSyncLatestPlan({
       remoteExists,
       hasLocalData: hasLocalData(),
@@ -56,15 +40,9 @@ export const syncLatestData = async (): Promise<SyncLatestAction> => {
 
     if (plan.effect === "download") {
       await downloadFromFirestore({ reload: false });
-      return plan.action;
-    }
-
-    if (plan.effect === "upload") {
+    } else if (plan.effect === "upload") {
       await uploadToFirestore();
-      return plan.action;
-    }
-
-    if (plan.nextStatus) {
+    } else if (plan.nextStatus) {
       setSyncStatus(plan.nextStatus);
     }
 
