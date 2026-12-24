@@ -1,14 +1,6 @@
-import { useCallback, useState } from "react";
-import {
-  type DragEndEvent,
-  type DragStartEvent,
-  type SensorDescriptor,
-  type SensorOptions,
-} from "@dnd-kit/core";
+import { useCallback } from "react";
+import { useTodoIndexedDragAndDrop } from "./useTodoIndexedDragAndDrop";
 import type { TodoListItem } from "./types";
-import { useTodoDndSensors } from "./useTodoDndSensors";
-
-const EMPTY_SENSORS: SensorDescriptor<SensorOptions>[] = [];
 
 type UseTodoListDragAndDropParams = {
   items: TodoListItem[];
@@ -33,45 +25,14 @@ export const useTodoListDragAndDrop = ({
   onDragStarted,
   disabled = false,
 }: UseTodoListDragAndDropParams) => {
-  const [activeId, setActiveId] = useState<string | null>(null);
-
-  const registeredSensors = useTodoDndSensors();
-
-  const handleDragStart = useCallback(
-    (event: DragStartEvent) => {
-      setActiveId(String(event.active.id));
-      onDragStarted?.();
-    },
-    [onDragStarted],
+  const onReorder = useCallback(
+    (from: number, to: number) => onReorderItems(listId, from, to),
+    [listId, onReorderItems],
   );
-
-  const handleDragEnd = useCallback(
-    (event: DragEndEvent) => {
-      setActiveId(null);
-      const { active, over } = event;
-      if (!over) return;
-      const activeStrId = String(active.id);
-      const overStrId = String(over.id);
-      if (activeStrId === overStrId) return;
-
-      const fromIndex = items.findIndex((i) => i.id === activeStrId);
-      const toIndex = items.findIndex((i) => i.id === overStrId);
-      if (fromIndex === -1 || toIndex === -1) return;
-
-      onReorderItems(listId, fromIndex, toIndex);
-    },
-    [items, listId, onReorderItems],
-  );
-
-  const handleDragCancel = useCallback(() => {
-    setActiveId(null);
-  }, []);
-
-  return {
-    activeId,
-    sensors: disabled ? EMPTY_SENSORS : registeredSensors,
-    handleDragStart,
-    handleDragEnd,
-    handleDragCancel,
-  };
+  return useTodoIndexedDragAndDrop({
+    items,
+    onReorder,
+    onDragStarted,
+    disabled,
+  });
 };

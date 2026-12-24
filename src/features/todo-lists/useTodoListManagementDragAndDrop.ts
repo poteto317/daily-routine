@@ -1,3 +1,4 @@
+import { getTodoDropIds } from "./todoDropIds";
 import { useCallback } from "react";
 import type { DragEndEvent } from "@dnd-kit/core";
 import { useTodoDndSensors } from "./useTodoDndSensors";
@@ -20,13 +21,8 @@ export const useTodoListManagementDragAndDrop = ({
 
   const handleDragEnd = useCallback(
     (event: DragEndEvent) => {
-      const { active, over } = event;
-      if (!over) return;
-      const activeListId = String(active.id);
-      const overListId = String(over.id);
-      if (activeListId === overListId) return;
-
-      onReorderLists(activeListId, overListId);
+      const ids = getTodoDropIds(event);
+      if (ids) onReorderLists(ids.from, ids.to);
     },
     [onReorderLists],
   );
