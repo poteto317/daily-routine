@@ -1,7 +1,6 @@
 "use client";
 
-import { useRef } from "react";
-import { isImeComposingKeyDown } from "@/lib/isImeComposingKeyDown";
+import { useCategoryNameInput } from "@/hooks/useCategoryNameInput";
 import type { TodoCategory } from "./types";
 import type { TodoItemBgColorValue } from "./todoItemBgColor";
 import { getTodoItemBgClass } from "./todoItemBgColor";
@@ -44,7 +43,10 @@ export const TodoCategoryManagementItem = ({
 }: TodoCategoryManagementItemProps) => {
   const isEditing = editingCategoryId === category.id;
   const isColorEditing = colorEditingCategoryId === category.id;
-  const suppressNextBlurCommitRef = useRef(false);
+  const nameInputHandlers = useCategoryNameInput(
+    onCommitEditAction,
+    onCancelEditAction,
+  );
   return (
     <TodoManagementRow
       id={category.id}
@@ -81,23 +83,7 @@ export const TodoCategoryManagementItem = ({
           autoFocus
           value={editingCategoryNameValue}
           onChange={(e) => onChangeNameValueAction(e.target.value)}
-          onBlur={() => {
-            if (suppressNextBlurCommitRef.current) {
-              suppressNextBlurCommitRef.current = false;
-              return;
-            }
-            onCommitEditAction();
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !isImeComposingKeyDown(e)) {
-              suppressNextBlurCommitRef.current = true;
-              onCommitEditAction();
-            }
-            if (e.key === "Escape") {
-              suppressNextBlurCommitRef.current = true;
-              onCancelEditAction();
-            }
-          }}
+          {...nameInputHandlers}
           className="flex-1 min-w-0 text-sm px-2 py-0.5 border-b-2 border-teal-400 bg-transparent text-gray-800 dark:text-gray-900 focus:outline-none"
         />
       ) : (
