@@ -160,9 +160,17 @@ describe("createClaudeIdentifySender", () => {
     const response = reply([1]);
     mockCreate.mockResolvedValue(response);
 
-    await expect(
-      identifyWithClaude(request, createClaudeIdentifySender("sk-ant-test")),
-    ).resolves.toEqual(["e1"]);
+    mockCreate.mockClear();
+    const send = createClaudeIdentifySender("sk-ant-test");
+    await expect(identifyWithClaude(request, send)).resolves.toEqual(["e1"]);
+    await expect(identifyWithClaude(request, send)).resolves.toEqual(["e1"]);
+    expect(timeoutSpy).toHaveBeenCalledTimes(2);
+    expect(mockCreate.mock.calls[1][1].signal).toBe(
+      timeoutSpy.mock.results[1].value,
+    );
+    expect(mockCreate.mock.calls[1][1].signal).not.toBe(
+      mockCreate.mock.calls[0][1].signal,
+    );
 
     expect(MockedAnthropic).toHaveBeenCalledWith({
       apiKey: "sk-ant-test",

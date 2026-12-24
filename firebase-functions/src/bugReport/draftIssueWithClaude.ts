@@ -1,4 +1,8 @@
-import Anthropic from "@anthropic-ai/sdk";
+import {
+  createClaudeClient,
+  createClaudeRequestOptions,
+  type ClaudeResponse,
+} from "../claude/claudeClient";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import {
@@ -18,7 +22,7 @@ export const CLAUDE_MODEL = "claude-opus-5-5";
 /** 思考のトークンも含む上限。長めの報告でも日本語の本文が打ち切られない余裕を持たせる */
 export const CLAUDE_MAX_TOKENS = 8000;
 /** 1 回の Claude 呼び出しの上限。再試行はしない（関数のタイムアウト 180 秒に収める） */
-export const CLAUDE_TIMEOUT_MS = 45_000;
+export { CLAUDE_TIMEOUT_MS } from "../claude/claudeClient";
 
 /** Claude に返させる構造化出力の形 */
 export const IssueDraftSchema = z.object({
@@ -81,27 +85,16 @@ export const buildDraftRequest = (
 export type DraftRequest = ReturnType<typeof buildDraftRequest>;
 
 /** 整形依頼の応答のうち、判定に使う部分（SDK の Message が代入できる形） */
-export interface DraftResponse {
-  stop_reason: string | null;
-  content: Array<{ type: string; text?: string }>;
-}
+export type DraftResponse = ClaudeResponse;
 
 /** 整形依頼を送り応答を返す関数。テストではモックを注入する */
 export type DraftRequester = (request: DraftRequest) => Promise<DraftResponse>;
 
 /** API キーから、Anthropic SDK で整形依頼を送る関数を作る */
 export const createClaudeDraftRequester = (apiKey: string): DraftRequester => {
-  const client = new Anthropic({
-    apiKey,
-    timeout: CLAUDE_TIMEOUT_MS,
-    maxRetries: 0,
-  });
-  // messages.create は自動で解析しないため、拒否・打ち切りを stop_reason で判定できる。
-  // SDK の timeout は応答ヘッダーまでしか効かないため、signal で本文の読み込みも打ち切る
+  const client = createClaudeClient(apiKey);
   return (request) =>
-    client.messages.create(request, {
-      signal: AbortSignal.timeout(CLAUDE_TIMEOUT_MS),
-    });
+    client.messages.create(request, createClaudeRequestOptions());
 };
 
 /** 応答の最初の text ブロックの文字列を返す。無ければ undefined */
