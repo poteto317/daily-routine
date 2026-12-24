@@ -1,10 +1,8 @@
+import { createExpenseCategories } from "./budgetFixtures";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { BudgetExpenseEditForm } from "../components/BudgetExpenseEditForm";
 
-const categories = [
-  { id: "cat-lunch", name: "ランチ", createdAt: "2026-05-01T00:00:00.000Z" },
-  { id: "cat-book", name: "書籍", createdAt: "2026-05-01T00:00:00.000Z" },
-];
+const categories = createExpenseCategories();
 
 const baseEditing = {
   id: "e1",
@@ -13,9 +11,7 @@ const baseEditing = {
   categoryId: "cat-lunch",
 };
 
-const renderForm = (
-  editingOverrides: Partial<typeof baseEditing> = {},
-) => {
+const renderForm = (editingOverrides: Partial<typeof baseEditing> = {}) => {
   const handlers = {
     onCancelEdit: jest.fn(),
     onSaveEdit: jest.fn(),
