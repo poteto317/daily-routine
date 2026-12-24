@@ -79,7 +79,7 @@ describe("settings view helpers", () => {
     ).toMatchObject({ swipeAction: "edit" });
     expect(DEFAULT_DURATION_FIELD.min).toBe(1);
     expect(DEFAULT_NOTIFICATION_FIELD.max).toBe(120);
-    expect(POMODORO_FIELDS).toHaveLength(2);
+    expect(Object.keys(POMODORO_FIELDS)).toEqual(["focus", "break"]);
   });
 
   it("train delay 表示 helper を返す", () => {
