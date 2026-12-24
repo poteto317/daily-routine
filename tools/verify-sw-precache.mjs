@@ -5,7 +5,7 @@
 // 出力: 件数・合計サイズ・欠けた参照チャンク。合格なら 0、不合格なら 1 で終わる。
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { isDirectRun } from "./is-direct-run.mjs";
 
 // Task 1: 初期エントリ約 13 + CSS メディア約 11 ≈ 24。余裕を見て 30。
 const MAX_PRECACHE_COUNT = 30;
@@ -173,10 +173,6 @@ export const main = () => {
   process.exit(ok ? 0 : 1);
 };
 
-const isDirectRun =
-  process.argv[1] &&
-  path.resolve(fileURLToPath(import.meta.url)) ===
-    path.resolve(process.argv[1]);
-if (isDirectRun) {
+if (isDirectRun(import.meta.url)) {
   main();
 }
