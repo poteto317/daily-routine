@@ -73,6 +73,8 @@ describe("statistics presentation modules", () => {
       worstDay: null,
     });
 
+    expect(weeklyCards[0].id).toBe("weekly-average");
+    expect(monthlyCards[0].id).toBe("monthly-average");
     expect(weeklyCards.map(({ value }) => value)).toEqual(["75.3%", "9", "12"]);
     expect(monthlyCards.map(({ value }) => value)).toEqual([
       "60.0%",
