@@ -1,27 +1,11 @@
-import type {
-  SettingsFormState,
-  TrainDelayState,
-} from "./settingsPageCoreActions";
+import type { SettingsPersistenceInputs } from "./settingsPageStateSnapshot";
 import { useSettingsPersistenceEffect } from "./useSettingsPersistenceEffect";
 import { useSettingsPersistenceState } from "./useSettingsPersistenceState";
-
-type UseSettingsPersistenceArgs = {
-  form: Pick<
-    SettingsFormState,
-    | "settings"
-    | "durationInput"
-    | "notificationInput"
-    | "pomodoroFocusInput"
-    | "pomodoroBreakInput"
-    | "backgroundRefreshIntervalInput"
-  >;
-  trainDelay: Pick<TrainDelayState, "trainDelayEnabled" | "monitoredLines">;
-};
 
 export const useSettingsPersistence = ({
   form,
   trainDelay,
-}: UseSettingsPersistenceArgs) => {
+}: SettingsPersistenceInputs) => {
   const persistenceState = useSettingsPersistenceState();
 
   useSettingsPersistenceEffect({
