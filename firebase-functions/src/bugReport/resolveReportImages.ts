@@ -76,6 +76,62 @@ function extractValidPath(
   return path;
 }
 
+async function resolveImage(
+  entry: unknown,
+  uid: string,
+  reportId: string,
+  store: ImageStore,
+): Promise<ResolvedImage | SkipReason> {
+  const path = extractValidPath(entry, uid, reportId);
+  if (!path) {
+    return "invalid_path";
+  }
+
+  let size: number | null;
+  try {
+    size = await store.getSize(path);
+  } catch {
+    return "missing";
+  }
+
+  if (size === null || size <= 0) {
+    return "missing";
+  }
+
+  if (size > MAX_IMAGE_BYTES) {
+    return "too_large";
+  }
+
+  let data: Buffer;
+  try {
+    data = await store.download(path);
+  } catch {
+    return "download_failed";
+  }
+
+  if (data.length <= 0) {
+    return "missing";
+  }
+
+  if (data.length > MAX_IMAGE_BYTES) {
+    return "too_large";
+  }
+
+  const mediaType = sniffImageMediaType(data);
+  if (!mediaType) {
+    return "unsupported_format";
+  }
+
+  let url: string;
+  try {
+    url = await store.getDownloadUrl(path);
+  } catch {
+    return "url_failed";
+  }
+
+  return { mediaType, data, url };
+}
+
 export async function resolveReportImages({
   uid,
   reportId,
@@ -91,72 +147,16 @@ export async function resolveReportImages({
   const resolved: ResolvedImage[] = [];
   let skippedCount = 0;
 
-  const skipWithWarn = (index: number, reason: SkipReason): void => {
-    skippedCount += 1;
-    logger.warn(
-      `[onBugReportCreated] Report ${reportId}: skipped image #${index + 1} (${reason})`,
-    );
-  };
-
-  for (let i = 0; i < candidates.length; i += 1) {
-    const path = extractValidPath(candidates[i], uid, reportId);
-    if (!path) {
-      skipWithWarn(i, "invalid_path");
-      continue;
+  for (const [index, entry] of candidates.entries()) {
+    const result = await resolveImage(entry, uid, reportId, store);
+    if (typeof result === "string") {
+      skippedCount += 1;
+      logger.warn(
+        `[onBugReportCreated] Report ${reportId}: skipped image #${index + 1} (${result})`,
+      );
+    } else {
+      resolved.push(result);
     }
-
-    let size: number | null;
-    try {
-      size = await store.getSize(path);
-    } catch {
-      skipWithWarn(i, "missing");
-      continue;
-    }
-
-    if (size === null || size <= 0) {
-      skipWithWarn(i, "missing");
-      continue;
-    }
-
-    if (size > MAX_IMAGE_BYTES) {
-      skipWithWarn(i, "too_large");
-      continue;
-    }
-
-    let data: Buffer;
-    try {
-      data = await store.download(path);
-    } catch {
-      skipWithWarn(i, "download_failed");
-      continue;
-    }
-
-    if (data.length <= 0) {
-      skipWithWarn(i, "missing");
-      continue;
-    }
-
-    if (data.length > MAX_IMAGE_BYTES) {
-      skipWithWarn(i, "too_large");
-      continue;
-    }
-
-    const mediaType = sniffImageMediaType(data);
-    if (!mediaType) {
-      skipWithWarn(i, "unsupported_format");
-      continue;
-    }
-
-    let url: string;
-    try {
-      url = await store.getDownloadUrl(path);
-    } catch {
-      skipWithWarn(i, "url_failed");
-      continue;
-    }
-
-    resolved.push({ mediaType, data, url });
   }
-
   return { images: resolved, skippedCount };
 }

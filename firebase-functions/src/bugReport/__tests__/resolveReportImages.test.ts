@@ -431,3 +431,34 @@ describe("resolveReportImages", () => {
     });
   });
 });
+
+it("実サイズで上限を超えた画像は URL を取得せず前後の成功順を保つ", async () => {
+  const { store, download, getDownloadUrl } = createFakeStore();
+  const logger = { warn: jest.fn() };
+  const images = ["a", "b", "c"].map((name) => ({
+    path: "bugReports/u1/r1/" + name + ".png",
+  }));
+  download
+    .mockResolvedValueOnce(makePngBuffer())
+    .mockResolvedValueOnce(Buffer.alloc(MAX_IMAGE_BYTES + 1))
+    .mockResolvedValueOnce(makeJpegBuffer());
+  const result = await resolveReportImages({
+    uid: "u1",
+    reportId: "r1",
+    images,
+    store,
+    logger,
+  });
+  expect(result.images.map((image) => image.mediaType)).toEqual([
+    "image/png",
+    "image/jpeg",
+  ]);
+  expect(result.skippedCount).toBe(1);
+  expect(getDownloadUrl.mock.calls).toEqual([
+    [images[0].path],
+    [images[2].path],
+  ]);
+  expect(logger.warn).toHaveBeenCalledWith(
+    expect.stringContaining("#2 (too_large)"),
+  );
+});
