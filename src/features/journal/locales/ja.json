@@ -30,7 +30,6 @@
       "previousMonth": "前の月",
       "nextMonth": "次の月",
       "monthTemplate": "{year}年{month}月",
-      "weekdayLabels": ["月", "火", "水", "木", "金", "土", "日"],
       "dayAriaTemplate": "{date} の記録を表示"
     },
     "edit": "✏️ 編集",
@@ -51,7 +50,6 @@
     "title": "🗓️ 週ごとの業務日誌",
     "weekTitleTemplate": "{date}{suffix}",
     "weekTitleSuffix": "開始の週",
-    "weekdayLabels": ["日", "月", "火", "水", "木", "金", "土"],
     "monthDayTemplate": "{month}月{day}日",
     "weekDateTemplate": "{year}年{monthDay}（{weekday}）",
     "weekRangeTemplate": "{start}〜{end}",
