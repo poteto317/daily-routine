@@ -1,5 +1,6 @@
 import type { HeaderMenuItem } from "@/hooks/headerMenuItemTypes";
 import {
+  buildFullMenuOrder,
   buildMenuOrderNaturalIds,
   orderHeaderMenuItems,
   sortByMenuOrder,
@@ -78,6 +79,19 @@ describe("sortByMenuOrder", () => {
   const ids = ["todo-list-new", "unknown", "todo-list-a", "calendar"];
   const sorted = (order: string[]) =>
     sortByMenuOrder(ids, (id) => id, ids, order);
+
+  it("保存順に文字列以外が混在しても、有効な項目の順番を保つ", () => {
+    const order = [null, "todo-list-a", 42, "unknown"] as unknown as string[];
+    expect(sorted(order)).toEqual([
+      "todo-list-a",
+      "todo-list-new",
+      "unknown",
+      "calendar",
+    ]);
+    const full = buildFullMenuOrder(order, ["todo-list-a"]);
+    expect(full.slice(0, 2)).toEqual(["todo-list-a", "unknown"]);
+    expect(full.every((id) => typeof id === "string")).toBe(true);
+  });
 
   it("重複 ID は先頭の順位を使い、新規リストは最後のリスト位置に続ける", () => {
     expect(
