@@ -1,24 +1,15 @@
+import { emitFailure } from "../../lib/storage/__tests__/emitFailure";
 import { act, renderHook } from "@testing-library/react";
 import { StrictMode } from "react";
 import {
   STORAGE_WRITE_FAILED_EVENT,
   replayLastStorageWriteFailure,
-  type StorageWriteFailureDetail,
 } from "@/lib/storage/core";
 // 公開 API を最小に保つため、バレルには載せず内部モジュールから直接取る
 import { dispatchStorageWriteFailed } from "@/lib/storage/core-modules/storageWriteFailureEvent";
 import { useStorageWriteFailure } from "../useStorageWriteFailure";
 
 /** 書き込み失敗イベントを発火する */
-const emitFailure = (detail: StorageWriteFailureDetail) => {
-  act(() => {
-    window.dispatchEvent(
-      new CustomEvent<StorageWriteFailureDetail>(STORAGE_WRITE_FAILED_EVENT, {
-        detail,
-      }),
-    );
-  });
-};
 
 describe("useStorageWriteFailure", () => {
   afterEach(() => {

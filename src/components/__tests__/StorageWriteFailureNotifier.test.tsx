@@ -1,21 +1,9 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import {
-  STORAGE_WRITE_FAILED_EVENT,
-  replayLastStorageWriteFailure,
-  type StorageWriteFailureDetail,
-} from "@/lib/storage/core";
+import { emitFailure } from "../../lib/storage/__tests__/emitFailure";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { replayLastStorageWriteFailure } from "@/lib/storage/core";
 import { StorageWriteFailureNotifier } from "../StorageWriteFailureNotifier";
 
 /** 書き込み失敗イベントを発火する */
-const emitFailure = (detail: StorageWriteFailureDetail) => {
-  act(() => {
-    window.dispatchEvent(
-      new CustomEvent<StorageWriteFailureDetail>(STORAGE_WRITE_FAILED_EVENT, {
-        detail,
-      }),
-    );
-  });
-};
 
 describe("StorageWriteFailureNotifier", () => {
   afterEach(() => {
