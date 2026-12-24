@@ -1,19 +1,5 @@
-import type { Routine } from "@/types/routine";
+import { createRoutine } from "./presetFixtures";
 import { buildRoutineTemplatesFromRoutines } from "../presetTemplateConverter";
-
-const createRoutine = (overrides: Partial<Routine> = {}): Routine => ({
-  id: "routine-1",
-  title: "朝食",
-  startTime: "07:00",
-  duration: 30,
-  category: "life",
-  daysOfWeek: [1],
-  isCompleted: false,
-  sortOrder: 0,
-  createdAt: "2026-03-07T00:00:00.000Z",
-  updatedAt: "2026-03-07T00:00:00.000Z",
-  ...overrides,
-});
 
 describe("buildRoutineTemplatesFromRoutines", () => {
   it("ルーティンからテンプレート配列を生成する", () => {

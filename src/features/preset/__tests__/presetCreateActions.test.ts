@@ -1,34 +1,14 @@
+import { createCurrentRoutines, createTestPreset } from "./presetFixtures";
 import { createPresetCreateHandler } from "../presetCreateActions";
 
 jest.mock("../presetCreateWorkflow", () => ({
   createPresetAndReload: jest.fn(),
 }));
-
 import { createPresetAndReload } from "../presetCreateWorkflow";
 
-const currentRoutines = [
-  {
-    id: "r1",
-    title: "朝食",
-    startTime: "07:00",
-    duration: 30,
-    category: "life" as const,
-    daysOfWeek: [1, 2],
-    isCompleted: false,
-    sortOrder: 0,
-    createdAt: "2026-03-07T00:00:00.000Z",
-    updatedAt: "2026-03-07T00:00:00.000Z",
-  },
-];
+const currentRoutines = createCurrentRoutines();
 
-const preset = {
-  id: "p1",
-  name: "朝ルーティン",
-  description: "desc",
-  routineTemplates: [],
-  createdAt: "2026-03-07T00:00:00.000Z",
-  updatedAt: "2026-03-07T00:00:00.000Z",
-};
+const preset = createTestPreset();
 
 describe("presetCreateActions", () => {
   let alertSpy: jest.SpyInstance;

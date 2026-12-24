@@ -1,19 +1,12 @@
+import { createTestPreset } from "./presetFixtures";
 import { createPresetApplyHandler } from "../presetApplyActions";
 
 jest.mock("../presetApplyWorkflow", () => ({
   applyPresetSelection: jest.fn(),
 }));
-
 import { applyPresetSelection } from "../presetApplyWorkflow";
 
-const preset = {
-  id: "p1",
-  name: "朝ルーティン",
-  description: "desc",
-  routineTemplates: [],
-  createdAt: "2026-03-07T00:00:00.000Z",
-  updatedAt: "2026-03-07T00:00:00.000Z",
-};
+const preset = createTestPreset();
 
 describe("createPresetApplyHandler", () => {
   let alertSpy: jest.SpyInstance;
