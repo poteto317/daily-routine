@@ -1,4 +1,4 @@
-import { FirebaseError, getSignedInUser } from "@/lib/firebase";
+import { getSignedInUser } from "@/lib/firebase";
 import {
   getCurrentUserId,
   getLocalChangeGeneration,
@@ -10,7 +10,7 @@ import {
 } from "@/lib/storage/core";
 import { collectLocalSyncData } from "./localData";
 import { getDeviceId } from "./deviceId";
-import { getSyncErrorMessage } from "./errorMessage";
+import { recordSyncFailure } from "./syncFailure";
 import { pruneSyncSnapshots } from "./snapshots";
 import { saveUploadWithSnapshot } from "./snapshotStore";
 import { setSyncStatus } from "./statusStore";
@@ -131,11 +131,10 @@ export const uploadToFirestore = async (
       setSyncStatus({ isSyncing: false, error: null });
       throw error;
     }
-    const errorMessage = getSyncErrorMessage(
+    throw recordSyncFailure(
       error,
       texts.syncError.uploadFailed,
+      "upload-failed",
     );
-    setSyncStatus({ isSyncing: false, error: errorMessage });
-    throw new FirebaseError(errorMessage, "upload-failed");
   }
 };

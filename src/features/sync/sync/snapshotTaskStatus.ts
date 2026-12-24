@@ -1,7 +1,7 @@
 import { FirebaseError } from "@/lib/firebase";
 import { TimeoutError, withTimeout } from "@/lib/withTimeout";
 import { SYNC_TIMEOUT_MS } from "./constants";
-import { getSyncErrorMessage } from "./errorMessage";
+import { recordSyncFailure } from "./syncFailure";
 import { setSyncStatus } from "./statusStore";
 import type { SyncStatus } from "./types";
 import texts from "../locales/ja.json";
@@ -52,10 +52,9 @@ export const runSnapshotTask = async <T>(
     setSyncStatus(successStatus());
     return result;
   } catch (error) {
-    const errorMessage = getSyncErrorMessage(error, fallbackMessage);
-    setSyncStatus({ isSyncing: false, error: errorMessage });
-    throw new FirebaseError(
-      errorMessage,
+    throw recordSyncFailure(
+      error,
+      fallbackMessage,
       error instanceof TimeoutError ? TIMEOUT_CODE : errorCode,
     );
   }

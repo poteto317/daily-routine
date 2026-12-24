@@ -11,7 +11,7 @@ import {
   migrateToUserStorage,
 } from "@/lib/storage/core";
 import { reloadAfterDownload } from "@/hooks/headerSyncReload";
-import { getSyncErrorMessage } from "./errorMessage";
+import { recordSyncFailure } from "./syncFailure";
 import { saveSyncDataToLocal, collectLocalSyncData } from "./localData";
 import { setSyncStatus } from "./statusStore";
 import { extractTimestamp, normalizeSyncTimestamp } from "./timestamp";
@@ -95,11 +95,10 @@ export const downloadFromFirestore = async (options?: {
       reloadAfterDownload();
     }
   } catch (error) {
-    const errorMessage = getSyncErrorMessage(
+    throw recordSyncFailure(
       error,
       texts.syncError.downloadFailed,
+      "download-failed",
     );
-    setSyncStatus({ isSyncing: false, error: errorMessage });
-    throw new FirebaseError(errorMessage, "download-failed");
   }
 };

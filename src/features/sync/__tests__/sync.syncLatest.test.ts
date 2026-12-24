@@ -1,6 +1,7 @@
 import {
   mockExistingSyncDocument,
   mockMissingSyncDocument,
+  mockGetDoc,
   mockSetDoc,
   setupSyncTestEnvironment,
 } from "./sync.test.utils";
@@ -20,6 +21,21 @@ describe("sync latest", () => {
   beforeEach(() => {
     setupSyncTestEnvironment();
     seedSyncStorageReadMocks(createSyncPayloadFixture());
+  });
+
+  it("最新同期の失敗時は例外と同期状態に同じ文言を使う", async () => {
+    mockGetDoc.mockRejectedValueOnce(
+      new Error("Firebase Firestore unavailable"),
+    );
+    await expect(syncLatestData()).rejects.toMatchObject({
+      code: "sync-latest-failed",
+      message: "データベース unavailable",
+    });
+    expect(getSyncStatus()).toMatchObject({
+      isSyncing: false,
+      error: "データベース unavailable",
+    });
+    expect(mockSetDoc).not.toHaveBeenCalled();
   });
 
   it("syncLatestDataはクラウドが新しい場合にダウンロードを選択する", async () => {
