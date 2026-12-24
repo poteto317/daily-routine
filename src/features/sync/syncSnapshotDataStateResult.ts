@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { Dispatch, SetStateAction } from "react";
 import type { SyncSnapshotMeta } from "./sync";
 
@@ -9,16 +10,14 @@ type CreateSyncSnapshotDataStateResultArgs = {
   snapshots: SyncSnapshotMeta[];
 };
 
-export const createSyncSnapshotDataStateResult = ({
-  error,
-  isLoading,
-  loadSnapshots,
-  setSnapshots,
-  snapshots,
-}: CreateSyncSnapshotDataStateResultArgs) => ({
-  error,
-  isLoading,
-  loadSnapshots,
-  setSnapshots,
-  snapshots,
-});
+export const createSyncSnapshotDataStateResult = (
+  args: CreateSyncSnapshotDataStateResultArgs,
+) =>
+  pickFields(
+    args,
+    "error",
+    "isLoading",
+    "loadSnapshots",
+    "setSnapshots",
+    "snapshots",
+  );
