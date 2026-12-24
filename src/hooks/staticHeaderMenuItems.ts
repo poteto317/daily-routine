@@ -3,25 +3,7 @@ import type { HeaderMenuItem } from "@/hooks/headerMenuItemTypes";
 import type { AppSettings } from "@/types/routine";
 
 type VisibleFeatures = NonNullable<AppSettings["visibleFeatures"]>;
-type FeatureMenuId =
-  | "journal"
-  | "weekly-log"
-  | "calendar"
-  | "statistics"
-  | "pomodoro"
-  | "worktracker"
-  | "weight-tracker"
-  | "workout-tracker"
-  | "meal"
-  | "budget"
-  | "weather"
-  | "preset"
-  | "todo-lists"
-  | "sync-management"
-  | "test-matrix"
-  | "account-admin";
-
-export const FEATURE_KEY_MAP: Record<FeatureMenuId, keyof VisibleFeatures> = {
+export const FEATURE_KEY_MAP = {
   journal: "journal",
   "weekly-log": "weeklyLog",
   calendar: "calendar",
@@ -38,7 +20,9 @@ export const FEATURE_KEY_MAP: Record<FeatureMenuId, keyof VisibleFeatures> = {
   "sync-management": "syncManagement",
   "test-matrix": "testMatrix",
   "account-admin": "accountAdmin",
-};
+} as const satisfies Record<string, keyof VisibleFeatures>;
+type FeatureMenuId = keyof typeof FEATURE_KEY_MAP;
+
 const ADMIN_ONLY_MENU_IDS = new Set<FeatureMenuId>([
   "account-admin",
   "test-matrix",
@@ -65,11 +49,8 @@ export const filterStaticHeaderMenuItems = ({
     if (!isPageType(item.route)) return false;
     if (item.id === "todo-lists") return false;
     if (ALWAYS_VISIBLE_MENU_IDS.has(item.id)) return true;
-    if (isFeatureMenuId(item.id) && visibleFeatures) {
-      if (isAdminOnlyMenuId(item.id) && !isAdmin) return false;
-      return visibleFeatures[FEATURE_KEY_MAP[item.id]] !== false;
-    }
-    if (isFeatureMenuId(item.id) && isAdminOnlyMenuId(item.id)) return isAdmin;
-    return true;
+    if (!isFeatureMenuId(item.id)) return true;
+    if (isAdminOnlyMenuId(item.id) && !isAdmin) return false;
+    return visibleFeatures?.[FEATURE_KEY_MAP[item.id]] !== false;
   });
 };
