@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { RefObject } from "react";
 import type {
   DragEndEvent,
@@ -32,44 +33,27 @@ type TodoListManagementPageStateResultArgs = {
   titleInput: string;
 };
 
-export const createTodoListManagementPageStateResult = ({
-  closeForm,
-  commitEditListTitle,
-  cancelEditListTitle,
-  dnd,
-  editingListId,
-  editingListTitleValue,
-  handleCreate,
-  handleDelete,
-  handleToggleVisibility,
-  inputRef,
-  lists,
-  openForm,
-  openList,
-  setEditingListTitleValue,
-  setTitleInput,
-  showForm,
-  startEditListTitle,
-  titleInput,
-}: TodoListManagementPageStateResultArgs) => {
-  return {
-    inputRef,
-    lists,
-    showForm,
-    titleInput,
-    closeForm,
-    dnd,
-    handleCreate,
-    handleDelete,
-    handleToggleVisibility,
-    openForm,
-    openList,
-    setTitleInput,
-    cancelEditListTitle,
-    commitEditListTitle,
-    editingListId,
-    editingListTitleValue,
-    setEditingListTitleValue,
-    startEditListTitle,
-  };
-};
+export const createTodoListManagementPageStateResult = (
+  args: TodoListManagementPageStateResultArgs,
+) =>
+  pickFields(
+    args,
+    "inputRef",
+    "lists",
+    "showForm",
+    "titleInput",
+    "closeForm",
+    "dnd",
+    "handleCreate",
+    "handleDelete",
+    "handleToggleVisibility",
+    "openForm",
+    "openList",
+    "setTitleInput",
+    "cancelEditListTitle",
+    "commitEditListTitle",
+    "editingListId",
+    "editingListTitleValue",
+    "setEditingListTitleValue",
+    "startEditListTitle",
+  );
