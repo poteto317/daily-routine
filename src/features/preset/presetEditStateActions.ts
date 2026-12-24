@@ -1,34 +1,12 @@
 import type { RoutinePreset } from "@/types/routine";
 import { findPresetById } from "./presetLookup";
 
-export const startPresetEdit = (
-  presets: RoutinePreset[],
-  presetId: string,
-): {
+export type PresetEditState = {
   editingPresetId: string | null;
   editingPresetUpdatedAt: string | null;
   editPresetName: string;
   editPresetDescription: string;
   editSourceDay: number | null;
-} => {
-  const preset = findPresetById(presets, presetId);
-  if (!preset) {
-    return {
-      editingPresetId: null,
-      editingPresetUpdatedAt: null,
-      editPresetName: "",
-      editPresetDescription: "",
-      editSourceDay: null,
-    };
-  }
-
-  return {
-    editingPresetId: presetId,
-    editingPresetUpdatedAt: preset.updatedAt,
-    editPresetName: preset.name,
-    editPresetDescription: preset.description ?? "",
-    editSourceDay: null,
-  };
 };
 
 export const cancelPresetEdit = () => ({
@@ -38,3 +16,19 @@ export const cancelPresetEdit = () => ({
   editPresetDescription: "",
   editSourceDay: null,
 });
+
+export const startPresetEdit = (
+  presets: RoutinePreset[],
+  presetId: string,
+): PresetEditState => {
+  const preset = findPresetById(presets, presetId);
+  if (!preset) return cancelPresetEdit();
+
+  return {
+    editingPresetId: presetId,
+    editingPresetUpdatedAt: preset.updatedAt,
+    editPresetName: preset.name,
+    editPresetDescription: preset.description ?? "",
+    editSourceDay: null,
+  };
+};
