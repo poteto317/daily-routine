@@ -1,7 +1,7 @@
+import { createStoryRoutine } from "./routineStoryFixtures";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
-import type { Routine } from "@/types/routine";
-import { DEFAULT_SETTINGS, saveSettings } from "@/features/settings/storage";
+import { setupSwipeEdit, checkEditButton } from "./routineStoryActions";
 import { RoutineItem } from "./RoutineItem";
 
 // RoutineItem は useSwipeActionSetting() で設定を読む。localStorage が空のときは
@@ -22,18 +22,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const routine: Routine = {
-  id: "r-1",
-  title: "朝のストレッチ",
-  startTime: "07:00",
-  duration: 15,
-  category: "health",
-  daysOfWeek: [1, 2, 3, 4, 5],
-  isCompleted: false,
-  sortOrder: 0,
-  createdAt: "2026-01-01T00:00:00+09:00",
-  updatedAt: "2026-01-01T00:00:00+09:00",
-};
+const routine = createStoryRoutine();
 
 export const Default: Story = {
   args: { routine, isEditMode: false },
@@ -49,10 +38,7 @@ export const EditMode: Story = {
 
 export const SwipeActionEdit: Story = {
   args: { routine, isEditMode: false },
-  beforeEach() {
-    saveSettings({ ...DEFAULT_SETTINGS, swipeAction: "edit" });
-    return () => saveSettings(DEFAULT_SETTINGS);
-  },
+  beforeEach: setupSwipeEdit,
 };
 
 export const ClickToggle: Story = {
@@ -67,12 +53,8 @@ export const ClickToggle: Story = {
 
 export const ClickEditButton: Story = {
   args: { routine, isEditMode: true },
-  play: async ({ canvasElement, args }) => {
-    const canvas = within(canvasElement);
-    const editButton = canvas.getByRole("button", { name: /編集/ });
-    await userEvent.click(editButton);
-    expect(args.onEdit).toHaveBeenCalledOnce();
-  },
+  play: ({ canvasElement, args }) =>
+    checkEditButton(canvasElement, args.onEdit),
 };
 
 export const ClickDeleteButton: Story = {
