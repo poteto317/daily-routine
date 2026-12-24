@@ -1,20 +1,15 @@
+import { checkJournalDeleteHandler } from "./journalDeleteHandlerCases";
 import journalTexts from "../locales/ja.json";
 import {
   createDeleteJournalEntryHandler,
   createSaveJournalEntryHandler,
   createUpdateJournalEntryHandler,
 } from "../journalPageMutationHandlers";
-import { confirmDeleteEntry } from "../helpers";
 import {
-  deleteJournalEntryAndReload,
   saveJournalEntryAndReload,
   updateJournalEntryAndReload,
 } from "../journalMutationActions";
-import {
-  deleteJournalEntry,
-  saveJournalEntry,
-  updateJournalEntry,
-} from "../storage";
+import { saveJournalEntry, updateJournalEntry } from "../storage";
 
 jest.mock("../helpers", () => ({
   confirmDeleteEntry: jest.fn(),
@@ -37,32 +32,7 @@ describe("journalPageMutationHandlers", () => {
     jest.clearAllMocks();
   });
 
-  it("delete handler が確認文言と再読込処理を組み立てる", () => {
-    const reloadData = jest.fn();
-
-    (confirmDeleteEntry as jest.Mock).mockReturnValue("delete?");
-    (deleteJournalEntryAndReload as jest.Mock).mockReturnValue(true);
-
-    const entry = {
-      id: "entry-1",
-      date: "2024-01-12",
-      title: "title",
-      content: "content",
-      createdAt: "2024-01-12T00:00:00.000Z",
-      updatedAt: "2024-01-12T00:00:00.000Z",
-    };
-
-    const result = createDeleteJournalEntryHandler({ reloadData })(entry);
-
-    expect(result).toBe(true);
-    expect(confirmDeleteEntry).toHaveBeenCalledWith("2024-01-12");
-    expect(deleteJournalEntryAndReload).toHaveBeenCalledWith({
-      entryId: "entry-1",
-      confirmMessage: "delete?",
-      deleteEntry: deleteJournalEntry,
-      reloadData,
-    });
-  });
+  checkJournalDeleteHandler({ createDeleteJournalEntryHandler });
 
   const dateAlertMessages = {
     invalid: journalTexts.page.alertInvalidDate,

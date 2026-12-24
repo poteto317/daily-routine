@@ -1,3 +1,5 @@
+import { checkJournalReload } from "./journalReloadCase";
+import { checkJournalDeleteHandler } from "./journalDeleteHandlerCases";
 import journalTexts from "../locales/ja.json";
 import {
   createCancelJournalFormHandler,
@@ -6,22 +8,12 @@ import {
   createOpenJournalFormAction,
   createSaveJournalEntryHandler,
 } from "../journalPageStateActions";
-import { confirmDeleteEntry } from "../helpers";
 import {
   createCanceledJournalFormState,
   createOpenedJournalFormState,
-  createReloadedJournalViewState,
 } from "../journalViewStateActions";
-import {
-  deleteJournalEntryAndReload,
-  saveJournalEntryAndReload,
-} from "../journalMutationActions";
-import {
-  deleteJournalEntry,
-  getJournalHistory,
-  getTodayJournalEntry,
-  saveJournalEntry,
-} from "../storage";
+import { saveJournalEntryAndReload } from "../journalMutationActions";
+import { saveJournalEntry } from "../storage";
 
 jest.mock("../helpers", () => ({
   confirmDeleteEntry: jest.fn(),
@@ -51,49 +43,7 @@ describe("journalPageStateActions", () => {
   });
 
   it("load action が storage と view state をつないで setter に反映する", () => {
-    const todayEntry = {
-      id: "today",
-      date: "2024-01-12",
-      title: "今日",
-      content: "本文",
-      createdAt: "2024-01-12T00:00:00.000Z",
-      updatedAt: "2024-01-12T00:00:00.000Z",
-    };
-    const history = { [todayEntry.date]: [todayEntry] };
-    const viewState = {
-      todayEntry,
-      titleInput: "",
-      contentInput: "",
-      dateInput: null,
-      sortedEntries: [todayEntry],
-    };
-    const setTodayEntry = jest.fn();
-    const setTitleInput = jest.fn();
-    const setContentInput = jest.fn();
-    const setDateInput = jest.fn();
-    const setSortedEntries = jest.fn();
-
-    (getTodayJournalEntry as jest.Mock).mockReturnValue(todayEntry);
-    (getJournalHistory as jest.Mock).mockReturnValue(history);
-    (createReloadedJournalViewState as jest.Mock).mockReturnValue(viewState);
-
-    createLoadJournalDataAction({
-      setTodayEntry,
-      setTitleInput,
-      setContentInput,
-      setDateInput,
-      setSortedEntries,
-    })();
-
-    expect(createReloadedJournalViewState).toHaveBeenCalledWith(
-      todayEntry,
-      history,
-    );
-    expect(setTodayEntry).toHaveBeenCalledWith(todayEntry);
-    expect(setTitleInput).toHaveBeenCalledWith("");
-    expect(setContentInput).toHaveBeenCalledWith("");
-    expect(setDateInput).toHaveBeenCalledWith(null);
-    expect(setSortedEntries).toHaveBeenCalledWith([todayEntry]);
+    checkJournalReload(createLoadJournalDataAction);
   });
 
   it("cancel handler がフォーム入力を空に戻す", () => {
@@ -128,32 +78,7 @@ describe("journalPageStateActions", () => {
     expect(setShowForm).toHaveBeenCalledWith(false);
   });
 
-  it("delete handler が確認文言と再読込処理を組み立てる", () => {
-    const reloadData = jest.fn();
-
-    (confirmDeleteEntry as jest.Mock).mockReturnValue("delete?");
-    (deleteJournalEntryAndReload as jest.Mock).mockReturnValue(true);
-
-    const entry = {
-      id: "entry-1",
-      date: "2024-01-12",
-      title: "title",
-      content: "content",
-      createdAt: "2024-01-12T00:00:00.000Z",
-      updatedAt: "2024-01-12T00:00:00.000Z",
-    };
-
-    const result = createDeleteJournalEntryHandler({ reloadData })(entry);
-
-    expect(result).toBe(true);
-    expect(confirmDeleteEntry).toHaveBeenCalledWith("2024-01-12");
-    expect(deleteJournalEntryAndReload).toHaveBeenCalledWith({
-      entryId: "entry-1",
-      confirmMessage: "delete?",
-      deleteEntry: deleteJournalEntry,
-      reloadData,
-    });
-  });
+  checkJournalDeleteHandler({ createDeleteJournalEntryHandler });
 
   it("save handler が既定文言と保存処理を組み立てる", () => {
     const reloadData = jest.fn();
