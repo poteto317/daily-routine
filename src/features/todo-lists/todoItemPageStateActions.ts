@@ -1,4 +1,8 @@
-import type { PersistTodoLists, TodoList } from "./types";
+import type { TodoItemTarget } from "./todoDetailTarget";
+import {
+  persistTodoChange,
+  type WithTodoPersistence,
+} from "./persistTodoChange";
 import {
   addTodoItemToLists,
   indentTodoItemInLists,
@@ -8,93 +12,37 @@ import {
   updateTodoItemTitleInLists,
 } from "./todoItemDetailActions";
 
-type AddTodoItemArgs = {
-  lists: TodoList[];
-  listId: string;
-  title: string;
-  insertAfterIndex?: number;
-  persist: PersistTodoLists;
-};
-
-type ToggleTodoItemArgs = {
-  lists: TodoList[];
-  listId: string;
-  itemId: string;
-  persist: PersistTodoLists;
-};
-
-type UpdateTodoIndentArgs = {
-  lists: TodoList[];
-  listId: string;
-  itemId: string;
-  persist: PersistTodoLists;
-};
-
-type ReorderTodoItemsArgs = {
-  lists: TodoList[];
-  listId: string;
-  fromIndex: number;
-  toIndex: number;
-  persist: PersistTodoLists;
-};
-
-type UpdateTodoItemTitleArgs = {
-  lists: TodoList[];
-  listId: string;
-  itemId: string;
-  title: string;
-  persist: PersistTodoLists;
-};
-
 export const addTodoItemAndPersist = ({
   lists,
   listId,
   title,
   insertAfterIndex,
   persist,
-}: AddTodoItemArgs): TodoList[] => {
-  const nextLists = addTodoItemToLists({
-    lists,
-    listId,
-    title,
-    insertAfterIndex,
-  });
-  persist(nextLists);
-  return nextLists;
-};
+}: WithTodoPersistence<Parameters<typeof addTodoItemToLists>[0]>) =>
+  persistTodoChange(
+    addTodoItemToLists({
+      lists,
+      listId,
+      title,
+      insertAfterIndex,
+    }),
+    persist,
+  );
 
-export const toggleTodoItemAndPersist = ({
-  lists,
-  listId,
-  itemId,
-  persist,
-}: ToggleTodoItemArgs): TodoList[] => {
-  const nextLists = toggleTodoItemInLists({ lists, listId, itemId });
-  persist(nextLists);
-  return nextLists;
-};
+const persistItemAction =
+  (action: typeof toggleTodoItemInLists) =>
+  ({ lists, listId, itemId, persist }: WithTodoPersistence<TodoItemTarget>) =>
+    persistTodoChange(action({ lists, listId, itemId }), persist);
 
-export const indentTodoItemAndPersist = ({
-  lists,
-  listId,
-  itemId,
-  persist,
-}: UpdateTodoIndentArgs): TodoList[] => {
-  const nextLists = indentTodoItemInLists({ lists, listId, itemId });
-  persist(nextLists);
-  return nextLists;
-};
-
-export const outdentTodoItemAndPersist = ({
-  lists,
-  listId,
-  itemId,
-  persist,
-}: UpdateTodoIndentArgs): TodoList[] => {
-  const nextLists = outdentTodoItemInLists({ lists, listId, itemId });
-  persist(nextLists);
-  return nextLists;
-};
+export const toggleTodoItemAndPersist = persistItemAction(
+  toggleTodoItemInLists,
+);
+export const indentTodoItemAndPersist = persistItemAction(
+  indentTodoItemInLists,
+);
+export const outdentTodoItemAndPersist = persistItemAction(
+  outdentTodoItemInLists,
+);
 
 export const reorderTodoItemsAndPersist = ({
   lists,
@@ -102,16 +50,16 @@ export const reorderTodoItemsAndPersist = ({
   fromIndex,
   toIndex,
   persist,
-}: ReorderTodoItemsArgs): TodoList[] => {
-  const nextLists = reorderTodoItemsInLists({
-    lists,
-    listId,
-    fromIndex,
-    toIndex,
-  });
-  persist(nextLists);
-  return nextLists;
-};
+}: WithTodoPersistence<Parameters<typeof reorderTodoItemsInLists>[0]>) =>
+  persistTodoChange(
+    reorderTodoItemsInLists({
+      lists,
+      listId,
+      fromIndex,
+      toIndex,
+    }),
+    persist,
+  );
 
 export const updateTodoItemTitleAndPersist = ({
   lists,
@@ -119,13 +67,13 @@ export const updateTodoItemTitleAndPersist = ({
   itemId,
   title,
   persist,
-}: UpdateTodoItemTitleArgs): TodoList[] => {
-  const nextLists = updateTodoItemTitleInLists({
-    lists,
-    listId,
-    itemId,
-    title,
-  });
-  persist(nextLists);
-  return nextLists;
-};
+}: WithTodoPersistence<Parameters<typeof updateTodoItemTitleInLists>[0]>) =>
+  persistTodoChange(
+    updateTodoItemTitleInLists({
+      lists,
+      listId,
+      itemId,
+      title,
+    }),
+    persist,
+  );

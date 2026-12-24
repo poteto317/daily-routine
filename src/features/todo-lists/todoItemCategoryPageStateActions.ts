@@ -1,13 +1,8 @@
-import type { PersistTodoLists, TodoList } from "./types";
+import {
+  persistTodoChange,
+  type WithTodoPersistence,
+} from "./persistTodoChange";
 import { updateTodoItemCategoryInLists } from "./todoItemCategoryDetailActions";
-
-type UpdateTodoItemCategoryArgs = {
-  lists: TodoList[];
-  listId: string;
-  itemId: string;
-  categoryId: string | undefined;
-  persist: PersistTodoLists;
-};
 
 export const updateTodoItemCategoryAndPersist = ({
   lists,
@@ -15,13 +10,13 @@ export const updateTodoItemCategoryAndPersist = ({
   itemId,
   categoryId,
   persist,
-}: UpdateTodoItemCategoryArgs): TodoList[] => {
-  const nextLists = updateTodoItemCategoryInLists({
-    lists,
-    listId,
-    itemId,
-    categoryId,
-  });
-  persist(nextLists);
-  return nextLists;
-};
+}: WithTodoPersistence<Parameters<typeof updateTodoItemCategoryInLists>[0]>) =>
+  persistTodoChange(
+    updateTodoItemCategoryInLists({
+      lists,
+      listId,
+      itemId,
+      categoryId,
+    }),
+    persist,
+  );
