@@ -1,3 +1,4 @@
+import type { SwipeActionType } from "../swipeable/getSwipeActionMeta";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { SwipeableRoutineItem } from "../SwipeableRoutineItem";
 
@@ -5,7 +6,7 @@ export const mockOnSwipeAction = jest.fn();
 
 export const renderSwipeable = (
   props?: Partial<{
-    swipeActionType: "delete" | "edit" | "indent";
+    swipeActionType: SwipeActionType;
     isEditMode: boolean;
     childText: string;
     childTestId: string;

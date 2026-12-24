@@ -1,6 +1,5 @@
 import { useCallback, useState } from "react";
 import { useSwipePointerHandlers } from "./useSwipePointerHandlers";
-import { useSwipeWindowEvents } from "./useSwipeWindowEvents";
 
 type Params = {
   isEditMode: boolean;
@@ -51,36 +50,11 @@ export const useSwipeGesture = ({ isEditMode, onSwipeAction }: Params) => {
     setTranslateX(0);
   }, [isDragging, isEditMode, onSwipeAction, translateX]);
 
-  const { handleTouchStart, handleTouchMove, handleTouchEnd, handleMouseDown } =
-    useSwipePointerHandlers({
-      handleStart,
-      handleMove,
-      handleEnd,
-    });
-
-  const handleMouseMove = useCallback(
-    (e: MouseEvent) => {
-      handleMove(e.clientX);
-    },
-    [handleMove],
-  );
-
-  const handleMouseUp = useCallback(() => {
-    handleEnd();
-  }, [handleEnd]);
-
-  useSwipeWindowEvents({
+  const handlers = useSwipePointerHandlers({
     isDragging,
-    onMouseMove: handleMouseMove,
-    onMouseUp: handleMouseUp,
+    handleStart,
+    handleMove,
+    handleEnd,
   });
-
-  return {
-    translateX,
-    isDragging,
-    handleTouchStart,
-    handleTouchMove,
-    handleTouchEnd,
-    handleMouseDown,
-  };
+  return { translateX, isDragging, ...handlers };
 };
