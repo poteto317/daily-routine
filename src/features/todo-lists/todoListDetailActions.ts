@@ -1,3 +1,4 @@
+import type { TodoListTarget } from "./todoDetailTarget";
 import {
   updateListAddItemPosition,
   updateListHideCompleted,
@@ -5,32 +6,26 @@ import {
 } from "./todoListMutations";
 import type { TodoList } from "./types";
 
-export const updateTodoListTitleInLists = (params: {
-  lists: TodoList[];
-  listId: string;
-  title: string;
-}): TodoList[] => {
-  const { lists, listId, title } = params;
-
+export const updateTodoListTitleInLists = ({
+  lists,
+  listId,
+  title,
+}: TodoListTarget & { title: string }): TodoList[] => {
   return updateListTitle(lists, listId, title);
 };
 
-export const updateTodoListAddItemPositionInLists = (params: {
-  lists: TodoList[];
-  listId: string;
-  position: "last" | "first";
-}): TodoList[] => {
-  const { lists, listId, position } = params;
-
+export const updateTodoListAddItemPositionInLists = ({
+  lists,
+  listId,
+  position,
+}: TodoListTarget & { position: "last" | "first" }): TodoList[] => {
   return updateListAddItemPosition(lists, listId, position);
 };
 
-export const updateTodoListHideCompletedInLists = (params: {
-  lists: TodoList[];
-  listId: string;
-  hideCompleted: boolean;
-}): TodoList[] => {
-  const { lists, listId, hideCompleted } = params;
-
+export const updateTodoListHideCompletedInLists = ({
+  lists,
+  listId,
+  hideCompleted,
+}: TodoListTarget & { hideCompleted: boolean }): TodoList[] => {
   return updateListHideCompleted(lists, listId, hideCompleted);
 };
