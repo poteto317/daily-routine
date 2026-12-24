@@ -39,14 +39,19 @@ export const pruneSyncSnapshots = async (
   }
 };
 
+/** 認証待ちも履歴操作の時間制限に含め、時間切れ後は読み込みを開始しない。 */
+const withSnapshotUser =
+  <T>(task: (userId: string, signal: AbortSignal) => Promise<T>) =>
+  async (signal: AbortSignal): Promise<T> => {
+    const user = await getSignedInUser();
+    signal.throwIfAborted();
+    return task(user.uid, signal);
+  };
+
 /** 履歴を新しい順でメタのみ取得する */
 export const getSyncSnapshots = (): Promise<SyncSnapshotMeta[]> =>
   runSnapshotTask(
-    async (signal) => {
-      const user = await getSignedInUser();
-      signal.throwIfAborted();
-      return listSnapshotsNewestFirst(user.uid);
-    },
+    withSnapshotUser((userId) => listSnapshotsNewestFirst(userId)),
     {
       fallbackMessage: texts.syncError.downloadFailed,
       errorCode: "snapshot-list-failed",
@@ -56,17 +61,15 @@ export const getSyncSnapshots = (): Promise<SyncSnapshotMeta[]> =>
 /** 履歴の内容をローカルへ復元し、変更ありの表示を解除する */
 export const applySyncSnapshot = (snapshotId: string): Promise<void> =>
   runSnapshotTask(
-    async (signal) => {
-      const user = await getSignedInUser();
-      signal.throwIfAborted();
-      const snapshot = await readSnapshot(user.uid, snapshotId);
+    withSnapshotUser(async (userId, signal) => {
+      const snapshot = await readSnapshot(userId, snapshotId);
       // 時間切れの後に届いた履歴で、端末のデータを上書きしない
       signal.throwIfAborted();
       if (!snapshot) {
         throw new FirebaseError(texts.syncError.noRemoteData, "no-remote-data");
       }
       saveSyncDataToLocal(snapshot.data);
-    },
+    }),
     {
       fallbackMessage: texts.syncError.downloadFailed,
       errorCode: "snapshot-apply-failed",
@@ -110,18 +113,16 @@ const deleteLatestSnapshot = async (
  */
 export const deleteSyncSnapshot = (snapshotId: string): Promise<void> =>
   runSnapshotTask(
-    async (signal) => {
-      const user = await getSignedInUser();
-      signal.throwIfAborted();
-      const snapshots = await listSnapshotsNewestFirst(user.uid);
+    withSnapshotUser(async (userId, signal) => {
+      const snapshots = await listSnapshotsNewestFirst(userId);
       signal.throwIfAborted();
       const [latest, nextLatest] = snapshots;
       if (latest?.id === snapshotId) {
-        await deleteLatestSnapshot(user.uid, latest, nextLatest, signal);
+        await deleteLatestSnapshot(userId, latest, nextLatest, signal);
       } else if (snapshots.some(({ id }) => id === snapshotId)) {
-        await deleteSnapshotDirectly(user.uid, snapshotId);
+        await deleteSnapshotDirectly(userId, snapshotId);
       }
-    },
+    }),
     {
       fallbackMessage: texts.syncError.uploadFailed,
       errorCode: "snapshot-delete-failed",

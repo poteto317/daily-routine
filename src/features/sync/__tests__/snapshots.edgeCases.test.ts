@@ -1,6 +1,7 @@
 import {
   mockDeleteDoc,
   mockGetDoc,
+  mockGetSignedInUser,
   mockGetDocs,
   mockRunTransaction,
   mockSetDoc,
@@ -269,6 +270,26 @@ describe("sync snapshots の境界と失敗時の扱い", () => {
         error: texts.syncError.timeout,
       });
     };
+
+    it.each([
+      ["一覧", () => getSyncSnapshots()],
+      ["復元", () => applySyncSnapshot("snapshot-1")],
+      ["削除", () => deleteSyncSnapshot("snapshot-1")],
+    ] as const)(
+      "%sの認証待ちで時間切れなら読み込みを始めない",
+      async (_, run) => {
+        const auth = deferred<unknown>();
+        mockGetSignedInUser.mockReturnValueOnce(auth.promise as never);
+        await expectTimeout(run());
+        expect(mockGetSignedInUser).toHaveBeenCalledTimes(1);
+        auth.resolve({ uid: "user-1" });
+        await jest.runAllTimersAsync();
+        expect(mockGetDocs).not.toHaveBeenCalled();
+        expect(mockGetDoc).not.toHaveBeenCalled();
+        expect(mockRunTransaction).not.toHaveBeenCalled();
+        expect(getSyncStatus().error).toBe(texts.syncError.timeout);
+      },
+    );
 
     it("一覧は 30 秒で同期中を解除する", async () => {
       mockGetDocs.mockReturnValue(new Promise(() => {}) as never);
