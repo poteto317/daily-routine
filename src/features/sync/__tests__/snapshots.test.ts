@@ -70,6 +70,16 @@ describe("sync snapshots", () => {
       await pruneSyncSnapshots("user-1", "new");
 
       expect(deletedIds()).toEqual(["s1", "s0"]);
+      // 履歴ごとのバッチは並行して進むため、同じ履歴内の順番だけを検証する。
+      const paths = mockDeleteDoc.mock.calls.map(([ref]) => ref.path);
+      for (const id of ["s1", "s0"]) {
+        const parent = "users/user-1/syncSnapshots/" + id;
+        expect(
+          paths.filter(
+            (path) => path === parent || path.startsWith(parent + "/"),
+          ),
+        ).toEqual([parent + "/payload/main", parent]);
+      }
     });
 
     it("5 件以下なら消さない", async () => {
@@ -325,10 +335,10 @@ describe("sync snapshots", () => {
         todoCategories: [expect.objectContaining({ id: "todo-cat-next" })],
       }),
     );
-    expect(mockDeleteDoc).toHaveBeenCalledWith({
-      id: "snapshot-latest",
-      path: "users/user-1/syncSnapshots/snapshot-latest",
-    });
+    expect(mockDeleteDoc.mock.calls.map(([ref]) => ref.path)).toEqual([
+      "users/user-1/syncSnapshots/snapshot-latest/payload/main",
+      "users/user-1/syncSnapshots/snapshot-latest",
+    ]);
     const setDocOrder = mockSetDoc.mock.invocationCallOrder[0]!;
     const deleteOrder = mockDeleteDoc.mock.invocationCallOrder[0]!;
     expect(setDocOrder).toBeLessThan(deleteOrder);
