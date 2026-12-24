@@ -1,3 +1,4 @@
+import { createList } from "./todoFixtures";
 import { createTodoListDetailHandlers } from "../todoListDetailCrudHandlerFactory";
 
 jest.mock("../todoListDetailItemHandlers", () => ({
@@ -26,7 +27,6 @@ jest.mock("../todoListDetailListHandlers", () => ({
   createUpdateListAddItemPositionHandler: jest.fn(),
   createUpdateListHideCompletedHandler: jest.fn(),
 }));
-
 import {
   createAddTodoItemHandler,
   createCutTodoItemsHandler,
@@ -48,15 +48,8 @@ import {
   createUpdateListHideCompletedHandler,
   createUpdateListTitleHandler,
 } from "../todoListDetailListHandlers";
-import type { TodoList } from "../types";
 
-const list: TodoList = {
-  id: "list-1",
-  title: "Inbox",
-  items: [],
-  createdAt: "2026-03-07T00:00:00.000Z",
-  updatedAt: "2026-03-07T00:00:00.000Z",
-};
+const list = createList();
 
 describe("todoListDetailCrudHandlerFactory", () => {
   beforeEach(() => {

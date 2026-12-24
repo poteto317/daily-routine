@@ -1,3 +1,4 @@
+import { createList } from "./todoFixtures";
 import { act, renderHook } from "@testing-library/react";
 
 jest.mock("../selectedTodoList", () => ({
@@ -18,7 +19,6 @@ jest.mock("../todoListManagementMutationHandlers", () => ({
 jest.mock("../todoListManagementActionHandlersResult", () => ({
   createTodoListManagementActionHandlersResult: jest.fn(),
 }));
-
 import { setSelectedTodoListId } from "../selectedTodoList";
 import { createTodoListManagementActionHandlersResult } from "../todoListManagementActionHandlersResult";
 import { createManagedTodoListsPersistAction } from "../todoListManagementPersistActions";
@@ -28,17 +28,10 @@ import {
   createTodoListRenameHandler,
   createTodoListVisibilityToggleHandler,
 } from "../todoListManagementMutationHandlers";
-import type { TodoList } from "../types";
 import { useTodoListManagementActionHandlers } from "../useTodoListManagementActionHandlers";
 import texts from "../locales/ja.json";
 
-const baseList: TodoList = {
-  id: "list-1",
-  title: "Inbox",
-  items: [],
-  createdAt: "2026-03-07T00:00:00.000Z",
-  updatedAt: "2026-03-07T00:00:00.000Z",
-};
+const baseList = createList();
 
 describe("useTodoListManagementActionHandlers", () => {
   beforeEach(() => {

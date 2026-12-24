@@ -1,14 +1,9 @@
+import { createList } from "./todoFixtures";
 import { renderHook } from "@testing-library/react";
 import type { TodoList } from "../types";
 import { useTodoListDetailHideCompleted } from "../useTodoListDetailHideCompleted";
 
-const list: TodoList = {
-  id: "list-1",
-  title: "Inbox",
-  items: [],
-  createdAt: "2026-03-07T00:00:00.000Z",
-  updatedAt: "2026-03-07T00:00:00.000Z",
-};
+const list = createList();
 
 describe("useTodoListDetailHideCompleted", () => {
   it("list.hideCompleted が未設定の場合は false を返す", () => {

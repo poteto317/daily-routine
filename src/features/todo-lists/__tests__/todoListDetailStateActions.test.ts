@@ -1,4 +1,4 @@
-import type { TodoList } from "../types";
+import { createList, createItem } from "./todoFixtures";
 import {
   createAddTodoItemHandler,
   createDeleteTodoItemHandler,
@@ -17,7 +17,6 @@ jest.mock("../pageStateActions", () => ({
 jest.mock("../todoListDeletePersistActions", () => ({
   deleteTodoItemAndPersist: jest.fn(),
 }));
-
 import {
   addTodoItemAndPersist,
   indentTodoItemAndPersist,
@@ -26,20 +25,7 @@ import {
 } from "../pageStateActions";
 import { deleteTodoItemAndPersist } from "../todoListDeletePersistActions";
 
-const baseList: TodoList = {
-  id: "list-1",
-  title: "Inbox",
-  items: [
-    {
-      id: "item-1",
-      title: "Task 1",
-      isCompleted: false,
-      createdAt: "2026-03-07T00:00:00.000Z",
-    },
-  ],
-  createdAt: "2026-03-07T00:00:00.000Z",
-  updatedAt: "2026-03-07T00:00:00.000Z",
-};
+const baseList = createList({ items: [createItem({ title: "Task 1" })] });
 
 describe("todoListDetailStateActions", () => {
   beforeEach(() => {

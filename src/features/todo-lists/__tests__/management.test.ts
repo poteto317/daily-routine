@@ -1,23 +1,14 @@
+import { createList } from "./todoFixtures";
 import {
   addTodoList,
   removeTodoList,
   toggleTodoListVisibility,
 } from "../management";
 import { normalizeTitle } from "../todoListTitleNormalization";
-import type { TodoList } from "../types";
 
 jest.mock("../todoListTitleNormalization", () => ({
   normalizeTitle: jest.fn(),
 }));
-
-const createList = (overrides: Partial<TodoList> = {}): TodoList => ({
-  id: "list-1",
-  title: "Inbox",
-  items: [],
-  createdAt: "2026-03-07T00:00:00.000Z",
-  updatedAt: "2026-03-07T00:00:00.000Z",
-  ...overrides,
-});
 
 describe("todo list management", () => {
   beforeEach(() => {
