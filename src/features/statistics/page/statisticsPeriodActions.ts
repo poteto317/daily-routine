@@ -3,51 +3,34 @@ import type { ViewMode } from "./types";
 
 type SetCurrentDate = Dispatch<SetStateAction<Date>>;
 
-export const createStatisticsPreviousPeriodAction = (params: {
+type PeriodParams = {
   viewMode: ViewMode;
   currentDate: Date;
   year: number;
   month: number;
   setCurrentDate: SetCurrentDate;
-}) => {
-  const { viewMode, currentDate, year, month, setCurrentDate } = params;
-
-  return () => {
-    if (viewMode === "week") {
-      const newDate = new Date(currentDate);
-      newDate.setDate(currentDate.getDate() - 7);
-      setCurrentDate(newDate);
-      return newDate;
-    }
-
-    const newDate = new Date(year, month - 2, 1);
-    setCurrentDate(newDate);
-    return newDate;
-  };
 };
 
-export const createStatisticsNextPeriodAction = (params: {
-  viewMode: ViewMode;
-  currentDate: Date;
-  year: number;
-  month: number;
-  setCurrentDate: SetCurrentDate;
-}) => {
-  const { viewMode, currentDate, year, month, setCurrentDate } = params;
-
-  return () => {
-    if (viewMode === "week") {
-      const newDate = new Date(currentDate);
-      newDate.setDate(currentDate.getDate() + 7);
-      setCurrentDate(newDate);
-      return newDate;
-    }
-
-    const newDate = new Date(year, month, 1);
-    setCurrentDate(newDate);
-    return newDate;
+const createPeriodAction =
+  (
+    { viewMode, currentDate, year, month, setCurrentDate }: PeriodParams,
+    direction: -1 | 1,
+  ) =>
+  () => {
+    const next =
+      viewMode === "week"
+        ? new Date(currentDate)
+        : new Date(year, month - 1 + direction, 1);
+    if (viewMode === "week")
+      next.setDate(currentDate.getDate() + 7 * direction);
+    setCurrentDate(next);
+    return next;
   };
-};
+
+export const createStatisticsPreviousPeriodAction = (params: PeriodParams) =>
+  createPeriodAction(params, -1);
+export const createStatisticsNextPeriodAction = (params: PeriodParams) =>
+  createPeriodAction(params, 1);
 
 export const createStatisticsTodayAction = (setCurrentDate: SetCurrentDate) => {
   return () => {
