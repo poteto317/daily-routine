@@ -11,49 +11,25 @@ const PINNED_LAST = new Set(["settings", "account-admin"]);
 export const isTodoListMenuItemId = (id: string): boolean =>
   id.startsWith(TODO_LIST_MENU_ID_PREFIX) && !STATIC_MENU_ITEM_IDS.has(id);
 
-/**
- * menuOrder の中で最後に載っている Todoリストのメニュー ID の添字（無ければ -1）。
- * 呼び出し元ごとに異なる naturalOrderIds（メニューは表示中のリストだけ、
- * 管理画面と設定画面は全リスト）ではなく menuOrder だけで決めるので、
- * どの画面でも基準の位置が同じになる。
- */
-const findLastTodoListMenuItemIndex = (menuOrder: string[]): number => {
-  for (let index = menuOrder.length - 1; index >= 0; index -= 1) {
-    if (isTodoListMenuItemId(menuOrder[index])) return index;
-  }
-  return -1;
-};
-
-/**
- * 並び順の順位（小さいほど前）。
- * 1. menuOrder に載っている項目はその添字。
- * 2. 載っていない Todoリストは、旧来の "todo-lists" があればその直後。
- * 3. 旧来の "todo-lists" が無く、Todoリストの ID が載っていれば、
- *    最後に載っているリストの直後。
- * 4. それ以外は menuOrder.length + fallbackIndex（末尾に自然順）。
- *
- * 2 と 3 で足す (fallbackIndex + 1) / (totalItems + 1) は 0 より大きく 1 より
- * 小さいので、整数の添字と等しくならず、載っていない複数のリストは
- * 自然順を保つ。4 の順位は menuOrder.length 以上なので、2・3 より必ず後ろになる。
- */
-const getMenuOrderRank = (
-  itemId: string,
-  fallbackIndex: number,
-  menuOrder: string[],
-  totalItems: number,
-  lastTodoListIndex: number,
-): number => {
-  const configuredIndex = menuOrder.indexOf(itemId);
-  if (configuredIndex !== -1) return configuredIndex;
-
-  if (isTodoListMenuItemId(itemId)) {
-    const offset = (fallbackIndex + 1) / (totalItems + 1);
-    const legacyTodoIndex = menuOrder.indexOf("todo-lists");
-    if (legacyTodoIndex !== -1) return legacyTodoIndex + offset;
-    if (lastTodoListIndex !== -1) return lastTodoListIndex + offset;
-  }
-
-  return menuOrder.length + fallbackIndex;
+/** 保存順に重複があっても項目の順位は先頭、追加する Todo の基準は最後のリストにする。 */
+const createMenuRank = (menuOrder: string[], totalItems: number) => {
+  const firstIndex = new Map<string, number>();
+  let lastTodoIndex: number | undefined;
+  menuOrder.forEach((id, index) => {
+    if (!firstIndex.has(id)) firstIndex.set(id, index);
+    if (isTodoListMenuItemId(id)) lastTodoIndex = index;
+  });
+  // 画面ごとに異なる表示項目には依存せず、旧 Todo の位置があれば優先する。
+  const todoAnchor = firstIndex.get(LEGACY_TODO_LISTS_MENU_ID) ?? lastTodoIndex;
+  return (id: string, fallbackIndex: number): number => {
+    const index = firstIndex.get(id);
+    if (index !== undefined) return index;
+    if (todoAnchor !== undefined && isTodoListMenuItemId(id)) {
+      // 0 と 1 の間の値を足し、次の項目との間で自然順を保つ。
+      return todoAnchor + (fallbackIndex + 1) / (totalItems + 1);
+    }
+    return menuOrder.length + fallbackIndex;
+  };
 };
 
 export const sortByMenuOrder = <T>(
@@ -65,18 +41,12 @@ export const sortByMenuOrder = <T>(
   const naturalIndexById = new Map(
     naturalOrderIds.map((id, index) => [id, index]),
   );
-  const lastTodoListIndex = findLastTodoListMenuItemIndex(menuOrder);
+  const rankOf = createMenuRank(menuOrder, naturalOrderIds.length);
   const decorated = items.map((item) => {
     const id = getId(item);
     return {
       item,
-      rank: getMenuOrderRank(
-        id,
-        naturalIndexById.get(id) ?? 0,
-        menuOrder,
-        naturalOrderIds.length,
-        lastTodoListIndex,
-      ),
+      rank: rankOf(id, naturalIndexById.get(id) ?? 0),
     };
   });
 
@@ -92,7 +62,7 @@ export const sortByMenuOrder = <T>(
  */
 export const buildMenuOrderNaturalIds = (todoListMenuIds: string[]): string[] =>
   menuConfig.menuItems.flatMap((item) => {
-    if (item.id === "todo-lists") return todoListMenuIds;
+    if (item.id === LEGACY_TODO_LISTS_MENU_ID) return todoListMenuIds;
     if (PINNED_FIRST.has(item.id) || PINNED_LAST.has(item.id)) return [];
     return [item.id];
   });
@@ -155,7 +125,7 @@ export const orderHeaderMenuItems = ({
   const pinnedLast = staticItems.filter((item) => PINNED_LAST.has(item.id));
   const reorderable = [...staticReorderable, ...dynamicItems];
   const defaultOrderIds = menuConfig.menuItems.flatMap((item) => {
-    if (item.id === "todo-lists") {
+    if (item.id === LEGACY_TODO_LISTS_MENU_ID) {
       return dynamicItems.map((dynamicItem) => dynamicItem.id);
     }
 

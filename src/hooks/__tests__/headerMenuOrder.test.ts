@@ -2,6 +2,7 @@ import type { HeaderMenuItem } from "@/hooks/headerMenuItemTypes";
 import {
   buildMenuOrderNaturalIds,
   orderHeaderMenuItems,
+  sortByMenuOrder,
 } from "@/hooks/headerMenuOrder";
 import {
   STATICS_AFTER_LISTS,
@@ -70,5 +71,23 @@ describe("orderHeaderMenuItems（保存済みの並びに weekly-log が無い�
       "sync-management",
       "settings",
     ]);
+  });
+});
+
+describe("sortByMenuOrder", () => {
+  const ids = ["todo-list-new", "unknown", "todo-list-a", "calendar"];
+  const sorted = (order: string[]) =>
+    sortByMenuOrder(ids, (id) => id, ids, order);
+
+  it("重複 ID は先頭の順位を使い、新規リストは最後のリスト位置に続ける", () => {
+    expect(
+      sorted(["todo-list-a", "calendar", "todo-list-a", "unknown"]),
+    ).toEqual(["todo-list-a", "calendar", "todo-list-new", "unknown"]);
+  });
+
+  it("旧 Todo 項目が重複しても先頭の旧位置を優先する", () => {
+    expect(
+      sorted(["todo-lists", "unknown", "todo-list-a", "todo-lists"]),
+    ).toEqual(["todo-list-new", "unknown", "todo-list-a", "calendar"]);
   });
 });
