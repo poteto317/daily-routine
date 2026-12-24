@@ -1,19 +1,8 @@
+import { createRoutine } from "./presetFixtures";
 import { render, screen } from "@testing-library/react";
-import type { Routine } from "@/types/routine";
 import { PresetSourceRoutinePreview } from "../components/PresetSourceRoutinePreview";
 
-const routine: Routine = {
-  id: "routine-1",
-  title: "朝食",
-  startTime: "07:00",
-  duration: 30,
-  category: "life",
-  daysOfWeek: [1],
-  isCompleted: false,
-  sortOrder: 0,
-  createdAt: "2026-03-07T00:00:00.000Z",
-  updatedAt: "2026-03-07T00:00:00.000Z",
-};
+const routine = createRoutine();
 
 describe("PresetSourceRoutinePreview", () => {
   it("選択曜日のルーティンを操作要素なしで表示する", () => {

@@ -1,23 +1,9 @@
+import { createRoutine } from "./presetFixtures";
 import { useState } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { Routine } from "@/types/routine";
 import { PresetSourceDaySelection } from "../components/PresetSourceDaySelection";
 import { createPresetSourceDayModel } from "../presetSourceDayModel";
-
-const createRoutine = (overrides: Partial<Routine> = {}): Routine => ({
-  id: "routine-1",
-  title: "朝食",
-  startTime: "07:00",
-  duration: 30,
-  category: "life",
-  daysOfWeek: [1],
-  isCompleted: false,
-  sortOrder: 0,
-  createdAt: "2026-03-07T00:00:00.000Z",
-  updatedAt: "2026-03-07T00:00:00.000Z",
-  ...overrides,
-});
 
 describe("PresetSourceDaySelection", () => {
   it("日曜から祝日まで全8候補をradioとして表示し、空曜日を選択不可にする", () => {
