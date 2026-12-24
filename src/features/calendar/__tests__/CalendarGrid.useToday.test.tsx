@@ -1,9 +1,9 @@
+import { getHighlightedDay } from "./calendarFixtures";
 import { render, screen } from "@testing-library/react";
 
 jest.mock("@/hooks/useToday", () => ({
   useJstTodayKey: jest.fn(),
 }));
-
 import { useJstTodayKey } from "@/hooks/useToday";
 import { CalendarGrid } from "../components/CalendarGrid";
 
@@ -17,11 +17,6 @@ const props = {
 };
 
 /** 「今日」として強調されている日を返す */
-const getHighlightedDay = () =>
-  screen
-    .getAllByRole("button")
-    .find((button) => button.className.includes("ring"))
-    ?.textContent?.trim();
 
 // 今日の判定（強調と押せるかどうか）は、共通フック useJstTodayKey の値で決める。
 // 時計（2026-08-13）と違う日をフックから返し、フックの値が使われることを確かめる

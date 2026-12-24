@@ -1,3 +1,4 @@
+import { getHighlightedDay } from "./calendarFixtures";
 import { render, screen } from "@testing-library/react";
 import { CalendarGrid } from "../components/CalendarGrid";
 
@@ -14,11 +15,6 @@ const renderGrid = () =>
   );
 
 /** 「今日」として強調されている日を返す */
-const getHighlightedDay = () =>
-  screen
-    .getAllByRole("button")
-    .find((button) => button.className.includes("ring"))
-    ?.textContent?.trim();
 
 describe("CalendarGrid の今日判定", () => {
   afterEach(() => jest.useRealTimers());
