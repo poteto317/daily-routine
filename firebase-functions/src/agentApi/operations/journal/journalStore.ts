@@ -1,3 +1,8 @@
+import {
+  findGroupedItem,
+  appendGroupedItem,
+  replaceGroupedItem,
+} from "../groupedItems";
 import { readObject } from "../dataAccess";
 import type { SyncDocData } from "../../syncDoc";
 import type { FoundEntry, JournalEntry, JournalHistory } from "./journalTypes";
@@ -19,11 +24,8 @@ export const findEntry = (
   history: JournalHistory,
   id: string | undefined,
 ): FoundEntry | null => {
-  for (const [key, entries] of Object.entries(history)) {
-    const entry = entries.find((candidate) => candidate.id === id);
-    if (entry) return { key, entry };
-  }
-  return null;
+  const found = findGroupedItem(history, id);
+  return found && { key: found.key, entry: found.item };
 };
 
 /** 更新日時の新しい順に並べ替える（アプリの sortEntriesByLatest と同じ） */
@@ -43,22 +45,14 @@ export const listEntries = (
 export const addEntry = (
   history: JournalHistory,
   entry: JournalEntry,
-): JournalHistory => ({
-  ...history,
-  [entry.date]: [...(history[entry.date] ?? []), entry],
-});
+): JournalHistory => appendGroupedItem(history, entry.date, entry);
 
 /** 見つかったバケット内で、エントリを更新後の値に置き換える */
 export const replaceEntry = (
   history: JournalHistory,
   key: string,
   updated: JournalEntry,
-): JournalHistory => ({
-  ...history,
-  [key]: history[key].map((entry) =>
-    entry.id === updated.id ? updated : entry,
-  ),
-});
+): JournalHistory => replaceGroupedItem(history, key, updated);
 
 /** エントリを取り除く。バケットが空になったらキーごと削除する */
 export const removeEntry = (
