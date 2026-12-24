@@ -1,18 +1,13 @@
-import type { User } from "firebase/auth";
 import {
   getUnscopedStorageItem,
   removeUnscopedStorageItem,
   setUnscopedStorageItem,
 } from "@/lib/storage/core";
+import type { LocalAuthSnapshot } from "./localAuthUser";
+export { buildLocalAuthUser } from "./localAuthUser";
 
 const LOCAL_AUTH_STORAGE_KEY = "local-dev-auth-user";
 const LOCAL_AUTH_CHANGED_EVENT = "local-dev-auth-changed";
-
-type LocalAuthSnapshot = {
-  uid: string;
-  email: string | null;
-  isAnonymous: boolean;
-};
 
 /**
  * ローカル認証が有効かどうかを判定する。
@@ -73,10 +68,6 @@ export const subscribeLocalAuthSnapshot = (
     listener(readLocalAuthSnapshot());
   };
 
-  const handleLocalAuthChanged = () => {
-    emitCurrentSnapshot();
-  };
-
   const handleStorage = (event: StorageEvent) => {
     if (event.key === LOCAL_AUTH_STORAGE_KEY) {
       emitCurrentSnapshot();
@@ -84,47 +75,11 @@ export const subscribeLocalAuthSnapshot = (
   };
 
   emitCurrentSnapshot();
-  window.addEventListener(LOCAL_AUTH_CHANGED_EVENT, handleLocalAuthChanged);
+  window.addEventListener(LOCAL_AUTH_CHANGED_EVENT, emitCurrentSnapshot);
   window.addEventListener("storage", handleStorage);
 
   return () => {
-    window.removeEventListener(
-      LOCAL_AUTH_CHANGED_EVENT,
-      handleLocalAuthChanged,
-    );
+    window.removeEventListener(LOCAL_AUTH_CHANGED_EVENT, emitCurrentSnapshot);
     window.removeEventListener("storage", handleStorage);
   };
-};
-
-export const buildLocalAuthUser = (snapshot: LocalAuthSnapshot): User => {
-  return {
-    uid: snapshot.uid,
-    email: snapshot.email,
-    isAnonymous: snapshot.isAnonymous,
-    displayName: snapshot.email,
-    emailVerified: !snapshot.isAnonymous,
-    phoneNumber: null,
-    photoURL: null,
-    providerId: "local",
-    tenantId: null,
-    delete: async () => undefined,
-    getIdToken: async () => "local-dev-token",
-    getIdTokenResult: async () => ({
-      token: "local-dev-token",
-      signInProvider: "custom",
-      signInSecondFactor: null,
-      authTime: new Date(0).toISOString(),
-      issuedAtTime: new Date(0).toISOString(),
-      expirationTime: new Date(8640000000000000).toISOString(),
-      claims: {},
-    }),
-    reload: async () => undefined,
-    toJSON: () => snapshot,
-    providerData: [],
-    metadata: {
-      creationTime: new Date(0).toISOString(),
-      lastSignInTime: new Date(0).toISOString(),
-    },
-    refreshToken: "local-dev-refresh-token",
-  } as User;
 };
