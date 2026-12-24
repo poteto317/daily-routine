@@ -1,4 +1,8 @@
-import Anthropic from "@anthropic-ai/sdk";
+import {
+  createClaudeClient,
+  createClaudeRequestOptions,
+  type ClaudeResponse,
+} from "../claude/claudeClient";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import { describeClaudeFailure } from "../claude/describeClaudeFailure";
@@ -8,7 +12,6 @@ import type { IdentifyRequest } from "./validateIdentifyRequest";
 const CLAUDE_MODEL = "claude-opus-5-6";
 /** 思考のトークンも含む上限 */
 const CLAUDE_MAX_TOKENS = 8000;
-const CLAUDE_TIMEOUT_MS = 45_000;
 const MAX_CANDIDATES = 5;
 
 const SYSTEM_PROMPT = [
@@ -56,10 +59,7 @@ const buildIdentifyRequest = ({ image, exercises }: IdentifyRequest) => {
 };
 
 /** 判定の応答のうち、使う部分（SDK の BetaMessage が代入できる形） */
-export interface IdentifyResponse {
-  stop_reason: string | null;
-  content: Array<{ type: string; text?: string }>;
-}
+export type IdentifyResponse = ClaudeResponse;
 
 /** 判定の依頼を送り応答を返す関数。テストではモックを注入する */
 export type IdentifySender = (
@@ -67,16 +67,9 @@ export type IdentifySender = (
 ) => Promise<IdentifyResponse>;
 
 export const createClaudeIdentifySender = (apiKey: string): IdentifySender => {
-  const client = new Anthropic({
-    apiKey,
-    timeout: CLAUDE_TIMEOUT_MS,
-    maxRetries: 0,
-  });
-  // SDK の timeout は応答ヘッダーまでしか効かないため、signal で本文の読み込みも打ち切る
+  const client = createClaudeClient(apiKey);
   return (request) =>
-    client.beta.messages.create(request, {
-      signal: AbortSignal.timeout(CLAUDE_TIMEOUT_MS),
-    });
+    client.beta.messages.create(request, createClaudeRequestOptions());
 };
 
 const parseIndexes = (response: IdentifyResponse): number[] => {
