@@ -1,3 +1,4 @@
+import { toUtcDate } from "@/lib/dateKeyWeek";
 import { type WeeklyLogEntry, type WeeklyLogHistory } from "@/types/routine";
 
 const WEEK_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -5,7 +6,7 @@ const WEEK_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 /** 実在する日付で、かつ月曜のキーだけを週の開始日として認める */
 const isWeekStartKey = (key: string): boolean => {
   if (!WEEK_KEY_PATTERN.test(key)) return false;
-  const date = new Date(`${key}T00:00:00.000Z`);
+  const date = toUtcDate(key);
   return (
     !Number.isNaN(date.getTime()) &&
     date.toISOString().slice(0, 10) === key &&
