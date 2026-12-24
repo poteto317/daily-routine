@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { SyncSnapshotMeta } from "./sync";
 
 type SyncManagementPageStateResultArgs = {
@@ -10,22 +11,16 @@ type SyncManagementPageStateResultArgs = {
   handleDelete: (snapshotId: string) => Promise<boolean>;
 };
 
-export const createSyncManagementPageStateResult = ({
-  activeSnapshotId,
-  error,
-  isLoading,
-  loadSnapshots,
-  snapshots,
-  handleApply,
-  handleDelete,
-}: SyncManagementPageStateResultArgs) => {
-  return {
-    activeSnapshotId,
-    error,
-    isLoading,
-    loadSnapshots,
-    snapshots,
-    handleApply,
-    handleDelete,
-  };
-};
+export const createSyncManagementPageStateResult = (
+  args: SyncManagementPageStateResultArgs,
+) =>
+  pickFields(
+    args,
+    "activeSnapshotId",
+    "error",
+    "isLoading",
+    "loadSnapshots",
+    "snapshots",
+    "handleApply",
+    "handleDelete",
+  );
