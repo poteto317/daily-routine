@@ -1,16 +1,11 @@
-import type { PersistTodoLists, TodoItemBgColorValue, TodoList } from "./types";
+import {
+  persistTodoChange,
+  type WithTodoPersistence,
+} from "./persistTodoChange";
 import {
   updateTodoItemBgColorInLists,
   updateAllTodoItemsBgColorInLists,
 } from "./todoItemBgColorDetailActions";
-
-type UpdateTodoItemBgColorArgs = {
-  lists: TodoList[];
-  listId: string;
-  itemId: string;
-  bgColor: TodoItemBgColorValue | undefined;
-  persist: PersistTodoLists;
-};
 
 export const updateTodoItemBgColorAndPersist = ({
   lists,
@@ -18,35 +13,30 @@ export const updateTodoItemBgColorAndPersist = ({
   itemId,
   bgColor,
   persist,
-}: UpdateTodoItemBgColorArgs): TodoList[] => {
-  const nextLists = updateTodoItemBgColorInLists({
-    lists,
-    listId,
-    itemId,
-    bgColor,
-  });
-  persist(nextLists);
-  return nextLists;
-};
-
-type UpdateAllTodoItemsBgColorArgs = {
-  lists: TodoList[];
-  listId: string;
-  bgColor: TodoItemBgColorValue | undefined;
-  persist: PersistTodoLists;
-};
+}: WithTodoPersistence<Parameters<typeof updateTodoItemBgColorInLists>[0]>) =>
+  persistTodoChange(
+    updateTodoItemBgColorInLists({
+      lists,
+      listId,
+      itemId,
+      bgColor,
+    }),
+    persist,
+  );
 
 export const updateAllTodoItemsBgColorAndPersist = ({
   lists,
   listId,
   bgColor,
   persist,
-}: UpdateAllTodoItemsBgColorArgs): TodoList[] => {
-  const nextLists = updateAllTodoItemsBgColorInLists({
-    lists,
-    listId,
-    bgColor,
-  });
-  persist(nextLists);
-  return nextLists;
-};
+}: WithTodoPersistence<
+  Parameters<typeof updateAllTodoItemsBgColorInLists>[0]
+>) =>
+  persistTodoChange(
+    updateAllTodoItemsBgColorInLists({
+      lists,
+      listId,
+      bgColor,
+    }),
+    persist,
+  );

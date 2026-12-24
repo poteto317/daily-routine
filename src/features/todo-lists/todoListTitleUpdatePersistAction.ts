@@ -1,20 +1,16 @@
-import type { PersistTodoLists, TodoList } from "./types";
+import {
+  persistTodoChange,
+  type WithTodoPersistence,
+} from "./persistTodoChange";
 import { updateTodoListTitleInLists } from "./todoListDetailActions";
-
-type UpdateTodoListTitleArgs = {
-  lists: TodoList[];
-  listId: string;
-  title: string;
-  persist: PersistTodoLists;
-};
 
 export const updateTodoListTitleAndPersist = ({
   lists,
   listId,
   title,
   persist,
-}: UpdateTodoListTitleArgs): TodoList[] => {
-  const nextLists = updateTodoListTitleInLists({ lists, listId, title });
-  persist(nextLists);
-  return nextLists;
-};
+}: WithTodoPersistence<Parameters<typeof updateTodoListTitleInLists>[0]>) =>
+  persistTodoChange(
+    updateTodoListTitleInLists({ lists, listId, title }),
+    persist,
+  );
