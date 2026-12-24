@@ -1,14 +1,7 @@
-import type { AppSettings } from "@/types/routine";
+import { createBaseSettings } from "./settingsFixture";
 import { createUpdatedSettingsSnapshot } from "../state/settingsPageStateSnapshot";
 
-const baseSettings: AppSettings = {
-  defaultDurationMinutes: 30,
-  defaultNotificationMinutes: 0,
-  theme: "auto",
-  swipeAction: "delete",
-  pomodoroFocusMinutes: 25,
-  pomodoroBreakMinutes: 5,
-};
+const baseSettings = createBaseSettings();
 
 describe("settingsPageStateSnapshot", () => {
   it("form と trainDelay から保存用 settings snapshot を組み立てる", () => {
