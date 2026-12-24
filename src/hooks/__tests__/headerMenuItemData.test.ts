@@ -1,12 +1,8 @@
+import { createMenuDataDeps } from "./createMenuDataDeps";
 import { getHeaderMenuItemData } from "@/hooks/headerMenuItemData";
 import type { HeaderMenuDataDeps } from "@/hooks/headerMenuDataDeps";
 
-const menuDataDeps: HeaderMenuDataDeps = {
-  getSettings: jest.fn(),
-  getTodoLists: jest.fn(() => []),
-  getSelectedTodoListId: jest.fn(() => null),
-  setSelectedTodoListId: jest.fn(),
-};
+const menuDataDeps = createMenuDataDeps();
 
 const mockGetSettings = menuDataDeps.getSettings as jest.MockedFunction<
   HeaderMenuDataDeps["getSettings"]
