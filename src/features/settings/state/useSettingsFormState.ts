@@ -24,33 +24,13 @@ const createInitialSettingsFormState = () => {
 export const useSettingsFormState = () => {
   const [initialState] = useState(createInitialSettingsFormState);
   const { settings, setSettings } = useSettingsObjectState(initialState);
-  const {
-    durationInput,
-    notificationInput,
-    pomodoroBreakInput,
-    pomodoroFocusInput,
-    setDurationInput,
-    setNotificationInput,
-    setPomodoroBreakInput,
-    setPomodoroFocusInput,
-    backgroundRefreshIntervalInput,
-    setBackgroundRefreshIntervalInput,
-  } = useSettingsInputState(initialState);
+  const inputs = useSettingsInputState(initialState);
   const handleThemeChange = useSettingsThemeAction({ setSettings });
 
   return createSettingsFormStateResult({
     settings,
     setSettings,
-    durationInput,
-    setDurationInput,
-    notificationInput,
-    setNotificationInput,
-    pomodoroFocusInput,
-    setPomodoroFocusInput,
-    pomodoroBreakInput,
-    setPomodoroBreakInput,
-    backgroundRefreshIntervalInput,
-    setBackgroundRefreshIntervalInput,
+    ...inputs,
     handleThemeChange,
   });
 };

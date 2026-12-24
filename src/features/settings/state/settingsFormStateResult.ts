@@ -1,19 +1,12 @@
+import type { createSettingsInputStateResult } from "./settingsInputStateResult";
 import type { Dispatch, SetStateAction } from "react";
 import type { AppSettings } from "@/types/routine";
 
-type SettingsFormStateResultInput = {
+export type SettingsFormState = ReturnType<
+  typeof createSettingsInputStateResult
+> & {
   settings: AppSettings;
   setSettings: Dispatch<SetStateAction<AppSettings>>;
-  durationInput: string;
-  setDurationInput: Dispatch<SetStateAction<string>>;
-  notificationInput: string;
-  setNotificationInput: Dispatch<SetStateAction<string>>;
-  pomodoroFocusInput: string;
-  setPomodoroFocusInput: Dispatch<SetStateAction<string>>;
-  pomodoroBreakInput: string;
-  setPomodoroBreakInput: Dispatch<SetStateAction<string>>;
-  backgroundRefreshIntervalInput: string;
-  setBackgroundRefreshIntervalInput: Dispatch<SetStateAction<string>>;
   handleThemeChange: (nextTheme: AppSettings["theme"]) => void;
 };
 
@@ -31,7 +24,7 @@ export const createSettingsFormStateResult = ({
   backgroundRefreshIntervalInput,
   setBackgroundRefreshIntervalInput,
   handleThemeChange,
-}: SettingsFormStateResultInput) => ({
+}: SettingsFormState) => ({
   settings,
   setSettings,
   durationInput,

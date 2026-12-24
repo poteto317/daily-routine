@@ -1,5 +1,5 @@
 import type { ChangeEvent, Dispatch, SetStateAction } from "react";
-import type { AppSettings } from "@/types/routine";
+import type { SettingsFormState } from "./settingsFormStateResult";
 import type { VisibleFeaturesState } from "./featureVisibility";
 import { type AVAILABLE_LINES } from "./constants";
 import type {
@@ -10,22 +10,6 @@ import type {
 } from "./constants";
 
 type AvailableLine = (typeof AVAILABLE_LINES)[number];
-
-type SettingsFormState = {
-  settings: AppSettings;
-  setSettings: Dispatch<SetStateAction<AppSettings>>;
-  durationInput: string;
-  setDurationInput: Dispatch<SetStateAction<string>>;
-  notificationInput: string;
-  setNotificationInput: Dispatch<SetStateAction<string>>;
-  pomodoroFocusInput: string;
-  setPomodoroFocusInput: Dispatch<SetStateAction<string>>;
-  pomodoroBreakInput: string;
-  setPomodoroBreakInput: Dispatch<SetStateAction<string>>;
-  backgroundRefreshIntervalInput: string;
-  setBackgroundRefreshIntervalInput: Dispatch<SetStateAction<string>>;
-  handleThemeChange: (theme: AppSettings["theme"]) => void;
-};
 
 type TrainDelayState = {
   trainDelayEnabled: boolean;

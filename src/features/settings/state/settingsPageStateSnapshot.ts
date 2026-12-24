@@ -1,21 +1,25 @@
 import type { AppSettings } from "@/types/routine";
 import { buildUpdatedSettings } from "./settingsPageStateActions";
 import type { VisibleFeaturesState } from "./featureVisibility";
-import type { MonitoredLine } from "./constants";
+import type {
+  SettingsFormState,
+  TrainDelayState,
+} from "./settingsPageStateResult";
 
-type CreateUpdatedSettingsSnapshotArgs = {
-  form: {
-    settings: AppSettings;
-    durationInput: string;
-    notificationInput: string;
-    pomodoroFocusInput: string;
-    pomodoroBreakInput: string;
-    backgroundRefreshIntervalInput: string;
-  };
-  trainDelay: {
-    trainDelayEnabled: boolean;
-    monitoredLines: MonitoredLine[];
-  };
+export type SettingsPersistenceInputs = {
+  form: Pick<
+    SettingsFormState,
+    | "settings"
+    | "durationInput"
+    | "notificationInput"
+    | "pomodoroFocusInput"
+    | "pomodoroBreakInput"
+    | "backgroundRefreshIntervalInput"
+  >;
+  trainDelay: Pick<TrainDelayState, "trainDelayEnabled" | "monitoredLines">;
+};
+
+type CreateUpdatedSettingsSnapshotArgs = SettingsPersistenceInputs & {
   visibleFeatures: VisibleFeaturesState;
   menuOrder?: string[];
 };
