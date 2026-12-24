@@ -4,15 +4,15 @@ import {
 } from "../notification-messaging";
 import type { NotificationSchedule } from "../notification-types";
 import {
+  closeReceivingPort,
   originalServiceWorker,
   setServiceWorker,
 } from "./notification-messaging.test.setup";
 
 describe("notification-messaging", () => {
-  // 実装内のsetTimeoutが未解決のまま残りjestがopen handleを検知するのを防ぐため、
-  // 常にfake timersを使う（Promiseのmicrotask解決自体には影響しない）
   beforeEach(() => {
     jest.useFakeTimers();
+    closeReceivingPort.mockClear();
   });
 
   afterEach(() => {
@@ -49,10 +49,23 @@ describe("notification-messaging", () => {
       });
 
       await expect(scheduleNotifications(schedules)).resolves.toBe(true);
+      expect(jest.getTimerCount()).toBe(0);
+      expect(closeReceivingPort).toHaveBeenCalledTimes(1);
       expect(postMessage).toHaveBeenCalledWith(
         { type: "SCHEDULE_NOTIFICATIONS", schedules },
         expect.any(Array),
       );
+    });
+
+    it("送信例外を呼び出し元に返してタイマーと受信ポートを解放する", async () => {
+      const failure = new Error("post failed");
+      const postMessage = () => {
+        throw failure;
+      };
+      setServiceWorker({ ready: Promise.resolve({ active: { postMessage } }) });
+      await expect(scheduleNotifications(schedules)).rejects.toBe(failure);
+      expect(jest.getTimerCount()).toBe(0);
+      expect(closeReceivingPort).toHaveBeenCalledTimes(1);
     });
 
     it("失敗応答を受け取るとfalseを返す", async () => {
@@ -80,6 +93,7 @@ describe("notification-messaging", () => {
       await jest.advanceTimersByTimeAsync(10000);
 
       await expect(resultPromise).resolves.toBe(false);
+      expect(closeReceivingPort).toHaveBeenCalledTimes(1);
     });
 
     it("Service Worker取得中に例外が起きるとfalseを返す", async () => {
@@ -151,6 +165,7 @@ describe("notification-messaging", () => {
       await jest.advanceTimersByTimeAsync(5000);
 
       await expect(resultPromise).resolves.toBe(false);
+      expect(closeReceivingPort).toHaveBeenCalledTimes(1);
     });
   });
 });
