@@ -1,26 +1,27 @@
+import type { TodoListTarget, TodoItemTarget } from "./todoDetailTarget";
 import type { TodoItemBgColorValue, TodoList } from "./types";
 import {
   updateItemBgColorInList,
   updateAllItemsBgColorInList,
 } from "./todoItemBgColorHelpers";
 
-export const updateTodoItemBgColorInLists = (params: {
-  lists: TodoList[];
-  listId: string;
-  itemId: string;
+export const updateTodoItemBgColorInLists = ({
+  lists,
+  listId,
+  itemId,
+  bgColor,
+}: TodoItemTarget & {
   bgColor: TodoItemBgColorValue | undefined;
 }): TodoList[] => {
-  const { lists, listId, itemId, bgColor } = params;
-
   return updateItemBgColorInList(lists, listId, itemId, bgColor);
 };
 
-export const updateAllTodoItemsBgColorInLists = (params: {
-  lists: TodoList[];
-  listId: string;
+export const updateAllTodoItemsBgColorInLists = ({
+  lists,
+  listId,
+  bgColor,
+}: TodoListTarget & {
   bgColor: TodoItemBgColorValue | undefined;
 }): TodoList[] => {
-  const { lists, listId, bgColor } = params;
-
   return updateAllItemsBgColorInList(lists, listId, bgColor);
 };

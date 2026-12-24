@@ -1,3 +1,4 @@
+import type { TodoListTarget, TodoItemTarget } from "./todoDetailTarget";
 import {
   addItemToList,
   toggleItemInList,
@@ -11,14 +12,15 @@ import {
 import { createTodoListItem } from "./todoListFactory";
 import type { TodoList } from "./types";
 
-export const addTodoItemToLists = (params: {
-  lists: TodoList[];
-  listId: string;
+export const addTodoItemToLists = ({
+  lists,
+  listId,
+  title,
+  insertAfterIndex,
+}: TodoListTarget & {
   title: string;
   insertAfterIndex?: number;
 }): TodoList[] => {
-  const { lists, listId, title, insertAfterIndex } = params;
-
   const list = lists.find((l) => l.id === listId);
   return addItemToList(
     lists,
@@ -28,54 +30,29 @@ export const addTodoItemToLists = (params: {
   );
 };
 
-export const toggleTodoItemInLists = (params: {
-  lists: TodoList[];
-  listId: string;
-  itemId: string;
-}): TodoList[] => {
-  const { lists, listId, itemId } = params;
+const itemAction =
+  (change: typeof toggleItemInList) =>
+  ({ lists, listId, itemId }: TodoItemTarget) =>
+    change(lists, listId, itemId);
 
-  return toggleItemInList(lists, listId, itemId);
-};
+export const toggleTodoItemInLists = itemAction(toggleItemInList);
+export const indentTodoItemInLists = itemAction(indentItemInList);
+export const outdentTodoItemInLists = itemAction(outdentItemInList);
 
-export const indentTodoItemInLists = (params: {
-  lists: TodoList[];
-  listId: string;
-  itemId: string;
-}): TodoList[] => {
-  const { lists, listId, itemId } = params;
-
-  return indentItemInList(lists, listId, itemId);
-};
-
-export const outdentTodoItemInLists = (params: {
-  lists: TodoList[];
-  listId: string;
-  itemId: string;
-}): TodoList[] => {
-  const { lists, listId, itemId } = params;
-
-  return outdentItemInList(lists, listId, itemId);
-};
-
-export const reorderTodoItemsInLists = (params: {
-  lists: TodoList[];
-  listId: string;
-  fromIndex: number;
-  toIndex: number;
-}): TodoList[] => {
-  const { lists, listId, fromIndex, toIndex } = params;
-
+export const reorderTodoItemsInLists = ({
+  lists,
+  listId,
+  fromIndex,
+  toIndex,
+}: TodoListTarget & { fromIndex: number; toIndex: number }): TodoList[] => {
   return reorderItemsInList(lists, listId, fromIndex, toIndex);
 };
 
-export const updateTodoItemTitleInLists = (params: {
-  lists: TodoList[];
-  listId: string;
-  itemId: string;
-  title: string;
-}): TodoList[] => {
-  const { lists, listId, itemId, title } = params;
-
+export const updateTodoItemTitleInLists = ({
+  lists,
+  listId,
+  itemId,
+  title,
+}: TodoItemTarget & { title: string }): TodoList[] => {
   return updateItemTitleInList(lists, listId, itemId, title);
 };
