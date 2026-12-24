@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { Dispatch, RefObject, SetStateAction } from "react";
 import type { TransferOptions, TransferStatus } from "./constants";
 
@@ -10,20 +11,15 @@ type ImportTransferStateResultArgs = {
   handleImport: (event: React.ChangeEvent<HTMLInputElement>) => Promise<void>;
 };
 
-export const createImportTransferStateResult = ({
-  importStatus,
-  importOptions,
-  setImportOptions,
-  fileInputRef,
-  handleImportClick,
-  handleImport,
-}: ImportTransferStateResultArgs) => {
-  return {
-    importStatus,
-    importOptions,
-    setImportOptions,
-    fileInputRef,
-    handleImportClick,
-    handleImport,
-  };
-};
+export const createImportTransferStateResult = (
+  args: ImportTransferStateResultArgs,
+) =>
+  pickFields(
+    args,
+    "importStatus",
+    "importOptions",
+    "setImportOptions",
+    "fileInputRef",
+    "handleImportClick",
+    "handleImport",
+  );

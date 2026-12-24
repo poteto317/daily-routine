@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { createSettingsInputStateResult } from "./settingsInputStateResult";
 import type { Dispatch, SetStateAction } from "react";
 import type { AppSettings } from "@/types/routine";
@@ -10,32 +11,20 @@ export type SettingsFormState = ReturnType<
   handleThemeChange: (nextTheme: AppSettings["theme"]) => void;
 };
 
-export const createSettingsFormStateResult = ({
-  settings,
-  setSettings,
-  durationInput,
-  setDurationInput,
-  notificationInput,
-  setNotificationInput,
-  pomodoroFocusInput,
-  setPomodoroFocusInput,
-  pomodoroBreakInput,
-  setPomodoroBreakInput,
-  backgroundRefreshIntervalInput,
-  setBackgroundRefreshIntervalInput,
-  handleThemeChange,
-}: SettingsFormState) => ({
-  settings,
-  setSettings,
-  durationInput,
-  setDurationInput,
-  notificationInput,
-  setNotificationInput,
-  pomodoroFocusInput,
-  setPomodoroFocusInput,
-  pomodoroBreakInput,
-  setPomodoroBreakInput,
-  backgroundRefreshIntervalInput,
-  setBackgroundRefreshIntervalInput,
-  handleThemeChange,
-});
+export const createSettingsFormStateResult = (args: SettingsFormState) =>
+  pickFields(
+    args,
+    "settings",
+    "setSettings",
+    "durationInput",
+    "setDurationInput",
+    "notificationInput",
+    "setNotificationInput",
+    "pomodoroFocusInput",
+    "setPomodoroFocusInput",
+    "pomodoroBreakInput",
+    "setPomodoroBreakInput",
+    "backgroundRefreshIntervalInput",
+    "setBackgroundRefreshIntervalInput",
+    "handleThemeChange",
+  );

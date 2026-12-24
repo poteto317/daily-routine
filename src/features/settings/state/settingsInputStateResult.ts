@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { Dispatch, SetStateAction } from "react";
 
 type SettingsInputStateResultInput = {
@@ -13,26 +14,19 @@ type SettingsInputStateResultInput = {
   setBackgroundRefreshIntervalInput: Dispatch<SetStateAction<string>>;
 };
 
-export const createSettingsInputStateResult = ({
-  durationInput,
-  notificationInput,
-  pomodoroFocusInput,
-  pomodoroBreakInput,
-  backgroundRefreshIntervalInput,
-  setDurationInput,
-  setNotificationInput,
-  setPomodoroFocusInput,
-  setPomodoroBreakInput,
-  setBackgroundRefreshIntervalInput,
-}: SettingsInputStateResultInput) => ({
-  durationInput,
-  notificationInput,
-  pomodoroFocusInput,
-  pomodoroBreakInput,
-  backgroundRefreshIntervalInput,
-  setDurationInput,
-  setNotificationInput,
-  setPomodoroFocusInput,
-  setPomodoroBreakInput,
-  setBackgroundRefreshIntervalInput,
-});
+export const createSettingsInputStateResult = (
+  args: SettingsInputStateResultInput,
+) =>
+  pickFields(
+    args,
+    "durationInput",
+    "notificationInput",
+    "pomodoroFocusInput",
+    "pomodoroBreakInput",
+    "backgroundRefreshIntervalInput",
+    "setDurationInput",
+    "setNotificationInput",
+    "setPomodoroFocusInput",
+    "setPomodoroBreakInput",
+    "setBackgroundRefreshIntervalInput",
+  );

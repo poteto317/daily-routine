@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { MonitoredLine } from "./constants";
 
 type TrainDelayStateResultArgs = {
@@ -11,24 +12,15 @@ type TrainDelayStateResultArgs = {
   trainDelayEnabled: boolean;
 };
 
-export const createTrainDelayStateResult = ({
-  availableLines,
-  handleAddLine,
-  handleRemoveLine,
-  monitoredLines,
-  selectedLineInput,
-  setSelectedLineInput,
-  setTrainDelayEnabled,
-  trainDelayEnabled,
-}: TrainDelayStateResultArgs) => {
-  return {
-    trainDelayEnabled,
-    setTrainDelayEnabled,
-    selectedLineInput,
-    setSelectedLineInput,
-    monitoredLines,
-    handleAddLine,
-    handleRemoveLine,
-    availableLines,
-  };
-};
+export const createTrainDelayStateResult = (args: TrainDelayStateResultArgs) =>
+  pickFields(
+    args,
+    "trainDelayEnabled",
+    "setTrainDelayEnabled",
+    "selectedLineInput",
+    "setSelectedLineInput",
+    "monitoredLines",
+    "handleAddLine",
+    "handleRemoveLine",
+    "availableLines",
+  );
