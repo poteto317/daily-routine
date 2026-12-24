@@ -34,14 +34,16 @@ export const createAddTodoItemHandler = ({
   };
 };
 
-export const createToggleTodoItemHandler = ({
-  lists,
-  persist,
-}: TodoListsHandlerArgs) => {
-  return (listId: string, itemId: string) => {
-    toggleTodoItemAndPersist({ lists, listId, itemId, persist });
+const createItemHandler =
+  (action: typeof toggleTodoItemAndPersist) =>
+  ({ lists, persist }: TodoListsHandlerArgs) =>
+  (listId: string, itemId: string) => {
+    action({ lists, listId, itemId, persist });
   };
-};
+
+export const createToggleTodoItemHandler = createItemHandler(
+  toggleTodoItemAndPersist,
+);
 
 export const createDeleteTodoItemHandler = ({
   lists,
@@ -61,23 +63,13 @@ export const createDeleteTodoItemHandler = ({
   };
 };
 
-export const createIndentTodoItemHandler = ({
-  lists,
-  persist,
-}: TodoListsHandlerArgs) => {
-  return (listId: string, itemId: string) => {
-    indentTodoItemAndPersist({ lists, listId, itemId, persist });
-  };
-};
+export const createIndentTodoItemHandler = createItemHandler(
+  indentTodoItemAndPersist,
+);
 
-export const createOutdentTodoItemHandler = ({
-  lists,
-  persist,
-}: TodoListsHandlerArgs) => {
-  return (listId: string, itemId: string) => {
-    outdentTodoItemAndPersist({ lists, listId, itemId, persist });
-  };
-};
+export const createOutdentTodoItemHandler = createItemHandler(
+  outdentTodoItemAndPersist,
+);
 
 export const createReorderTodoItemsHandler = ({
   lists,
