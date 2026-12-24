@@ -1,5 +1,6 @@
 "use client";
 
+import type { TodoItemActions } from "./todoItemActions";
 import { CardPanel } from "@/components";
 import type { ReactNode } from "react";
 import type {
@@ -14,7 +15,7 @@ import { mapTodoListDetailViewSections } from "./mapTodoListDetailViewSections";
 import { TodoListDetailChrome } from "./TodoListDetailChrome";
 import { TodoListDetailBody } from "./TodoListDetailBody";
 
-export type TodoListDetailViewProps = {
+export type TodoListDetailViewProps = TodoItemActions & {
   list: TodoList;
   categories: TodoCategory[];
   clipboardItems: TodoListItem[];
@@ -24,9 +25,6 @@ export type TodoListDetailViewProps = {
     insertAfterIndex?: number,
   ) => void;
   onToggleItemAction: (listId: string, itemId: string) => void;
-  onDeleteItemAction: (listId: string, itemId: string, title: string) => void;
-  onIndentItemAction: (listId: string, itemId: string) => void;
-  onOutdentItemAction: (listId: string, itemId: string) => void;
   onReorderItemsAction: (
     listId: string,
     fromIndex: number,
@@ -38,11 +36,6 @@ export type TodoListDetailViewProps = {
     title: string,
   ) => void;
   onUpdateListTitleAction: (listId: string, title: string) => void;
-  onUpdateItemBgColorAction: (
-    listId: string,
-    itemId: string,
-    bgColor: TodoItemBgColorValue | undefined,
-  ) => void;
   onUpdateAllItemsBgColorAction: (
     listId: string,
     bgColor: TodoItemBgColorValue | undefined,
@@ -61,11 +54,6 @@ export type TodoListDetailViewProps = {
   onUpdateListHideCompletedAction: (
     listId: string,
     hideCompleted: boolean,
-  ) => void;
-  onUpdateItemCategoryAction: (
-    listId: string,
-    itemId: string,
-    categoryId: string | undefined,
   ) => void;
   historyControls?: ReactNode;
 };
