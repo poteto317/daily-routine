@@ -12,7 +12,10 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import type { TodoList } from "./types";
-import { TodoListManagementItem } from "./TodoListManagementItem";
+import {
+  TodoListManagementItem,
+  type TodoListManagementItemProps,
+} from "./TodoListManagementItem";
 import { restrictToSortableListBounds } from "./restrictToSortableListBounds";
 
 /** 行の中心を一覧の枠の中に制限する（参照を安定させるためモジュールの外に置く） */
@@ -23,16 +26,7 @@ type TodoListManagementSortableListProps = {
   lists: TodoList[];
   sensors: SensorDescriptor<SensorOptions>[];
   onDragEndAction: (event: DragEndEvent) => void;
-  editingListId: string | null;
-  editingListTitleValue: string;
-  onChangeTitleValueAction: (value: string) => void;
-  onCommitEditAction: () => void;
-  onCancelEditAction: () => void;
-  onOpenListAction: (listId: string) => void;
-  onToggleVisibilityAction: (list: TodoList) => void;
-  onStartEditAction: (listId: string, title: string) => void;
-  onDeleteAction: (list: TodoList) => void;
-};
+} & Omit<TodoListManagementItemProps, "list">;
 
 /**
  * Todoリスト管理画面のDnDコンテキストとソート可能なリスト一覧の描画。
@@ -46,15 +40,7 @@ export const TodoListManagementSortableList = ({
   lists,
   sensors,
   onDragEndAction,
-  editingListId,
-  editingListTitleValue,
-  onChangeTitleValueAction,
-  onCommitEditAction,
-  onCancelEditAction,
-  onOpenListAction,
-  onToggleVisibilityAction,
-  onStartEditAction,
-  onDeleteAction,
+  ...rowProps
 }: TodoListManagementSortableListProps) => {
   return (
     <DndContext
@@ -69,19 +55,7 @@ export const TodoListManagementSortableList = ({
       >
         <div className="space-y-2">
           {lists.map((list) => (
-            <TodoListManagementItem
-              key={list.id}
-              list={list}
-              editingListId={editingListId}
-              editingListTitleValue={editingListTitleValue}
-              onChangeTitleValueAction={onChangeTitleValueAction}
-              onCommitEditAction={onCommitEditAction}
-              onCancelEditAction={onCancelEditAction}
-              onOpenListAction={onOpenListAction}
-              onToggleVisibilityAction={onToggleVisibilityAction}
-              onStartEditAction={onStartEditAction}
-              onDeleteAction={onDeleteAction}
-            />
+            <TodoListManagementItem key={list.id} {...rowProps} list={list} />
           ))}
         </div>
       </SortableContext>
