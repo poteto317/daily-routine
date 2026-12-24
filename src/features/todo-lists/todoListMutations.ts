@@ -1,3 +1,4 @@
+import { updateTodoList } from "./updateTodoList";
 import type { TodoList } from "./types";
 
 /**
@@ -7,12 +8,7 @@ export const updateListTitle = (
   lists: TodoList[],
   listId: string,
   title: string,
-): TodoList[] =>
-  lists.map((list) =>
-    list.id === listId
-      ? { ...list, title, updatedAt: new Date().toISOString() }
-      : list,
-  );
+): TodoList[] => updateTodoList(lists, listId, () => ({ title }));
 
 /**
  * リストのアイテム追加位置を更新する。
@@ -22,15 +18,7 @@ export const updateListAddItemPosition = (
   listId: string,
   position: "last" | "first",
 ): TodoList[] =>
-  lists.map((list) =>
-    list.id === listId
-      ? {
-          ...list,
-          addItemPosition: position,
-          updatedAt: new Date().toISOString(),
-        }
-      : list,
-  );
+  updateTodoList(lists, listId, () => ({ addItemPosition: position }));
 
 /**
  * リストの完了済みアイテムを非表示にする設定を更新する。
@@ -39,9 +27,4 @@ export const updateListHideCompleted = (
   lists: TodoList[],
   listId: string,
   hideCompleted: boolean,
-): TodoList[] =>
-  lists.map((list) =>
-    list.id === listId
-      ? { ...list, hideCompleted, updatedAt: new Date().toISOString() }
-      : list,
-  );
+): TodoList[] => updateTodoList(lists, listId, () => ({ hideCompleted }));
