@@ -1,3 +1,4 @@
+import { AccountFormFields } from "./AccountFormFields";
 import {
   ACCOUNT_ADMIN_CHECKBOX_LABEL,
   ACCOUNT_CREATE_CANCEL_LABEL,
@@ -59,40 +60,22 @@ export const AccountCreateForm = ({
           placeholder={ACCOUNT_PASSWORD_PLACEHOLDER}
           className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
         />
-        <input
-          type="text"
-          value={createDisplayName}
-          onChange={(e) => setCreateDisplayName(e.target.value)}
-          placeholder={ACCOUNT_NAME_PLACEHOLDER}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
-        />
-        <label className="flex items-center gap-2 text-sm text-gray-700">
-          <input
-            type="checkbox"
-            checked={createIsAdmin}
-            onChange={(e) => setCreateIsAdmin(e.target.checked)}
-            className="rounded border-gray-300"
-          />
-          {ACCOUNT_ADMIN_CHECKBOX_LABEL}
-        </label>
-        <div className="flex gap-2 pt-2">
-          <button
-            type="submit"
-            disabled={actionLoading}
-            className="px-4 py-2 text-sm rounded-lg bg-blue-600 text-white disabled:opacity-50"
-          >
-            {actionLoading
+        <AccountFormFields
+          namePlaceholder={ACCOUNT_NAME_PLACEHOLDER}
+          adminLabel={ACCOUNT_ADMIN_CHECKBOX_LABEL}
+          displayName={createDisplayName}
+          isAdmin={createIsAdmin}
+          setDisplayName={setCreateDisplayName}
+          setIsAdmin={setCreateIsAdmin}
+          actionLoading={actionLoading}
+          onCancel={onCancel}
+          submitLabel={
+            actionLoading
               ? ACCOUNT_CREATE_SUBMIT_LOADING_LABEL
-              : ACCOUNT_CREATE_SUBMIT_LABEL}
-          </button>
-          <button
-            type="button"
-            onClick={onCancel}
-            className="px-4 py-2 text-sm rounded-lg border border-gray-300 bg-white"
-          >
-            {ACCOUNT_CREATE_CANCEL_LABEL}
-          </button>
-        </div>
+              : ACCOUNT_CREATE_SUBMIT_LABEL
+          }
+          cancelLabel={ACCOUNT_CREATE_CANCEL_LABEL}
+        />
       </form>
     </div>
   );
