@@ -46,6 +46,24 @@ describe("authService firebase integration", () => {
     );
   });
 
+  it("通常のログインと登録は失敗しても別の認証操作に切り替えない", async () => {
+    const mod = await import("../authService");
+    const failure = Object.assign(new Error("failed"), {
+      code: "auth/invalid-credential",
+    });
+    jest.mocked(signInWithEmailAndPassword).mockRejectedValueOnce(failure);
+    await expect(
+      mod.signInWithEmail("user@example.com", "pass1234"),
+    ).rejects.toBe(failure);
+    expect(createUserWithEmailAndPassword).not.toHaveBeenCalled();
+    jest.mocked(createUserWithEmailAndPassword).mockRejectedValueOnce(failure);
+    await expect(
+      mod.signUpWithEmail("user@example.com", "pass1234"),
+    ).rejects.toBe(failure);
+    expect(signInWithEmailAndPassword).toHaveBeenCalledTimes(1);
+    expect(createUserWithEmailAndPassword).toHaveBeenCalledTimes(1);
+  });
+
   it("Firebase経由でログアウトできる", async () => {
     const mod = await import("../authService");
     (firebaseSignOut as jest.Mock).mockResolvedValueOnce(undefined);
