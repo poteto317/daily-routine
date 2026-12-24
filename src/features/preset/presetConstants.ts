@@ -1,1 +1,3 @@
-export const DAY_LABELS = ["日", "月", "火", "水", "木", "金", "土", "祝"];
+import days from "@/config/locales/days.ja.json";
+
+export const DAY_LABELS = days.map(({ label }) => label);
