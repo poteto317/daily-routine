@@ -21,12 +21,13 @@ describe("journalMutationActions", () => {
       dateAlertMessages,
     };
 
-    it("空入力なら保存せず alert する", () => {
+    it("空入力と不正日付が重なると内容の警告を優先する", () => {
       const alertFn = jest.fn();
       const saveEntry = jest.fn();
 
       const result = saveJournalEntryAndReload({
         ...baseArgs,
+        date: "",
         titleInput: "  ",
         contentInput: "  ",
         saveEntry,
@@ -216,6 +217,23 @@ describe("journalMutationActions", () => {
       alertMessage: "内容を入力してください",
       dateAlertMessages,
     };
+
+    it("IDも入力も空なら警告より先に例外を投げる", () => {
+      const alertFn = jest.fn();
+      expect(() =>
+        updateJournalEntryAndReload({
+          ...baseArgs,
+          entryId: "",
+          titleInput: "",
+          contentInput: "",
+          alertFn,
+          updateEntry: jest.fn(),
+          reloadData: jest.fn(),
+          closeForm: jest.fn(),
+        }),
+      ).toThrow("updateJournalEntryAndReload: entryId is required");
+      expect(alertFn).not.toHaveBeenCalled();
+    });
 
     it("entryId が空なら Error を投げる", () => {
       const updateEntry = jest.fn();
