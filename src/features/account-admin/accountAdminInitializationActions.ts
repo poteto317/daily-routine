@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from "react";
 
-type CreateInitAccountAdminDataArgs = {
+export type AccountAdminInitializationParams = {
   uid?: string;
   checkIsAdmin: (uid: string) => Promise<boolean>;
   setIsAdmin: Dispatch<SetStateAction<boolean>>;
@@ -14,7 +14,7 @@ export const createInitAccountAdminDataAction = ({
   setIsAdmin,
   setLoading,
   loadAccounts,
-}: CreateInitAccountAdminDataArgs) => {
+}: AccountAdminInitializationParams) => {
   return async () => {
     if (!uid) {
       return;
