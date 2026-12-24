@@ -1,29 +1,21 @@
+import { pickFields } from "@/lib/pickFields";
 import type { WeatherPageState } from "./types";
 
 type WeatherPageStateResultArgs = WeatherPageState;
 
-export const createWeatherPageStateResult = ({
-  clearLocationError,
-  error,
-  handleRefresh,
-  handleUseCurrentLocation,
-  isLoading,
-  isLocationLoading,
-  locationError,
-  locationStatus,
-  refreshStatus,
-  weatherData,
-}: WeatherPageStateResultArgs): WeatherPageState => {
-  return {
-    weatherData,
-    isLoading,
-    isLocationLoading,
-    refreshStatus,
-    error,
-    locationError,
-    locationStatus,
-    clearLocationError,
-    handleUseCurrentLocation,
-    handleRefresh,
-  };
-};
+export const createWeatherPageStateResult = (
+  args: WeatherPageStateResultArgs,
+): WeatherPageState =>
+  pickFields(
+    args,
+    "weatherData",
+    "isLoading",
+    "isLocationLoading",
+    "refreshStatus",
+    "error",
+    "locationError",
+    "locationStatus",
+    "clearLocationError",
+    "handleUseCurrentLocation",
+    "handleRefresh",
+  );
