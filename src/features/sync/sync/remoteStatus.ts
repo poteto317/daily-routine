@@ -1,3 +1,4 @@
+import { normalizeSyncTimestamp } from "./timestamp";
 import {
   DIRTY_CHANGE_GENERATION,
   getLocalChangeGeneration,
@@ -8,14 +9,10 @@ import { collectLocalSyncData, getLocalLastModified } from "./localData";
 import { getSyncStatus, setSyncStatus } from "./statusStore";
 import { computeContentHash, getSyncedContentHash } from "./syncedContentHash";
 
-const normalizeTimestamp = (value: number): number | null => {
-  return value > 0 ? value : null;
-};
-
 /** 更新時刻だけでローカルとリモートを比べる */
 const compareTimestamps = (remoteLastModified: number) => {
-  const normalizedLocal = normalizeTimestamp(getLocalLastModified());
-  const normalizedRemote = normalizeTimestamp(remoteLastModified);
+  const normalizedLocal = normalizeSyncTimestamp(getLocalLastModified());
+  const normalizedRemote = normalizeSyncTimestamp(remoteLastModified);
 
   return {
     localLastModified: normalizedLocal,

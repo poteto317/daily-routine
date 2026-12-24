@@ -1,3 +1,4 @@
+import { normalizeSyncTimestamp } from "./timestamp";
 import type { SyncLatestAction, SyncStatus } from "./types";
 
 type ResolveSyncLatestPlanArgs = {
@@ -14,15 +15,11 @@ type SyncLatestPlan = {
   nextStatus?: Partial<SyncStatus>;
 };
 
-const normalizeTimestamp = (value: number): number | null => {
-  return value > 0 ? value : null;
-};
-
 export const buildNoDataSyncStatus = (
   localLastModified: number,
 ): Partial<SyncStatus> => ({
   isSyncing: false,
-  localLastModified: normalizeTimestamp(localLastModified),
+  localLastModified: normalizeSyncTimestamp(localLastModified),
   remoteLastModified: null,
   hasRemoteChanges: false,
   hasLocalChanges: false,
@@ -36,8 +33,8 @@ export const buildUpToDateSyncStatus = (args: {
 }): Partial<SyncStatus> => ({
   isSyncing: false,
   lastSyncTime: args.now,
-  localLastModified: normalizeTimestamp(args.localLastModified),
-  remoteLastModified: normalizeTimestamp(args.remoteLastModified),
+  localLastModified: normalizeSyncTimestamp(args.localLastModified),
+  remoteLastModified: normalizeSyncTimestamp(args.remoteLastModified),
   hasRemoteChanges: false,
   hasLocalChanges: false,
   error: null,

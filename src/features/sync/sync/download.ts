@@ -13,7 +13,7 @@ import { reloadAfterDownload } from "@/hooks/headerSyncReload";
 import { getSyncErrorMessage } from "./errorMessage";
 import { saveSyncDataToLocal, collectLocalSyncData } from "./localData";
 import { setSyncStatus } from "./statusStore";
-import { extractTimestamp } from "./timestamp";
+import { extractTimestamp, normalizeSyncTimestamp } from "./timestamp";
 import { SYNC_TIMEOUT_MS } from "./constants";
 import { withTimeout } from "@/lib/withTimeout";
 import { saveSyncedContentHash } from "./syncedContentHash";
@@ -62,7 +62,7 @@ const performDownloadOperation = async (
   setLocalDataUpdatedAt(remoteLastModified);
 
   // 0 は「タイムスタンプなし」を意味するため null に正規化する
-  const normalizedRemote = remoteLastModified > 0 ? remoteLastModified : null;
+  const normalizedRemote = normalizeSyncTimestamp(remoteLastModified);
 
   return {
     isSyncing: false,

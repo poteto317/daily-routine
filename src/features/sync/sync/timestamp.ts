@@ -1,3 +1,7 @@
+/** 同期状態に表示する時刻。0以下は未設定として扱う。 */
+export const normalizeSyncTimestamp = (value: number): number | null =>
+  value > 0 ? value : null;
+
 export const extractTimestamp = (value: unknown): number => {
   if (typeof value === "number") return Number.isFinite(value) ? value : 0;
 

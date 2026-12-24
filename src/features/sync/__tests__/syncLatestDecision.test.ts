@@ -86,6 +86,29 @@ describe("syncLatestDecision", () => {
     });
   });
 
+  it("負数とゼロは状態では未設定でも、同期方向は元の時刻で決める", () => {
+    expect(buildNoDataSyncStatus(-1).localLastModified).toBeNull();
+    expect(
+      buildUpToDateSyncStatus({
+        now: 123,
+        localLastModified: 1,
+        remoteLastModified: -1,
+      }),
+    ).toMatchObject({
+      localLastModified: 1,
+      remoteLastModified: null,
+    });
+    expect(
+      resolveSyncLatestPlan({
+        remoteExists: true,
+        hasLocalData: true,
+        localLastModified: 0,
+        remoteLastModified: -1,
+        now: 123,
+      }),
+    ).toEqual({ action: "uploaded", effect: "upload" });
+  });
+
   it("status builder は 0 以下の時刻を null に正規化する", () => {
     expect(buildNoDataSyncStatus(0)).toEqual({
       isSyncing: false,
