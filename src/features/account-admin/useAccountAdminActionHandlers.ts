@@ -1,24 +1,11 @@
 import type { Dispatch, SetStateAction } from "react";
 import { createAccountAdminActionHandlersResult } from "./accountAdminActionHandlersResult";
-import type { Account } from "./types";
+import type { AccountAdminPageActionBindings } from "./accountAdminPageActionBindings";
 import { useAccountAdminCreateHandler } from "./useAccountAdminCreateHandler";
 import { useAccountAdminDeleteHandler } from "./useAccountAdminDeleteHandler";
 import { useAccountAdminUpdateHandler } from "./useAccountAdminUpdateHandler";
 
-type ActionDeps = {
-  currentUid?: string;
-  loadAccounts: () => Promise<void>;
-  reportError: (message: string) => void;
-  clearError: () => void;
-  resetCreateForm: () => void;
-  cancelEdit: () => void;
-  editingAccount: Account | null;
-  createEmail: string;
-  createPassword: string;
-  createDisplayName: string;
-  createIsAdmin: boolean;
-  editDisplayName: string;
-  editIsAdmin: boolean;
+type ActionDeps = AccountAdminPageActionBindings & {
   setActionLoading: Dispatch<SetStateAction<boolean>>;
 };
 
