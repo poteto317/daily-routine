@@ -9,13 +9,16 @@ const PINNED_FIRST = new Set(["home"]);
 const PINNED_LAST = new Set(["settings", "account-admin"]);
 
 export const isTodoListMenuItemId = (id: string): boolean =>
-  id.startsWith(TODO_LIST_MENU_ID_PREFIX) && !STATIC_MENU_ITEM_IDS.has(id);
+  typeof id === "string" &&
+  id.startsWith(TODO_LIST_MENU_ID_PREFIX) &&
+  !STATIC_MENU_ITEM_IDS.has(id);
 
 /** 保存順に重複があっても項目の順位は先頭、追加する Todo の基準は最後のリストにする。 */
 const createMenuRank = (menuOrder: string[], totalItems: number) => {
   const firstIndex = new Map<string, number>();
   let lastTodoIndex: number | undefined;
   menuOrder.forEach((id, index) => {
+    if (typeof id !== "string") return;
     if (!firstIndex.has(id)) firstIndex.set(id, index);
     if (isTodoListMenuItemId(id)) lastTodoIndex = index;
   });
@@ -101,7 +104,10 @@ export const buildFullMenuOrder = (
   const naturalIds = buildMenuOrderNaturalIds(todoListMenuIds);
   const naturalIdSet = new Set(naturalIds);
   const extraIds = Array.from(new Set(menuOrder)).filter(
-    (id) => !naturalIdSet.has(id) && id !== LEGACY_TODO_LISTS_MENU_ID,
+    (id) =>
+      typeof id === "string" &&
+      !naturalIdSet.has(id) &&
+      id !== LEGACY_TODO_LISTS_MENU_ID,
   );
   const candidates = [...naturalIds, ...extraIds];
   return sortByMenuOrder(candidates, (id) => id, candidates, menuOrder);
