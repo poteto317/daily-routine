@@ -1,9 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import {
-  clearStorageOnFirstNavigation,
-  loginAnonymously,
-  navigateViaMenu,
-} from "./helpers";
+import { expect, test, type Page } from "./fixtures";
+import { loginAnonymously, navigateViaMenu } from "./helpers";
 
 /** Todoリストを新規作成し、そのリストの詳細画面まで遷移する */
 const createListAndOpen = async (page: Page, title: string) => {
@@ -16,10 +12,6 @@ const createListAndOpen = async (page: Page, title: string) => {
 };
 
 test.describe("Todoリスト", () => {
-  test.beforeEach(async ({ page }) => {
-    await clearStorageOnFirstNavigation(page);
-  });
-
   test("リストを作成してTodoを追加し、完了にできる", async ({ page }) => {
     await loginAnonymously(page);
 

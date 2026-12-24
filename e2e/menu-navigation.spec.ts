@@ -1,15 +1,7 @@
-import { expect, test } from "@playwright/test";
-import {
-  clearStorageOnFirstNavigation,
-  loginAnonymously,
-  navigateViaMenu,
-} from "./helpers";
+import { expect, test } from "./fixtures";
+import { loginAnonymously, navigateViaMenu } from "./helpers";
 
 test.describe("ハンバーガーメニューからの遷移", () => {
-  test.beforeEach(async ({ page }) => {
-    await clearStorageOnFirstNavigation(page);
-  });
-
   // 常時表示される項目と、遷移先で必ず出る見出しの組み合わせ
   const destinations = [
     { menuItem: "報告・問い合わせ", heading: "報告・問い合わせ" },

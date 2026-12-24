@@ -1,9 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import {
-  clearStorageOnFirstNavigation,
-  loginAnonymously,
-  navigateViaMenu,
-} from "./helpers";
+import { expect, test, type Page } from "./fixtures";
+import { loginAnonymously, navigateViaMenu } from "./helpers";
 
 /** ホーム画面からルーティンを1件作る。曜日は初期選択（今日）のまま使う */
 const createRoutine = async (page: Page, title: string, startTime: string) => {
@@ -31,10 +27,6 @@ const selectEnabledSourceDay = async (page: Page) => {
   await enabledLabel.click();
 };
 test.describe("プリセット編集", () => {
-  test.beforeEach(async ({ page }) => {
-    await clearStorageOnFirstNavigation(page);
-  });
-
   test("編集画面のルーティンは作成順ではなく開始時刻の昇順で並ぶ", async ({
     page,
   }) => {

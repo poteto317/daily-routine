@@ -1,9 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import {
-  clearStorageOnFirstNavigation,
-  loginAnonymously,
-  navigateViaMenu,
-} from "./helpers";
+import { expect, test, type Page } from "./fixtures";
+import { loginAnonymously, navigateViaMenu } from "./helpers";
 
 /** Todoリストを1件作る */
 const createTodoList = async (page: Page, title: string) => {
@@ -15,10 +11,6 @@ const createTodoList = async (page: Page, title: string) => {
 };
 
 test.describe("データのエクスポートとインポート", () => {
-  test.beforeEach(async ({ page }) => {
-    await clearStorageOnFirstNavigation(page);
-  });
-
   test("書き出したファイルを読み込むとデータが戻る", async ({ page }) => {
     // 書き出しだけ、読み込みだけを個別に確かめても、両者のキー名がずれていれば
     // どちらも通ってしまう。実ブラウザで往復させて確かめる。
