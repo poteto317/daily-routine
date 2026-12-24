@@ -1,16 +1,11 @@
 /** @jest-environment node */
+import { makeRes } from "./responseFixture";
 import type { Response } from "express";
 import * as logger from "firebase-functions/logger";
 import { ApiError } from "../errors";
 import { respondWithError, sendError } from "../errorResponse";
 
 jest.mock("firebase-functions/logger", () => ({ error: jest.fn() }));
-
-const makeRes = () => {
-  const res = { set: jest.fn(), status: jest.fn(), json: jest.fn() };
-  res.status.mockReturnValue(res);
-  return res;
-};
 
 beforeEach(() => {
   jest.clearAllMocks();
