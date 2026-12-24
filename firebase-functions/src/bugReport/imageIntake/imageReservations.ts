@@ -4,6 +4,13 @@ import { HttpsError } from "firebase-functions/v2/https";
 import { FieldValue, type Firestore } from "../../adminSdk";
 import { BUG_REPORTS_COLLECTION } from "../constants";
 import { MANAGED_REPORT_IMAGES_PREFIX } from "../imageFormats";
+import {
+  addUsage,
+  exceedsImageQuota,
+  imageUsage,
+  subtractUsage,
+  type Usage,
+} from "./imageQuota";
 import type { BugReportImageRef } from "../types";
 import type {
   DecodedReportImage,
@@ -15,8 +22,6 @@ const USAGE = "bugReportImageUsage";
 const PENDING_MS = 60 * 60 * 1000;
 const RETAINED_MS = 30 * 24 * 60 * 60 * 1000;
 const RETRY_MS = 15 * 60 * 1000;
-const USER_LIMIT = { count: 20, bytes: 50 * 1024 * 1024 };
-const GLOBAL_LIMIT = { count: 1000, bytes: 2 * 1024 * 1024 * 1024 };
 const EXTENSIONS = {
   "image/png": "png",
   "image/jpeg": "jpg",
@@ -24,7 +29,6 @@ const EXTENSIONS = {
   "image/gif": "gif",
 } as const;
 
-type Usage = { count: number; bytes: number };
 type Reservation = {
   uid: string;
   images: BugReportImageRef[];
@@ -54,23 +58,6 @@ function readUsage(snapshot: DocumentSnapshot): Usage {
   return { count: data.count, bytes: data.bytes };
 }
 
-const imageUsage = (images: readonly BugReportImageRef[]): Usage => ({
-  count: images.length,
-  bytes: images.reduce((total, image) => total + image.size, 0),
-});
-const add = (a: Usage, b: Usage): Usage => ({
-  count: a.count + b.count,
-  bytes: a.bytes + b.bytes,
-});
-const subtract = (a: Usage, b: Usage): Usage => {
-  if (a.count < b.count || a.bytes < b.bytes) {
-    throw new Error("Image quota counters are below the reserved usage");
-  }
-  return { count: a.count - b.count, bytes: a.bytes - b.bytes };
-};
-const exceeds = (usage: Usage, limit: Usage) =>
-  usage.count > limit.count || usage.bytes > limit.bytes;
-
 export async function reserveImages(
   db: Firestore,
   uid: string,
@@ -90,10 +77,10 @@ export async function reserveImages(
 
   await db.runTransaction(async (tx) => {
     const existing = await tx.get(reservation);
-    const user = add(readUsage(await tx.get(usageRefs.user)), added);
-    const global = add(readUsage(await tx.get(usageRefs.global)), added);
+    const user = addUsage(readUsage(await tx.get(usageRefs.user)), added);
+    const global = addUsage(readUsage(await tx.get(usageRefs.global)), added);
     if (existing.exists) throw new Error("Image reservation already exists");
-    if (exceeds(user, USER_LIMIT) || exceeds(global, GLOBAL_LIMIT)) {
+    if (exceedsImageQuota(user, global)) {
       throw new HttpsError("resource-exhausted", "Report image quota reached");
     }
 
@@ -191,8 +178,11 @@ export async function releaseReservation(
 
     const usageRefs = imageUsageRefs(db, current.uid);
     const reserved = imageUsage(current.images);
-    const user = subtract(readUsage(await tx.get(usageRefs.user)), reserved);
-    const global = subtract(
+    const user = subtractUsage(
+      readUsage(await tx.get(usageRefs.user)),
+      reserved,
+    );
+    const global = subtractUsage(
       readUsage(await tx.get(usageRefs.global)),
       reserved,
     );
