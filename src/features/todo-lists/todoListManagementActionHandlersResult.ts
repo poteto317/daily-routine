@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { TodoList } from "./types";
 
 type CreateTodoListManagementActionHandlersResultParams = {
@@ -8,18 +9,14 @@ type CreateTodoListManagementActionHandlersResultParams = {
   openList: (listId: string) => void;
 };
 
-export const createTodoListManagementActionHandlersResult = ({
-  handleCreate,
-  handleDelete,
-  handleRename,
-  handleToggleVisibility,
-  openList,
-}: CreateTodoListManagementActionHandlersResultParams) => {
-  return {
-    handleCreate,
-    handleDelete,
-    handleRename,
-    handleToggleVisibility,
-    openList,
-  };
-};
+export const createTodoListManagementActionHandlersResult = (
+  args: CreateTodoListManagementActionHandlersResultParams,
+) =>
+  pickFields(
+    args,
+    "handleCreate",
+    "handleDelete",
+    "handleRename",
+    "handleToggleVisibility",
+    "openList",
+  );

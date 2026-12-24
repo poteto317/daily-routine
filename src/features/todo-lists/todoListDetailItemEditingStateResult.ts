@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { Dispatch, SetStateAction } from "react";
 
 type TodoListDetailItemEditingStateResultInput = {
@@ -8,16 +9,14 @@ type TodoListDetailItemEditingStateResultInput = {
   writeEditingItemTitle: (title: string) => void;
 };
 
-export const createTodoListDetailItemEditingStateResult = ({
-  editingItemId,
-  readEditingItemTitle,
-  setEditingItemId,
-  startEditItem,
-  writeEditingItemTitle,
-}: TodoListDetailItemEditingStateResultInput) => ({
-  editingItemId,
-  readEditingItemTitle,
-  setEditingItemId,
-  startEditItem,
-  writeEditingItemTitle,
-});
+export const createTodoListDetailItemEditingStateResult = (
+  args: TodoListDetailItemEditingStateResultInput,
+) =>
+  pickFields(
+    args,
+    "editingItemId",
+    "readEditingItemTitle",
+    "setEditingItemId",
+    "startEditItem",
+    "writeEditingItemTitle",
+  );

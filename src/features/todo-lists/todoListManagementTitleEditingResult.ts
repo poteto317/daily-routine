@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { Dispatch, SetStateAction } from "react";
 
 type CreateTodoListManagementTitleEditingResultParams = {
@@ -9,20 +10,15 @@ type CreateTodoListManagementTitleEditingResultParams = {
   startEditListTitle: (listId: string, currentTitle: string) => void;
 };
 
-export const createTodoListManagementTitleEditingResult = ({
-  cancelEditListTitle,
-  commitEditListTitle,
-  editingListId,
-  editingListTitleValue,
-  setEditingListTitleValue,
-  startEditListTitle,
-}: CreateTodoListManagementTitleEditingResultParams) => {
-  return {
-    cancelEditListTitle,
-    commitEditListTitle,
-    editingListId,
-    editingListTitleValue,
-    setEditingListTitleValue,
-    startEditListTitle,
-  };
-};
+export const createTodoListManagementTitleEditingResult = (
+  args: CreateTodoListManagementTitleEditingResultParams,
+) =>
+  pickFields(
+    args,
+    "cancelEditListTitle",
+    "commitEditListTitle",
+    "editingListId",
+    "editingListTitleValue",
+    "setEditingListTitleValue",
+    "startEditListTitle",
+  );
