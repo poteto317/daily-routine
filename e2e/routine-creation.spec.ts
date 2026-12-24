@@ -1,3 +1,4 @@
+import { startRoutine, submitRoutine } from "./routineForm";
 import { expect, test } from "./fixtures";
 import { loginAnonymously, navigateViaMenu } from "./helpers";
 
@@ -7,12 +8,8 @@ test.describe("ルーティン作成", () => {
   }) => {
     await loginAnonymously(page);
 
-    await page
-      .getByRole("button", { name: "ルーティンを追加", exact: true })
-      .click();
-
     const routineTitle = `E2Eテストルーティン-${Date.now()}`;
-    await page.getByPlaceholder("例: 朝のストレッチ").fill(routineTitle);
+    await startRoutine(page, routineTitle);
 
     // 今日の曜日は初期状態で選択済みのため、未選択の曜日だけ追加で選択する
     // （既に選択済みのボタンを再クリックすると選択解除されてしまうため）
@@ -26,9 +23,7 @@ test.describe("ルーティン作成", () => {
       }
     }
 
-    await page.getByRole("button", { name: "追加", exact: true }).click();
-
-    await expect(page.getByText(routineTitle)).toBeVisible();
+    await submitRoutine(page, routineTitle);
   });
 
   test("週間目標を設定するとホームと統計に進捗が表示される", async ({
@@ -36,16 +31,10 @@ test.describe("ルーティン作成", () => {
   }) => {
     await loginAnonymously(page);
 
-    await page
-      .getByRole("button", { name: "ルーティンを追加", exact: true })
-      .click();
-
     const routineTitle = `週間目標E2E-${Date.now()}`;
-    await page.getByPlaceholder("例: 朝のストレッチ").fill(routineTitle);
+    await startRoutine(page, routineTitle);
     await page.getByRole("spinbutton", { name: "週間目標" }).fill("3");
-    await page.getByRole("button", { name: "追加", exact: true }).click();
-
-    await expect(page.getByText(routineTitle)).toBeVisible();
+    await submitRoutine(page, routineTitle);
     await expect(page.getByText("週3回", { exact: true })).toBeVisible();
 
     // 作成直後は編集モードなので、表示モードへ切り替えてから完了にする

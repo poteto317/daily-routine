@@ -1,16 +1,13 @@
+import { startRoutine, submitRoutine } from "./routineForm";
 import { expect, test, type Page } from "./fixtures";
 import { loginAnonymously, navigateViaMenu } from "./helpers";
 
 /** ホーム画面からルーティンを1件作る。曜日は初期選択（今日）のまま使う */
 const createRoutine = async (page: Page, title: string, startTime: string) => {
-  await page
-    .getByRole("button", { name: "ルーティンを追加", exact: true })
-    .click();
-  await page.getByPlaceholder("例: 朝のストレッチ").fill(title);
+  await startRoutine(page, title);
   // 開始時間の input は label と紐付いていないため type で特定する
   await page.locator('input[type="time"]').fill(startTime);
-  await page.getByRole("button", { name: "追加", exact: true }).click();
-  await expect(page.getByText(title)).toBeVisible();
+  await submitRoutine(page, title);
 };
 
 /**
