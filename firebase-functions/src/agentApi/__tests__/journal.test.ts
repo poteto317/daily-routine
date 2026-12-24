@@ -1,18 +1,10 @@
 /** @jest-environment node */
+import { contextAt } from "./operationContext";
 import { journalOperations } from "../operations/journal";
-import type { OperationContext } from "../operations/types";
 
 const NOW = new Date("2026-10-03T00:00:00.000Z");
 
-const context = (
-  overrides: Partial<OperationContext> = {},
-): OperationContext => ({
-  data: {},
-  query: {},
-  body: {},
-  now: NOW,
-  ...overrides,
-});
+const context = contextAt(NOW);
 
 const entry = {
   id: "journal-1",

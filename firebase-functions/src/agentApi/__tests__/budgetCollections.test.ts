@@ -1,23 +1,15 @@
 /** @jest-environment node */
+import { contextAt } from "./operationContext";
 import { ApiError } from "../errors";
 import {
   categoryOperations,
   expenseItemOperations,
   incomeItemOperations,
 } from "../operations/budgetCollections";
-import type { OperationContext } from "../operations/types";
 
 const NOW = new Date("2026-10-03T00:00:00.000Z");
 
-const context = (
-  overrides: Partial<OperationContext> = {},
-): OperationContext => ({
-  data: {},
-  query: {},
-  body: {},
-  now: NOW,
-  ...overrides,
-});
+const context = contextAt(NOW);
 
 describe("categoryOperations", () => {
   const existing = [
