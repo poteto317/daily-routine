@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { Account } from "./types";
 
 export type AccountAdminPageActionBindings = {
@@ -16,34 +17,22 @@ export type AccountAdminPageActionBindings = {
   resetCreateForm: () => void;
 };
 
-export const createAccountAdminPageActionBindings = ({
-  cancelEdit,
-  clearError,
-  createDisplayName,
-  createEmail,
-  createIsAdmin,
-  createPassword,
-  currentUid,
-  editDisplayName,
-  editIsAdmin,
-  editingAccount,
-  loadAccounts,
-  reportError,
-  resetCreateForm,
-}: AccountAdminPageActionBindings) => {
-  return {
-    cancelEdit,
-    clearError,
-    createDisplayName,
-    createEmail,
-    createIsAdmin,
-    createPassword,
-    currentUid,
-    editDisplayName,
-    editIsAdmin,
-    editingAccount,
-    loadAccounts,
-    reportError,
-    resetCreateForm,
-  };
-};
+export const createAccountAdminPageActionBindings = (
+  args: AccountAdminPageActionBindings,
+) =>
+  pickFields(
+    args,
+    "cancelEdit",
+    "clearError",
+    "createDisplayName",
+    "createEmail",
+    "createIsAdmin",
+    "createPassword",
+    "currentUid",
+    "editDisplayName",
+    "editIsAdmin",
+    "editingAccount",
+    "loadAccounts",
+    "reportError",
+    "resetCreateForm",
+  );

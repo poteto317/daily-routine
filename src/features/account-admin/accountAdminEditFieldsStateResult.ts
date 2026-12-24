@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { Dispatch, SetStateAction } from "react";
 
 type CreateAccountAdminEditFieldsStateResultArgs = {
@@ -7,16 +8,13 @@ type CreateAccountAdminEditFieldsStateResultArgs = {
   setEditIsAdmin: Dispatch<SetStateAction<boolean>>;
 };
 
-export const createAccountAdminEditFieldsStateResult = ({
-  editDisplayName,
-  editIsAdmin,
-  setEditDisplayName,
-  setEditIsAdmin,
-}: CreateAccountAdminEditFieldsStateResultArgs) => {
-  return {
-    editDisplayName,
-    editIsAdmin,
-    setEditDisplayName,
-    setEditIsAdmin,
-  };
-};
+export const createAccountAdminEditFieldsStateResult = (
+  args: CreateAccountAdminEditFieldsStateResultArgs,
+) =>
+  pickFields(
+    args,
+    "editDisplayName",
+    "editIsAdmin",
+    "setEditDisplayName",
+    "setEditIsAdmin",
+  );

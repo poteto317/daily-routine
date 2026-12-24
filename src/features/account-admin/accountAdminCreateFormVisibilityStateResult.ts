@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { Dispatch, SetStateAction } from "react";
 
 type CreateAccountAdminCreateFormVisibilityStateResultArgs = {
@@ -7,16 +8,13 @@ type CreateAccountAdminCreateFormVisibilityStateResultArgs = {
   toggleCreateForm: () => void;
 };
 
-export const createAccountAdminCreateFormVisibilityStateResult = ({
-  closeCreateForm,
-  setShowCreateForm,
-  showCreateForm,
-  toggleCreateForm,
-}: CreateAccountAdminCreateFormVisibilityStateResultArgs) => {
-  return {
-    closeCreateForm,
-    setShowCreateForm,
-    showCreateForm,
-    toggleCreateForm,
-  };
-};
+export const createAccountAdminCreateFormVisibilityStateResult = (
+  args: CreateAccountAdminCreateFormVisibilityStateResultArgs,
+) =>
+  pickFields(
+    args,
+    "closeCreateForm",
+    "setShowCreateForm",
+    "showCreateForm",
+    "toggleCreateForm",
+  );

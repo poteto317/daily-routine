@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { Dispatch, SetStateAction } from "react";
 import type { Account } from "./types";
 
@@ -15,30 +16,20 @@ type CreateAccountAdminDataStateResultParams = {
   setLoading: Dispatch<SetStateAction<boolean>>;
 };
 
-export const createAccountAdminDataStateResult = ({
-  accounts,
-  checkIsAdmin,
-  clearError,
-  error,
-  isAdmin,
-  loadAccounts,
-  loading,
-  refreshing,
-  reportError,
-  setIsAdmin,
-  setLoading,
-}: CreateAccountAdminDataStateResultParams) => {
-  return {
-    accounts,
-    checkIsAdmin,
-    clearError,
-    error,
-    isAdmin,
-    loadAccounts,
-    loading,
-    refreshing,
-    reportError,
-    setIsAdmin,
-    setLoading,
-  };
-};
+export const createAccountAdminDataStateResult = (
+  args: CreateAccountAdminDataStateResultParams,
+) =>
+  pickFields(
+    args,
+    "accounts",
+    "checkIsAdmin",
+    "clearError",
+    "error",
+    "isAdmin",
+    "loadAccounts",
+    "loading",
+    "refreshing",
+    "reportError",
+    "setIsAdmin",
+    "setLoading",
+  );
