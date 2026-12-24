@@ -9,20 +9,15 @@ export const HeaderEditModeButton = ({
   isEditMode,
   onToggleEditModeAction,
 }: HeaderEditModeButtonProps) => {
+  const label = isEditMode
+    ? uiTextConfig.editMode.toggle.disable
+    : uiTextConfig.editMode.toggle.enable;
   return (
     <button
       onClick={onToggleEditModeAction}
       className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-200 transition-colors"
-      aria-label={
-        isEditMode
-          ? uiTextConfig.editMode.toggle.disable
-          : uiTextConfig.editMode.toggle.enable
-      }
-      title={
-        isEditMode
-          ? uiTextConfig.editMode.toggle.disable
-          : uiTextConfig.editMode.toggle.enable
-      }
+      aria-label={label}
+      title={label}
     >
       {isEditMode ? (
         <svg
