@@ -48,6 +48,22 @@ describe("budgetCategoryMutations", () => {
   });
 
   describe("renameBudgetCategory", () => {
+    it("直接の改名では名前の前後の空白を保持する", () => {
+      const current = category();
+      const result = renameBudgetCategory([current], current.id, " 新名 ");
+      expect(result[0].name).toBe(" 新名 ");
+    });
+
+    it("対象がない改名と削除も新しい配列を返す", () => {
+      const categories = [category()];
+      expect(renameBudgetCategory(categories, "missing", "新名")).not.toBe(
+        categories,
+      );
+      const remaining = removeBudgetCategory(categories, "missing");
+      expect(remaining).toEqual(categories);
+      expect(remaining).not.toBe(categories);
+    });
+
     it("指定したidのカテゴリ名だけを変更する", () => {
       const categories = [
         category({ id: "cat-1", name: "食料品" }),
