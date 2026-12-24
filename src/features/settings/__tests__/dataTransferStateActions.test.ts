@@ -139,7 +139,28 @@ describe("dataTransferStateActions", () => {
     );
   });
 
-  it("例外時は error を返す", async () => {
+  it("保存に失敗しても入力をクリアし、再読込しない", async () => {
+    const importSelectedData = jest.fn(() => {
+      throw new Error("save failed");
+    });
+    const result = await runImportTransfer({
+      file: { text: async () => "{}" },
+      importOptions: EMPTY_TRANSFER_OPTIONS,
+      alertNoSelectionMessage: "select",
+      buildConfirmImportMessage: () => "confirm",
+      getSelectedTypeLabels: () => ["設定"],
+      importSelectedData,
+      confirmFn: () => true,
+    });
+    expect(importSelectedData).toHaveBeenCalledTimes(1);
+    expect(result).toEqual({
+      status: "error",
+      shouldReload: false,
+      shouldClearInput: true,
+    });
+  });
+
+  it("JSON の解析失敗時は error を返す", async () => {
     await expect(
       runImportTransfer({
         file: { text: jest.fn().mockResolvedValue("not-json") },

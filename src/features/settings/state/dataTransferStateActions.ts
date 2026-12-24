@@ -48,6 +48,13 @@ export const resetTransferInputValue = (target: { value: string }) => {
   target.value = "";
 };
 
+// 選択済みのファイルは取消・失敗時も同じファイルを選び直せるようにする。
+const selectedFileResult = (status: TransferStatus): ImportTransferResult => ({
+  status,
+  shouldReload: status === "success",
+  shouldClearInput: true,
+});
+
 export const runImportTransfer = async ({
   file,
   importOptions,
@@ -73,33 +80,17 @@ export const runImportTransfer = async ({
 
     if (selectedTypes.length === 0) {
       alertFn(alertNoSelectionMessage);
-      return {
-        status: "idle",
-        shouldReload: false,
-        shouldClearInput: true,
-      };
+      return selectedFileResult("idle");
     }
 
     if (!confirmFn(buildConfirmImportMessage(selectedTypes))) {
-      return {
-        status: "idle",
-        shouldReload: false,
-        shouldClearInput: true,
-      };
+      return selectedFileResult("idle");
     }
 
     importSelectedData(data, importOptions);
-    return {
-      status: "success",
-      shouldReload: true,
-      shouldClearInput: true,
-    };
+    return selectedFileResult("success");
   } catch {
-    return {
-      status: "error",
-      shouldReload: false,
-      shouldClearInput: true,
-    };
+    return selectedFileResult("error");
   }
 };
 
