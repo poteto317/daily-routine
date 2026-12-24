@@ -1,3 +1,4 @@
+import { hangUntilAborted } from "./pendingRequest";
 import { refreshDocumentCache } from "../documentCache";
 
 const originalFetch = global.fetch;
@@ -9,10 +10,6 @@ const setCaches = (value: unknown) =>
   Object.defineProperty(globalThis, "caches", { configurable: true, value });
 
 /** signal が中止されるまで終わらない通信 */
-const hangUntilAborted = (_url: string, init: RequestInit) =>
-  new Promise((_resolve, reject) => {
-    init.signal!.addEventListener("abort", () => reject(init.signal!.reason));
-  });
 
 beforeEach(() => {
   jest.resetAllMocks();
