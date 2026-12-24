@@ -1,6 +1,8 @@
 import {
   LOCAL_DATA_UPDATED_AT_EVENT,
   getCurrentUserId,
+  getRawScopedStorageItem,
+  getRawUnscopedStorageItem,
   getStorageItem,
   getUnscopedStorageItem,
   getUserScopedKey,
@@ -19,6 +21,19 @@ describe("storage/core user storage", () => {
     jest.clearAllMocks();
     localStorage.clear();
     setCurrentUserId(null);
+  });
+
+  it("同名の共通キーとユーザー別キーを混ぜず、壊れたJSONだけ初期値の複製を返す", () => {
+    setCurrentUserId("uid-1");
+    localStorage.setItem("key", '["shared"]');
+    localStorage.setItem(getUserScopedKey("key"), "legacy");
+    const initial = ["default"];
+    const result = getStorageItem("key", initial);
+    expect(result).toEqual(initial);
+    expect(result).not.toBe(initial);
+    expect(getUnscopedStorageItem("key", initial)).toEqual(["shared"]);
+    expect(getRawScopedStorageItem("key")).toBe("legacy");
+    expect(getRawUnscopedStorageItem("key")).toBe('["shared"]');
   });
 
   it("setCurrentUserId/getCurrentUserId/getUserScopedKeyがユーザースコープを管理する", () => {

@@ -60,59 +60,35 @@ const deleteItem = (
   recordStorageWriteIfNeeded(key, changed, options);
 };
 
-export const getStorageItem = <T>(key: string, defaultValue: T): T => {
-  if (typeof window === "undefined") return cloneDefaultValue(defaultValue);
-
-  try {
-    return parseStorageValue(
-      localStorage.getItem(getResolvedStorageKey(key)),
-      defaultValue,
-    );
-  } catch {
-    return cloneDefaultValue(defaultValue);
-  }
-};
-
-export const getUnscopedStorageItem = <T>(key: string, defaultValue: T): T => {
-  if (typeof window === "undefined") return cloneDefaultValue(defaultValue);
-
-  try {
-    return parseStorageValue(
-      localStorage.getItem(getResolvedStorageKey(key, false)),
-      defaultValue,
-    );
-  } catch {
-    return cloneDefaultValue(defaultValue);
-  }
-};
-
-/**
- * JSON.parseせずに生文字列を返すunscoped getter。
- * JSONエンコードされていない旧形式の後方互換読み取り専用。
- */
-export const getRawUnscopedStorageItem = (key: string): string | null => {
+const readRawItem = (key: string, scoped: boolean): string | null => {
   if (typeof window === "undefined") return null;
-
   try {
-    return localStorage.getItem(getResolvedStorageKey(key, false));
+    return localStorage.getItem(getResolvedStorageKey(key, scoped));
   } catch {
     return null;
   }
 };
 
-/**
- * JSON.parseせずに生文字列を返すスコープ付き getter。
- * JSONエンコードされていない旧形式の後方互換読み取り専用。
- */
-export const getRawScopedStorageItem = (key: string): string | null => {
-  if (typeof window === "undefined") return null;
-
+const readItem = <T>(key: string, defaultValue: T, scoped: boolean): T => {
   try {
-    return localStorage.getItem(getResolvedStorageKey(key, true));
+    return parseStorageValue(readRawItem(key, scoped), defaultValue);
   } catch {
-    return null;
+    return cloneDefaultValue(defaultValue);
   }
 };
+
+export const getStorageItem = <T>(key: string, defaultValue: T): T =>
+  readItem(key, defaultValue, true);
+
+export const getUnscopedStorageItem = <T>(key: string, defaultValue: T): T =>
+  readItem(key, defaultValue, false);
+
+/** JSON エンコードされていない旧形式の読み取り専用。 */
+export const getRawUnscopedStorageItem = (key: string): string | null =>
+  readRawItem(key, false);
+
+export const getRawScopedStorageItem = (key: string): string | null =>
+  readRawItem(key, true);
 
 export const setStorageItem = <T>(
   key: string,
