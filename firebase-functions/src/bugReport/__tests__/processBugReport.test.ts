@@ -380,6 +380,32 @@ describe("processBugReport", () => {
     });
   });
 
+  it("復旧も失敗した場合は最初の例外を保ち、再起票しない", async () => {
+    const issue = { issueNumber: 7, issueUrl: "https://example.com/items/7" };
+    const createIssue = jest.fn().mockResolvedValue({ ...issue, extra: true });
+    const failure = new Error("first write failed");
+    const updateReport = jest
+      .fn()
+      .mockRejectedValueOnce(failure)
+      .mockRejectedValueOnce(new Error("recovery failed"));
+
+    await expect(
+      processBugReport(pendingReport, {
+        checkOwnerAllowed: allowOwner,
+        claimProcessing: async () => true,
+        createIssue,
+        updateReport,
+        now: jest.fn().mockReturnValueOnce(1).mockReturnValueOnce(2),
+      }),
+    ).rejects.toBe(failure);
+
+    expect(createIssue).toHaveBeenCalledTimes(1);
+    expect(updateReport.mock.calls).toEqual([
+      [{ status: "issued", ...issue, updatedAt: 1 }],
+      [{ status: "error", ...issue, errorMessage: failure.message, updatedAt: 2 }],
+    ]);
+  });
+
   it("createIssue 失敗後にエラー書き戻しの updateReport も失敗した場合、例外が伝播する", async () => {
     const claimProcessing = jest.fn().mockResolvedValue(true);
     const createIssue = jest.fn().mockRejectedValue(new Error("GitHub失敗"));

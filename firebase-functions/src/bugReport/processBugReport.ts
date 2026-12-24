@@ -39,9 +39,7 @@ export interface ProcessBugReportDeps {
    * 匿名拒否の書き込み（任意）。true なら書いた。false なら既に終端などでスキップ。
    * 省略時は updateReport をそのまま使う（単体テスト用）。
    */
-  rejectAnonymousOwner?: (
-    fields: Record<string, unknown>,
-  ) => Promise<boolean>;
+  rejectAnonymousOwner?: (fields: Record<string, unknown>) => Promise<boolean>;
   /**
    * 添付画像の検証・取得・URL 発行を行う（任意・注入）。
    * 例外を投げても起票は続行し、参照されていた枚数分の取得失敗注記を出す。
@@ -98,6 +96,28 @@ const resolveDraft = async (
   }
 };
 
+const errorMessageOf = (error: unknown) =>
+  error instanceof Error ? error.message : String(error);
+
+/** 起票済みの番号とURLは、成功の記録に失敗しても再試行時の重複防止に残す。 */
+const saveIssuedReport = async (
+  { issueNumber, issueUrl }: IssueResult,
+  save: ProcessBugReportDeps["updateReport"],
+): Promise<void> => {
+  const issue = { issueNumber, issueUrl };
+  try {
+    await save({ status: "issued", ...issue });
+  } catch (error) {
+    const errorMessage = errorMessageOf(error);
+    try {
+      await save({ status: "error", ...issue, errorMessage });
+    } catch {
+      // 復旧に失敗しても最初の書き込みエラーを伝える。
+    }
+    throw error;
+  }
+};
+
 /**
  * 不具合報告から スクラムかんばんの受付の列にアイテムを作成し、結果を Firestore に書き戻すコアロジック。
  *
@@ -105,7 +125,7 @@ const resolveDraft = async (
  * 1. 冪等性チェック（shouldSkipProcessing）: 終端状態（status が "issued" / "error"）
  *    または issueNumber 既存ならスキップ。"pending" および "processing" は処理対象として
  *    通過し、ロック取得の最終判定は claimProcessing に委ねる。
- * 2. checkOwnerAllowed（任意）: 匿名相当・Auth 確認不可なら枠を消費せず
+ * 2. checkOwnerAllowed（必須）: 匿名相当・Auth 確認不可なら枠を消費せず
  *    status=error / errorCode=anonymous_not_allowed で終える。
  * 3. claimProcessing で処理枠とロックを取得（pending → processing、または
  *    stale な processing の再取得）。
@@ -150,44 +170,18 @@ export const processBugReport = async (
   const imageResult = await safeResolveImages(report, deps.resolveImages);
   const draft = await resolveDraft(report, imageResult.images, deps.draftIssue);
 
-  // Phase 1: Issue 作成
-  let issueResult!: IssueResult;
+  const save = (fields: Record<string, unknown>) =>
+    deps.updateReport(withTimestamp(fields));
+
+  let issueResult: IssueResult;
   try {
     const content = buildIssueContent(report, draft, imageResult);
     issueResult = await deps.createIssue(content);
-  } catch (createError) {
-    const errorMessage =
-      createError instanceof Error ? createError.message : String(createError);
-    await deps.updateReport(withTimestamp({ status: "error", errorMessage }));
+  } catch (error) {
+    await save({ status: "error", errorMessage: errorMessageOf(error) });
     return "error";
   }
 
-  // Phase 2: 成功を Firestore に書き戻す
-  // 書き戻し失敗時は issueNumber/issueUrl を含めてエラー状態を記録し再実行に備える
-  try {
-    await deps.updateReport(
-      withTimestamp({
-        status: "issued",
-        issueNumber: issueResult.issueNumber,
-        issueUrl: issueResult.issueUrl,
-      }),
-    );
-    return "issued";
-  } catch (updateError) {
-    const errorMessage =
-      updateError instanceof Error ? updateError.message : String(updateError);
-    try {
-      await deps.updateReport(
-        withTimestamp({
-          status: "error",
-          issueNumber: issueResult.issueNumber,
-          issueUrl: issueResult.issueUrl,
-          errorMessage,
-        }),
-      );
-    } catch {
-      // ベストエフォート: エラー書き戻しも失敗した場合は無視して伝播させる
-    }
-    throw updateError;
-  }
+  await saveIssuedReport(issueResult, save);
+  return "issued";
 };
