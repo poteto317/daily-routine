@@ -29,6 +29,21 @@ describe("JournalEditCard", () => {
     jest.clearAllMocks();
   });
 
+  it("カード固有のIDと配色を保ち、タイトル・本文の変更を知らせる", () => {
+    render(<JournalEditCard {...baseProps} />);
+    const title = screen.getByLabelText("タイトル");
+    const content = screen.getByLabelText("本文");
+    expect(title).toHaveAttribute("id", "edit-journal-title");
+    expect(content).toHaveAttribute("id", "edit-journal-content");
+    for (const field of [title, content, screen.getByLabelText("日付")]) {
+      expect(field).toHaveClass("focus:ring-amber-500");
+    }
+    fireEvent.change(title, { target: { value: "新しい題" } });
+    fireEvent.change(content, { target: { value: "新しい本文" } });
+    expect(baseProps.onTitleChange).toHaveBeenCalledWith("新しい題");
+    expect(baseProps.onContentChange).toHaveBeenCalledWith("新しい本文");
+  });
+
   it("編集対象エントリの日付を見出しに含む", () => {
     render(<JournalEditCard {...baseProps} />);
     expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("2024");

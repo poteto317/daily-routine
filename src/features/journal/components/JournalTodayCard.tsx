@@ -8,24 +8,22 @@ import {
   getJournalTodayCardHeadingDate,
   resolveJournalDateFieldValue,
 } from "../journalFormDate";
-import { JOURNAL_MIN_DATE } from "../utils/journalDate";
 
-type JournalTodayCardProps = {
-  contentInput: string;
+import {
+  JournalEntryFields,
+  type JournalFieldInputs,
+} from "./JournalEntryFields";
+
+type JournalTodayCardProps = JournalFieldInputs & {
   dateInput: string | null;
   editingEntry: JournalEntry | null;
   showForm: boolean;
-  titleInput: string;
-  today: string;
   todayEntry: JournalEntry | null;
   onCancel: () => void;
-  onContentChange: (value: string) => void;
-  onDateChange: (value: string) => void;
   onEditEntry: (entry: JournalEntry) => void;
   onOpenForm: () => void;
   onSave: () => void;
   onUpdate: () => void;
-  onTitleChange: (value: string) => void;
 };
 
 export const JournalTodayCard = ({
@@ -76,49 +74,16 @@ export const JournalTodayCard = ({
 
       {showForm ? (
         <div className="space-y-4 mt-4">
-          <div>
-            <label
-              htmlFor="journal-date"
-              className="block text-sm font-medium text-gray-700 dark:text-gray-800 mb-1"
-            >
-              {journalTexts.todayCard.dateInputLabel}
-            </label>
-            <input
-              id="journal-date"
-              type="date"
-              value={dateValue}
-              min={JOURNAL_MIN_DATE}
-              max={today}
-              onChange={(e) => onDateChange(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-400 rounded-lg focus:ring-2 focus:ring-purple-500 dark:bg-white dark:text-gray-900"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-800 mb-1">
-              {journalTexts.todayCard.titleInputLabel}
-            </label>
-            <input
-              type="text"
-              value={titleInput}
-              onChange={(e) => onTitleChange(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-400 rounded-lg focus:ring-2 focus:ring-purple-500 dark:bg-white dark:text-gray-900"
-              placeholder={journalTexts.todayCard.titlePlaceholder}
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-800 mb-1">
-              {journalTexts.todayCard.contentInputLabel}
-            </label>
-            <textarea
-              value={contentInput}
-              onChange={(e) => onContentChange(e.target.value)}
-              rows={8}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-400 rounded-lg focus:ring-2 focus:ring-purple-500 dark:bg-white dark:text-gray-900"
-              placeholder={journalTexts.todayCard.contentPlaceholder}
-            />
-          </div>
+          <JournalEntryFields
+            card="todayCard"
+            dateValue={dateValue}
+            today={today}
+            titleInput={titleInput}
+            contentInput={contentInput}
+            onTitleChange={onTitleChange}
+            onContentChange={onContentChange}
+            onDateChange={onDateChange}
+          />
 
           <div className="flex gap-3">
             <button
