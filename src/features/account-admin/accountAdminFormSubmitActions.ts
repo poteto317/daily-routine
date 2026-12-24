@@ -1,80 +1,25 @@
-import type { Dispatch, FormEvent, SetStateAction } from "react";
+import type { FormEvent } from "react";
 import {
   submitCreateAccount,
   submitUpdateAccount,
 } from "./accountAdminPageActionHandlers";
-import type { Account } from "./types";
-
-type SharedActionDeps = {
-  loadAccounts: () => Promise<void>;
-  reportError: (message: string) => void;
-  clearError: () => void;
-  setActionLoading: Dispatch<SetStateAction<boolean>>;
-};
-
-type CreateHandlerArgs = SharedActionDeps & {
-  createEmail: string;
-  createPassword: string;
-  createDisplayName: string;
-  createIsAdmin: boolean;
-  resetCreateForm: () => void;
-};
-
-type UpdateHandlerArgs = SharedActionDeps & {
-  editingAccount: Account | null;
-  editDisplayName: string;
-  editIsAdmin: boolean;
-  cancelEdit: () => void;
-};
-
-export const createAccountAdminCreateHandler = ({
-  createDisplayName,
-  createEmail,
-  createIsAdmin,
-  createPassword,
-  loadAccounts,
-  reportError,
-  clearError,
-  resetCreateForm,
-  setActionLoading,
-}: CreateHandlerArgs) => {
+import {
+  type CreateHandlerArgs,
+  type UpdateHandlerArgs,
+  pickCreateArgs,
+  pickUpdateArgs,
+} from "./accountAdminFormArgs";
+export const createAccountAdminCreateHandler = (args: CreateHandlerArgs) => {
+  const values = pickCreateArgs(args);
   return async (event: FormEvent) => {
     event.preventDefault();
-    await submitCreateAccount({
-      createDisplayName,
-      createEmail,
-      createIsAdmin,
-      createPassword,
-      loadAccounts,
-      reportError,
-      clearError,
-      resetCreateForm,
-      setActionLoading,
-    });
+    await submitCreateAccount({ ...values });
   };
 };
-
-export const createAccountAdminUpdateHandler = ({
-  editingAccount,
-  editDisplayName,
-  editIsAdmin,
-  loadAccounts,
-  reportError,
-  clearError,
-  cancelEdit,
-  setActionLoading,
-}: UpdateHandlerArgs) => {
+export const createAccountAdminUpdateHandler = (args: UpdateHandlerArgs) => {
+  const values = pickUpdateArgs(args);
   return async (event: FormEvent) => {
     event.preventDefault();
-    await submitUpdateAccount({
-      editingAccount,
-      editDisplayName,
-      editIsAdmin,
-      loadAccounts,
-      reportError,
-      clearError,
-      cancelEdit,
-      setActionLoading,
-    });
+    await submitUpdateAccount({ ...values });
   };
 };
