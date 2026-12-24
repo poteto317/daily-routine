@@ -1,10 +1,10 @@
+import { AccountFormFields } from "./AccountFormFields";
 import { isAccountSelf } from "./accountUtils";
 import { type Account } from "./types";
 import {
   ACCOUNT_EDIT_ADMIN_LABEL,
   ACCOUNT_EDIT_CANCEL_LABEL,
   ACCOUNT_EDIT_NAME_PLACEHOLDER,
-  ACCOUNT_EDIT_SELF_DISABLED_LABEL,
   ACCOUNT_EDIT_SUBMIT_LABEL,
   ACCOUNT_EDIT_SUBMIT_LOADING_LABEL,
   ACCOUNT_EDIT_TITLE_PREFIX,
@@ -44,46 +44,23 @@ export const AccountEditForm = ({
         UID {editingAccount.uid}
       </p>
       <form onSubmit={onSubmit} className="space-y-4">
-        <input
-          type="text"
-          value={editDisplayName}
-          onChange={(e) => setEditDisplayName(e.target.value)}
-          placeholder={ACCOUNT_EDIT_NAME_PLACEHOLDER}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
-        />
-        <label className="flex items-center gap-2 text-sm text-gray-700">
-          <input
-            type="checkbox"
-            checked={editIsAdmin}
-            onChange={(e) => setEditIsAdmin(e.target.checked)}
-            disabled={isSelf}
-            className="rounded border-gray-300"
-          />
-          {ACCOUNT_EDIT_ADMIN_LABEL}
-          {isSelf && (
-            <span className="text-gray-400">
-              {ACCOUNT_EDIT_SELF_DISABLED_LABEL}
-            </span>
-          )}
-        </label>
-        <div className="flex gap-2 pt-2">
-          <button
-            type="submit"
-            disabled={actionLoading}
-            className="px-4 py-2 text-sm rounded-lg bg-blue-600 text-white disabled:opacity-50"
-          >
-            {actionLoading
+        <AccountFormFields
+          disableAdmin={isSelf}
+          namePlaceholder={ACCOUNT_EDIT_NAME_PLACEHOLDER}
+          adminLabel={ACCOUNT_EDIT_ADMIN_LABEL}
+          displayName={editDisplayName}
+          isAdmin={editIsAdmin}
+          setDisplayName={setEditDisplayName}
+          setIsAdmin={setEditIsAdmin}
+          actionLoading={actionLoading}
+          onCancel={onCancel}
+          submitLabel={
+            actionLoading
               ? ACCOUNT_EDIT_SUBMIT_LOADING_LABEL
-              : ACCOUNT_EDIT_SUBMIT_LABEL}
-          </button>
-          <button
-            type="button"
-            onClick={onCancel}
-            className="px-4 py-2 text-sm rounded-lg border border-gray-300 bg-white"
-          >
-            {ACCOUNT_EDIT_CANCEL_LABEL}
-          </button>
-        </div>
+              : ACCOUNT_EDIT_SUBMIT_LABEL
+          }
+          cancelLabel={ACCOUNT_EDIT_CANCEL_LABEL}
+        />
       </form>
     </div>
   );
