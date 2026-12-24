@@ -1,18 +1,9 @@
+import { createLegacyRecord } from "./workoutFixtures";
 import { fireEvent, render, screen } from "@testing-library/react";
-import type { WorkoutRecord } from "@/types/routine";
 import { WorkoutRecordHistoryList } from "../page/components/WorkoutRecordHistoryList";
 import texts from "../locales/ja.json";
 
-const record: WorkoutRecord = {
-  id: "1",
-  date: "2026-03-01",
-  label: "strength",
-  exerciseName: "ベンチプレス",
-  weightKg: 60,
-  reps: 10,
-  createdAt: "2026-03-01T00:00:00.000Z",
-  updatedAt: "2026-03-01T00:00:00.000Z",
-};
+const record = createLegacyRecord();
 
 describe("WorkoutRecordHistoryList", () => {
   it("グループが空なら空メッセージを表示する", () => {

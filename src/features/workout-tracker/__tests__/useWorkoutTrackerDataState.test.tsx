@@ -1,5 +1,5 @@
+import { createLegacyRecord } from "./workoutFixtures";
 import { act, renderHook } from "@testing-library/react";
-import type { WorkoutRecord } from "@/types/routine";
 import { useWorkoutTrackerDataState } from "../page/useWorkoutTrackerDataState";
 import { getAllWorkoutRecords, listWorkoutExercises } from "../storage";
 
@@ -23,16 +23,7 @@ const mockGetWorkoutExercises = listWorkoutExercises as jest.MockedFunction<
   typeof listWorkoutExercises
 >;
 
-const record: WorkoutRecord = {
-  id: "1",
-  date: "2026-03-01",
-  label: "strength",
-  exerciseName: "ベンチプレス",
-  weightKg: 60,
-  reps: 10,
-  createdAt: "2026-03-01T00:00:00.000Z",
-  updatedAt: "2026-03-01T00:00:00.000Z",
-};
+const record = createLegacyRecord();
 
 describe("useWorkoutTrackerDataState", () => {
   beforeEach(() => {

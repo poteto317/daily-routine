@@ -1,5 +1,5 @@
+import { createExerciseRecord, createFormValues } from "./workoutFixtures";
 import { renderHook } from "@testing-library/react";
-import type { WorkoutRecord } from "@/types/routine";
 import texts from "../locales/ja.json";
 import { useWorkoutTrackerActions } from "../page/useWorkoutTrackerActions";
 import { addWorkoutRecord, deleteWorkoutRecord } from "../storage";
@@ -33,28 +33,9 @@ const mockValidate = validateWorkoutRecordForm as jest.MockedFunction<
   typeof validateWorkoutRecordForm
 >;
 
-const formValues = {
-  label: "strength" as const,
-  date: "2026-03-01",
-  exerciseName: "ベンチプレス",
-  exerciseId: "ベンチプレス",
-  weightKg: "60",
-  reps: "10",
-  sets: "",
-  caloriesBurned: "",
-};
+const formValues = createFormValues();
 
-const record: WorkoutRecord = {
-  id: "1",
-  date: "2026-03-01",
-  label: "strength",
-  exerciseName: "ベンチプレス",
-  exerciseId: "ベンチプレス",
-  weightKg: 60,
-  reps: 10,
-  createdAt: "2026-03-01T00:00:00.000Z",
-  updatedAt: "2026-03-01T00:00:00.000Z",
-};
+const record = createExerciseRecord();
 
 describe("useWorkoutTrackerActions", () => {
   beforeEach(() => {
