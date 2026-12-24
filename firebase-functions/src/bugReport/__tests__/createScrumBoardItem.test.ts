@@ -184,6 +184,23 @@ describe("createScrumBoardItem", () => {
     );
   });
 
+  it("列取得のJSONが壊れていても内容を露出せず起票せずに終了する", async () => {
+    const fetchMock = jest
+      .fn()
+      .mockResolvedValueOnce(loginOkResponse())
+      .mockResolvedValueOnce(new Response("private response"))
+      .mockResolvedValueOnce(logoutOkResponse());
+    global.fetch = fetchMock;
+
+    await expect(createScrumBoardItem(params)).rejects.toThrow(
+      /^スクラムかんばんに有効な受付の列がありません$/,
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(fetchMock.mock.calls[2][0]).toEqual(
+      new URL("https://board.example.test/api/auth/logout"),
+    );
+  });
+
   it("作成が拒否されたら応答本文を破棄して露出せず再送せず、ログアウトする", async () => {
     const errorResponse = new Response("private response", { status: 403 });
     const cancelSpy = jest.spyOn(errorResponse.body!, "cancel");

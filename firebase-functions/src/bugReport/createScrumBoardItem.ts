@@ -98,6 +98,17 @@ const parseCreatedItemResult = (
   return { issueNumber: item.number, issueUrl: itemUrl.href };
 };
 
+const readBoardResponse = async (
+  response: Response,
+  failureMessage: string,
+): Promise<unknown> => {
+  if (!response.ok) {
+    await response.body?.cancel().catch(() => {});
+    throw new Error(`${failureMessage} (status=${response.status})`);
+  }
+  return response.json().catch(() => null);
+};
+
 const fetchIntakeColumnId = async (
   baseUrl: URL,
   projectId: number,
@@ -106,13 +117,10 @@ const fetchIntakeColumnId = async (
   const boardUrl = new URL("/api/board", baseUrl);
   boardUrl.searchParams.set("projectId", String(projectId));
   const boardResponse = await fetch(boardUrl, requestOptions);
-  if (!boardResponse.ok) {
-    await boardResponse.body?.cancel().catch(() => {});
-    throw new Error(
-      `スクラムかんばんの列を取得できません (status=${boardResponse.status})`,
-    );
-  }
-  const board = await boardResponse.json().catch(() => null);
+  const board = await readBoardResponse(
+    boardResponse,
+    "スクラムかんばんの列を取得できません",
+  );
   return resolveIntakeColumnId(board);
 };
 
@@ -128,13 +136,10 @@ const postScrumBoardItem = async (
     method: "POST",
     body: JSON.stringify(buildItemPayload(projectId, columnId, content)),
   });
-  if (!response.ok) {
-    await response.body?.cancel().catch(() => {});
-    throw new Error(
-      `スクラムかんばんに起票できません (status=${response.status})`,
-    );
-  }
-  const raw = await response.json().catch(() => null);
+  const raw = await readBoardResponse(
+    response,
+    "スクラムかんばんに起票できません",
+  );
   return parseCreatedItemResult(raw, baseUrl, projectId, columnId);
 };
 
