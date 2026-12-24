@@ -67,7 +67,6 @@
       "action": "更新する"
     }
   },
-  "dayNames": ["日", "月", "火", "水", "木", "金", "土"],
   "consoleMessages": {
     "locationFetchFailed": "地名の取得に失敗:",
     "preloadSuccess": "天気データを事前ロードしました（時間別予報を含む）",
