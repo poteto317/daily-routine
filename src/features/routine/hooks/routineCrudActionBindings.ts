@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { RoutineCrudOps } from "../pages/types";
 import type { Routine } from "@/types/routine";
 
@@ -9,18 +10,14 @@ type RoutineCrudActionBindingsArgs = {
   restoreScroll: () => void;
 };
 
-export const createRoutineCrudActionBindings = ({
-  ops,
-  editingRoutine,
-  closeForm,
-  openForm,
-  restoreScroll,
-}: RoutineCrudActionBindingsArgs) => {
-  return {
-    ops,
-    editingRoutine,
-    closeForm,
-    openForm,
-    restoreScroll,
-  };
-};
+export const createRoutineCrudActionBindings = (
+  args: RoutineCrudActionBindingsArgs,
+) =>
+  pickFields(
+    args,
+    "ops",
+    "editingRoutine",
+    "closeForm",
+    "openForm",
+    "restoreScroll",
+  );

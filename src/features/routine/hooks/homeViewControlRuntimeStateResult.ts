@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { RoutineCategory } from "@/types/routine";
 import type { Dispatch, SetStateAction } from "react";
 import type { HomeSelectedViewMode } from "../pages/homeTypes";
@@ -11,20 +12,15 @@ type HomeViewControlRuntimeStateResultArgs = {
   setSelectedViewMode: Dispatch<SetStateAction<HomeSelectedViewMode>>;
 };
 
-export const createHomeViewControlRuntimeStateResult = ({
-  filterCategory,
-  isEditMode,
-  selectedViewMode,
-  setFilterCategory,
-  setIsEditMode,
-  setSelectedViewMode,
-}: HomeViewControlRuntimeStateResultArgs) => {
-  return {
-    filterCategory,
-    isEditMode,
-    selectedViewMode,
-    setFilterCategory,
-    setIsEditMode,
-    setSelectedViewMode,
-  };
-};
+export const createHomeViewControlRuntimeStateResult = (
+  args: HomeViewControlRuntimeStateResultArgs,
+) =>
+  pickFields(
+    args,
+    "filterCategory",
+    "isEditMode",
+    "selectedViewMode",
+    "setFilterCategory",
+    "setIsEditMode",
+    "setSelectedViewMode",
+  );

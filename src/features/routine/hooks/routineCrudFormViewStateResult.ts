@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { Routine } from "@/types/routine";
 import type { Dispatch, SetStateAction } from "react";
 
@@ -8,16 +9,13 @@ type RoutineCrudFormViewStateResultArgs = {
   showForm: boolean;
 };
 
-export const createRoutineCrudFormViewStateResult = ({
-  editingRoutine,
-  setEditingRoutine,
-  setShowForm,
-  showForm,
-}: RoutineCrudFormViewStateResultArgs) => {
-  return {
-    editingRoutine,
-    setEditingRoutine,
-    setShowForm,
-    showForm,
-  };
-};
+export const createRoutineCrudFormViewStateResult = (
+  args: RoutineCrudFormViewStateResultArgs,
+) =>
+  pickFields(
+    args,
+    "editingRoutine",
+    "setEditingRoutine",
+    "setShowForm",
+    "showForm",
+  );

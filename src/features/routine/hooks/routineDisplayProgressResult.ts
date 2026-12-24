@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { Routine } from "@/types/routine";
 
 type RoutineDisplayProgressResultArgs = {
@@ -7,16 +8,13 @@ type RoutineDisplayProgressResultArgs = {
   totalMinutes: number;
 };
 
-export const createRoutineDisplayProgressResult = ({
-  completedMinutes,
-  progressPercentage,
-  todayRoutines,
-  totalMinutes,
-}: RoutineDisplayProgressResultArgs) => {
-  return {
-    todayRoutines,
-    totalMinutes,
-    completedMinutes,
-    progressPercentage,
-  };
-};
+export const createRoutineDisplayProgressResult = (
+  args: RoutineDisplayProgressResultArgs,
+) =>
+  pickFields(
+    args,
+    "todayRoutines",
+    "totalMinutes",
+    "completedMinutes",
+    "progressPercentage",
+  );
