@@ -3,19 +3,15 @@ import { isAppCheckReady } from "@/lib/firebase";
 import type { WorkoutExercise } from "@/types/routine";
 import { requestWorkoutExerciseIds } from "./identifyWorkoutExerciseApi";
 import { prepareWorkoutPhoto } from "./prepareWorkoutPhoto";
-import {
-  toWorkoutPhotoError,
-  type WorkoutPhotoError,
-} from "./toWorkoutPhotoError";
+import { toWorkoutPhotoError } from "./toWorkoutPhotoError";
 import { useWorkoutPhotoAuth } from "./useWorkoutPhotoAuth";
 
-export type WorkoutPhotoIdentification =
-  | { type: "idle" }
-  | { type: "busy" }
-  | { type: "selected"; exerciseId: string }
-  | { type: "candidates"; exerciseIds: string[] }
-  | { type: "cancelled" }
-  | { type: "error"; error: WorkoutPhotoError };
+import {
+  type WorkoutPhotoIdentification,
+  matchWorkoutExercises,
+  resolveWorkoutPhotoView,
+} from "./workoutPhotoMatches";
+export type { WorkoutPhotoIdentification } from "./workoutPhotoMatches";
 
 const IDLE: WorkoutPhotoIdentification = { type: "idle" };
 
@@ -57,13 +53,13 @@ export const useWorkoutPhotoIdentification = (
     [generation],
   );
 
-  const filterCurrentIds = (ids: string[]) =>
-    ids.filter((id) =>
-      latestRef.current.exercises.some((exercise) => exercise.id === id),
-    );
-
   const selectExercise = (exerciseId: string) => {
-    if (filterCurrentIds([exerciseId]).length === 0) return;
+    if (
+      !latestRef.current.exercises.some(
+        (exercise) => exercise.id === exerciseId,
+      )
+    )
+      return;
     latestRef.current.onSelectAction(exerciseId);
   };
 
@@ -94,7 +90,10 @@ export const useWorkoutPhotoIdentification = (
         controller.signal,
       );
       if (isStale()) return;
-      const matched = filterCurrentIds(ids);
+      const matched = matchWorkoutExercises(
+        latestRef.current.exercises,
+        ids,
+      ).map((exercise) => exercise.id);
       if (matched.length === 1) {
         latestRef.current.onSelectAction(matched[0]);
         show({ type: "selected", exerciseId: matched[0] });
@@ -122,24 +121,10 @@ export const useWorkoutPhotoIdentification = (
   // ログイン状態が変わる前の結果は表示しない
   const view = result.generation === generation ? result.view : IDLE;
   // 同期や別タブで削除・改名されうるので、表示する種目は現在の一覧から引く
-  const findExercise = (id: string) =>
-    exercises.find((exercise) => exercise.id === id);
-  const selected =
-    view.type === "selected" ? findExercise(view.exerciseId) : undefined;
-  const candidates =
-    view.type === "candidates"
-      ? view.exerciseIds.flatMap((id) => findExercise(id) ?? [])
-      : [];
-  const isEmpty =
-    (view.type === "selected" && !selected) ||
-    (view.type === "candidates" && candidates.length === 0);
-
   return {
     status,
     view,
-    selected,
-    candidates,
-    isEmpty,
+    ...resolveWorkoutPhotoView(exercises, view),
     identify,
     cancel,
     selectExercise,
