@@ -6,13 +6,8 @@ import {
 import {
   applyAuthenticatedUserState,
   type AuthSyncSetters,
+  type AuthenticatedUserSetupActions,
 } from "./authSyncStateActions";
-
-type AuthenticatedUserSetupActions = {
-  setCurrentUserId: (uid: string | null) => void;
-  migrateToUserStorage: (uid: string) => void;
-  runDateKeyMigrationOnce: (uid: string) => void;
-};
 
 type CreateAuthenticatedAuthStateHandlerArgs = Pick<
   AuthSyncSetters,

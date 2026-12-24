@@ -7,15 +7,10 @@ import {
   applyAuthenticatedUserState,
   applySignedOutUserState,
   type AuthSyncSetters,
+  type AuthenticatedUserSetupActions,
 } from "./authSyncStateActions";
 import { createAuthenticatedAuthStateHandler } from "./authSyncAuthenticatedHandler";
 import { createSignedOutAuthStateHandler } from "./authSyncSignedOutHandler";
-
-type AuthenticatedUserSetupActions = {
-  setCurrentUserId: (uid: string | null) => void;
-  migrateToUserStorage: (uid: string) => void;
-  runDateKeyMigrationOnce: (uid: string) => void;
-};
 
 type CreateAuthStateChangedHandlerArgs = AuthSyncSetters &
   AuthenticatedUserSetupActions & {

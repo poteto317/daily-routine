@@ -14,7 +14,7 @@ export type AuthSyncSetters = {
 };
 
 /** ユーザー別の保存領域を使う前の準備処理。繰り返しても結果は変わらない */
-type AuthenticatedUserSetupActions = {
+export type AuthenticatedUserSetupActions = {
   setCurrentUserId: (uid: string | null) => void;
   migrateToUserStorage: (uid: string) => void;
   runDateKeyMigrationOnce: (uid: string) => void;
