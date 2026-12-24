@@ -1,5 +1,6 @@
 "use client";
 
+import { TodoListCommandBar } from "./TodoListCommandBar";
 import texts from "./locales/ja.json";
 
 type TodoListClipboardBarProps = {
@@ -17,25 +18,12 @@ export const TodoListClipboardBar = ({
   onPasteAction,
   onClearClipboardAction,
 }: TodoListClipboardBarProps) => (
-  <div className="flex items-center justify-between gap-2 mb-4 p-3 bg-amber-50 dark:bg-amber-100 border border-amber-200 dark:border-amber-300 rounded-xl">
-    <span className="text-sm text-amber-700 dark:text-amber-800 font-medium">
-      📋 {texts.list.pasteMessage.replace("{count}", String(clipboardCount))}
-    </span>
-    <div className="flex gap-2">
-      <button
-        type="button"
-        onClick={onClearClipboardAction}
-        className="text-xs text-gray-500 dark:text-gray-600 hover:text-gray-700 dark:hover:text-gray-800 transition-colors"
-      >
-        {texts.list.cancelClipboardButton}
-      </button>
-      <button
-        type="button"
-        onClick={onPasteAction}
-        className="text-xs bg-amber-500 hover:bg-amber-600 text-white px-3 py-1 rounded-lg font-medium transition-colors"
-      >
-        📋 {texts.list.pasteButton}
-      </button>
-    </div>
-  </div>
+  <TodoListCommandBar
+    tone="amber"
+    message={`📋 ${texts.list.pasteMessage.replace("{count}", String(clipboardCount))}`}
+    clearLabel={texts.list.cancelClipboardButton}
+    actionLabel={`📋 ${texts.list.pasteButton}`}
+    onClear={onClearClipboardAction}
+    onAction={onPasteAction}
+  />
 );

@@ -1,5 +1,6 @@
 "use client";
 
+import { TodoListCommandBar } from "./TodoListCommandBar";
 import texts from "./locales/ja.json";
 
 type TodoListSelectionBarProps = {
@@ -17,25 +18,12 @@ export const TodoListSelectionBar = ({
   onCutAction,
   onClearSelectionAction,
 }: TodoListSelectionBarProps) => (
-  <div className="flex items-center justify-between gap-2 mb-4 p-3 bg-teal-50 dark:bg-teal-100 border border-teal-200 dark:border-teal-300 rounded-xl">
-    <span className="text-sm text-teal-700 dark:text-teal-800 font-medium">
-      {texts.list.selectedCount.replace("{count}", String(selectedCount))}
-    </span>
-    <div className="flex gap-2">
-      <button
-        type="button"
-        onClick={onClearSelectionAction}
-        className="text-xs text-gray-500 dark:text-gray-600 hover:text-gray-700 dark:hover:text-gray-800 transition-colors"
-      >
-        {texts.list.clearSelectionButton}
-      </button>
-      <button
-        type="button"
-        onClick={onCutAction}
-        className="text-xs bg-teal-500 hover:bg-teal-600 text-white px-3 py-1 rounded-lg font-medium transition-colors"
-      >
-        ✂️ {texts.list.cutButton}
-      </button>
-    </div>
-  </div>
+  <TodoListCommandBar
+    tone="teal"
+    message={texts.list.selectedCount.replace("{count}", String(selectedCount))}
+    clearLabel={texts.list.clearSelectionButton}
+    actionLabel={`✂️ ${texts.list.cutButton}`}
+    onClear={onClearSelectionAction}
+    onAction={onCutAction}
+  />
 );
