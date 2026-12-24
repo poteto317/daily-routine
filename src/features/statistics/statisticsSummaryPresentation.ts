@@ -23,16 +23,21 @@ const formatMonthlyDay = (
   return `${new Date(day.date).getDate()}日 (${day.achievementRate.toFixed(1)}%)`;
 };
 
+const averageCard = (
+  period: "weekly" | "monthly",
+  rate: number,
+): SummaryCard => ({
+  id: `${period}-average`,
+  containerClassName: "bg-blue-50 dark:bg-blue-100 rounded-lg p-4",
+  title: textsJson.summaryCards[period].averageTitle,
+  value: `${rate.toFixed(1)}%`,
+  valueClassName: "text-3xl font-bold text-blue-600 dark:text-blue-700",
+});
+
 export const getWeeklySummaryCards = (
   weeklyStats: WeeklyStats,
 ): SummaryCard[] => [
-  {
-    id: "weekly-average",
-    containerClassName: "bg-blue-50 dark:bg-blue-100 rounded-lg p-4",
-    title: textsJson.summaryCards.weekly.averageTitle,
-    value: `${weeklyStats.averageAchievementRate.toFixed(1)}%`,
-    valueClassName: "text-3xl font-bold text-blue-600 dark:text-blue-700",
-  },
+  averageCard("weekly", weeklyStats.averageAchievementRate),
   {
     id: "weekly-completed",
     containerClassName: "bg-green-50 dark:bg-green-100 rounded-lg p-4",
@@ -52,13 +57,7 @@ export const getWeeklySummaryCards = (
 export const getMonthlySummaryCards = (
   monthlyStats: MonthlyStats,
 ): SummaryCard[] => [
-  {
-    id: "monthly-average",
-    containerClassName: "bg-blue-50 dark:bg-blue-100 rounded-lg p-4",
-    title: textsJson.summaryCards.monthly.averageTitle,
-    value: `${monthlyStats.averageAchievementRate.toFixed(1)}%`,
-    valueClassName: "text-3xl font-bold text-blue-600 dark:text-blue-700",
-  },
+  averageCard("monthly", monthlyStats.averageAchievementRate),
   {
     id: "monthly-best",
     containerClassName: "bg-green-50 dark:bg-green-100 rounded-lg p-4",
