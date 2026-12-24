@@ -15,7 +15,10 @@ import {
 } from "../state/dataTransferHelpers";
 import { downloadExportData } from "../state/exportFileDownload";
 import { useDataTransferState } from "../state/useDataTransferState";
-import { EMPTY_TRANSFER_OPTIONS } from "../state/constants";
+import {
+  ALL_TRANSFER_OPTIONS,
+  EMPTY_TRANSFER_OPTIONS,
+} from "../state/constants";
 
 describe("useDataTransferState", () => {
   beforeEach(() => {
@@ -27,6 +30,17 @@ describe("useDataTransferState", () => {
   afterEach(() => {
     jest.useRealTimers();
     jest.restoreAllMocks();
+  });
+
+  it("書き出しの選択と実行は取り込みの状態に影響しない", () => {
+    const { result } = renderHook(() => useDataTransferState());
+    const options = { ...EMPTY_TRANSFER_OPTIONS, settings: true };
+    act(() => result.current.setExportOptions(options));
+    act(() => result.current.handleExport());
+    expect(result.current.exportOptions).toEqual(options);
+    expect(result.current.exportStatus).toBe("success");
+    expect(result.current.importOptions).toEqual(ALL_TRANSFER_OPTIONS);
+    expect(result.current.importStatus).toBe("idle");
   });
 
   it("エクスポート成功後に status を idle に戻す", () => {
