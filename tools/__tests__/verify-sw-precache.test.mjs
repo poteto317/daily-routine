@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
 import {
   evaluatePrecache,
+  inspectPrecache,
   extractCssMediaRefs,
   findForeignAppChunks,
   parseHomeRefManifest,
@@ -96,4 +100,54 @@ test("evaluatePrecache は CSS 欠落と混入で不合格", () => {
   assert.equal(fail.ok, false);
   assert.ok(fail.foreignAppChunks.includes("static/chunks/app/stats-9.js"));
   assert.deepEqual(fail.missingCssFiles, ["static/css/x.css"]);
+});
+
+test("生成物の重複を除いて容量と件数を求め、上限超過とCSS欠落を検出する", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "precache-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  for (const dir of [
+    "public",
+    ".next/server/app",
+    ".next/static/css",
+    ".next/static/media",
+  ])
+    mkdirSync(join(root, dir), { recursive: true });
+  const manifest = join(
+    root,
+    ".next/server/app/page_client-reference-manifest.js",
+  );
+  const css = "static/css/x.css";
+  const font = "static/media/font.woff2";
+  const style = `url(/_next/${font}) url(/_next/${font})`;
+  writeFileSync(manifest, JSON.stringify([css, css]));
+  writeFileSync(join(root, ".next", css), style);
+  writeFileSync(join(root, ".next", font), "abc");
+  const files = [
+    css,
+    font,
+    font,
+    ...Array.from({ length: 28 }, (_, i) => `static/chunks/${i}.js`),
+  ];
+  const writeSw = () =>
+    writeFileSync(
+      join(root, "public/sw.js"),
+      JSON.stringify(files.map((name) => `_next/${name}`)),
+    );
+  writeSw();
+  const result = inspectPrecache(root);
+  assert.equal(result.ok, true);
+  assert.equal(result.precachedCount, 30);
+  assert.equal(result.totalBytes, Buffer.byteLength(style) + 3);
+  assert.equal(result.cssCount, 1);
+  assert.equal(result.mediaCount, 1);
+  files.push("static/chunks/extra.js");
+  writeSw();
+  assert.equal(inspectPrecache(root).ok, false);
+  files.pop();
+  writeSw();
+  writeFileSync(manifest, JSON.stringify([css, "static/css/missing.css"]));
+  const missing = inspectPrecache(root);
+  assert.equal(missing.ok, false);
+  assert.deepEqual(missing.missingCssFiles, ["static/css/missing.css"]);
+  assert.deepEqual(missing.missingCssInPrecache, ["static/css/missing.css"]);
 });
