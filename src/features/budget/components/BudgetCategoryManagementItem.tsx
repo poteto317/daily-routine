@@ -1,7 +1,6 @@
 "use client";
 
-import { useRef } from "react";
-import { isImeComposingKeyDown } from "@/lib/isImeComposingKeyDown";
+import { useCategoryNameInput } from "@/hooks/useCategoryNameInput";
 import type { BudgetCategory } from "@/types/routine";
 
 type Props = {
@@ -27,7 +26,7 @@ export const BudgetCategoryManagementItem = ({
   onDelete,
 }: Props) => {
   const isEditing = editingCategoryId === category.id;
-  const suppressNextBlurCommitRef = useRef(false);
+  const nameInputHandlers = useCategoryNameInput(onCommitEdit, onCancelEdit);
 
   return (
     <div className="flex items-center justify-between gap-3 p-3 bg-gray-50 dark:bg-gray-200 rounded-lg">
@@ -37,23 +36,7 @@ export const BudgetCategoryManagementItem = ({
           autoFocus
           value={editingCategoryNameValue}
           onChange={(e) => onChangeNameValue(e.target.value)}
-          onBlur={() => {
-            if (suppressNextBlurCommitRef.current) {
-              suppressNextBlurCommitRef.current = false;
-              return;
-            }
-            onCommitEdit();
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !isImeComposingKeyDown(e)) {
-              suppressNextBlurCommitRef.current = true;
-              onCommitEdit();
-            }
-            if (e.key === "Escape") {
-              suppressNextBlurCommitRef.current = true;
-              onCancelEdit();
-            }
-          }}
+          {...nameInputHandlers}
           className="flex-1 min-w-0 text-sm px-2 py-0.5 border-b-2 border-blue-400 bg-transparent text-gray-800 dark:text-gray-900 focus:outline-none"
         />
       ) : (

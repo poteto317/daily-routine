@@ -31,6 +31,26 @@ describe("TodoCategoryManagementItem", () => {
     jest.clearAllMocks();
   });
 
+  it.each(["Enter", "Escape"])("%s の直後の blur で再確定しない", (key) => {
+    render(
+      <TodoCategoryManagementItem
+        {...defaultProps}
+        editingCategoryId="cat-1"
+      />,
+    );
+    const input = screen.getByRole("textbox");
+    fireEvent.keyDown(input, { key: "Enter", isComposing: true });
+    expect(defaultProps.onCommitEditAction).not.toHaveBeenCalled();
+    fireEvent.keyDown(input, { key });
+    fireEvent.blur(input);
+    expect(defaultProps.onCommitEditAction).toHaveBeenCalledTimes(
+      key === "Enter" ? 1 : 0,
+    );
+    expect(defaultProps.onCancelEditAction).toHaveBeenCalledTimes(
+      key === "Escape" ? 1 : 0,
+    );
+  });
+
   it("カテゴリ名を表示する", () => {
     render(<TodoCategoryManagementItem {...defaultProps} />);
     expect(screen.getByText("🏷️ 仕事")).toBeInTheDocument();
