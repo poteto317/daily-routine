@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 type PomodoroTimerActionsResultArgs = {
   completedToday: number;
   handleTimerComplete: () => void;
@@ -8,22 +9,16 @@ type PomodoroTimerActionsResultArgs = {
   startTimer: () => void;
 };
 
-export const createPomodoroTimerActionsResult = ({
-  completedToday,
-  handleTimerComplete,
-  pauseTimer,
-  resetTimer,
-  showSkipToBreak,
-  skipToBreak,
-  startTimer,
-}: PomodoroTimerActionsResultArgs) => {
-  return {
-    completedToday,
-    handleTimerComplete,
-    pauseTimer,
-    resetTimer,
-    showSkipToBreak,
-    skipToBreak,
-    startTimer,
-  };
-};
+export const createPomodoroTimerActionsResult = (
+  args: PomodoroTimerActionsResultArgs,
+) =>
+  pickFields(
+    args,
+    "completedToday",
+    "handleTimerComplete",
+    "pauseTimer",
+    "resetTimer",
+    "showSkipToBreak",
+    "skipToBreak",
+    "startTimer",
+  );
