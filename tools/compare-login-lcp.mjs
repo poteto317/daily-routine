@@ -1,4 +1,4 @@
-import { pathToFileURL } from "node:url";
+import { isDirectRun } from "./is-direct-run.mjs";
 import { chromium } from "@playwright/test";
 
 export function origins(ports) {
@@ -142,5 +142,6 @@ async function main() {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
+if (isDirectRun(import.meta.url)) {
   await main();
+}

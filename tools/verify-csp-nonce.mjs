@@ -6,7 +6,7 @@
 import { spawn } from "node:child_process";
 import http from "node:http";
 import net from "node:net";
-import { pathToFileURL } from "node:url";
+import { isDirectRun } from "./is-direct-run.mjs";
 
 const scriptSrcOf = (csp) => {
   const part = csp
@@ -247,9 +247,6 @@ const main = async () => {
   }
 };
 
-const isDirectRun =
-  process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
-
-if (isDirectRun) {
+if (isDirectRun(import.meta.url)) {
   await main();
 }
