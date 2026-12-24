@@ -7,6 +7,12 @@ export const TODO_LIST_MENU_ID_PREFIX = "todo-list-";
 export const toTodoListMenuItemId = (listId: string): string =>
   `${TODO_LIST_MENU_ID_PREFIX}${listId}`;
 
+export const toTodoMenuItem = ({ id, title }: HeaderTodoList) => ({
+  id: toTodoListMenuItemId(id),
+  label: title,
+  icon: "✅",
+});
+
 type BuildDynamicTodoMenuItemsParams = {
   isMenuOpen: boolean;
   todoListsVisible: boolean;
@@ -27,9 +33,7 @@ export const buildDynamicTodoMenuItems = ({
   return todoLists
     .filter((list) => !list.isHidden)
     .map((list) => ({
-      id: toTodoListMenuItemId(list.id),
-      label: list.title,
-      icon: "✅",
+      ...toTodoMenuItem(list),
       route: "todo-lists" as const,
       isActive: list.id === currentSelectedId,
       onBeforeNavigate: () => setSelectedTodoListId(list.id),

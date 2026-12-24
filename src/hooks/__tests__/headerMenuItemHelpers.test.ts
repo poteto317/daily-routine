@@ -71,6 +71,7 @@ describe("headerMenuItemHelpers", () => {
       expect.objectContaining({
         id: "todo-list-list-1",
         label: "買い物",
+        icon: "✅",
         isActive: true,
         route: "todo-lists",
       }),

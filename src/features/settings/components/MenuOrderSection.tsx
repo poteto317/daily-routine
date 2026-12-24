@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { menuConfig } from "@/config";
 import { getTodoLists } from "@/features/todo-lists/storage";
-import { toTodoListMenuItemId } from "@/hooks/dynamicTodoMenuItems";
+import { toTodoMenuItem } from "@/hooks/dynamicTodoMenuItems";
 import { REORDERABLE_MENU_IDS, sortByMenuOrder } from "@/hooks/headerMenuOrder";
 import {
   filterVisibleMenuItems,
@@ -29,11 +29,7 @@ export const MenuOrderSection = ({
 }: Props) => {
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const todoLists = getTodoLists();
-  const todoListMenuItems = todoLists.map((list) => ({
-    id: toTodoListMenuItemId(list.id),
-    label: list.title,
-    icon: "✅",
-  }));
+  const todoListMenuItems = todoLists.map(toTodoMenuItem);
 
   const defaultMenuItems = menuConfig.menuItems.flatMap((item) => {
     if (item.id === "todo-lists") {
