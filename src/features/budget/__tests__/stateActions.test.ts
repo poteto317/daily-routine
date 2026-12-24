@@ -130,6 +130,17 @@ describe("budget stateActions", () => {
         closeExpenseForm,
       }),
     ).toBe(false);
+    expect(getSnapshot).toHaveBeenCalledTimes(1);
+    expect(getSnapshot).toHaveBeenCalledWith(currentDate);
+    expect(saveExpense.mock.invocationCallOrder[0]).toBeLessThan(
+      getSnapshot.mock.invocationCallOrder[0],
+    );
+    expect(getSnapshot.mock.invocationCallOrder[0]).toBeLessThan(
+      setExpenses.mock.invocationCallOrder[0],
+    );
+    expect(setExpenses.mock.invocationCallOrder[0]).toBeLessThan(
+      closeExpenseForm.mock.invocationCallOrder[0],
+    );
   });
 
   it("有効な支出編集だけ保存して一覧を更新し編集を閉じる", () => {
@@ -253,6 +264,10 @@ describe("budget stateActions", () => {
       setExpenses,
     });
 
+    expect(getSnapshot).toHaveBeenCalledWith(currentDate);
+    expect(removeExpense.mock.invocationCallOrder[0]).toBeLessThan(
+      getSnapshot.mock.invocationCallOrder[0],
+    );
     expect(removeExpense).toHaveBeenCalledWith("2026-03", "e1");
     expect(setExpenses).toHaveBeenCalledWith(snapshot.expenses);
   });

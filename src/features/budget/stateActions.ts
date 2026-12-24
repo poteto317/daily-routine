@@ -6,7 +6,10 @@ import {
   type ExpenseFormDraft,
 } from "./expenseFormModels";
 import type { MonthStateSnapshot } from "./budgetPageStateHelpers";
-import type { ExpensePayload } from "./budgetPageStateLogic";
+import type {
+  buildExpensePayload,
+  ExpensePayload,
+} from "./budgetPageStateLogic";
 
 type SetValue<T> = (value: T) => void;
 
@@ -60,30 +63,40 @@ export const navigateBudgetMonth = (params: {
   syncMonthData(nextDate);
 };
 
-export const addExpenseFromInput = (params: {
-  draft: ExpenseFormDraft;
-  expenseDate: string;
-  todayKey: string;
-  buildPayload: (params: {
-    draft: ExpenseFormDraft;
-    expenseDate: string;
-    todayKey: string;
-  }) => ExpensePayload | null;
-  saveExpense: (date: string, amount: number, categoryId?: string) => void;
+type ExpenseRefreshArgs = {
   currentDate: Date;
   getSnapshot: (date: Date) => MonthStateSnapshot;
   setExpenses: SetValue<Expense[]>;
-  closeExpenseForm: () => void;
-}): boolean => {
+};
+
+type ExpenseInputArgs = ExpenseRefreshArgs & {
+  todayKey: string;
+  buildPayload: typeof buildExpensePayload;
+};
+
+// 支出変更後は一覧だけ更新し、入力中の日付はそのまま残す。
+const refreshExpenses = ({
+  currentDate,
+  getSnapshot,
+  setExpenses,
+}: ExpenseRefreshArgs) => {
+  setExpenses(getSnapshot(currentDate).expenses);
+};
+
+export const addExpenseFromInput = (
+  params: ExpenseInputArgs & {
+    draft: ExpenseFormDraft;
+    expenseDate: string;
+    saveExpense: (date: string, amount: number, categoryId?: string) => void;
+    closeExpenseForm: () => void;
+  },
+): boolean => {
   const {
     draft,
     expenseDate,
     todayKey,
     buildPayload,
     saveExpense,
-    currentDate,
-    getSnapshot,
-    setExpenses,
     closeExpenseForm,
   } = params;
   const payload = buildPayload({
@@ -97,43 +110,29 @@ export const addExpenseFromInput = (params: {
   }
 
   saveExpense(payload.date, payload.amount, payload.categoryId);
-  setExpenses(getSnapshot(currentDate).expenses);
+  refreshExpenses(params);
   closeExpenseForm();
   return true;
 };
 
-export const updateExpenseFromInput = (params: {
-  currentMonth: string;
-  editingExpense: EditingExpense;
-  todayKey: string;
-  buildPayload: (params: {
-    draft: ExpenseFormDraft;
-    expenseDate: string;
-    todayKey: string;
-  }) => ExpensePayload | null;
-  saveExpense: (
-    monthKey: string,
-    expenseId: string,
-    updates: {
-      date: string;
-      amount: number;
-      categoryId?: string;
-    },
-  ) => void;
-  currentDate: Date;
-  getSnapshot: (date: Date) => MonthStateSnapshot;
-  setExpenses: SetValue<Expense[]>;
-  closeExpenseEdit: () => void;
-}): boolean => {
+export const updateExpenseFromInput = (
+  params: ExpenseInputArgs & {
+    currentMonth: string;
+    editingExpense: EditingExpense;
+    saveExpense: (
+      monthKey: string,
+      expenseId: string,
+      updates: ExpensePayload,
+    ) => void;
+    closeExpenseEdit: () => void;
+  },
+): boolean => {
   const {
     currentMonth,
     editingExpense,
     todayKey,
     buildPayload,
     saveExpense,
-    currentDate,
-    getSnapshot,
-    setExpenses,
     closeExpenseEdit,
   } = params;
   if (!editingExpense.id) {
@@ -154,28 +153,20 @@ export const updateExpenseFromInput = (params: {
     amount: payload.amount,
     categoryId: payload.categoryId,
   });
-  setExpenses(getSnapshot(currentDate).expenses);
+  refreshExpenses(params);
   closeExpenseEdit();
   return true;
 };
 
-export const deleteExpenseAndRefresh = (params: {
-  currentMonth: string;
-  expenseId: string;
-  deleteExpense: (monthKey: string, expenseId: string) => void;
-  currentDate: Date;
-  getSnapshot: (date: Date) => MonthStateSnapshot;
-  setExpenses: SetValue<Expense[]>;
-}): void => {
-  const {
-    currentMonth,
-    expenseId,
-    deleteExpense,
-    currentDate,
-    getSnapshot,
-    setExpenses,
-  } = params;
+export const deleteExpenseAndRefresh = (
+  params: ExpenseRefreshArgs & {
+    currentMonth: string;
+    expenseId: string;
+    deleteExpense: (monthKey: string, expenseId: string) => void;
+  },
+): void => {
+  const { currentMonth, expenseId, deleteExpense } = params;
 
   deleteExpense(currentMonth, expenseId);
-  setExpenses(getSnapshot(currentDate).expenses);
+  refreshExpenses(params);
 };
