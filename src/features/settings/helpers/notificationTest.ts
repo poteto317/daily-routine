@@ -1,3 +1,4 @@
+import texts from "../locales/ja.json";
 import { type Routine } from "@/types/routine";
 import { type NotificationStatus } from "../state/constants";
 
@@ -14,7 +15,7 @@ export const getNotificationButtonViewModel = (
     return {
       disabled: true,
       className: "bg-gray-400 text-white cursor-wait",
-      label: "🔔 テスト中...",
+      label: texts.notificationTest.buttonLabels.testing,
     };
   }
 
@@ -22,7 +23,7 @@ export const getNotificationButtonViewModel = (
     return {
       disabled: false,
       className: "bg-green-600 text-white",
-      label: "✓ 通知が送信されました！",
+      label: texts.notificationTest.buttonLabels.success,
     };
   }
 
@@ -30,14 +31,14 @@ export const getNotificationButtonViewModel = (
     return {
       disabled: false,
       className: "bg-red-600 text-white",
-      label: "✗ 通知の許可が必要です",
+      label: texts.notificationTest.buttonLabels.error,
     };
   }
 
   return {
     disabled: false,
     className: "bg-blue-600 text-white hover:bg-blue-700",
-    label: "🔔 通知をテスト",
+    label: texts.notificationTest.buttonLabels.idle,
   };
 };
 
