@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { Dispatch, SetStateAction } from "react";
 import type { MealRecord, MealType } from "@/types/routine";
 
@@ -15,26 +16,16 @@ export type MealPageActionBindings = {
   setNotesInput: SetValue<string>;
 };
 
-export const createMealPageActionBindings = ({
-  mealTypeInput,
-  timeInput,
-  descriptionInput,
-  notesInput,
-  setTodayMeals,
-  setRecentMeals,
-  setShowForm,
-  setDescriptionInput,
-  setNotesInput,
-}: MealPageActionBindings) => {
-  return {
-    mealTypeInput,
-    timeInput,
-    descriptionInput,
-    notesInput,
-    setTodayMeals,
-    setRecentMeals,
-    setShowForm,
-    setDescriptionInput,
-    setNotesInput,
-  };
-};
+export const createMealPageActionBindings = (args: MealPageActionBindings) =>
+  pickFields(
+    args,
+    "mealTypeInput",
+    "timeInput",
+    "descriptionInput",
+    "notesInput",
+    "setTodayMeals",
+    "setRecentMeals",
+    "setShowForm",
+    "setDescriptionInput",
+    "setNotesInput",
+  );
