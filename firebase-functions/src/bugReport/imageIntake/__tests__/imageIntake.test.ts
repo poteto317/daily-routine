@@ -235,6 +235,24 @@ describe("image reservation boundaries", () => {
     });
   const fields = () => validateImageReport(input).fields;
 
+  it("accepts a reservation reaching both count and byte limits exactly", async () => {
+    const user = { count: 20, bytes: 50 * 1024 * 1024 };
+    const global = { count: 1000, bytes: 2 * 1024 * 1024 * 1024 };
+    const { db, get } = charged({
+      [paths.user]: { count: user.count - 1, bytes: user.bytes - png.length },
+      [paths.global]: {
+        count: global.count - 1,
+        bytes: global.bytes - png.length,
+      },
+    });
+
+    await reserveOne(db);
+
+    expect(get(paths.user)).toEqual(user);
+    expect(get(paths.global)).toEqual(global);
+    expect(get(paths.reservation)).toEqual(reservation());
+  });
+
   it("rejects submitting a pending reservation exactly at its expiry", async () => {
     const { db, get } = charged({ [paths.reservation]: reservation() });
 
