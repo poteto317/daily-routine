@@ -1,34 +1,19 @@
 import { useJstTodayKey } from "@/hooks/useToday";
-import { isHoliday } from "@/lib/holidays";
-import { type DailyHistory, type PomodoroHistory } from "@/types/routine";
-import {
-  buildDateString,
-  getDaysInMonth,
-  getFirstDayOfMonth,
-} from "../utils/calendarDate";
+import { getCalendarDay, type CalendarMonthData } from "../utils/calendarDay";
+import { getDaysInMonth, getFirstDayOfMonth } from "../utils/calendarDate";
 import {
   getCalendarDayButtonClassName,
   getCalendarDayTextClassName,
   getCompletionDotClassName,
 } from "../helpers";
 
-type CalendarGridProps = {
-  month: number;
-  year: number;
-  monthHistory: Record<string, DailyHistory>;
-  pomodoroHistory: PomodoroHistory;
+type CalendarGridProps = CalendarMonthData & {
   selectedDate: string | null;
   onDateClick: (dateStr: string) => void;
 };
 
-export const CalendarGrid = ({
-  month,
-  year,
-  monthHistory,
-  pomodoroHistory,
-  selectedDate,
-  onDateClick,
-}: CalendarGridProps) => {
+export const CalendarGrid = (props: CalendarGridProps) => {
+  const { month, year, selectedDate, onDateClick } = props;
   const daysInMonth = getDaysInMonth(year, month);
   const firstDay = getFirstDayOfMonth(year, month);
   const todayStr = useJstTodayKey();
@@ -42,19 +27,15 @@ export const CalendarGrid = ({
   }
 
   for (let day = 1; day <= daysInMonth; day++) {
-    const dateStr = buildDateString(year, month, day);
-    const history = monthHistory[dateStr];
-    const completionCount = history?.completedRoutineIds.length || 0;
-    const totalCount = history?.routineSnapshots.length || 0;
-    const hasCompletions = completionCount > 0;
-    const pomodoroCount = pomodoroHistory[dateStr]?.completedPomodoros || 0;
-
-    const date = new Date(year, month - 1, day);
-    const isToday = dateStr === todayStr;
-    // YYYY-MM-DD は固定長なので、文字列の大小で日付の前後を比べられる
-    const isFuture = dateStr > todayStr;
-    const dayOfWeek = date.getDay();
-    const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+    const {
+      dateStr,
+      completionCount,
+      totalCount,
+      pomodoroCount,
+      isToday,
+      isFuture,
+      isHolidayOrWeekend,
+    } = getCalendarDay(props, day, todayStr);
 
     cells.push(
       <button
@@ -70,13 +51,13 @@ export const CalendarGrid = ({
         <div className="flex flex-col items-center justify-center h-full">
           <span
             className={getCalendarDayTextClassName({
-              isHolidayOrWeekend: isHoliday(date) || isWeekend,
+              isHolidayOrWeekend,
               isToday,
             })}
           >
             {day}
           </span>
-          {hasCompletions && (
+          {completionCount > 0 && (
             <div className="flex items-center gap-0.5 mt-1">
               <div
                 className={getCompletionDotClassName(
