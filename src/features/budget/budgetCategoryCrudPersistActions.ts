@@ -4,10 +4,16 @@ import {
   removeBudgetCategory,
   renameBudgetCategory,
 } from "./budgetCategoryMutations";
-import { normalizeCategoryName } from "@/lib/normalizeCategoryName";
+import {
+  type RenameCategoryParams,
+  type DeleteCategoryParams,
+  persistIfChanged,
+  renameCategoryAndPersist,
+  deleteCategoryAndPersist,
+} from "@/lib/categoryPersistence";
 
 type PersistBudgetCategories = (categories: BudgetCategory[]) => void;
-export type ConfirmDelete = (message: string) => boolean;
+export type { ConfirmDelete } from "@/lib/categoryPersistence";
 
 export const createBudgetCategoryAndPersist = (params: {
   categories: BudgetCategory[];
@@ -17,60 +23,15 @@ export const createBudgetCategoryAndPersist = (params: {
   const { categories, nameInput, persist } = params;
   const nextCategories = addBudgetCategory(categories, nameInput);
 
-  if (nextCategories === categories) {
-    return null;
-  }
-
-  persist(nextCategories);
-  return nextCategories;
+  return persistIfChanged(categories, nextCategories, persist);
 };
 
-export const renameBudgetCategoryAndPersist = (params: {
-  categories: BudgetCategory[];
-  categoryId: string;
-  name: string;
-  persist: PersistBudgetCategories;
-}): BudgetCategory[] | null => {
-  const { categories, categoryId, name, persist } = params;
-  const normalized = normalizeCategoryName(name);
-  if (!normalized) return null;
+export const renameBudgetCategoryAndPersist = (
+  params: RenameCategoryParams<BudgetCategory>,
+): BudgetCategory[] | null =>
+  renameCategoryAndPersist(params, renameBudgetCategory);
 
-  const currentCategory = categories.find(
-    (category) => category.id === categoryId,
-  );
-  if (!currentCategory || currentCategory.name === normalized) {
-    return null;
-  }
-
-  const nextCategories = renameBudgetCategory(
-    categories,
-    categoryId,
-    normalized,
-  );
-  persist(nextCategories);
-  return nextCategories;
-};
-
-export const deleteBudgetCategoryAndPersist = (params: {
-  categories: BudgetCategory[];
-  category: BudgetCategory;
-  message: string;
-  persist: PersistBudgetCategories;
-  confirmDelete?: ConfirmDelete;
-}): BudgetCategory[] | null => {
-  const {
-    categories,
-    category,
-    message,
-    persist,
-    confirmDelete = window.confirm,
-  } = params;
-
-  if (!confirmDelete(message)) {
-    return null;
-  }
-
-  const nextCategories = removeBudgetCategory(categories, category.id);
-  persist(nextCategories);
-  return nextCategories;
-};
+export const deleteBudgetCategoryAndPersist = (
+  params: DeleteCategoryParams<BudgetCategory>,
+): BudgetCategory[] | null =>
+  deleteCategoryAndPersist(params, removeBudgetCategory);
