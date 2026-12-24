@@ -1,7 +1,7 @@
 import { doc, getDoc } from "firebase/firestore";
-import { FirebaseError, getSignedInUser } from "@/lib/firebase";
+import { getSignedInUser } from "@/lib/firebase";
 import { getFirestoreInstance } from "@/lib/firebaseFirestore";
-import { getSyncErrorMessage } from "./errorMessage";
+import { recordSyncFailure } from "./syncFailure";
 import { downloadFromFirestore } from "./download";
 import { getLocalLastModified, hasLocalData } from "./localData";
 import { setSyncStatusFromComparison } from "./remoteStatus";
@@ -70,11 +70,10 @@ export const syncLatestData = async (): Promise<SyncLatestAction> => {
 
     return plan.action;
   } catch (error) {
-    const errorMessage = getSyncErrorMessage(
+    throw recordSyncFailure(
       error,
       texts.syncError.syncLatestFailed,
+      "sync-latest-failed",
     );
-    setSyncStatus({ isSyncing: false, error: errorMessage });
-    throw new FirebaseError(errorMessage, "sync-latest-failed");
   }
 };
