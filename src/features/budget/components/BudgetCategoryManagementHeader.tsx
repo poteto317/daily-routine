@@ -1,5 +1,6 @@
 "use client";
 
+import { ManagementHeader } from "@/components/ManagementHeader";
 import texts from "../locales/ja.json";
 
 type BudgetCategoryManagementHeaderProps = {
@@ -12,24 +13,12 @@ export const BudgetCategoryManagementHeader = ({
   showForm,
   onOpenForm,
 }: BudgetCategoryManagementHeaderProps) => (
-  <>
-    <div className="flex items-center justify-between gap-3 mb-2">
-      <h1 className="text-2xl font-bold text-gray-900 dark:text-black">
-        {texts.categoryManagement.title}
-      </h1>
-      {!showForm && (
-        <button
-          type="button"
-          onClick={onOpenForm}
-          className="text-sm bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg font-medium transition-colors"
-        >
-          {texts.categoryManagement.addButton}
-        </button>
-      )}
-    </div>
-
-    <p className="text-sm text-gray-500 dark:text-gray-600 mb-6">
-      {texts.categoryManagement.description}
-    </p>
-  </>
+  <ManagementHeader
+    title={texts.categoryManagement.title}
+    description={texts.categoryManagement.description}
+    addButton={texts.categoryManagement.addButton}
+    showForm={showForm}
+    onOpenForm={onOpenForm}
+    tone="blue"
+  />
 );
