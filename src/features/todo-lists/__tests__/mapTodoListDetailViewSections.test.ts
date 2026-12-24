@@ -1,3 +1,5 @@
+import { createDetailViewActions } from "./detailViewActionsFixture";
+import { createList } from "./todoFixtures";
 import { mapTodoListDetailViewSections } from "../mapTodoListDetailViewSections";
 import type { TodoListDetailViewProps } from "../TodoListDetailView";
 
@@ -5,13 +7,7 @@ type TodoListDetailComposition = Parameters<
   typeof mapTodoListDetailViewSections
 >[0];
 
-const list = {
-  id: "list-1",
-  title: "Inbox",
-  items: [],
-  createdAt: "2026-03-07T00:00:00.000Z",
-  updatedAt: "2026-03-07T00:00:00.000Z",
-};
+const list = createList();
 
 const categories = [{ id: "cat-1", name: "Work", color: "#000" }] as never;
 
@@ -19,23 +15,7 @@ const viewProps = {
   list,
   categories,
   clipboardItems: [{ id: "c-1" }, { id: "c-2" }],
-  onAddItemAction: jest.fn(),
-  onToggleItemAction: jest.fn(),
-  onDeleteItemAction: jest.fn(),
-  onIndentItemAction: jest.fn(),
-  onOutdentItemAction: jest.fn(),
-  onReorderItemsAction: jest.fn(),
-  onUpdateItemTitleAction: jest.fn(),
-  onUpdateListTitleAction: jest.fn(),
-  onUpdateItemBgColorAction: jest.fn(),
-  onUpdateAllItemsBgColorAction: jest.fn(),
-  onCutItemsAction: jest.fn(),
-  onPasteItemsAction: jest.fn(),
-  onSetClipboardAction: jest.fn(),
-  onClearClipboardAction: jest.fn(),
-  onUpdateListAddItemPositionAction: jest.fn(),
-  onUpdateListHideCompletedAction: jest.fn(),
-  onUpdateItemCategoryAction: jest.fn(),
+  ...createDetailViewActions(),
   historyControls: "history",
 } as unknown as TodoListDetailViewProps;
 
