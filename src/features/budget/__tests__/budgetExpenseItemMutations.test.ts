@@ -140,3 +140,10 @@ describe("budgetExpenseItemMutations", () => {
     });
   });
 });
+
+it("直接更新では名前を加工せず金額を更新し分類を保持する", () => {
+  const original = item({ kind: "variable" });
+  expect(
+    updateBudgetExpenseItem([original], original.id, " 新名 ", 250),
+  ).toEqual([{ ...original, name: " 新名 ", amount: 250 }]);
+});
