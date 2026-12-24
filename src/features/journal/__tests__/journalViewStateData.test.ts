@@ -31,6 +31,20 @@ describe("journalViewStateData", () => {
     });
   });
 
+  it("再読込ではフォームの開閉状態を上書きしない", () => {
+    (createJournalPageData as jest.Mock).mockReturnValueOnce({
+      todayEntry: entry,
+      titleInput: "",
+      contentInput: "",
+      dateInput: null,
+      sortedEntries: [entry],
+      showForm: false,
+    });
+    expect(createReloadedJournalViewState(entry, {})).not.toHaveProperty(
+      "showForm",
+    );
+  });
+
   it("初期 state 用の view data を生成する", () => {
     expect(
       createInitialJournalViewState(entry, { [entry.date]: [entry] }),

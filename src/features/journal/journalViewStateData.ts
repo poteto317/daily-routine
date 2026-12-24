@@ -1,42 +1,27 @@
+import { pickFields } from "@/lib/pickFields";
 import type { JournalEntry, JournalHistory } from "@/types/routine";
 import { createJournalPageData } from "./journalPageDataActions";
 
-export type JournalViewState = {
-  todayEntry: JournalEntry | null;
-  titleInput: string;
-  contentInput: string;
-  dateInput: string | null;
-  sortedEntries: JournalEntry[];
-  showForm: boolean;
-};
-
-export const createInitialJournalViewState = (
-  todayEntry: JournalEntry | null,
-  history: JournalHistory,
-): JournalViewState => {
-  const pageData = createJournalPageData(todayEntry, history);
-
-  return {
-    todayEntry: pageData.todayEntry,
-    titleInput: pageData.titleInput,
-    contentInput: pageData.contentInput,
-    dateInput: pageData.dateInput,
-    sortedEntries: pageData.sortedEntries,
-    showForm: false,
-  };
-};
+type JournalData = ReturnType<typeof createJournalPageData>;
+export type JournalViewState = JournalData & { showForm: boolean };
 
 export const createReloadedJournalViewState = (
   todayEntry: JournalEntry | null,
   history: JournalHistory,
-): Omit<JournalViewState, "showForm"> => {
-  const pageData = createJournalPageData(todayEntry, history);
+): JournalData =>
+  pickFields(
+    createJournalPageData(todayEntry, history),
+    "todayEntry",
+    "titleInput",
+    "contentInput",
+    "dateInput",
+    "sortedEntries",
+  );
 
-  return {
-    todayEntry: pageData.todayEntry,
-    titleInput: pageData.titleInput,
-    contentInput: pageData.contentInput,
-    dateInput: pageData.dateInput,
-    sortedEntries: pageData.sortedEntries,
-  };
-};
+export const createInitialJournalViewState = (
+  todayEntry: JournalEntry | null,
+  history: JournalHistory,
+): JournalViewState => ({
+  ...createReloadedJournalViewState(todayEntry, history),
+  showForm: false,
+});
