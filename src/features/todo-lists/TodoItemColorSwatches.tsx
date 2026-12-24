@@ -1,5 +1,6 @@
 "use client";
 
+import texts from "./locales/ja.json";
 import type { TodoItemBgColorValue } from "./todoItemBgColor";
 import { TODO_ITEM_BG_COLORS } from "./todoItemBgColor";
 
@@ -24,7 +25,11 @@ export const TodoItemColorSwatches = ({
   showDefaultBorder = false,
   className = "",
 }: TodoItemColorSwatchesProps) => (
-  <div role="radiogroup" aria-label="背景色" className={className}>
+  <div
+    role="radiogroup"
+    aria-label={texts.list.colorPickerLabel}
+    className={className}
+  >
     {TODO_ITEM_BG_COLORS.map((color) => (
       <button
         key={color.value ?? "__default__"}

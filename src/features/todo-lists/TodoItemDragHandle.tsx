@@ -1,5 +1,6 @@
 "use client";
 
+import texts from "./locales/ja.json";
 import type { DraggableSyntheticListeners } from "@dnd-kit/core";
 import type { HTMLAttributes } from "react";
 
@@ -39,7 +40,7 @@ export const TodoItemDragHandle = ({
       {...listeners}
       style={{ touchAction: "none" }}
       className={`shrink-0 cursor-grab active:cursor-grabbing select-none ${TONE_CLASS_NAMES[tone]}`}
-      aria-label="並び替え"
+      aria-label={texts.list.dragLabel}
       onTouchStartCapture={(e) => e.stopPropagation()}
       onMouseDownCapture={(e) => e.stopPropagation()}
     >

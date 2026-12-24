@@ -1,5 +1,6 @@
 "use client";
 
+import texts from "./locales/ja.json";
 import type { TodoItemBgColorValue, TodoListItem } from "./types";
 import { TodoItemColorSwatches } from "./TodoItemColorSwatches";
 
@@ -38,7 +39,7 @@ export const TodoListBulkColorPicker = ({
         type="button"
         onClick={onToggleAction}
         className="text-xs text-gray-500 dark:text-gray-600 hover:text-teal-600 dark:hover:text-teal-700 transition-colors"
-        aria-label="一括背景色変更"
+        aria-label={texts.list.bulkColorLabel}
         aria-expanded={showBulkColorPicker}
       >
         🎨 一括背景色

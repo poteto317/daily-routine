@@ -9,6 +9,7 @@
  * 親コンポーネントがレンダリングする必要がある。
  */
 
+import texts from "./locales/ja.json";
 import type { TodoItemActions } from "./todoItemActions";
 import type { TodoCategory, TodoListItem } from "./types";
 import { TodoItemActionMenuEditButton } from "./TodoItemActionMenuEditButton";
@@ -49,7 +50,7 @@ export const TodoItemActionMenuTrigger = ({
     <button
       type="button"
       onClick={() => toggleItemMenuAction(item.id)}
-      aria-label="アクションメニュー"
+      aria-label={texts.list.actionMenuLabel}
       aria-haspopup="true"
       aria-expanded={itemMenuItemId === item.id}
       aria-controls={`item-menu-${item.id}`}
@@ -89,7 +90,7 @@ export const TodoItemActionMenuDropdown = ({
   return (
     <div
       id={`item-menu-${item.id}`}
-      aria-label="アクションメニュー"
+      aria-label={texts.list.actionMenuLabel}
       data-item-menu
       className="absolute right-0 top-full mt-0.5 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-500 rounded-lg shadow-lg z-50 min-w-[10rem] py-1 max-h-[60vh] overflow-y-auto"
     >
