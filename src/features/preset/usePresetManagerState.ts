@@ -1,21 +1,13 @@
-import { type Routine } from "@/types/routine";
+import type { PresetManagerProps } from "./presetApplyParams";
 import { usePresetCreationState } from "./usePresetCreationState";
 import { usePresetEditState } from "./usePresetEditState";
 import { usePresetManagerActionHandlers } from "./usePresetManagerActionHandlers";
 import { usePresetManagerBaseState } from "./usePresetManagerBaseState";
 
-interface UsePresetManagerStateParams {
-  currentRoutines: Routine[];
-  onApplyPreset: (
-    routines: Omit<Routine, "id" | "sortOrder" | "createdAt" | "updatedAt">[],
-    targetDays: number[],
-  ) => void;
-}
-
 export const usePresetManagerState = ({
   currentRoutines,
   onApplyPreset,
-}: UsePresetManagerStateParams) => {
+}: PresetManagerProps) => {
   const baseState = usePresetManagerBaseState();
   const creationState = usePresetCreationState({
     currentRoutines,
