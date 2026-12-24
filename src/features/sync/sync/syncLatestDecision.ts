@@ -1,3 +1,4 @@
+import { buildSyncSuccessStatus } from "./successStatus";
 import { normalizeSyncTimestamp } from "./timestamp";
 import type { SyncLatestAction, SyncStatus } from "./types";
 
@@ -30,15 +31,12 @@ export const buildUpToDateSyncStatus = (args: {
   now: number;
   localLastModified: number;
   remoteLastModified: number;
-}): Partial<SyncStatus> => ({
-  isSyncing: false,
-  lastSyncTime: args.now,
-  localLastModified: normalizeSyncTimestamp(args.localLastModified),
-  remoteLastModified: normalizeSyncTimestamp(args.remoteLastModified),
-  hasRemoteChanges: false,
-  hasLocalChanges: false,
-  error: null,
-});
+}): Partial<SyncStatus> =>
+  buildSyncSuccessStatus({
+    lastSyncTime: args.now,
+    localLastModified: normalizeSyncTimestamp(args.localLastModified),
+    remoteLastModified: normalizeSyncTimestamp(args.remoteLastModified),
+  });
 
 export const resolveSyncLatestPlan = ({
   remoteExists,

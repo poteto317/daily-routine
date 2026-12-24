@@ -1,3 +1,4 @@
+import { buildSyncSuccessStatus } from "./successStatus";
 import type { SyncData, SyncStatus } from "./types";
 
 type BuildSyncUploadDataArgs = {
@@ -24,12 +25,9 @@ export const buildSyncUploadData = ({
 export const buildUploadSuccessStatus = ({
   syncedAt,
   lastSyncTime,
-}: BuildUploadSuccessStatusArgs): Partial<SyncStatus> => ({
-  isSyncing: false,
-  lastSyncTime,
-  localLastModified: syncedAt,
-  remoteLastModified: syncedAt,
-  hasRemoteChanges: false,
-  hasLocalChanges: false,
-  error: null,
-});
+}: BuildUploadSuccessStatusArgs): Partial<SyncStatus> =>
+  buildSyncSuccessStatus({
+    lastSyncTime,
+    localLastModified: syncedAt,
+    remoteLastModified: syncedAt,
+  });

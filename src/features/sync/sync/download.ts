@@ -1,3 +1,4 @@
+import { buildSyncSuccessStatus } from "./successStatus";
 import { doc, getDocFromServer } from "firebase/firestore";
 import { FirebaseError, getSignedInUser } from "@/lib/firebase";
 import { getFirestoreInstance } from "@/lib/firebaseFirestore";
@@ -64,15 +65,11 @@ const performDownloadOperation = async (
   // 0 は「タイムスタンプなし」を意味するため null に正規化する
   const normalizedRemote = normalizeSyncTimestamp(remoteLastModified);
 
-  return {
-    isSyncing: false,
+  return buildSyncSuccessStatus({
     lastSyncTime: Date.now(),
     localLastModified: normalizedRemote,
     remoteLastModified: normalizedRemote,
-    hasRemoteChanges: false,
-    hasLocalChanges: false,
-    error: null,
-  };
+  });
 };
 
 /**

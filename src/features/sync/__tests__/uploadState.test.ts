@@ -61,4 +61,13 @@ describe("uploadState", () => {
       error: null,
     });
   });
+  it("送信した時刻が0でも未設定に置き換えない", () => {
+    expect(
+      buildUploadSuccessStatus({ syncedAt: 0, lastSyncTime: 456 }),
+    ).toMatchObject({
+      lastSyncTime: 456,
+      localLastModified: 0,
+      remoteLastModified: 0,
+    });
+  });
 });
