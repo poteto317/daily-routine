@@ -1,7 +1,8 @@
+import texts from "../locales/ja.json";
 type LineOption = { id: string; name: string; company: string };
 
 export const getMonitoredLinesCountLabel = (count: number): string => {
-  return `監視中の路線 (${count})`;
+  return `${texts.monitoredLines.listLabelPrefix} (${count})`;
 };
 
 export {
