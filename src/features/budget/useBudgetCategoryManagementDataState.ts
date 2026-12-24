@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { usePersistedList } from "@/hooks/usePersistedList";
 import type { BudgetCategory } from "@/types/routine";
 import { getBudgetCategories, saveBudgetCategories } from "./storage";
 import {
@@ -18,14 +18,10 @@ export const useBudgetCategoryManagementDataState = ({
   nameInput,
   closeForm,
 }: UseBudgetCategoryManagementDataStateParams) => {
-  const [categories, setCategories] = useState<BudgetCategory[]>(() =>
-    getBudgetCategories(),
+  const { items: categories, persist } = usePersistedList(
+    getBudgetCategories,
+    saveBudgetCategories,
   );
-
-  const persist = (nextCategories: BudgetCategory[]) => {
-    setCategories(nextCategories);
-    saveBudgetCategories(nextCategories);
-  };
 
   const handleCreate = () => {
     const nextCategories = createBudgetCategoryAndPersist({
