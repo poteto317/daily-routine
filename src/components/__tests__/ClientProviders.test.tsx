@@ -1,10 +1,9 @@
-import { act, render, screen } from "@testing-library/react";
+import { emitFailure } from "../../lib/storage/__tests__/emitFailure";
+import { render, screen } from "@testing-library/react";
 import { useEffect } from "react";
 import {
-  STORAGE_WRITE_FAILED_EVENT,
   setStorageItem,
   replayLastStorageWriteFailure,
-  type StorageWriteFailureDetail,
 } from "@/lib/storage/core";
 import { ClientProviders } from "../ClientProviders";
 import { usePWAInstaller } from "@/hooks/usePWAInstaller";
@@ -25,15 +24,6 @@ const notificationDeps: RoutineNotificationDeps = {
 };
 
 /** 書き込み失敗イベントを発火する */
-const emitFailure = (detail: StorageWriteFailureDetail) => {
-  act(() => {
-    window.dispatchEvent(
-      new CustomEvent<StorageWriteFailureDetail>(STORAGE_WRITE_FAILED_EVENT, {
-        detail,
-      }),
-    );
-  });
-};
 
 /** マウント時に localStorage へ書き込む子要素 */
 const ChildWritingOnMount = () => {
