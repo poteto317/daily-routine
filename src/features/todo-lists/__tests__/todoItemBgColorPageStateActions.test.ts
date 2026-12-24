@@ -1,29 +1,11 @@
+import { createTaskList } from "./todoFixtures";
 import type { TodoList } from "../types";
 import {
   updateTodoItemBgColorAndPersist,
   updateAllTodoItemsBgColorAndPersist,
 } from "../todoItemBgColorPageStateActions";
 
-const baseList: TodoList = {
-  id: "list-1",
-  title: "Inbox",
-  items: [
-    {
-      id: "item-1",
-      title: "Task 1",
-      isCompleted: false,
-      createdAt: "2026-03-07T00:00:00.000Z",
-    },
-    {
-      id: "item-2",
-      title: "Task 2",
-      isCompleted: false,
-      createdAt: "2026-03-07T00:00:00.000Z",
-    },
-  ],
-  createdAt: "2026-03-07T00:00:00.000Z",
-  updatedAt: "2026-03-07T00:00:00.000Z",
-};
+const baseList = createTaskList();
 
 describe("todoItemBgColorPageStateActions", () => {
   describe("updateTodoItemBgColorAndPersist", () => {

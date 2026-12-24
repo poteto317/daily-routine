@@ -1,4 +1,4 @@
-import type { TodoList } from "../types";
+import { createList } from "./todoFixtures";
 import { updateTodoListTitleAndPersist } from "../todoListTitleUpdatePersistAction";
 import {
   createUpdateListHideCompletedHandler,
@@ -20,13 +20,7 @@ jest.mock("../pageStateActions", () => ({
   updateTodoListHideCompletedAndPersist: jest.fn(),
 }));
 
-const baseList: TodoList = {
-  id: "list-1",
-  title: "Inbox",
-  items: [],
-  createdAt: "2026-03-07T00:00:00.000Z",
-  updatedAt: "2026-03-07T00:00:00.000Z",
-};
+const baseList = createList();
 
 describe("todoListDetailListHandlers", () => {
   beforeEach(() => {

@@ -1,3 +1,4 @@
+import { createList } from "./todoFixtures";
 import {
   createTodoListAndPersist,
   deleteTodoListAndPersist,
@@ -8,13 +9,7 @@ import {
 } from "../todoListCrudPersistActions";
 import type { TodoList } from "../types";
 
-const baseList: TodoList = {
-  id: "list-1",
-  title: "Inbox",
-  items: [],
-  createdAt: "2026-03-07T00:00:00.000Z",
-  updatedAt: "2026-03-07T00:00:00.000Z",
-};
+const baseList = createList();
 
 describe("todoListCrudPersistActions", () => {
   describe("persistManagedTodoLists", () => {

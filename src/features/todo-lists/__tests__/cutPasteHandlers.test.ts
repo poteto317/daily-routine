@@ -1,36 +1,18 @@
+import { createItem, createNamedList as createList } from "./todoFixtures";
 import {
   createCutTodoItemsHandler,
   createPasteTodoItemsHandler,
 } from "../todoListDetailItemHandlers";
-import type { TodoList, TodoListItem } from "../types";
 
 jest.mock("../todoListCutPastePersistActions", () => ({
   ...jest.requireActual("../todoListCutPastePersistActions"),
   cutTodoItemsAndPersist: jest.fn(),
   pasteTodoItemsAndPersist: jest.fn(),
 }));
-
 import {
   cutTodoItemsAndPersist,
   pasteTodoItemsAndPersist,
 } from "../todoListCutPastePersistActions";
-
-const createItem = (overrides: Partial<TodoListItem> = {}): TodoListItem => ({
-  id: "item-1",
-  title: "Task",
-  isCompleted: false,
-  createdAt: "2026-03-07T00:00:00.000Z",
-  ...overrides,
-});
-
-const createList = (overrides: Partial<TodoList> = {}): TodoList => ({
-  id: "list-1",
-  title: "List 1",
-  items: [],
-  createdAt: "2026-03-07T00:00:00.000Z",
-  updatedAt: "2026-03-07T00:00:00.000Z",
-  ...overrides,
-});
 
 describe("createCutTodoItemsHandler", () => {
   it("切り取りハンドラを作成し、persist を呼ぶ", () => {

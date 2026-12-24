@@ -1,3 +1,4 @@
+import { createItem, createList } from "./todoFixtures";
 import {
   addItemToList,
   deleteItemFromList,
@@ -16,23 +17,6 @@ jest.mock("../todoListItemIndentLevel", () => ({
   ...jest.requireActual("../todoListItemIndentLevel"),
   getItemIndentLevel: jest.fn(),
 }));
-
-const createList = (overrides: Partial<TodoList> = {}): TodoList => ({
-  id: "list-1",
-  title: "Inbox",
-  items: [],
-  createdAt: "2026-03-07T00:00:00.000Z",
-  updatedAt: "2026-03-07T00:00:00.000Z",
-  ...overrides,
-});
-
-const createItem = (overrides: Partial<TodoListItem> = {}): TodoListItem => ({
-  id: "item-1",
-  title: "Task",
-  isCompleted: false,
-  createdAt: "2026-03-07T00:00:00.000Z",
-  ...overrides,
-});
 
 /** 対象外のリストのテストで、対象のリストと対象外のリストの両方に入れる項目。両方が同じ id を持つので、対象外の判定が外れると対象外のリストの項目も変わる。indent は上げ下げのどちらでも変わる 1 にする。 */
 const createScopeItems = (): TodoListItem[] => [

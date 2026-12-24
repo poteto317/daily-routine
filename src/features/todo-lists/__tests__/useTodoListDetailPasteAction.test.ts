@@ -1,14 +1,6 @@
+import { createItem } from "./todoFixtures";
 import { renderHook } from "@testing-library/react";
 import { useTodoListDetailPasteAction } from "../useTodoListDetailPasteAction";
-import type { TodoListItem } from "../types";
-
-const createItem = (overrides: Partial<TodoListItem> = {}): TodoListItem => ({
-  id: "item-1",
-  title: "Task",
-  isCompleted: false,
-  createdAt: "2026-03-07T00:00:00.000Z",
-  ...overrides,
-});
 
 describe("useTodoListDetailPasteAction", () => {
   it("handlePaste を呼ぶと onPasteItems・onClearClipboard が呼ばれる", () => {

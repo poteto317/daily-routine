@@ -1,28 +1,10 @@
+import { createItem, createList } from "./todoFixtures";
 import { deleteTodoItemAndPersist } from "../todoListDeletePersistActions";
-import type { TodoList, TodoListItem } from "../types";
 
 jest.mock("../todoListConfirmDeleteActions", () => ({
   confirmAndDeleteTodoItem: jest.fn(),
 }));
-
 import { confirmAndDeleteTodoItem } from "../todoListConfirmDeleteActions";
-
-const createItem = (overrides: Partial<TodoListItem> = {}): TodoListItem => ({
-  id: "item-1",
-  title: "Task",
-  isCompleted: false,
-  createdAt: "2026-03-07T00:00:00.000Z",
-  ...overrides,
-});
-
-const createList = (overrides: Partial<TodoList> = {}): TodoList => ({
-  id: "list-1",
-  title: "Inbox",
-  items: [],
-  createdAt: "2026-03-07T00:00:00.000Z",
-  updatedAt: "2026-03-07T00:00:00.000Z",
-  ...overrides,
-});
 
 let confirmSpy: jest.SpyInstance | undefined;
 

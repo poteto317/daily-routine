@@ -1,20 +1,10 @@
+import { createList } from "./todoFixtures";
 import { updateTodoListTitleAndPersist } from "../todoListTitleUpdatePersistAction";
-import type { TodoList } from "../types";
 
 jest.mock("../todoListDetailActions", () => ({
   updateTodoListTitleInLists: jest.fn(),
 }));
-
 import { updateTodoListTitleInLists } from "../todoListDetailActions";
-
-const createList = (overrides: Partial<TodoList> = {}): TodoList => ({
-  id: "list-1",
-  title: "Inbox",
-  items: [],
-  createdAt: "2026-03-07T00:00:00.000Z",
-  updatedAt: "2026-03-07T00:00:00.000Z",
-  ...overrides,
-});
 
 beforeEach(() => {
   jest.clearAllMocks();

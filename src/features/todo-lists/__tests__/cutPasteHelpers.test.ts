@@ -1,25 +1,5 @@
-import {
-  cutItemsFromList,
-  pasteItemsToList,
-} from "../todoListCutPasteHelpers";
-import type { TodoList, TodoListItem } from "../types";
-
-const createItem = (overrides: Partial<TodoListItem> = {}): TodoListItem => ({
-  id: "item-1",
-  title: "Task",
-  isCompleted: false,
-  createdAt: "2026-03-07T00:00:00.000Z",
-  ...overrides,
-});
-
-const createList = (overrides: Partial<TodoList> = {}): TodoList => ({
-  id: "list-1",
-  title: "List 1",
-  items: [],
-  createdAt: "2026-03-07T00:00:00.000Z",
-  updatedAt: "2026-03-07T00:00:00.000Z",
-  ...overrides,
-});
+import { createItem, createNamedList as createList } from "./todoFixtures";
+import { cutItemsFromList, pasteItemsToList } from "../todoListCutPasteHelpers";
 
 describe("cutItemsFromList", () => {
   it("指定されたアイテムをリストから切り取る", () => {

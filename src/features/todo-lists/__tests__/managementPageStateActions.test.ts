@@ -1,4 +1,4 @@
-import type { TodoList } from "../types";
+import { createList } from "./todoFixtures";
 import {
   createClosedTodoListFormState,
   createTodoListAndPersist,
@@ -9,13 +9,7 @@ import {
   toggleTodoListVisibilityAndPersist,
 } from "../managementPageStateActions";
 
-const baseList: TodoList = {
-  id: "list-1",
-  title: "Inbox",
-  items: [],
-  createdAt: "2026-03-07T00:00:00.000Z",
-  updatedAt: "2026-03-07T00:00:00.000Z",
-};
+const baseList = createList();
 
 describe("managementPageStateActions", () => {
   it("リスト永続化で state と storage を更新する", () => {

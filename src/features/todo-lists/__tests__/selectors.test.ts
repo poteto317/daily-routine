@@ -1,3 +1,4 @@
+import { createList } from "./todoFixtures";
 import { findTodoListById, resolveSelectedTodoListId } from "../selectors";
 import { isTodoListVisible } from "../todoListVisibilityPredicate";
 import type { TodoList } from "../types";
@@ -6,15 +7,6 @@ jest.mock("../todoListVisibilityPredicate", () => ({
   ...jest.requireActual("../todoListVisibilityPredicate"),
   isTodoListVisible: jest.fn(),
 }));
-
-const createList = (overrides: Partial<TodoList> = {}): TodoList => ({
-  id: "list-1",
-  title: "Inbox",
-  items: [],
-  createdAt: "2026-03-07T00:00:00.000Z",
-  updatedAt: "2026-03-07T00:00:00.000Z",
-  ...overrides,
-});
 
 describe("todo list selectors", () => {
   beforeEach(() => {
