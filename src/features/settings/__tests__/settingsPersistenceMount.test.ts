@@ -1,14 +1,7 @@
-import type { AppSettings } from "@/types/routine";
+import { createBaseSettings } from "./settingsFixture";
 import { persistSettingsAfterMount } from "../state/settingsPersistenceMount";
 
-const baseSettings: AppSettings = {
-  defaultDurationMinutes: 30,
-  defaultNotificationMinutes: 0,
-  theme: "auto",
-  swipeAction: "delete",
-  pomodoroFocusMinutes: 25,
-  pomodoroBreakMinutes: 5,
-};
+const baseSettings = createBaseSettings();
 
 describe("settingsPersistenceMount", () => {
   it("初回は保存をスキップし、以後は保存する", () => {

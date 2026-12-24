@@ -1,15 +1,8 @@
-import type { AppSettings } from "@/types/routine";
+import { createBaseSettings } from "./settingsFixture";
 import { createSettingsPageStateResult } from "../state/settingsPageStateResult";
 import { ALL_TRANSFER_OPTIONS } from "../state/constants";
 
-const baseSettings: AppSettings = {
-  defaultDurationMinutes: 30,
-  defaultNotificationMinutes: 0,
-  theme: "auto",
-  swipeAction: "delete",
-  pomodoroFocusMinutes: 25,
-  pomodoroBreakMinutes: 5,
-};
+const baseSettings = createBaseSettings();
 
 describe("settingsPageStateResult", () => {
   it("page state result に各 feature state を統合する", () => {
