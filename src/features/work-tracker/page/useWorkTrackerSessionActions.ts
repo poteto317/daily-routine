@@ -1,27 +1,10 @@
-import type { MoodType, WorkSession, WorkTemplate } from "@/types/routine";
+import type {
+  ResetFormParams,
+  SaveSessionParams,
+} from "./workTrackerSessionParams";
 import { createWorkTrackerSessionActionsResult } from "./workTrackerSessionActionsResult";
 import { useWorkTrackerSessionCommandActions } from "./useWorkTrackerSessionCommandActions";
 import { useWorkTrackerSessionResetAction } from "./useWorkTrackerSessionResetAction";
-
-type SetValue<T> = (value: T) => void;
-
-type UseWorkTrackerSessionActionsParams = {
-  workName: string;
-  selectedMood: MoodType;
-  elapsedTime: number;
-  notes: string;
-  getStartTime: () => Date | null;
-  setSessions: SetValue<WorkSession[]>;
-  setTemplates: SetValue<WorkTemplate[]>;
-  setWorkName: SetValue<string>;
-  setNotes: SetValue<string>;
-  setSelectedMood: SetValue<MoodType>;
-  setSelectedTemplate: SetValue<WorkTemplate | null>;
-  setElapsedTime: SetValue<number>;
-  setShowInputForm: SetValue<boolean>;
-  setShowTemplateDropdown: SetValue<boolean>;
-  clearStartTime: () => void;
-};
 
 export const useWorkTrackerSessionActions = ({
   clearStartTime,
@@ -39,7 +22,7 @@ export const useWorkTrackerSessionActions = ({
   setTemplates,
   setWorkName,
   workName,
-}: UseWorkTrackerSessionActionsParams) => {
+}: ResetFormParams & Omit<SaveSessionParams, "resetForm">) => {
   const resetForm = useWorkTrackerSessionResetAction({
     clearStartTime,
     setElapsedTime,

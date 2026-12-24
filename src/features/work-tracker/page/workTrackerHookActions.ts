@@ -1,5 +1,9 @@
+import type {
+  ResetFormParams,
+  SaveSessionParams,
+} from "./workTrackerSessionParams";
 import type { MutableRefObject } from "react";
-import type { MoodType, WorkSession, WorkTemplate } from "@/types/routine";
+import type { WorkSession } from "@/types/routine";
 import {
   createWorkTrackerCancelSessionHandler,
   createWorkTrackerDeleteSessionHandler,
@@ -25,16 +29,7 @@ export const createWorkTrackerStartTimeRefActions = (
   };
 };
 
-export const createWorkTrackerResetFormHandler = (params: {
-  setWorkName: SetValue<string>;
-  setNotes: SetValue<string>;
-  setSelectedMood: SetValue<MoodType>;
-  setSelectedTemplate: SetValue<WorkTemplate | null>;
-  setElapsedTime: SetValue<number>;
-  setShowInputForm: SetValue<boolean>;
-  setShowTemplateDropdown: SetValue<boolean>;
-  clearStartTime: () => void;
-}) => {
+export const createWorkTrackerResetFormHandler = (params: ResetFormParams) => {
   return () => {
     createWorkTrackerResetFormAction(params)();
   };
@@ -59,16 +54,9 @@ export const createWorkTrackerStopTimerHandler = (params: {
   };
 };
 
-export const createWorkTrackerSaveSessionHookHandler = (params: {
-  workName: string;
-  selectedMood: MoodType;
-  elapsedTime: number;
-  notes: string;
-  getStartTime: () => Date | null;
-  setSessions: SetValue<WorkSession[]>;
-  setTemplates: SetValue<WorkTemplate[]>;
-  resetForm: () => void;
-}) => {
+export const createWorkTrackerSaveSessionHookHandler = (
+  params: SaveSessionParams,
+) => {
   return () => {
     createWorkTrackerSaveSessionHandler(params)();
   };

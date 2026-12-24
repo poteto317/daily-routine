@@ -1,19 +1,6 @@
+import type { ResetFormParams } from "./workTrackerSessionParams";
 import { useCallback } from "react";
-import type { MoodType, WorkTemplate } from "@/types/routine";
 import { createWorkTrackerResetFormHandler } from "./workTrackerHookActions";
-
-type SetValue<T> = (value: T) => void;
-
-type UseWorkTrackerSessionResetActionParams = {
-  setWorkName: SetValue<string>;
-  setNotes: SetValue<string>;
-  setSelectedMood: SetValue<MoodType>;
-  setSelectedTemplate: SetValue<WorkTemplate | null>;
-  setElapsedTime: SetValue<number>;
-  setShowInputForm: SetValue<boolean>;
-  setShowTemplateDropdown: SetValue<boolean>;
-  clearStartTime: () => void;
-};
 
 export const useWorkTrackerSessionResetAction = ({
   clearStartTime,
@@ -24,7 +11,7 @@ export const useWorkTrackerSessionResetAction = ({
   setShowInputForm,
   setShowTemplateDropdown,
   setWorkName,
-}: UseWorkTrackerSessionResetActionParams) => {
+}: ResetFormParams) => {
   return useCallback(() => {
     createWorkTrackerResetFormHandler({
       setWorkName,
