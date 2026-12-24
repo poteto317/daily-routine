@@ -28,10 +28,22 @@
   },
   "dataOption": {
     "items": [
-      { "key": "routines", "label": "ルーティン登録データ" },
-      { "key": "progress", "label": "今日の進捗データ" },
-      { "key": "history", "label": "達成カレンダー・統計データ（全履歴）" },
-      { "key": "settings", "label": "アプリ設定" }
+      {
+        "key": "routines",
+        "label": "ルーティン登録データ"
+      },
+      {
+        "key": "progress",
+        "label": "今日の進捗データ"
+      },
+      {
+        "key": "history",
+        "label": "達成カレンダー・統計データ（全履歴）"
+      },
+      {
+        "key": "settings",
+        "label": "アプリ設定"
+      }
     ],
     "selectAll": "✓ すべて選択",
     "deselectAll": "✕ すべて解除"
@@ -61,8 +73,14 @@
     "lastSyncPrefix": "最終同期:",
     "errorPrefix": "❌ エラー:",
     "actions": [
-      { "kind": "upload", "label": "⬆️ クラウドにアップロード" },
-      { "kind": "download", "label": "⬇️ クラウドからダウンロード" }
+      {
+        "kind": "upload",
+        "label": "⬆️ クラウドにアップロード"
+      },
+      {
+        "kind": "download",
+        "label": "⬇️ クラウドからダウンロード"
+      }
     ],
     "messages": {
       "confirmUpload": "ローカルのデータをクラウドにアップロードします。クラウドのデータは上書きされます。\n\n続行しますか？",
@@ -145,35 +163,30 @@
     "themeDescription": "アプリの表示テーマを選択できます。選択した瞬間に表示が変わり、保存ボタンを押すと永続化されます。",
     "swipeActionLabel": "スワイプアクション",
     "swipeActionDescription": "ルーティンを右から左へスワイプしたときの動作を選択します",
-    "themeOptions": [
-      {
-        "value": "light",
+    "themeOptions": {
+      "light": {
         "title": "ライトモード",
         "description": "常に明るいテーマ"
       },
-      {
-        "value": "dark",
+      "dark": {
         "title": "ダークモード",
         "description": "常に暗いテーマ"
       },
-      {
-        "value": "auto",
+      "auto": {
         "title": "自動",
         "description": "システムの設定に従う"
       }
-    ],
-    "swipeActionOptions": [
-      {
-        "value": "delete",
+    },
+    "swipeActionOptions": {
+      "delete": {
         "title": "🗑️ 削除",
         "description": "スワイプでルーティンを削除"
       },
-      {
-        "value": "edit",
+      "edit": {
         "title": "✏️ 編集",
         "description": "スワイプで編集画面を開く"
       }
-    ]
+    }
   },
   "privacyNote": {
     "title": "データについて",
