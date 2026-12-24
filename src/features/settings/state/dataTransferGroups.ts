@@ -1,3 +1,4 @@
+import texts from "../locales/ja.json";
 import { hasValidRoutineShape } from "./routineShapeValidation";
 import {
   saveDailyProgress,
@@ -49,7 +50,6 @@ export type TransferGroup = {
 };
 
 type TransferGroupDefinition = {
-  label: string;
   collect: () => TransferPayload;
   fields: TransferField[];
 };
@@ -72,7 +72,6 @@ type TransferGroupDefinition = {
  */
 const GROUP_DEFINITIONS: Record<TransferGroupKey, TransferGroupDefinition> = {
   routines: {
-    label: "ルーティン登録データ",
     collect: () => collectTransferPayload(["routines"]),
     fields: [
       arrayField(
@@ -86,7 +85,6 @@ const GROUP_DEFINITIONS: Record<TransferGroupKey, TransferGroupDefinition> = {
     ],
   },
   progress: {
-    label: "今日の進捗データ",
     // 進捗が無い日は書き出さない。getDailyProgress は記録が無いとき null を
     // 返すが、saveDailyProgress は null を受け取れないため復元できず、
     // 「ファイルに入っているものは戻る」という約束が崩れるため。
@@ -99,7 +97,6 @@ const GROUP_DEFINITIONS: Record<TransferGroupKey, TransferGroupDefinition> = {
     fields: [anyField("progress", saveDailyProgress)],
   },
   history: {
-    label: "達成カレンダー・統計データ（全履歴）",
     collect: () => collectTransferPayload(["dailyHistory"]),
     fields: [
       objectField(
@@ -110,27 +107,22 @@ const GROUP_DEFINITIONS: Record<TransferGroupKey, TransferGroupDefinition> = {
     ],
   },
   settings: {
-    label: "アプリ設定",
     collect: () => collectTransferPayload(["settings"]),
     fields: [anyField("settings", saveSettings)],
   },
   records: {
-    label: "記録（ジャーナル・業務日誌・体重・運動・食事・ポモドーロ・作業）",
     collect: collectRecordTransferData,
     fields: RECORD_TRANSFER_FIELDS,
   },
   todoLists: {
-    label: "Todoリスト",
     collect: collectTodoListTransferData,
     fields: TODO_LIST_TRANSFER_FIELDS,
   },
   budget: {
-    label: "家計簿",
     collect: collectBudgetTransferData,
     fields: BUDGET_TRANSFER_FIELDS,
   },
   presets: {
-    label: "プリセット",
     collect: () => collectTransferPayload(["presets"]),
     fields: [arrayField("presets", savePresets)],
   },
@@ -139,10 +131,10 @@ const GROUP_DEFINITIONS: Record<TransferGroupKey, TransferGroupDefinition> = {
 /** グループ定義表。並び順はキー一覧が決める */
 export const TRANSFER_GROUPS: TransferGroup[] = TRANSFER_GROUP_KEYS.map(
   (key) => {
-    const { label, collect, fields } = GROUP_DEFINITIONS[key];
+    const { collect, fields } = GROUP_DEFINITIONS[key];
     return {
       key,
-      label,
+      label: texts.dataOption.labels[key],
       collect,
       hasData: (payload) => fields.some((field) => field.hasValue(payload)),
       validate: (payload) => fields.forEach((field) => field.validate(payload)),

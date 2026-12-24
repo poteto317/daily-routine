@@ -27,26 +27,18 @@
     "deleteConfirm": "「{title}」を削除しますか？この操作は元に戻せません。"
   },
   "dataOption": {
-    "items": [
-      {
-        "key": "routines",
-        "label": "ルーティン登録データ"
-      },
-      {
-        "key": "progress",
-        "label": "今日の進捗データ"
-      },
-      {
-        "key": "history",
-        "label": "達成カレンダー・統計データ（全履歴）"
-      },
-      {
-        "key": "settings",
-        "label": "アプリ設定"
-      }
-    ],
     "selectAll": "✓ すべて選択",
-    "deselectAll": "✕ すべて解除"
+    "deselectAll": "✕ すべて解除",
+    "labels": {
+      "routines": "ルーティン登録データ",
+      "progress": "今日の進捗データ",
+      "history": "達成カレンダー・統計データ（全履歴）",
+      "settings": "アプリ設定",
+      "records": "記録（ジャーナル・業務日誌・体重・運動・食事・ポモドーロ・作業）",
+      "todoLists": "Todoリスト",
+      "budget": "家計簿",
+      "presets": "プリセット"
+    }
   },
   "trainDelay": {
     "title": "🚃 電車遅延通知",
@@ -150,6 +142,16 @@
     "messages": {
       "alertNoSelection": "インポートする項目を選択してください",
       "confirmImportTemplate": "以下のデータをインポートします（現在のデータは上書きされます）：\n\n{types}\n\n続行しますか？"
+    },
+    "exportLabels": {
+      "idle": "💾 選択したデータをエクスポート",
+      "success": "✓ エクスポート完了！",
+      "error": "✗ エクスポート失敗"
+    },
+    "importLabels": {
+      "success": "✓ インポート完了！ページをリロード中...",
+      "error": "✗ インポート失敗",
+      "idle": "📥 選択したデータをインポート"
     }
   },
   "saveButton": {

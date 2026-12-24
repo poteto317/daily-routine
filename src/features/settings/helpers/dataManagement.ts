@@ -1,3 +1,4 @@
+import texts from "../locales/ja.json";
 import { type TransferOptions, type TransferStatus } from "../state/constants";
 import { TRANSFER_GROUPS } from "../state/dataTransferGroups";
 
@@ -28,7 +29,7 @@ export const getExportButtonViewState = (
     return {
       disabled,
       className: "bg-gray-400 text-white cursor-not-allowed",
-      label: "💾 選択したデータをエクスポート",
+      label: texts.dataManagement.exportLabels.idle,
     };
   }
 
@@ -36,7 +37,7 @@ export const getExportButtonViewState = (
     return {
       disabled,
       className: "bg-green-600 text-white",
-      label: "✓ エクスポート完了！",
+      label: texts.dataManagement.exportLabels.success,
     };
   }
 
@@ -44,14 +45,14 @@ export const getExportButtonViewState = (
     return {
       disabled,
       className: "bg-red-600 text-white",
-      label: "✗ エクスポート失敗",
+      label: texts.dataManagement.exportLabels.error,
     };
   }
 
   return {
     disabled,
     className: "bg-indigo-600 text-white hover:bg-indigo-700",
-    label: "💾 選択したデータをエクスポート",
+    label: texts.dataManagement.exportLabels.idle,
   };
 };
 
@@ -66,7 +67,7 @@ export const getImportButtonViewState = (
     return {
       disabled,
       className: "bg-green-600 text-white cursor-wait",
-      label: "✓ インポート完了！ページをリロード中...",
+      label: texts.dataManagement.importLabels.success,
     };
   }
 
@@ -74,7 +75,7 @@ export const getImportButtonViewState = (
     return {
       disabled,
       className: "bg-red-600 text-white",
-      label: "✗ インポート失敗",
+      label: texts.dataManagement.importLabels.error,
     };
   }
 
@@ -82,21 +83,23 @@ export const getImportButtonViewState = (
     return {
       disabled,
       className: "bg-gray-400 text-white cursor-not-allowed",
-      label: "📥 選択したデータをインポート",
+      label: texts.dataManagement.importLabels.idle,
     };
   }
 
   return {
     disabled,
     className: "bg-purple-600 text-white hover:bg-purple-700",
-    label: "📥 選択したデータをインポート",
+    label: texts.dataManagement.importLabels.idle,
   };
 };
 
 export const DATA_MANAGEMENT_MESSAGES = {
-  alertNoSelection: "インポートする項目を選択してください",
+  alertNoSelection: texts.dataManagement.messages.alertNoSelection,
   confirmImport: (types: string[]) =>
-    `以下のデータをインポートします（現在のデータは上書きされます）：\n\n${types.join(", ")}\n\n続行しますか？`,
+    texts.dataManagement.messages.confirmImportTemplate.replace("{types}", () =>
+      types.join(", "),
+    ),
 } as const;
 
 /**
