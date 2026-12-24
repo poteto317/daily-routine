@@ -55,7 +55,8 @@ describe("accountAdminFormSubmitActions", () => {
   it("update handler が preventDefault 後に submitUpdateAccount を呼ぶ", async () => {
     const preventDefault = jest.fn();
 
-    await createAccountAdminUpdateHandler({
+    const args = {
+      createPassword: "excluded",
       editingAccount: account,
       editDisplayName: "更新後",
       editIsAdmin: false,
@@ -64,8 +65,13 @@ describe("accountAdminFormSubmitActions", () => {
       clearError: jest.fn(),
       cancelEdit: jest.fn(),
       setActionLoading: jest.fn(),
-    })({ preventDefault } as never);
-
+    };
+    const handler = createAccountAdminUpdateHandler(args);
+    args.editDisplayName = "changed";
+    await handler({ preventDefault } as never);
+    expect(submitUpdateAccount).not.toHaveBeenCalledWith(
+      expect.objectContaining({ createPassword: expect.anything() }),
+    );
     expect(preventDefault).toHaveBeenCalled();
     expect(submitUpdateAccount).toHaveBeenCalledWith(
       expect.objectContaining({
