@@ -1,3 +1,5 @@
+import { DATA_TRANSFER_ERROR_MESSAGES } from "./errorMessages";
+
 /** エクスポート・インポートで読み書きする JSON の中身 */
 export type TransferPayload = Record<string, unknown>;
 
@@ -69,7 +71,7 @@ type ArrayFieldOptions = {
 export const arrayField = <T>(
   key: string,
   save: (value: T[]) => void,
-  errorMessage: string,
+  errorMessage = DATA_TRANSFER_ERROR_MESSAGES.invalidFieldFormat(key),
   options: ArrayFieldOptions = {},
 ): TransferField =>
   createTransferField(key, save, (value) => {
@@ -90,7 +92,7 @@ export const arrayField = <T>(
 export const objectField = <T>(
   key: string,
   save: (value: T) => void,
-  errorMessage: string,
+  errorMessage = DATA_TRANSFER_ERROR_MESSAGES.invalidFieldFormat(key),
 ): TransferField =>
   createTransferField(key, save, (value) => {
     if (typeof value !== "object" || Array.isArray(value)) {

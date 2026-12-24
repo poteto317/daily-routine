@@ -14,15 +14,12 @@ import {
   saveWorkoutRecordHistory,
 } from "@/features/workout-tracker/storage";
 import { collectTransferPayload } from "@/features/sync/sync/featureRegistry";
-import { DATA_TRANSFER_ERROR_MESSAGES } from "../errorMessages";
 import {
   arrayField,
   objectField,
   type TransferField,
   type TransferPayload,
 } from "../transferPayloadRestore";
-
-const invalid = DATA_TRANSFER_ERROR_MESSAGES.invalidFieldFormat;
 
 /**
  * 日々の記録をまとめたグループ。
@@ -43,35 +40,15 @@ export const collectRecordTransferData = (): TransferPayload =>
     "workTemplates",
   ]);
 
-/** 履歴はいずれも日付などをキーにしたオブジェクト。テンプレートだけが配列 */
+/** 履歴はいずれも日付などをキーにしたオブジェクト。運動種目と作業テンプレートは配列 */
 export const RECORD_TRANSFER_FIELDS: TransferField[] = [
-  arrayField(
-    "workoutExercises",
-    saveWorkoutExercises,
-    invalid("workoutExercises"),
-  ),
-  objectField("journalHistory", saveJournalHistory, invalid("journalHistory")),
-  objectField(
-    "weeklyLogHistory",
-    saveWeeklyLogHistory,
-    invalid("weeklyLogHistory"),
-  ),
-  objectField("weightHistory", saveWeightHistory, invalid("weightHistory")),
-  objectField(
-    "workoutRecordHistory",
-    saveWorkoutRecordHistory,
-    invalid("workoutRecordHistory"),
-  ),
-  objectField("mealHistory", saveMealHistory, invalid("mealHistory")),
-  objectField(
-    "pomodoroHistory",
-    savePomodoroHistory,
-    invalid("pomodoroHistory"),
-  ),
-  objectField(
-    "workSessionHistory",
-    saveWorkSessionHistory,
-    invalid("workSessionHistory"),
-  ),
-  arrayField("workTemplates", saveWorkTemplates, invalid("workTemplates")),
+  arrayField("workoutExercises", saveWorkoutExercises),
+  objectField("journalHistory", saveJournalHistory),
+  objectField("weeklyLogHistory", saveWeeklyLogHistory),
+  objectField("weightHistory", saveWeightHistory),
+  objectField("workoutRecordHistory", saveWorkoutRecordHistory),
+  objectField("mealHistory", saveMealHistory),
+  objectField("pomodoroHistory", savePomodoroHistory),
+  objectField("workSessionHistory", saveWorkSessionHistory),
+  arrayField("workTemplates", saveWorkTemplates),
 ];

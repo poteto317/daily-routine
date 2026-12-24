@@ -132,13 +132,7 @@ const GROUP_DEFINITIONS: Record<TransferGroupKey, TransferGroupDefinition> = {
   presets: {
     label: "プリセット",
     collect: () => collectTransferPayload(["presets"]),
-    fields: [
-      arrayField(
-        "presets",
-        savePresets,
-        DATA_TRANSFER_ERROR_MESSAGES.invalidFieldFormat("presets"),
-      ),
-    ],
+    fields: [arrayField("presets", savePresets)],
   },
 };
 

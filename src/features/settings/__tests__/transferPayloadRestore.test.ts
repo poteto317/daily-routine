@@ -60,6 +60,13 @@ describe("anyField", () => {
 });
 
 describe("arrayField", () => {
+  it("形式エラーの既定文に項目名を使う", () => {
+    const field = arrayField("sample", jest.fn());
+    expect(() => field.validate({ sample: {} })).toThrow(
+      "Invalid sample data format",
+    );
+  });
+
   it("配列なら保存する", () => {
     const save = jest.fn();
     const field = arrayField("a", save, "boom");
@@ -122,6 +129,13 @@ describe("arrayField", () => {
 });
 
 describe("objectField", () => {
+  it("形式エラーの既定文に項目名を使う", () => {
+    const field = objectField("sample", jest.fn());
+    expect(() => field.validate({ sample: [] })).toThrow(
+      "Invalid sample data format",
+    );
+  });
+
   it("オブジェクトなら保存する", () => {
     const save = jest.fn();
     const field = objectField("a", save, "boom");
