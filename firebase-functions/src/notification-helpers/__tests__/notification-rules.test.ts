@@ -1,6 +1,6 @@
 /** @jest-environment node */
+import { makeRoutine } from "./routineFixture";
 import { HOLIDAY_DAY_VALUE } from "../../constants";
-import type { Routine } from "../../types";
 import { getMigratedDaysOfWeek } from "../day-migration";
 import { shouldNotifyRoutine } from "../notification-filter";
 import { createNotificationId } from "../notification-id";
@@ -9,15 +9,6 @@ import {
   isNotificationTimeNow,
 } from "../notification-time";
 import { extractUserNotificationData } from "../user-data-extractor";
-
-const makeRoutine = (overrides: Partial<Routine> = {}): Routine => ({
-  id: "routine-1",
-  title: "朝の運動",
-  startTime: "09:00",
-  daysOfWeek: [1, 2, 3, 4, 5],
-  isActive: true,
-  ...overrides,
-});
 
 describe("getMigratedDaysOfWeek", () => {
   it("holidayMode が無ければ daysOfWeek をそのまま返す", () => {

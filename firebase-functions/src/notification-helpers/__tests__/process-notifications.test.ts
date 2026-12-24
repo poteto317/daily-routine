@@ -1,12 +1,11 @@
 import type { Firestore, DocumentData } from "../../adminSdk";
 /** @jest-environment node */
+import { makeRoutine } from "./routineFixture";
 jest.mock("../notification-delivery", () => ({
   sendRoutineNotification: jest.fn().mockResolvedValue(true),
 }));
-
 import { HOLIDAY_DAY_VALUE } from "../../constants";
 import type { NotificationContext } from "../../date-utils";
-import type { Routine } from "../../types";
 import { sendRoutineNotification } from "../notification-delivery";
 import { processUserNotifications } from "../process-user-notifications";
 import { processNotificationSubscriptions } from "../subscriptions-processor";
@@ -22,15 +21,6 @@ const CONTEXT: NotificationContext = {
   isHoliday: false,
   todayStr: "2026-10-30",
 };
-
-const makeRoutine = (overrides: Partial<Routine> = {}): Routine => ({
-  id: "routine-1",
-  title: "朝の運動",
-  startTime: "09:00",
-  daysOfWeek: [1, 2, 3, 4, 5],
-  isActive: true,
-  ...overrides,
-});
 
 const sentRoutineIds = () =>
   mockedSend.mock.calls.map(([, routine]) => routine.id);
@@ -155,7 +145,12 @@ describe("processNotificationSubscriptions", () => {
   };
 
   it("notificationSlots の array-contains で該当登録だけ通知する", async () => {
-    const { db: usersDb, collection, where, collectionGet } = makeDb([
+    const {
+      db: usersDb,
+      collection,
+      where,
+      collectionGet,
+    } = makeDb([
       { fcmToken: "tok-a", routines: [makeRoutine({ id: "a" })] },
       { fcmToken: "tok-b", routines: [makeRoutine({ id: "b" })] },
     ]);
