@@ -1,8 +1,8 @@
+import { createStoryMenuItems } from "../headerMenuStoryFixtures";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import type { User } from "firebase/auth";
 import { HeaderMenuPanel } from "./HeaderMenuPanel";
-import type { HeaderMenuItem } from "@/hooks/useHeaderMenuItems";
 
 const meta = {
   title: "Layouts/HeaderMenuPanel",
@@ -22,12 +22,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const menuItems: HeaderMenuItem[] = [
-  { id: "home", label: "ホーム", icon: "🏠", route: "home" },
-  { id: "budget", label: "予算", icon: "💰", route: "budget" },
-  { id: "calendar", label: "カレンダー", icon: "📅", route: "calendar" },
-  { id: "settings", label: "設定", icon: "⚙️", route: "settings" },
-];
+const menuItems = createStoryMenuItems();
 
 const user = { isAnonymous: false, email: "user@example.com" } as User;
 
