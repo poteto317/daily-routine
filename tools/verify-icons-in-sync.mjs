@@ -1,22 +1,14 @@
 import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 import sharp from "sharp";
-import {
-  ICON_TARGETS,
-  buildIconPipeline,
-  readIconSvg,
-} from "./icon-targets.mjs";
+import { buildIconPipeline, readIconInputs } from "./icon-targets.mjs";
 
 // エンコード済みPNGのバイト列はOS/アーキテクチャ差異（sharpのプリビルドバイナリの違い）で
 // 一致しないことがあるため、デコード後の生ピクセルデータを比較する。
-const workspaceRoot = process.cwd();
-const svgBuffer = readIconSvg(workspaceRoot);
+const { svgBuffer, targets } = readIconInputs(process.cwd());
 
 let hasDrift = false;
 
-for (const target of ICON_TARGETS) {
-  const outputPath = join(workspaceRoot, "public", target.file);
-
+for (const { target, outputPath } of targets) {
   if (!existsSync(outputPath)) {
     console.error(
       `✗ ${target.file} が存在しません。npm run generate:icons を実行してコミットしてください。`,
