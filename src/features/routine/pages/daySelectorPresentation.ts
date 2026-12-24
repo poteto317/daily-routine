@@ -1,6 +1,10 @@
+import { WEEKDAYS } from "@/config/weekdays";
 import texts from "../locales/ja.json";
 
-export const DAYS = texts.daySelector.days;
+export const DAYS = WEEKDAYS.map(({ value, fullLabel }) => ({
+  value,
+  label: fullLabel,
+}));
 export const DAY_SELECTOR_TEXT = {
   holiday: texts.daySelector.holiday,
 } as const;
