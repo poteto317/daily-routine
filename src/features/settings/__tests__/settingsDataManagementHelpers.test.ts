@@ -17,6 +17,21 @@ describe("settings data management helpers", () => {
     routines: true,
   };
 
+  it("転送対象の表示順と確認文の差し込みを保つ", () => {
+    expect(DATA_OPTION_ITEMS.map(({ label }) => label)).toEqual([
+      "ルーティン登録データ",
+      "今日の進捗データ",
+      "達成カレンダー・統計データ（全履歴）",
+      "アプリ設定",
+      "記録（ジャーナル・業務日誌・体重・運動・食事・ポモドーロ・作業）",
+      "Todoリスト",
+      "家計簿",
+      "プリセット",
+    ]);
+    expect(DATA_MANAGEMENT_MESSAGES.confirmImport(["設定", "$&"])).toBe(
+      "以下のデータをインポートします（現在のデータは上書きされます）：\n\n設定, $&\n\n続行しますか？",
+    );
+  });
   it("export button は選択なしや import success を優先して無効化する", () => {
     expect(
       getExportButtonViewState("idle", "idle", EMPTY_TRANSFER_OPTIONS),
@@ -32,9 +47,9 @@ describe("settings data management helpers", () => {
       label: "✓ エクスポート完了！",
     });
 
-    expect(getImportButtonViewState("idle", EMPTY_TRANSFER_OPTIONS).disabled).toBe(
-      true,
-    );
+    expect(
+      getImportButtonViewState("idle", EMPTY_TRANSFER_OPTIONS).disabled,
+    ).toBe(true);
     expect(getImportButtonViewState("idle", someOptions).disabled).toBe(false);
   });
 
