@@ -4,7 +4,7 @@ import { createPresetApplyHandler } from "./presetApplyActions";
 import { createPresetDeleteHandler } from "./presetDeleteActions";
 import { createPresetDuplicateHandler } from "./presetDuplicateActions";
 
-type UsePresetItemActionsParams = {
+export type PresetItemActionParams = {
   presets: RoutinePreset[];
   selectedPresetId: string | null;
   selectedDays: Set<number>;
@@ -25,7 +25,7 @@ export const usePresetItemActions = ({
   setPresets,
   setSelectedPresetId,
   setSelectedDays,
-}: UsePresetItemActionsParams) => {
+}: PresetItemActionParams) => {
   const handleDeletePreset = createPresetDeleteHandler({ setPresets });
   const handleApplyPreset = createPresetApplyHandler({
     presets,
