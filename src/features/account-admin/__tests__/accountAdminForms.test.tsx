@@ -1,18 +1,10 @@
+import { createTestAccount } from "./accountFixture";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { AccountCreateForm } from "../AccountCreateForm";
 import { AccountEditForm } from "../AccountEditForm";
 import { AccountsTable } from "../AccountsTable";
 
-const account = {
-  uid: "u1",
-  email: "user@example.com",
-  displayName: "ユーザー",
-  isAdmin: true,
-  isAnonymous: false,
-  isTestUser: false,
-  createdAt: "2026-03-07T00:00:00.000Z",
-  updatedAt: "2026-03-07T00:00:00.000Z",
-};
+const account = createTestAccount();
 
 describe("account-admin forms and table", () => {
   it("AccountCreateFormの入力と操作を委譲する", () => {

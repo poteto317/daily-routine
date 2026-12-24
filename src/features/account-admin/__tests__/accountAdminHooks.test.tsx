@@ -1,3 +1,4 @@
+import { createTestAccount } from "./accountFixture";
 import { act, renderHook } from "@testing-library/react";
 import { useAccountAdminFormState } from "../useAccountAdminFormState";
 import { useAccountAdminPageState } from "../useAccountAdminPageState";
@@ -19,7 +20,6 @@ jest.mock("../accountAdminMutationActions", () => ({
 jest.mock("../accountAdminCreateError", () => ({
   getCreateAccountErrorMessage: jest.fn(() => "作成失敗"),
 }));
-
 import { useAccountAdminData } from "../useAccountAdminData";
 import { executeCreateAccount } from "../accountAdminCreateAction";
 import {
@@ -40,16 +40,7 @@ const mockExecuteUpdateAccount = executeUpdateAccount as jest.MockedFunction<
   typeof executeUpdateAccount
 >;
 
-const account = {
-  uid: "u1",
-  email: "user@example.com",
-  displayName: "ユーザー",
-  isAdmin: true,
-  isAnonymous: false,
-  isTestUser: false,
-  createdAt: "2026-03-07T00:00:00.000Z",
-  updatedAt: "2026-03-07T00:00:00.000Z",
-};
+const account = createTestAccount();
 
 describe("account-admin hooks", () => {
   let alertSpy: jest.SpyInstance;

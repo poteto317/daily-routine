@@ -1,19 +1,11 @@
+import { createTestAccount } from "./accountFixture";
 import {
   blockSelfAccountDeletion,
   confirmAccountDeletion,
   runAccountAdminAction,
 } from "../accountAdminPageActionWorkflowActions";
 
-const account = {
-  uid: "u1",
-  email: "user@example.com",
-  displayName: "ユーザー",
-  isAdmin: true,
-  isAnonymous: false,
-  isTestUser: false,
-  createdAt: "2026-03-07T00:00:00.000Z",
-  updatedAt: "2026-03-07T00:00:00.000Z",
-};
+const account = createTestAccount();
 
 describe("accountAdminPageActionWorkflowActions", () => {
   it("共通 action 実行で loading と error lifecycle を管理する", async () => {

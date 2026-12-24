@@ -1,15 +1,7 @@
+import { createTestAccount } from "./accountFixture";
 import { createAccountAdminAccountListStateResult } from "../accountAdminAccountListStateResult";
 
-const account = {
-  uid: "u1",
-  email: "user@example.com",
-  displayName: "ユーザー",
-  isAdmin: true,
-  isAnonymous: false,
-  isTestUser: false,
-  createdAt: "2026-03-07T00:00:00.000Z",
-  updatedAt: "2026-03-07T00:00:00.000Z",
-};
+const account = createTestAccount();
 
 describe("createAccountAdminAccountListStateResult", () => {
   it("account list state の公開 shape を返す", () => {
