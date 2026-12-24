@@ -94,6 +94,22 @@ describe("確認の時点", () => {
     expect(result.current.status).toBe("available");
   });
 
+  it("表示中の版が変われば、旧版で始めた自動更新の完了を無視する", async () => {
+    interacted.mockReturnValue(false);
+    const pending = deferred<boolean>();
+    refresh.mockReturnValueOnce(pending.promise);
+    const { result, rerender } = renderHook(
+      (version: string) => useAppUpdate(version),
+      { initialProps: "v1" },
+    );
+    await act(async () => {});
+    expect(refresh).toHaveBeenCalledTimes(1);
+    rerender("v2");
+    await act(async () => pending.resolve(true));
+    expect(result.current.status).toBe("idle");
+    expect(reload).not.toHaveBeenCalled();
+  });
+
   it("アンマウントの後は確認も再読み込みもしない", async () => {
     interacted.mockReturnValue(false);
     const pending = deferred<boolean>();
