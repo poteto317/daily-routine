@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { Dispatch, SetStateAction } from "react";
 import type { TransferOptions, TransferStatus } from "./constants";
 
@@ -8,16 +9,13 @@ type ExportTransferStateResultArgs = {
   handleExport: () => void;
 };
 
-export const createExportTransferStateResult = ({
-  exportStatus,
-  exportOptions,
-  setExportOptions,
-  handleExport,
-}: ExportTransferStateResultArgs) => {
-  return {
-    exportStatus,
-    exportOptions,
-    setExportOptions,
-    handleExport,
-  };
-};
+export const createExportTransferStateResult = (
+  args: ExportTransferStateResultArgs,
+) =>
+  pickFields(
+    args,
+    "exportStatus",
+    "exportOptions",
+    "setExportOptions",
+    "handleExport",
+  );
