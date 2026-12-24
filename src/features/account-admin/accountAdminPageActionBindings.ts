@@ -1,6 +1,6 @@
 import type { Account } from "./types";
 
-type AccountAdminPageActionBindingsArgs = {
+export type AccountAdminPageActionBindings = {
   cancelEdit: () => void;
   clearError: () => void;
   createDisplayName: string;
@@ -30,7 +30,7 @@ export const createAccountAdminPageActionBindings = ({
   loadAccounts,
   reportError,
   resetCreateForm,
-}: AccountAdminPageActionBindingsArgs) => {
+}: AccountAdminPageActionBindings) => {
   return {
     cancelEdit,
     clearError,
