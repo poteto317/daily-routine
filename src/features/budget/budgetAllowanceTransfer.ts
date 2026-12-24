@@ -1,3 +1,4 @@
+import { isRecord } from "@/lib/isRecord";
 import type { BudgetExpenseItem, BudgetIncomeItem } from "@/types/routine";
 import { normalizeCategoryName } from "@/lib/normalizeCategoryName";
 import { createBudgetExpenseItem } from "./budgetExpenseItemFactory";
@@ -48,9 +49,6 @@ export const buildBudgetAllowanceExport = (
 
 export const getBudgetAllowanceExportFileName = (date: string): string =>
   `${FILE_TYPE}-${date}.json`;
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 
 const isNonEmptyString = (value: unknown): value is string =>
   typeof value === "string" && value !== "";

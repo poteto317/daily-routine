@@ -1,3 +1,4 @@
+import { isRecord } from "@/lib/isRecord";
 /**
  * 取り込むルーティンが、画面が素で参照する項目を持っているかを確かめる。
  *
@@ -11,15 +12,13 @@
 const REQUIRED_STRING_FIELDS = ["id", "title", "startTime"] as const;
 
 export const hasValidRoutineShape = (value: unknown): boolean => {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+  if (!isRecord(value)) {
     return false;
   }
 
-  const routine = value as Record<string, unknown>;
-
   const hasStrings = REQUIRED_STRING_FIELDS.every(
-    (field) => typeof routine[field] === "string",
+    (field) => typeof value[field] === "string",
   );
 
-  return hasStrings && Array.isArray(routine.daysOfWeek);
+  return hasStrings && Array.isArray(value.daysOfWeek);
 };

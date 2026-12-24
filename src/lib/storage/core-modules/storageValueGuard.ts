@@ -1,3 +1,4 @@
+import { isRecord } from "@/lib/isRecord";
 /**
  * localStorage / 同期経由の値はJSON.parseされるだけで型検証されないため、
  * defaultValueが示す形（配列 / プレーンオブジェクト）と一致しない値は
@@ -14,7 +15,7 @@ const matchesDefaultShape = (
   if (Array.isArray(defaultValue)) return Array.isArray(value);
 
   if (defaultValue !== null && typeof defaultValue === "object") {
-    return typeof value === "object" && value !== null && !Array.isArray(value);
+    return isRecord(value);
   }
 
   return true;
