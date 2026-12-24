@@ -108,11 +108,42 @@ describe("checkAndSendNotifications", () => {
     expect(showNotification).not.toHaveBeenCalled();
   });
 
-  it("showNotification が失敗しても例外をスローせず処理を継続する", async () => {
-    showNotification.mockRejectedValueOnce(new Error("Notification error"));
+  it.each([
+    [89999, 1],
+    [90000, 0],
+  ])("予定から %i ミリ秒後の通知回数は %i 回", async (offset, count) => {
+    jest.setSystemTime(
+      new Date("2026-07-11T09:00:00+09:00").getTime() + offset,
+    );
+    await checkAndSendNotifications(new Map([["routine-1-0", schedule]]));
+    expect(showNotification).toHaveBeenCalledTimes(count);
+    expect(setCacheValue).toHaveBeenCalledTimes(count);
+  });
 
-    await expect(
-      checkAndSendNotifications(new Map([["routine-1-0", schedule]])),
-    ).resolves.not.toThrow();
+  it("先頭の通知を待ち、失敗したら次の通知だけを記録する", async () => {
+    let rejectFirst;
+    showNotification.mockReturnValueOnce(
+      new Promise((_, reject) => {
+        rejectFirst = reject;
+      }),
+    );
+    const pending = checkAndSendNotifications(
+      new Map([
+        ["first-0", schedule],
+        ["second-0", schedule],
+      ]),
+    );
+    await jest.advanceTimersByTimeAsync(0);
+    expect(showNotification).toHaveBeenCalledTimes(1);
+    expect(getCacheValue).toHaveBeenCalledTimes(1);
+    expect(setCacheValue).not.toHaveBeenCalled();
+    rejectFirst(new Error("Notification error"));
+    await pending;
+    expect(showNotification).toHaveBeenCalledTimes(2);
+    expect(setCacheValue).toHaveBeenCalledTimes(1);
+    expect(setCacheValue).toHaveBeenCalledWith(
+      "notified_second_2026-07-11",
+      "true",
+    );
   });
 });

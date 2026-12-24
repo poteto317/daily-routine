@@ -20,6 +20,26 @@ const shouldSkipSchedule = (schedule, currentDayOfWeek, isWeekend) => {
   return false;
 };
 
+const showAndRecordNotification = async (schedule, routineId, notifiedKey) => {
+  logToClient(`[Custom SW] Sending notification: ${schedule.title}`);
+
+  try {
+    await self.registration.showNotification(schedule.title, {
+      body: schedule.body,
+      icon: "/icon-192.png",
+      badge: "/icon-192.png",
+      tag: routineId,
+      requireInteraction: false,
+      silent: false,
+      vibrate: [200, 100, 200],
+    });
+
+    await setCacheValue(notifiedKey, "true");
+  } catch {
+    // 失敗した通知は記録せず、次の予定を処理する。
+  }
+};
+
 export const checkAndSendNotifications = async (schedules) => {
   const now = new Date();
   // 本体の記録と同じ JST 基準にする。UTC や端末ローカルのままだと、
@@ -59,22 +79,6 @@ export const checkAndSendNotifications = async (schedules) => {
       continue;
     }
 
-    logToClient(`[Custom SW] Sending notification: ${schedule.title}`);
-
-    try {
-      await self.registration.showNotification(schedule.title, {
-        body: schedule.body,
-        icon: "/icon-192.png",
-        badge: "/icon-192.png",
-        tag: routineId,
-        requireInteraction: false,
-        silent: false,
-        vibrate: [200, 100, 200],
-      });
-
-      await setCacheValue(notifiedKey, "true");
-    } catch {
-      // Failed to send notification
-    }
+    await showAndRecordNotification(schedule, routineId, notifiedKey);
   }
 };
