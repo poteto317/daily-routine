@@ -1,3 +1,4 @@
+import { createVariableItem, createFixedItem } from "./budgetFixtures";
 import { createRef } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { downloadJsonFile } from "@/lib/downloadJsonFile";
@@ -46,20 +47,8 @@ const incomeItem = {
   amount: 300000,
   createdAt: "2026-05-01T00:00:00.000Z",
 };
-const fixedItem = {
-  id: "expense-1",
-  name: "家賃",
-  amount: 80000,
-  kind: "fixed" as const,
-  createdAt: "2026-05-01T00:00:00.000Z",
-};
-const variableItem = {
-  id: "expense-2",
-  name: "食費",
-  amount: 30000,
-  kind: "variable" as const,
-  createdAt: "2026-05-01T00:00:00.000Z",
-};
+const fixedItem = createFixedItem();
+const variableItem = createVariableItem();
 
 const createIncomeState = (overrides: Record<string, unknown> = {}) => ({
   items: [incomeItem],

@@ -1,3 +1,4 @@
+import { createMonthlyAllowance, createMonthState } from "./budgetFixtures";
 import { renderHook } from "@testing-library/react";
 
 jest.mock("../useBudgetAllowanceState", () => ({
@@ -15,20 +16,13 @@ jest.mock("../useBudgetPageInitialState", () => ({
 jest.mock("../useBudgetPageMetricsState", () => ({
   useBudgetPageMetricsState: jest.fn(),
 }));
-
 import { useBudgetAllowanceState } from "../useBudgetAllowanceState";
 import { useBudgetMonthState } from "../useBudgetMonthState";
 import { useBudgetPageInitialState } from "../useBudgetPageInitialState";
 import { useBudgetPageMetricsState } from "../useBudgetPageMetricsState";
 import { useBudgetMonthAndMetricsState } from "../useBudgetMonthAndMetricsState";
 
-const monthlyAllowance = {
-  totalIncome: 300000,
-  totalFixed: 80000,
-  totalVariable: 30000,
-  totalExpenseItems: 110000,
-  allowance: 190000,
-};
+const monthlyAllowance = createMonthlyAllowance();
 
 const initialState = {
   expenseAmount: "",
@@ -36,24 +30,7 @@ const initialState = {
   showExpenseForm: false,
 };
 
-const monthState = {
-  currentDate: new Date("2026-03-07T00:00:00.000Z"),
-  currentMonth: "2026-03",
-  expenseDate: "2026-03-07",
-  expenses: [
-    {
-      id: "e1",
-      date: "2026-03-06",
-      amount: 1200,
-      createdAt: "2026-03-06T00:00:00.000Z",
-    },
-  ],
-  goToCurrentMonth: jest.fn(),
-  goToNextMonth: jest.fn(),
-  goToPreviousMonth: jest.fn(),
-  setExpenseDate: jest.fn(),
-  setExpenses: jest.fn(),
-};
+const monthState = createMonthState();
 
 const metrics = {
   dailyBudget: 6333,

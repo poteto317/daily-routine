@@ -1,16 +1,13 @@
+import { createExpenseCategories } from "./budgetFixtures";
 import { render, screen } from "@testing-library/react";
 
 jest.mock("@/hooks/useToday", () => ({
   useJstTodayKey: jest.fn(),
 }));
-
 import { useJstTodayKey } from "@/hooks/useToday";
 import { BudgetExpenseEditForm } from "../components/BudgetExpenseEditForm";
 
-const categories = [
-  { id: "cat-lunch", name: "ランチ", createdAt: "2026-05-01T00:00:00.000Z" },
-  { id: "cat-book", name: "書籍", createdAt: "2026-05-01T00:00:00.000Z" },
-];
+const categories = createExpenseCategories();
 
 const editingExpense = {
   id: "e1",

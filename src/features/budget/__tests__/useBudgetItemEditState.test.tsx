@@ -1,13 +1,8 @@
+import { createExpenseItem } from "./budgetFixtures";
 import { act, renderHook } from "@testing-library/react";
 import { useBudgetItemEditState } from "../useBudgetItemEditState";
 
-const expenseItem = {
-  id: "expense-1",
-  name: "家賃",
-  amount: 80000,
-  kind: "fixed" as const,
-  createdAt: "2026-05-01T00:00:00.000Z",
-};
+const expenseItem = createExpenseItem();
 
 const incomeItem = {
   id: "income-1",

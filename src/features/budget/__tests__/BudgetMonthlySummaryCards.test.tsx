@@ -1,13 +1,8 @@
+import { createMonthlyAllowance } from "./budgetFixtures";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { BudgetMonthlySummaryCards } from "../components/BudgetMonthlySummaryCards";
 
-const monthlyAllowance = {
-  totalIncome: 300000,
-  totalFixed: 80000,
-  totalVariable: 30000,
-  totalExpenseItems: 110000,
-  allowance: 190000,
-};
+const monthlyAllowance = createMonthlyAllowance();
 
 describe("BudgetMonthlySummaryCards", () => {
   it("「月に使える金額」をmonthlyAllowance.allowanceから導出して表示する", () => {

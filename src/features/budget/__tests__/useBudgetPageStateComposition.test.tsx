@@ -1,3 +1,4 @@
+import { createMonthlyAllowance } from "./budgetFixtures";
 import { act, renderHook } from "@testing-library/react";
 
 jest.mock("../budgetPageInputHandlers", () => ({
@@ -27,7 +28,6 @@ jest.mock("../useBudgetCategoriesState", () => ({
 jest.mock("../useBudgetMissingExpenseDates", () => ({
   useBudgetMissingExpenseDates: jest.fn(),
 }));
-
 import { createBudgetPageInputHandlers } from "../budgetPageInputHandlers";
 import { createBudgetPageStateResult } from "../budgetPageStateResult";
 import { useBudgetExpenseActions } from "../useBudgetExpenseActions";
@@ -37,13 +37,7 @@ import { useBudgetCategoriesState } from "../useBudgetCategoriesState";
 import { useBudgetMissingExpenseDates } from "../useBudgetMissingExpenseDates";
 import { useBudgetPageState } from "../useBudgetPageState";
 
-const monthlyAllowance = {
-  totalIncome: 300000,
-  totalFixed: 80000,
-  totalVariable: 30000,
-  totalExpenseItems: 110000,
-  allowance: 190000,
-};
+const monthlyAllowance = createMonthlyAllowance();
 
 describe("useBudgetPageState composition", () => {
   beforeEach(() => {
