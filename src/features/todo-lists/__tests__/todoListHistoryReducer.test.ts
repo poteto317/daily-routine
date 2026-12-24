@@ -1,3 +1,4 @@
+import { createHistoryList } from "./todoFixtures";
 import {
   todoListHistoryReducer,
   createInitialHistoryState,
@@ -7,22 +8,13 @@ import {
   getNextState,
   isNoOpPersist,
 } from "../todoListHistoryReducer";
-import type { TodoList } from "../types";
 
 type HistoryState = ReturnType<typeof createInitialHistoryState>;
 const MAX_HISTORY = 50;
 
-const makeList = (id: string): TodoList => ({
-  id,
-  title: `List ${id}`,
-  items: [],
-  createdAt: new Date().toISOString(),
-  updatedAt: new Date().toISOString(),
-});
-
-const listA = makeList("a");
-const listB = makeList("b");
-const listC = makeList("c");
+const listA = createHistoryList("a");
+const listB = createHistoryList("b");
+const listC = createHistoryList("c");
 
 const initialState = (): HistoryState => ({
   past: [],
@@ -125,7 +117,7 @@ describe("todoListHistoryReducer", () => {
 
     it(`past が MAX_HISTORY(${MAX_HISTORY}) 件に達したとき、最古エントリが切り捨てられる`, () => {
       const lists = Array.from({ length: MAX_HISTORY }, (_, i) => [
-        makeList(`list-${i}`),
+        createHistoryList(`list-${i}`),
       ]);
       const state: HistoryState = {
         past: lists,

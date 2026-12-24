@@ -1,13 +1,6 @@
+import { createSelectableItem } from "./todoFixtures";
 import { renderHook, act } from "@testing-library/react";
 import { useTodoListDetailClipboard } from "../useTodoListDetailClipboard";
-import type { TodoListItem } from "../types";
-
-const makeItem = (id: string): TodoListItem => ({
-  id,
-  title: `item-${id}`,
-  isCompleted: false,
-  createdAt: "2024-01-01T00:00:00.000Z",
-});
 
 describe("useTodoListDetailClipboard", () => {
   it("初期状態では clipboardItems が空配列", () => {
@@ -18,7 +11,7 @@ describe("useTodoListDetailClipboard", () => {
 
   it("setClipboard でアイテムが格納される", () => {
     const { result } = renderHook(() => useTodoListDetailClipboard());
-    const items = [makeItem("a"), makeItem("b")];
+    const items = [createSelectableItem("a"), createSelectableItem("b")];
 
     act(() => {
       result.current.setClipboard(items);
@@ -33,7 +26,10 @@ describe("useTodoListDetailClipboard", () => {
     const { result } = renderHook(() => useTodoListDetailClipboard());
 
     act(() => {
-      result.current.setClipboard([makeItem("a"), makeItem("b")]);
+      result.current.setClipboard([
+        createSelectableItem("a"),
+        createSelectableItem("b"),
+      ]);
     });
     act(() => {
       result.current.clearClipboard();
@@ -46,10 +42,13 @@ describe("useTodoListDetailClipboard", () => {
     const { result } = renderHook(() => useTodoListDetailClipboard());
 
     act(() => {
-      result.current.setClipboard([makeItem("a"), makeItem("b")]);
+      result.current.setClipboard([
+        createSelectableItem("a"),
+        createSelectableItem("b"),
+      ]);
     });
     act(() => {
-      result.current.setClipboard([makeItem("c")]);
+      result.current.setClipboard([createSelectableItem("c")]);
     });
 
     expect(result.current.clipboardItems).toHaveLength(1);

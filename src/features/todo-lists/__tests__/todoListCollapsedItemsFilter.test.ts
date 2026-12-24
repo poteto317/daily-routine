@@ -1,3 +1,4 @@
+import { indentedItem as item } from "./todoOrderFixtures";
 import { filterCollapsedItems } from "../todoListCollapsedItemsFilter";
 import { getItemIndentLevel } from "../todoListItemIndentLevel";
 import type { TodoListItem } from "../types";
@@ -6,18 +7,6 @@ jest.mock("../todoListItemIndentLevel", () => ({
   ...jest.requireActual("../todoListItemIndentLevel"),
   getItemIndentLevel: jest.fn(),
 }));
-
-const item = (
-  id: string,
-  indent: number,
-  isCompleted = false,
-): TodoListItem => ({
-  id,
-  title: id,
-  isCompleted,
-  createdAt: "",
-  indent,
-});
 
 describe("filterCollapsedItems", () => {
   const items: TodoListItem[] = [

@@ -1,13 +1,6 @@
+import { createSelectableItem } from "./todoFixtures";
 import { renderHook, act } from "@testing-library/react";
 import { useTodoListDetailSelection } from "../useTodoListDetailSelection";
-import type { TodoListItem } from "../types";
-
-const makeItem = (id: string): TodoListItem => ({
-  id,
-  title: `item-${id}`,
-  isCompleted: false,
-  createdAt: "2024-01-01T00:00:00.000Z",
-});
 
 const makeParams = (
   overrides: Partial<Parameters<typeof useTodoListDetailSelection>[0]> = {},
@@ -67,7 +60,7 @@ describe("useTodoListDetailSelection", () => {
 
   describe("カット操作", () => {
     it("handleCut を呼ぶと onCutItems・onSetClipboard・clearSelection が連動する", () => {
-      const cutItems = [makeItem("a")];
+      const cutItems = [createSelectableItem("a")];
       const onCutItems = jest.fn().mockReturnValue(cutItems);
       const onSetClipboard = jest.fn();
 
@@ -89,7 +82,11 @@ describe("useTodoListDetailSelection", () => {
     });
 
     it("複数アイテム選択後の handleCut で全選択済み ID が Set ごと onCutItems に渡る", () => {
-      const cutItems = [makeItem("x"), makeItem("y"), makeItem("z")];
+      const cutItems = [
+        createSelectableItem("x"),
+        createSelectableItem("y"),
+        createSelectableItem("z"),
+      ];
       const onCutItems = jest.fn().mockReturnValue(cutItems);
       const onSetClipboard = jest.fn();
 
@@ -134,7 +131,10 @@ describe("useTodoListDetailSelection", () => {
 
   describe("ペースト操作", () => {
     it("handlePaste を呼ぶと onPasteItems・onClearClipboard が連動する", () => {
-      const clipboardItems = [makeItem("a"), makeItem("b")];
+      const clipboardItems = [
+        createSelectableItem("a"),
+        createSelectableItem("b"),
+      ];
       const onPasteItems = jest.fn();
       const onClearClipboard = jest.fn();
 

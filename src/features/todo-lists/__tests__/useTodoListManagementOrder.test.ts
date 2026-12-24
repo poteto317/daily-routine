@@ -1,15 +1,6 @@
+import { list } from "./todoOrderFixtures";
 import { renderHook } from "@testing-library/react";
-import type { TodoList } from "../types";
 import { useTodoListManagementOrder } from "../useTodoListManagementOrder";
-
-const list = (id: string, overrides: Partial<TodoList> = {}): TodoList => ({
-  id,
-  title: id,
-  items: [],
-  createdAt: "2026-01-01T00:00:00.000Z",
-  updatedAt: "2026-01-01T00:00:00.000Z",
-  ...overrides,
-});
 
 describe("useTodoListManagementOrder", () => {
   it("menuOrder が空のとき、元の配列順を保つ", () => {
