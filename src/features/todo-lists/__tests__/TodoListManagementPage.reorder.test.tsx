@@ -1,3 +1,4 @@
+import { dragEnd } from "./todoDragEvent";
 import type { DragEndEvent } from "@dnd-kit/core";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { TodoList } from "../types";
@@ -54,7 +55,6 @@ jest.mock("@/features/settings/storage", () => ({
   getSettings: jest.fn(),
   saveMenuOrder: jest.fn(),
 }));
-
 import {
   DEFAULT_SETTINGS,
   getSettings,
@@ -90,12 +90,6 @@ const createList = (
   updatedAt: "2026-03-07T00:00:00.000Z",
   ...overrides,
 });
-
-const dragEnd = (activeId: string, overId: string | null) =>
-  ({
-    active: { id: activeId },
-    over: overId === null ? null : { id: overId },
-  }) as unknown as DragEndEvent;
 
 const rowLabels = () =>
   screen

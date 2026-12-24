@@ -1,3 +1,4 @@
+import { list } from "./todoOrderFixtures";
 import { orderHeaderMenuItems } from "@/hooks/headerMenuOrder";
 import type { HeaderMenuItem } from "@/hooks/headerMenuItemTypes";
 import {
@@ -7,15 +8,6 @@ import {
 import { sortTodoListsByMenuOrder } from "../todoListManagementOrder";
 import { reorderTodoListsInMenuOrder } from "../todoListManagementReorder";
 import type { TodoList } from "../types";
-
-const list = (id: string, overrides: Partial<TodoList> = {}): TodoList => ({
-  id,
-  title: id,
-  items: [],
-  createdAt: "2026-01-01T00:00:00.000Z",
-  updatedAt: "2026-01-01T00:00:00.000Z",
-  ...overrides,
-});
 
 const menuId = (listId: string) => `todo-list-${listId}`;
 
@@ -29,7 +21,12 @@ const STATIC_HEADER_ITEMS: HeaderMenuItem[] = [
     icon: "📝",
     route: "todo-list-management",
   },
-  { id: "bug-report", label: "報告・問い合わせ", icon: "📣", route: "bug-report" },
+  {
+    id: "bug-report",
+    label: "報告・問い合わせ",
+    icon: "📣",
+    route: "bug-report",
+  },
   { id: "settings", label: "設定", icon: "⚙️", route: "settings" },
 ];
 

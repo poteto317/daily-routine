@@ -1,17 +1,6 @@
+import { indentedItem as item } from "./todoOrderFixtures";
 import { getVisibleTodoItems } from "../todoListItemVisibilityFilter";
 import type { TodoListItem } from "../types";
-
-const item = (
-  id: string,
-  indent: number,
-  isCompleted = false,
-): TodoListItem => ({
-  id,
-  title: id,
-  isCompleted,
-  createdAt: "",
-  indent,
-});
 
 describe("getVisibleTodoItems（折りたたみ統合）", () => {
   const items: TodoListItem[] = [

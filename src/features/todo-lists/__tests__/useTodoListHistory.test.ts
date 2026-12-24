@@ -1,18 +1,11 @@
+import { createHistoryList } from "./todoFixtures";
 import { act, renderHook } from "@testing-library/react";
 import { useTodoListHistory } from "../useTodoListHistory";
 import type { TodoList } from "../types";
 
-const makeList = (id: string): TodoList => ({
-  id,
-  title: `List ${id}`,
-  items: [],
-  createdAt: new Date().toISOString(),
-  updatedAt: new Date().toISOString(),
-});
-
-const listA = makeList("a");
-const listB = makeList("b");
-const listC = makeList("c");
+const listA = createHistoryList("a");
+const listB = createHistoryList("b");
+const listC = createHistoryList("c");
 
 const renderHistory = (
   initialLists: TodoList[] = [listA],
@@ -381,7 +374,7 @@ describe("useTodoListHistory", () => {
       const { result } = renderHistory();
       for (let i = 0; i < 51; i++) {
         act(() => {
-          result.current.persist([makeList(`list-${i}`)]);
+          result.current.persist([createHistoryList(`list-${i}`)]);
         });
       }
       let undoCount = 0;

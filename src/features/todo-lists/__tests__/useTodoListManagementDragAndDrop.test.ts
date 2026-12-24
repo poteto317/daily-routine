@@ -1,4 +1,4 @@
-import type { DragEndEvent } from "@dnd-kit/core";
+import { dragEnd } from "./todoDragEvent";
 import { renderHook } from "@testing-library/react";
 
 // センサーの種類と設定値は useTodoDndSensors.test.ts が確かめる。
@@ -7,14 +7,7 @@ const mockSharedSensors = [{ sensor: "shared" }];
 jest.mock("../useTodoDndSensors", () => ({
   useTodoDndSensors: () => mockSharedSensors,
 }));
-
 import { useTodoListManagementDragAndDrop } from "../useTodoListManagementDragAndDrop";
-
-const dragEnd = (activeId: string, overId: string | null) =>
-  ({
-    active: { id: activeId },
-    over: overId === null ? null : { id: overId },
-  }) as unknown as DragEndEvent;
 
 describe("useTodoListManagementDragAndDrop", () => {
   it("over が null なら onReorderLists を呼ばない", () => {

@@ -1,14 +1,5 @@
+import { list } from "./todoOrderFixtures";
 import { sortTodoListsByMenuOrder } from "../todoListManagementOrder";
-import type { TodoList } from "../types";
-
-const list = (id: string, overrides: Partial<TodoList> = {}): TodoList => ({
-  id,
-  title: id,
-  items: [],
-  createdAt: "2026-01-01T00:00:00.000Z",
-  updatedAt: "2026-01-01T00:00:00.000Z",
-  ...overrides,
-});
 
 describe("sortTodoListsByMenuOrder", () => {
   it("menuOrderが空のとき、元の配列順（作成順）がそのまま維持される", () => {
