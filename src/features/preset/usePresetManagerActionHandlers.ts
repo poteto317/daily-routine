@@ -1,40 +1,13 @@
-import type { Dispatch, SetStateAction } from "react";
-import type { Routine, RoutinePreset } from "@/types/routine";
+import type { PresetItemActionParams } from "./usePresetItemActions";
 import { usePresetItemActions } from "./usePresetItemActions";
 import { usePresetDaySelectionAction } from "./usePresetDaySelectionAction";
 
-type UsePresetManagerActionHandlersParams = {
-  presets: RoutinePreset[];
-  selectedPresetId: string | null;
-  selectedDays: Set<number>;
-  onApplyPreset: (
-    routines: Omit<Routine, "id" | "sortOrder" | "createdAt" | "updatedAt">[],
-    targetDays: number[],
-  ) => void;
-  setPresets: Dispatch<SetStateAction<RoutinePreset[]>>;
-  setSelectedPresetId: Dispatch<SetStateAction<string | null>>;
-  setSelectedDays: Dispatch<SetStateAction<Set<number>>>;
-};
-
-export const usePresetManagerActionHandlers = ({
-  presets,
-  selectedPresetId,
-  selectedDays,
-  onApplyPreset,
-  setPresets,
-  setSelectedPresetId,
-  setSelectedDays,
-}: UsePresetManagerActionHandlersParams) => {
+export const usePresetManagerActionHandlers = (
+  params: PresetItemActionParams,
+) => {
+  const { selectedDays, setSelectedDays } = params;
   const { handleApplyPreset, handleDeletePreset, handleDuplicatePreset } =
-    usePresetItemActions({
-      presets,
-      selectedPresetId,
-      selectedDays,
-      onApplyPreset,
-      setPresets,
-      setSelectedPresetId,
-      setSelectedDays,
-    });
+    usePresetItemActions(params);
   const { toggleDaySelection } = usePresetDaySelectionAction({
     selectedDays,
     setSelectedDays,
