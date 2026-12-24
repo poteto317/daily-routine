@@ -62,6 +62,25 @@ describe("authService local fallback", () => {
     expect(user.isAnonymous).toBe(false);
   });
 
+  it("同じメールでもテスト用と通常用のUIDを区別し、購読と読込で一致する", async () => {
+    const mod = await import("../authService");
+    const observed: (string | null)[] = [];
+    const unsubscribe = mod.subscribeLocalAuthUser((user) =>
+      observed.push(user?.uid ?? null),
+    );
+    try {
+      await mod.signInAsTestUser();
+      const testUser = mod.getLocalAuthUser()!;
+      await mod.signInWithEmail(testUser.email!, "password123");
+      const emailUser = mod.getLocalAuthUser()!;
+      expect(testUser.uid).toBe("local-test-test-example-com");
+      expect(emailUser.uid).toBe("local-user-test-example-com");
+      expect(observed).toEqual([null, testUser.uid, emailUser.uid]);
+    } finally {
+      unsubscribe();
+    }
+  });
+
   it("ログアウトでローカルユーザーをクリアする", async () => {
     const mod = await import("../authService");
 

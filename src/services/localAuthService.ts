@@ -35,23 +35,19 @@ const createLocalAuthUid = (prefix: string, value?: string): string => {
     .replace(/^-+|-+$/g, "")}`;
 };
 
-/** メールアドレスのローカルユーザーとしてログインする（uid は local-user-...） */
-export const signInLocalEmailUser = (email: string): void => {
+const saveLocalEmailUser = (prefix: "user" | "test", email: string): void => {
   writeLocalAuthSnapshot({
-    uid: createLocalAuthUid("user", email),
+    uid: createLocalAuthUid(prefix, email),
     email,
     isAnonymous: false,
   });
 };
 
-/** テストアカウントのローカルユーザーとしてログインする（uid は local-test-...） */
-export const signInLocalTestUser = (email: string): void => {
-  writeLocalAuthSnapshot({
-    uid: createLocalAuthUid("test", email),
-    email,
-    isAnonymous: false,
-  });
-};
+export const signInLocalEmailUser = (email: string): void =>
+  saveLocalEmailUser("user", email);
+
+export const signInLocalTestUser = (email: string): void =>
+  saveLocalEmailUser("test", email);
 
 /** 匿名のローカルユーザーとしてログインする（uid は local-anonymous） */
 export const signInLocalAnonymousUser = (): void => {
@@ -68,17 +64,17 @@ export const signOutLocalUser = (): void => {
   setCurrentUserId(null);
 };
 
+const toLocalUser = (snapshot: ReturnType<typeof readLocalAuthSnapshot>) =>
+  snapshot ? buildLocalAuthUser(snapshot) : null;
+
 /** ログイン中のローカルユーザー。いなければ null */
-export const getLocalAuthUser = () => {
-  const snapshot = readLocalAuthSnapshot();
-  return snapshot ? buildLocalAuthUser(snapshot) : null;
-};
+export const getLocalAuthUser = () => toLocalUser(readLocalAuthSnapshot());
 
 /** ローカルユーザーの変化を購読する。購読直後に現在の状態も通知する */
 export const subscribeLocalAuthUser = (
   listener: (user: ReturnType<typeof getLocalAuthUser>) => void,
 ): (() => void) => {
   return subscribeLocalAuthSnapshot((snapshot) => {
-    listener(snapshot ? buildLocalAuthUser(snapshot) : null);
+    listener(toLocalUser(snapshot));
   });
 };
