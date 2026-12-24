@@ -11,17 +11,17 @@ interface ProgressBarProps {
   progressPercentage: number;
 }
 
-interface ProgressBarDisplayProps {
-  progressPercentage: number;
-  completedMinutes: number;
-  totalMinutes: number;
-}
+const initialProgress: ProgressBarProps = {
+  completedMinutes: 0,
+  totalMinutes: 0,
+  progressPercentage: 0,
+};
 
 const ProgressBarDisplay = ({
   progressPercentage,
   completedMinutes,
   totalMinutes,
-}: ProgressBarDisplayProps) => {
+}: ProgressBarProps) => {
   return (
     <div className="bg-linear-to-r from-blue-500 to-indigo-500 rounded-lg p-4 text-white">
       <div className="flex items-center justify-between">
@@ -43,20 +43,8 @@ const ProgressBarDisplay = ({
   );
 };
 
-/**
- * 今日のルーティン進捗を表示するプログレスバーコンポーネント
- * 完了率、完了時間/総時間をビジュアルに表示する。マウント時のアニメーション付き
- * @param {Object} props - コンポーネントのprops
- * @param {number} props.completedMinutes - 完了したルーティンの合計時間（分）
- * @param {number} props.totalMinutes - 今日のルーティンの合計時間（分）
- * @param {number} props.progressPercentage - 進捗率（0-100）
- * @returns {JSX.Element}
- */
-const ProgressBar = ({
-  completedMinutes,
-  totalMinutes,
-  progressPercentage,
-}: ProgressBarProps) => {
+/** 初回描画の後、ゼロから現在の進捗までバーを伸ばす。 */
+const ProgressBar = (props: ProgressBarProps) => {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -64,13 +52,7 @@ const ProgressBar = ({
     return () => clearTimeout(timer);
   }, []);
 
-  return (
-    <ProgressBarDisplay
-      progressPercentage={mounted ? progressPercentage : 0}
-      completedMinutes={mounted ? completedMinutes : 0}
-      totalMinutes={mounted ? totalMinutes : 0}
-    />
-  );
+  return <ProgressBarDisplay {...(mounted ? props : initialProgress)} />;
 };
 
 export default ProgressBar;
