@@ -1,12 +1,10 @@
+import { submitTodoList } from "./todoListForm";
 import { expect, test, type Page } from "./fixtures";
 import { loginAnonymously, navigateViaMenu } from "./helpers";
 
 /** Todoリストを1件作る */
 const createTodoList = async (page: Page, title: string) => {
-  await navigateViaMenu(page, "Todoリスト管理");
-  await page.getByRole("button", { name: "＋ 新しいリストを追加" }).click();
-  await page.getByPlaceholder("リストのタイトル").fill(title);
-  await page.getByRole("button", { name: "作成" }).click();
+  await submitTodoList(page, title);
   await expect(page.getByText(title)).toBeVisible();
 };
 

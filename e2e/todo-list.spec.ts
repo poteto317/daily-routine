@@ -1,12 +1,10 @@
+import { submitTodoList, openTodoListForm } from "./todoListForm";
 import { expect, test, type Page } from "./fixtures";
 import { loginAnonymously, navigateViaMenu } from "./helpers";
 
 /** Todoリストを新規作成し、そのリストの詳細画面まで遷移する */
 const createListAndOpen = async (page: Page, title: string) => {
-  await navigateViaMenu(page, "Todoリスト管理");
-  await page.getByRole("button", { name: "＋ 新しいリストを追加" }).click();
-  await page.getByPlaceholder("リストのタイトル").fill(title);
-  await page.getByRole("button", { name: "作成" }).click();
+  await submitTodoList(page, title);
   // 作成したリストはハンバーガーメニューの項目として現れる
   await navigateViaMenu(page, title);
 };
@@ -91,10 +89,7 @@ test.describe("Todoリスト", () => {
   test("Enterキーでリストを作成できる", async ({ page }) => {
     // 作成ボタン経由は createListAndOpen が通っているため、Enterキー経路を押さえる
     await loginAnonymously(page);
-    await navigateViaMenu(page, "Todoリスト管理");
-
-    await page.getByRole("button", { name: "＋ 新しいリストを追加" }).click();
-    const titleInput = page.getByPlaceholder("リストのタイトル");
+    const titleInput = await openTodoListForm(page);
     await titleInput.click();
     await titleInput.fill("Enter作成リスト");
 

@@ -1,5 +1,6 @@
+import { submitTodoList } from "./todoListForm";
 import { expect, test, type Page } from "./fixtures";
-import { loginAnonymously, navigateViaMenu } from "./helpers";
+import { loginAnonymously } from "./helpers";
 
 /**
  * 指定キーへの書き込みだけを失敗させる。
@@ -36,11 +37,7 @@ test.describe("保存失敗の通知", () => {
     // 「要素が存在すること」では気づけないので、実際に最前面にあるかを確かめる。
     await failWritesFor(page, "todo-lists");
     await loginAnonymously(page);
-    await navigateViaMenu(page, "Todoリスト管理");
-
-    await page.getByRole("button", { name: "＋ 新しいリストを追加" }).click();
-    await page.getByPlaceholder("リストのタイトル").fill("保存失敗の確認");
-    await page.getByRole("button", { name: "作成" }).click();
+    await submitTodoList(page, "保存失敗の確認");
 
     const banner = failureBanner(page);
     await expect(banner).toBeVisible();
@@ -85,11 +82,7 @@ test.describe("保存失敗の通知", () => {
     // バナーがヘッダーを覆うと、警告が出ている間ユーザーが画面を移動できなくなる
     await failWritesFor(page, "todo-lists");
     await loginAnonymously(page);
-    await navigateViaMenu(page, "Todoリスト管理");
-
-    await page.getByRole("button", { name: "＋ 新しいリストを追加" }).click();
-    await page.getByPlaceholder("リストのタイトル").fill("保存失敗の確認");
-    await page.getByRole("button", { name: "作成" }).click();
+    await submitTodoList(page, "保存失敗の確認");
     await expect(failureBanner(page)).toBeVisible();
 
     await page.getByRole("button", { name: "メニュー", exact: true }).click();
