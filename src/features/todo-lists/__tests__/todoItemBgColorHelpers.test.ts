@@ -31,6 +31,20 @@ describe("todoItemBgColorHelpers", () => {
   });
 
   describe("updateItemBgColorInList", () => {
+    it("対象項目がなくても対象リストの時刻だけを更新する", () => {
+      const item = createItem();
+      const other = createList({ id: "other" });
+      const result = updateItemBgColorInList(
+        [createList({ items: [item] }), other],
+        "list-1",
+        "missing",
+        undefined,
+      );
+      expect(result[0].updatedAt).toBe("2026-03-07T12:00:00.000Z");
+      expect(result[0].items[0]).toBe(item);
+      expect(result[1]).toBe(other);
+    });
+
     it("指定アイテムの bgColor を更新し updatedAt を変える", () => {
       const items = [
         createItem({ id: "item-1" }),

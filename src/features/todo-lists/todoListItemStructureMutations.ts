@@ -1,3 +1,4 @@
+import { updateTodoItem } from "./updateTodoItem";
 import { getItemIndentLevel } from "./todoListItemIndentLevel";
 import { getItemBlockEndIndex } from "./todoListItemBlockRange";
 import type { TodoList } from "./types";
@@ -10,19 +11,10 @@ export const indentItemInList = (
   listId: string,
   itemId: string,
 ): TodoList[] =>
-  lists.map((list) =>
-    list.id === listId
-      ? {
-          ...list,
-          items: list.items.map((item) =>
-            item.id === itemId
-              ? { ...item, indent: Math.min(getItemIndentLevel(item) + 1, 3) }
-              : item,
-          ),
-          updatedAt: new Date().toISOString(),
-        }
-      : list,
-  );
+  updateTodoItem(lists, listId, itemId, (item) => ({
+    ...item,
+    indent: Math.min(getItemIndentLevel(item) + 1, 3),
+  }));
 
 /**
  * アイテムをアウトデント（最小0）する。
@@ -32,19 +24,10 @@ export const outdentItemInList = (
   listId: string,
   itemId: string,
 ): TodoList[] =>
-  lists.map((list) =>
-    list.id === listId
-      ? {
-          ...list,
-          items: list.items.map((item) =>
-            item.id === itemId
-              ? { ...item, indent: Math.max(getItemIndentLevel(item) - 1, 0) }
-              : item,
-          ),
-          updatedAt: new Date().toISOString(),
-        }
-      : list,
-  );
+  updateTodoItem(lists, listId, itemId, (item) => ({
+    ...item,
+    indent: Math.max(getItemIndentLevel(item) - 1, 0),
+  }));
 
 /**
  * アイテムを別のインデックスへ移動（並び替え）する。
