@@ -1,15 +1,5 @@
-import type { User } from "firebase/auth";
+import { createUser } from "./authUserFixture";
 import { syncAdminStatus } from "@/hooks/authSyncAdminActions";
-
-const createUser = (
-  overrides: Partial<Pick<User, "uid" | "email" | "isAnonymous">> = {},
-): User =>
-  ({
-    uid: "user-1",
-    email: "user@example.com",
-    isAnonymous: false,
-    ...overrides,
-  }) as User;
 
 describe("authSyncAdminActions", () => {
   it("管理者状態を同期できる", async () => {

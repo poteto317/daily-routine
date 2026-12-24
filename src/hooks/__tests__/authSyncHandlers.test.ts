@@ -1,4 +1,4 @@
-import type { User } from "firebase/auth";
+import { createUser } from "./authUserFixture";
 
 jest.mock("../authSyncAuthenticatedHandler", () => ({
   createAuthenticatedAuthStateHandler: jest.fn(),
@@ -7,20 +7,9 @@ jest.mock("../authSyncAuthenticatedHandler", () => ({
 jest.mock("../authSyncSignedOutHandler", () => ({
   createSignedOutAuthStateHandler: jest.fn(),
 }));
-
 import { createAuthStateChangedHandler } from "@/hooks/authSyncHandlers";
 import { createAuthenticatedAuthStateHandler } from "../authSyncAuthenticatedHandler";
 import { createSignedOutAuthStateHandler } from "../authSyncSignedOutHandler";
-
-const createUser = (
-  overrides: Partial<Pick<User, "uid" | "email" | "isAnonymous">> = {},
-): User =>
-  ({
-    uid: "user-1",
-    email: "user@example.com",
-    isAnonymous: false,
-    ...overrides,
-  }) as User;
 
 describe("authSyncHandlers", () => {
   beforeEach(() => {
