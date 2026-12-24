@@ -54,16 +54,16 @@ export const DefaultAndPomodoroSection = ({
           {texts.defaultAndPomodoro.pomodoroSectionTitle}
         </h3>
         <div className="space-y-4">
-          {POMODORO_FIELDS.map((field, index) => (
-            <NumberInputField
-              key={field.label}
-              value={index === 0 ? pomodoroFocusInput : pomodoroBreakInput}
-              onChange={
-                index === 0 ? setPomodoroFocusInput : setPomodoroBreakInput
-              }
-              {...field}
-            />
-          ))}
+          <NumberInputField
+            {...POMODORO_FIELDS.focus}
+            value={pomodoroFocusInput}
+            onChange={setPomodoroFocusInput}
+          />
+          <NumberInputField
+            {...POMODORO_FIELDS.break}
+            value={pomodoroBreakInput}
+            onChange={setPomodoroBreakInput}
+          />
         </div>
       </div>
       <div className="border-t dark:border-gray-600 pt-6">
