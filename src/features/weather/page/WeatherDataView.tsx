@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { type WeatherData } from "../api";
 import { HourlyForecastSection } from "./HourlyForecastSection";
 import { TodayWeatherCard } from "./TodayWeatherCard";
@@ -6,11 +5,7 @@ import { WeatherFooter } from "./WeatherFooter";
 import { WeatherHeader } from "./WeatherHeader";
 import { WeeklyForecastSection } from "./WeeklyForecastSection";
 import { WeatherPanel } from "./WeatherPanel";
-import { formatDate } from "./format";
-import {
-  getHourlyForecastsForDate,
-  resolveSelectedForecastDate,
-} from "./hourlySelection";
+import { useForecastSelection } from "./useForecastSelection";
 
 interface WeatherDataViewProps {
   data: WeatherData;
@@ -23,24 +18,8 @@ export const WeatherDataView = ({
   isLocationLoading,
   onUseCurrentLocation,
 }: WeatherDataViewProps) => {
-  const forecastDates = data.forecasts.map((forecast) => forecast.date);
-  const [selectedDate, setSelectedDate] = useState<string | null>(
-    resolveSelectedForecastDate(forecastDates, null),
-  );
-  const effectiveSelectedDate = resolveSelectedForecastDate(
-    forecastDates,
-    selectedDate,
-  );
-
-  const selectedForecast =
-    data.forecasts.find(
-      (forecast) => forecast.date === effectiveSelectedDate,
-    ) ?? data.forecasts[0];
-  const selectedHourly = getHourlyForecastsForDate(
-    data.hourly,
-    effectiveSelectedDate,
-  );
-
+  const { selectedDate, setSelectedDate, selectedHourly, selectedDateLabel } =
+    useForecastSelection(data);
   return (
     <WeatherPanel>
       <WeatherHeader
@@ -52,16 +31,12 @@ export const WeatherDataView = ({
       {data.hourly && (
         <HourlyForecastSection
           hourly={selectedHourly}
-          selectedDateLabel={
-            selectedForecast
-              ? `${formatDate(selectedForecast.date)} ${selectedForecast.dayOfWeek}`
-              : undefined
-          }
+          selectedDateLabel={selectedDateLabel}
         />
       )}
       <WeeklyForecastSection
         forecasts={data.forecasts}
-        selectedDate={effectiveSelectedDate}
+        selectedDate={selectedDate}
         onSelectDate={setSelectedDate}
       />
       <WeatherFooter lastUpdated={data.lastUpdated} />
