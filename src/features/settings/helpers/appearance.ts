@@ -3,19 +3,13 @@ import { type AppSettings } from "@/types/routine";
 type ThemeMode = AppSettings["theme"];
 type SwipeAction = AppSettings["swipeAction"];
 
-type ThemeOption = {
-  value: ThemeMode;
+export type AppearanceOption<T> = {
+  value: T;
   title: string;
   description: string;
 };
 
-type SwipeActionOption = {
-  value: SwipeAction;
-  title: string;
-  description: string;
-};
-
-export const THEME_OPTIONS: ThemeOption[] = [
+export const THEME_OPTIONS: AppearanceOption<ThemeMode>[] = [
   { value: "light", title: "ライトモード", description: "常に明るいテーマ" },
   { value: "dark", title: "ダークモード", description: "常に暗いテーマ" },
   {
@@ -25,7 +19,7 @@ export const THEME_OPTIONS: ThemeOption[] = [
   },
 ];
 
-export const SWIPE_ACTION_OPTIONS: SwipeActionOption[] = [
+export const SWIPE_ACTION_OPTIONS: AppearanceOption<SwipeAction>[] = [
   {
     value: "delete",
     title: "🗑️ 削除",
