@@ -7,6 +7,27 @@ describe("TrainDelayNotification", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  it("路線ごとに異なる遅延レベルを表示する", () => {
+    const common = {
+      company: "JR東日本",
+      lastUpdated: "2026-03-07T09:05:00+09:00",
+    };
+    render(
+      <TrainDelayNotification
+        delays={[
+          { ...common, lineId: "a", lineName: "山手線", delayMinutes: 14 },
+          { ...common, lineId: "b", lineName: "中央線", delayMinutes: 30 },
+        ]}
+      />,
+    );
+    expect(screen.getByText("ℹ️").closest(".bg-yellow-100")).toHaveTextContent(
+      "山手線",
+    );
+    expect(screen.getByText("🚨").closest(".bg-red-100")).toHaveTextContent(
+      "中央線",
+    );
+  });
+
   it("遅延情報を表示する", () => {
     render(
       <TrainDelayNotification
