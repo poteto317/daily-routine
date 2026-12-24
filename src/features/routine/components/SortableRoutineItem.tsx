@@ -1,24 +1,15 @@
 "use client";
 
-import { type Routine } from "@/types/routine";
-import { useSwipeActionSetting } from "@/features/settings/state/useSwipeActionSetting";
+import {
+  useRoutineItemActions,
+  type RoutineItemProps,
+} from "./useRoutineItemActions";
 import { SwipeableRoutineItem } from "@/components/SwipeableRoutineItem";
 import { useCurrentMinute } from "@/hooks/useCurrentMinute";
 import { RoutineCardContent } from "./RoutineCardContent";
 import { SortableRoutineEditModeItem } from "./SortableRoutineEditModeItem";
-import {
-  createRoutineItemHandlers,
-  getRoutineItemCardClassName,
-} from "./routineItemModel";
+import { getRoutineItemCardClassName } from "./routineItemModel";
 import { shouldUseSwipeOnlyRoutineItem } from "./routineItemPresentation";
-
-interface SortableRoutineItemProps {
-  routine: Routine;
-  onToggle: (id: string) => void;
-  onEdit: (routine: Routine) => void;
-  onDelete: (id: string) => void;
-  isEditMode?: boolean;
-}
 
 /**
  * ソート可能なルーティンアイテムコンポーネント
@@ -32,35 +23,23 @@ interface SortableRoutineItemProps {
  * @param {boolean} [props.isEditMode=true] - 編集モードフラグ
  * @returns {JSX.Element}
  */
-export const SortableRoutineItem = ({
-  routine,
-  onToggle,
-  onEdit,
-  onDelete,
-  isEditMode = true,
-}: SortableRoutineItemProps) => {
+export const SortableRoutineItem = (props: RoutineItemProps) => {
+  const { routine } = props;
   const nowMinute = useCurrentMinute();
-  const swipeAction = useSwipeActionSetting();
   const {
+    swipeAction,
+    isEditMode,
     handleCardClick,
     handleEditClick,
     handleDeleteClick,
-    handleSwipeAction,
-  } = createRoutineItemHandlers(
-    routine,
-    {
-      onToggle,
-      onEdit,
-      onDelete,
-    },
-    isEditMode,
-  );
+    onSwipeAction,
+  } = useRoutineItemActions(props);
 
   // 編集モードでない時は通常のコンポーネントを返す
   if (shouldUseSwipeOnlyRoutineItem(isEditMode)) {
     return (
       <SwipeableRoutineItem
-        onSwipeAction={() => handleSwipeAction(routine)}
+        onSwipeAction={onSwipeAction}
         swipeActionType={swipeAction}
         isEditMode={false}
       >
@@ -85,7 +64,7 @@ export const SortableRoutineItem = ({
       routine={routine}
       onEditAction={handleEditClick}
       onDeleteAction={handleDeleteClick}
-      onSwipeAction={() => handleSwipeAction(routine)}
+      onSwipeAction={onSwipeAction}
       swipeActionType={swipeAction}
     />
   );
