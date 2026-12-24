@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { Dispatch, SetStateAction } from "react";
 import type { DailyHistory } from "@/types/routine";
 
@@ -10,20 +11,15 @@ type CreateAchievementCalendarSelectionStateResultArgs = {
   setSelectedHistory: Dispatch<SetStateAction<DailyHistory | null>>;
 };
 
-export const createAchievementCalendarSelectionStateResult = ({
-  currentDate,
-  selectedDate,
-  selectedHistory,
-  setCurrentDate,
-  setSelectedDate,
-  setSelectedHistory,
-}: CreateAchievementCalendarSelectionStateResultArgs) => {
-  return {
-    currentDate,
-    selectedDate,
-    selectedHistory,
-    setCurrentDate,
-    setSelectedDate,
-    setSelectedHistory,
-  };
-};
+export const createAchievementCalendarSelectionStateResult = (
+  args: CreateAchievementCalendarSelectionStateResultArgs,
+) =>
+  pickFields(
+    args,
+    "currentDate",
+    "selectedDate",
+    "selectedHistory",
+    "setCurrentDate",
+    "setSelectedDate",
+    "setSelectedHistory",
+  );

@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { DailyHistory, PomodoroHistory } from "@/types/routine";
 
 type AchievementCalendarStateResultArgs = {
@@ -13,28 +14,19 @@ type AchievementCalendarStateResultArgs = {
   handleDateClick: (dateStr: string) => void;
 };
 
-export const createAchievementCalendarStateResult = ({
-  year,
-  month,
-  monthHistory,
-  pomodoroHistory,
-  selectedDate,
-  selectedHistory,
-  goToNextMonth,
-  goToPreviousMonth,
-  goToToday,
-  handleDateClick,
-}: AchievementCalendarStateResultArgs) => {
-  return {
-    year,
-    month,
-    monthHistory,
-    pomodoroHistory,
-    selectedDate,
-    selectedHistory,
-    goToNextMonth,
-    goToPreviousMonth,
-    goToToday,
-    handleDateClick,
-  };
-};
+export const createAchievementCalendarStateResult = (
+  args: AchievementCalendarStateResultArgs,
+) =>
+  pickFields(
+    args,
+    "year",
+    "month",
+    "monthHistory",
+    "pomodoroHistory",
+    "selectedDate",
+    "selectedHistory",
+    "goToNextMonth",
+    "goToPreviousMonth",
+    "goToToday",
+    "handleDateClick",
+  );
