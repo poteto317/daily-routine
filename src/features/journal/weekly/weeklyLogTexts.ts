@@ -1,3 +1,4 @@
+import { WEEKDAY_LABELS } from "@/config/weekdays";
 import journalTexts from "../locales/ja.json";
 import { addDays, toUtcDate } from "./weeklyLogWeek";
 
@@ -14,7 +15,7 @@ export const formatWeeklyLogWeekDate = (weekStart: string): string => {
   return texts.weekDateTemplate
     .replace("{year}", String(date.getUTCFullYear()))
     .replace("{monthDay}", formatMonthDay(date))
-    .replace("{weekday}", texts.weekdayLabels[date.getUTCDay()]);
+    .replace("{weekday}", WEEKDAY_LABELS[date.getUTCDay()]);
 };
 
 /** 例: 11月2日〜11月8日（年は見出しにあるので出さない） */

@@ -1,3 +1,4 @@
+import { MONDAY_FIRST_WEEKDAYS } from "@/config/weekdays";
 import { PeriodNavButton } from "@/components";
 import { buildJournalMonthCells, shiftJournalMonth } from "../journalCalendar";
 import { formatJournalDate } from "../utils/journalDate";
@@ -56,8 +57,8 @@ export const JournalCalendar = ({
         )}
       </div>
       <div className="grid grid-cols-7 gap-1 text-center text-sm">
-        {texts.weekdayLabels.map((label) => (
-          <span key={label} className="text-gray-500 dark:text-gray-600">
+        {MONDAY_FIRST_WEEKDAYS.map(({ value, label }) => (
+          <span key={value} className="text-gray-500 dark:text-gray-600">
             {label}
           </span>
         ))}
