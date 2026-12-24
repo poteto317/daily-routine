@@ -1,6 +1,8 @@
 import configJa from "./locales/ja.json";
+import days from "./locales/days.ja.json";
 
-export const { appConfig, menuConfig, uiTextConfig } = configJa;
+export const { appConfig, menuConfig } = configJa;
+export const uiTextConfig = { ...configJa.uiTextConfig, days };
 
 // 型定義
 export interface AppConfig {

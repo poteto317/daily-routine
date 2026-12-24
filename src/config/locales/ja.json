@@ -325,16 +325,6 @@
         "pomodoroBreakRange": "1～30分の範囲で入力してください",
         "selectImportItems": "インポートする項目を選択してください"
       }
-    },
-    "days": [
-      { "value": 0, "label": "日", "fullLabel": "日曜日" },
-      { "value": 1, "label": "月", "fullLabel": "月曜日" },
-      { "value": 2, "label": "火", "fullLabel": "火曜日" },
-      { "value": 3, "label": "水", "fullLabel": "水曜日" },
-      { "value": 4, "label": "木", "fullLabel": "木曜日" },
-      { "value": 5, "label": "金", "fullLabel": "金曜日" },
-      { "value": 6, "label": "土", "fullLabel": "土曜日" },
-      { "value": 7, "label": "祝", "fullLabel": "祝日" }
-    ]
+    }
   }
 }
