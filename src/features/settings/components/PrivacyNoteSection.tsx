@@ -7,8 +7,8 @@ export const PrivacyNoteSection = () => {
         {texts.privacyNote.title}
       </h2>
       <div className="text-xs text-gray-500 dark:text-gray-600 space-y-2">
-        {texts.privacyNote.items.map((item: string) => (
-          <p key={item}>{item}</p>
+        {Object.entries(texts.privacyNote.items).map(([id, item]) => (
+          <p key={id}>{item}</p>
         ))}
         <p className="text-blue-600 dark:text-blue-700 font-medium">
           {texts.privacyNote.hint}

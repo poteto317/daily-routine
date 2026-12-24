@@ -96,8 +96,8 @@ export const DataManagementSection = ({
           <p className="font-medium text-gray-700 dark:text-gray-800">
             {texts.dataManagement.hintTitle}
           </p>
-          {texts.dataManagement.hintItems.map((item: string) => (
-            <p key={item}>{item}</p>
+          {Object.entries(texts.dataManagement.hintItems).map(([id, item]) => (
+            <p key={id}>{item}</p>
           ))}
         </div>
       </div>
