@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { refreshDocumentCache } from "./documentCache";
-import { claimAutoReload, hasUserInteracted, reloadPage } from "./pageReload";
+import { reloadPage } from "./pageReload";
 import type { AppUpdateStatus } from "./types";
-import { fetchLatestVersion } from "./versionApi";
+import { checkAppVersion } from "./checkAppVersion";
 import { startVersionCheckSchedule } from "./versionCheckSchedule";
 
 type AppUpdate = {
@@ -37,24 +37,7 @@ export const useAppUpdate = (currentVersion: string): AppUpdate => {
       if (isUpdatingRef.current) return;
       const actionCount = actionCountRef.current;
       const isStale = () => !isActive || actionCount !== actionCountRef.current;
-
-      const latestVersion = await fetchLatestVersion();
-      if (isStale() || latestVersion === null) return;
-      if (latestVersion === currentVersion) {
-        setStatus("idle");
-        return;
-      }
-
-      if (!hasUserInteracted() && claimAutoReload(latestVersion)) {
-        const isRefreshed = await refreshDocumentCache();
-        if (isStale()) return;
-        // 取り直している間に操作されていれば、入力を消さないよう知らせに切り替える
-        if (isRefreshed && !hasUserInteracted()) {
-          reloadPage();
-          return;
-        }
-      }
-      setStatus("available");
+      return checkAppVersion(currentVersion, isStale, setStatus);
     };
 
     const stopSchedule = startVersionCheckSchedule(check);
