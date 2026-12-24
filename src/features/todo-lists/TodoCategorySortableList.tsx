@@ -13,8 +13,10 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import type { TodoCategory } from "./types";
-import type { TodoItemBgColorValue } from "./todoItemBgColor";
-import { TodoCategoryManagementItem } from "./TodoCategoryManagementItem";
+import {
+  TodoCategoryManagementItem,
+  type TodoCategoryManagementItemProps,
+} from "./TodoCategoryManagementItem";
 import { restrictToSortableListBounds } from "./restrictToSortableListBounds";
 
 // 参照を安定させるため、モジュールの外に定数として置く
@@ -26,21 +28,7 @@ type TodoCategorySortableListProps = {
   onDragStartAction: (event: DragStartEvent) => void;
   onDragEndAction: (event: DragEndEvent) => void;
   onDragCancelAction: () => void;
-  editingCategoryId: string | null;
-  editingCategoryNameValue: string;
-  onChangeNameValueAction: (value: string) => void;
-  onCommitEditAction: () => void;
-  onCancelEditAction: () => void;
-  onStartEditAction: (categoryId: string, name: string) => void;
-  colorEditingCategoryId: string | null;
-  onToggleColorPickerAction: (categoryId: string) => void;
-  onCloseColorPickerAction: () => void;
-  onUpdateColorAction: (
-    categoryId: string,
-    color: TodoItemBgColorValue | undefined,
-  ) => void;
-  onDeleteAction: (category: TodoCategory) => void;
-};
+} & Omit<TodoCategoryManagementItemProps, "category">;
 
 /**
  * カテゴリ管理画面のDnDコンテキストとソート可能なカテゴリ一覧の描画。
@@ -56,17 +44,7 @@ export const TodoCategorySortableList = ({
   onDragStartAction,
   onDragEndAction,
   onDragCancelAction,
-  editingCategoryId,
-  editingCategoryNameValue,
-  onChangeNameValueAction,
-  onCommitEditAction,
-  onCancelEditAction,
-  onStartEditAction,
-  colorEditingCategoryId,
-  onToggleColorPickerAction,
-  onCloseColorPickerAction,
-  onUpdateColorAction,
-  onDeleteAction,
+  ...rowProps
 }: TodoCategorySortableListProps) => {
   return (
     <DndContext
@@ -85,18 +63,8 @@ export const TodoCategorySortableList = ({
           {categories.map((category) => (
             <TodoCategoryManagementItem
               key={category.id}
+              {...rowProps}
               category={category}
-              editingCategoryId={editingCategoryId}
-              editingCategoryNameValue={editingCategoryNameValue}
-              onChangeNameValueAction={onChangeNameValueAction}
-              onCommitEditAction={onCommitEditAction}
-              onCancelEditAction={onCancelEditAction}
-              onStartEditAction={onStartEditAction}
-              colorEditingCategoryId={colorEditingCategoryId}
-              onToggleColorPickerAction={onToggleColorPickerAction}
-              onCloseColorPickerAction={onCloseColorPickerAction}
-              onUpdateColorAction={onUpdateColorAction}
-              onDeleteAction={onDeleteAction}
             />
           ))}
         </div>
