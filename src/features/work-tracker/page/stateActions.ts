@@ -1,14 +1,7 @@
-import type { MoodType, WorkSession, WorkTemplate } from "@/types/routine";
+import type { PersistWorkSessionParams } from "./sessionPersistence";
+import type { WorkSession, WorkTemplate } from "@/types/routine";
 
 type SetValue<T> = (value: T) => void;
-
-type PersistWorkSessionParams = {
-  workName: string;
-  selectedMood: MoodType;
-  elapsedTime: number;
-  notes: string;
-  startTime: Date | null;
-};
 
 const hasWorkNameInput = (workName: string): boolean => {
   return workName.trim().length > 0;
@@ -24,20 +17,17 @@ export const stopWorkTrackerTimer = (params: {
   setShowInputForm(true);
 };
 
-export const saveWorkTrackerSession = (params: {
-  workName: string;
-  selectedMood: MoodType;
-  elapsedTime: number;
-  notes: string;
-  startTime: Date | null;
-  onInvalidWorkName: () => void;
-  persistSession: (params: PersistWorkSessionParams) => void;
-  refreshSessions: () => WorkSession[];
-  refreshTemplates: () => WorkTemplate[];
-  setSessions: SetValue<WorkSession[]>;
-  setTemplates: SetValue<WorkTemplate[]>;
-  resetForm: () => void;
-}): boolean => {
+export const saveWorkTrackerSession = (
+  params: PersistWorkSessionParams & {
+    onInvalidWorkName: () => void;
+    persistSession: (params: PersistWorkSessionParams) => void;
+    refreshSessions: () => WorkSession[];
+    refreshTemplates: () => WorkTemplate[];
+    setSessions: SetValue<WorkSession[]>;
+    setTemplates: SetValue<WorkTemplate[]>;
+    resetForm: () => void;
+  },
+): boolean => {
   const {
     workName,
     selectedMood,
