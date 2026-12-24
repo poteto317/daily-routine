@@ -5,6 +5,17 @@ import {
 } from "../state/transferPayloadRestore";
 
 describe("anyField", () => {
+  it("空文字も値として扱い、検証後の復元で保存する", () => {
+    const save = jest.fn();
+    const field = anyField("a", save);
+    const payload = { a: "" };
+    expect(field.hasValue(payload)).toBe(true);
+    field.validate(payload);
+    expect(save).not.toHaveBeenCalled();
+    field.restore(payload);
+    expect(save).toHaveBeenCalledWith("");
+  });
+
   it("値があれば保存する", () => {
     const save = jest.fn();
     anyField("a", save).restore({ a: 1 });
@@ -63,13 +74,17 @@ describe("arrayField", () => {
     ).toThrow("boom");
   });
 
-  it("キーが無ければ検証も保存も何もしない", () => {
-    const save = jest.fn();
-    const field = arrayField("a", save, "boom");
-    expect(() => field.validate({})).not.toThrow();
-    field.restore({});
-    expect(save).not.toHaveBeenCalled();
-  });
+  it.each([{}, { a: undefined }, { a: null }])(
+    "値が無ければ検証も保存もしない %j",
+    (payload) => {
+      const save = jest.fn();
+      const field = arrayField("a", save, "boom");
+      expect(field.hasValue(payload)).toBe(false);
+      expect(() => field.validate(payload)).not.toThrow();
+      field.restore(payload);
+      expect(save).not.toHaveBeenCalled();
+    },
+  );
 
   it("検証と保存が分かれている（保存単体では投げない）", () => {
     // 分かれていないと、書き込む前に全項目を検証しきれない
@@ -128,11 +143,15 @@ describe("objectField", () => {
     ).toThrow("boom");
   });
 
-  it("キーが無ければ検証も保存も何もしない", () => {
-    const save = jest.fn();
-    const field = objectField("a", save, "boom");
-    expect(() => field.validate({})).not.toThrow();
-    field.restore({});
-    expect(save).not.toHaveBeenCalled();
-  });
+  it.each([{}, { a: undefined }, { a: null }])(
+    "値が無ければ検証も保存もしない %j",
+    (payload) => {
+      const save = jest.fn();
+      const field = objectField("a", save, "boom");
+      expect(field.hasValue(payload)).toBe(false);
+      expect(() => field.validate(payload)).not.toThrow();
+      field.restore(payload);
+      expect(save).not.toHaveBeenCalled();
+    },
+  );
 });
