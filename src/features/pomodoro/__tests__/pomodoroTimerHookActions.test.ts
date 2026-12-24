@@ -97,12 +97,15 @@ describe("pomodoroTimerHookActions", () => {
     const setTimerState = jest.fn();
     const setTimeLeft = jest.fn();
 
-    createResetTimerAction({
+    const run = createResetTimerAction({
       focusMinutes: 25,
       setIsRunning,
       setTimerState,
       setTimeLeft,
-    })();
+    });
+    expect(createResetTimerState).not.toHaveBeenCalled();
+    expect(applyPomodoroTimerControlState).not.toHaveBeenCalled();
+    run();
 
     expect(createResetTimerState).toHaveBeenCalledWith(25);
     expect(applyPomodoroTimerControlState).toHaveBeenCalledWith({
@@ -122,12 +125,15 @@ describe("pomodoroTimerHookActions", () => {
     const setTimerState = jest.fn();
     const setTimeLeft = jest.fn();
 
-    createSkipToBreakAction({
+    const run = createSkipToBreakAction({
       breakMinutes: 5,
       setIsRunning,
       setTimerState,
       setTimeLeft,
-    })();
+    });
+    expect(createSkipToBreakState).not.toHaveBeenCalled();
+    expect(applyPomodoroTimerControlState).not.toHaveBeenCalled();
+    run();
 
     expect(createSkipToBreakState).toHaveBeenCalledWith(5);
     expect(applyPomodoroTimerControlState).toHaveBeenCalledWith({
@@ -147,14 +153,17 @@ describe("pomodoroTimerHookActions", () => {
     const setTimerState = jest.fn();
     const setTimeLeft = jest.fn();
 
-    createStartTimerAction({
+    const run = createStartTimerAction({
       timerState: "idle",
       focusMinutes: 25,
       timeLeft: 1500,
       setIsRunning,
       setTimerState,
       setTimeLeft,
-    })();
+    });
+    expect(createStartTimerState).not.toHaveBeenCalled();
+    expect(applyPomodoroTimerControlState).not.toHaveBeenCalled();
+    run();
 
     expect(createStartTimerState).toHaveBeenCalledWith("idle", 25, 1500);
     expect(applyPomodoroTimerControlState).toHaveBeenCalledWith({

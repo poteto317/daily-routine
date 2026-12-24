@@ -5,6 +5,7 @@ import {
   createResetTimerState,
   createSkipToBreakState,
   createStartTimerState,
+  type TimerControlState,
 } from "./pomodoroTimerActions";
 import {
   applyPomodoroTimerControlState,
@@ -15,25 +16,20 @@ import {
 type SetBoolean = Dispatch<SetStateAction<boolean>>;
 type SetNumber = Dispatch<SetStateAction<number>>;
 type SetTimerState = Dispatch<SetStateAction<TimerState>>;
-type TimerControlState = ReturnType<typeof createResetTimerState>;
-
-const createPomodoroControlAction = (params: {
-  createNextState: () => TimerControlState;
+type TimerControlSetters = {
   setIsRunning: SetBoolean;
   setTimerState: SetTimerState;
   setTimeLeft: SetNumber;
-}) => {
-  const { createNextState, setIsRunning, setTimerState, setTimeLeft } = params;
+};
 
-  return () => {
+const createPomodoroControlAction =
+  (setters: TimerControlSetters, createNextState: () => TimerControlState) =>
+  () => {
     applyPomodoroTimerControlState({
+      ...setters,
       nextState: createNextState(),
-      setIsRunning,
-      setTimerState,
-      setTimeLeft,
     });
   };
-};
 
 export const createHandleTimerCompleteAction = (params: {
   timerState: TimerState;
@@ -82,60 +78,32 @@ export const createPauseTimerAction = (params: {
   };
 };
 
-export const createResetTimerAction = (params: {
-  focusMinutes: number;
-  setIsRunning: SetBoolean;
-  setTimerState: SetTimerState;
-  setTimeLeft: SetNumber;
-}) => {
-  const { focusMinutes, setIsRunning, setTimerState, setTimeLeft } = params;
+export const createResetTimerAction = ({
+  focusMinutes,
+  ...setters
+}: TimerControlSetters & { focusMinutes: number }) =>
+  createPomodoroControlAction(setters, () =>
+    createResetTimerState(focusMinutes),
+  );
 
-  return createPomodoroControlAction({
-    createNextState: () => createResetTimerState(focusMinutes),
-    setIsRunning,
-    setTimerState,
-    setTimeLeft,
-  });
-};
+export const createSkipToBreakAction = ({
+  breakMinutes,
+  ...setters
+}: TimerControlSetters & { breakMinutes: number }) =>
+  createPomodoroControlAction(setters, () =>
+    createSkipToBreakState(breakMinutes),
+  );
 
-export const createSkipToBreakAction = (params: {
-  breakMinutes: number;
-  setIsRunning: SetBoolean;
-  setTimerState: SetTimerState;
-  setTimeLeft: SetNumber;
-}) => {
-  const { breakMinutes, setIsRunning, setTimerState, setTimeLeft } = params;
-
-  return createPomodoroControlAction({
-    createNextState: () => createSkipToBreakState(breakMinutes),
-    setIsRunning,
-    setTimerState,
-    setTimeLeft,
-  });
-};
-
-export const createStartTimerAction = (params: {
+export const createStartTimerAction = ({
+  timerState,
+  focusMinutes,
+  timeLeft,
+  ...setters
+}: TimerControlSetters & {
   timerState: TimerState;
   focusMinutes: number;
   timeLeft: number;
-  setIsRunning: SetBoolean;
-  setTimerState: SetTimerState;
-  setTimeLeft: SetNumber;
-}) => {
-  const {
-    timerState,
-    focusMinutes,
-    timeLeft,
-    setIsRunning,
-    setTimerState,
-    setTimeLeft,
-  } = params;
-
-  return createPomodoroControlAction({
-    createNextState: () =>
-      createStartTimerState(timerState, focusMinutes, timeLeft),
-    setIsRunning,
-    setTimerState,
-    setTimeLeft,
-  });
-};
+}) =>
+  createPomodoroControlAction(setters, () =>
+    createStartTimerState(timerState, focusMinutes, timeLeft),
+  );
