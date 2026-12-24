@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { Dispatch, SetStateAction } from "react";
 
 type WorkTrackerRunStateResultArgs = {
@@ -10,22 +11,16 @@ type WorkTrackerRunStateResultArgs = {
   stopTimer: () => void;
 };
 
-export const createWorkTrackerRunStateResult = ({
-  clearStartTime,
-  elapsedTime,
-  getStartTime,
-  isRunning,
-  setElapsedTime,
-  startTimer,
-  stopTimer,
-}: WorkTrackerRunStateResultArgs) => {
-  return {
-    clearStartTime,
-    elapsedTime,
-    getStartTime,
-    isRunning,
-    setElapsedTime,
-    startTimer,
-    stopTimer,
-  };
-};
+export const createWorkTrackerRunStateResult = (
+  args: WorkTrackerRunStateResultArgs,
+) =>
+  pickFields(
+    args,
+    "clearStartTime",
+    "elapsedTime",
+    "getStartTime",
+    "isRunning",
+    "setElapsedTime",
+    "startTimer",
+    "stopTimer",
+  );

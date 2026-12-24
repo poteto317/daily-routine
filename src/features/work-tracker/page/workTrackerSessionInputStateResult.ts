@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { Dispatch, SetStateAction } from "react";
 import type { MoodType, WorkTemplate } from "@/types/routine";
 
@@ -12,22 +13,17 @@ type WorkTrackerSessionInputStateResultInput = {
   setSelectedTemplate: Dispatch<SetStateAction<WorkTemplate | null>>;
 };
 
-export const createWorkTrackerSessionInputStateResult = ({
-  workName,
-  setWorkName,
-  notes,
-  setNotes,
-  selectedMood,
-  setSelectedMood,
-  selectedTemplate,
-  setSelectedTemplate,
-}: WorkTrackerSessionInputStateResultInput) => ({
-  workName,
-  setWorkName,
-  notes,
-  setNotes,
-  selectedMood,
-  setSelectedMood,
-  selectedTemplate,
-  setSelectedTemplate,
-});
+export const createWorkTrackerSessionInputStateResult = (
+  args: WorkTrackerSessionInputStateResultInput,
+) =>
+  pickFields(
+    args,
+    "workName",
+    "setWorkName",
+    "notes",
+    "setNotes",
+    "selectedMood",
+    "setSelectedMood",
+    "selectedTemplate",
+    "setSelectedTemplate",
+  );

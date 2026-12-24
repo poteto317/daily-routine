@@ -1,47 +1,27 @@
-import type { Dispatch, SetStateAction } from "react";
-import type { MoodType, WorkTemplate } from "@/types/routine";
+import { pickFields } from "@/lib/pickFields";
+import type { createWorkTrackerSessionInputStateResult } from "./workTrackerSessionInputStateResult";
+import type { createWorkTrackerSessionVisibilityStateResult } from "./workTrackerSessionVisibilityStateResult";
 
-type WorkTrackerSessionFormStateResultArgs = {
-  showInputForm: boolean;
-  showTemplateDropdown: boolean;
-  setShowInputForm: Dispatch<SetStateAction<boolean>>;
-  setShowTemplateDropdown: Dispatch<SetStateAction<boolean>>;
-  workName: string;
-  notes: string;
-  selectedMood: MoodType;
-  selectedTemplate: WorkTemplate | null;
-  setWorkName: Dispatch<SetStateAction<string>>;
-  setNotes: Dispatch<SetStateAction<string>>;
-  setSelectedMood: Dispatch<SetStateAction<MoodType>>;
-  setSelectedTemplate: Dispatch<SetStateAction<WorkTemplate | null>>;
-};
+export type WorkTrackerSessionFormState = ReturnType<
+  typeof createWorkTrackerSessionInputStateResult
+> &
+  ReturnType<typeof createWorkTrackerSessionVisibilityStateResult>;
 
-export const createWorkTrackerSessionFormStateResult = ({
-  showInputForm,
-  showTemplateDropdown,
-  setShowInputForm,
-  setShowTemplateDropdown,
-  workName,
-  notes,
-  selectedMood,
-  selectedTemplate,
-  setWorkName,
-  setNotes,
-  setSelectedMood,
-  setSelectedTemplate,
-}: WorkTrackerSessionFormStateResultArgs) => {
-  return {
-    showInputForm,
-    showTemplateDropdown,
-    setShowInputForm,
-    setShowTemplateDropdown,
-    workName,
-    notes,
-    selectedMood,
-    selectedTemplate,
-    setWorkName,
-    setNotes,
-    setSelectedMood,
-    setSelectedTemplate,
-  };
-};
+export const createWorkTrackerSessionFormStateResult = (
+  args: WorkTrackerSessionFormState,
+) =>
+  pickFields(
+    args,
+    "showInputForm",
+    "showTemplateDropdown",
+    "setShowInputForm",
+    "setShowTemplateDropdown",
+    "workName",
+    "notes",
+    "selectedMood",
+    "selectedTemplate",
+    "setWorkName",
+    "setNotes",
+    "setSelectedMood",
+    "setSelectedTemplate",
+  );

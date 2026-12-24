@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { Dispatch, SetStateAction } from "react";
 
 type WorkTrackerSessionVisibilityStateResultInput = {
@@ -7,14 +8,13 @@ type WorkTrackerSessionVisibilityStateResultInput = {
   setShowTemplateDropdown: Dispatch<SetStateAction<boolean>>;
 };
 
-export const createWorkTrackerSessionVisibilityStateResult = ({
-  showInputForm,
-  setShowInputForm,
-  showTemplateDropdown,
-  setShowTemplateDropdown,
-}: WorkTrackerSessionVisibilityStateResultInput) => ({
-  showInputForm,
-  setShowInputForm,
-  showTemplateDropdown,
-  setShowTemplateDropdown,
-});
+export const createWorkTrackerSessionVisibilityStateResult = (
+  args: WorkTrackerSessionVisibilityStateResultInput,
+) =>
+  pickFields(
+    args,
+    "showInputForm",
+    "setShowInputForm",
+    "showTemplateDropdown",
+    "setShowTemplateDropdown",
+  );
