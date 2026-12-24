@@ -30,20 +30,30 @@ export type TransferField = {
 const isPresent = (value: unknown): boolean =>
   value !== undefined && value !== null;
 
-/** 形を問わずそのまま保存する項目 */
-export const anyField = <T>(
+const createTransferField = <T>(
   key: string,
   save: (value: T) => void,
+  validateValue?: (value: unknown) => void,
 ): TransferField => ({
   key,
   hasValue: (payload) => isPresent(payload[key]),
-  validate: () => {},
+  validate: (payload) => {
+    if (!validateValue) return;
+    const value = payload[key];
+    if (isPresent(value)) validateValue(value);
+  },
   restore: (payload) => {
     const value = payload[key];
     if (!isPresent(value)) return;
     save(value as T);
   },
 });
+
+/** 形を問わずそのまま保存する項目 */
+export const anyField = <T>(
+  key: string,
+  save: (value: T) => void,
+): TransferField => createTransferField(key, save);
 
 type ArrayFieldOptions = {
   /**
@@ -61,25 +71,15 @@ export const arrayField = <T>(
   save: (value: T[]) => void,
   errorMessage: string,
   options: ArrayFieldOptions = {},
-): TransferField => ({
-  key,
-  hasValue: (payload) => isPresent(payload[key]),
-  validate: (payload) => {
-    const value = payload[key];
-    if (!isPresent(value)) return;
+): TransferField =>
+  createTransferField(key, save, (value) => {
     if (!Array.isArray(value)) throw new Error(errorMessage);
 
     const { isValidItem } = options;
     if (isValidItem && !value.every(isValidItem)) {
       throw new Error(errorMessage);
     }
-  },
-  restore: (payload) => {
-    const value = payload[key];
-    if (!isPresent(value)) return;
-    save(value as T[]);
-  },
-});
+  });
 
 /**
  * 配列でないオブジェクトであることを確かめてから保存する項目。
@@ -91,19 +91,9 @@ export const objectField = <T>(
   key: string,
   save: (value: T) => void,
   errorMessage: string,
-): TransferField => ({
-  key,
-  hasValue: (payload) => isPresent(payload[key]),
-  validate: (payload) => {
-    const value = payload[key];
-    if (!isPresent(value)) return;
+): TransferField =>
+  createTransferField(key, save, (value) => {
     if (typeof value !== "object" || Array.isArray(value)) {
       throw new Error(errorMessage);
     }
-  },
-  restore: (payload) => {
-    const value = payload[key];
-    if (!isPresent(value)) return;
-    save(value as T);
-  },
-});
+  });
