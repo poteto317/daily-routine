@@ -1,20 +1,14 @@
 import type { Dispatch, SetStateAction } from "react";
-import type { Routine, RoutinePreset } from "@/types/routine";
-import { createPresetApplyHandler } from "./presetApplyActions";
+import type { RoutinePreset } from "@/types/routine";
+import {
+  type ApplyPresetHandlerArgs,
+  createPresetApplyHandler,
+} from "./presetApplyActions";
 import { createPresetDeleteHandler } from "./presetDeleteActions";
 import { createPresetDuplicateHandler } from "./presetDuplicateActions";
 
-export type PresetItemActionParams = {
-  presets: RoutinePreset[];
-  selectedPresetId: string | null;
-  selectedDays: Set<number>;
-  onApplyPreset: (
-    routines: Omit<Routine, "id" | "sortOrder" | "createdAt" | "updatedAt">[],
-    targetDays: number[],
-  ) => void;
+export type PresetItemActionParams = ApplyPresetHandlerArgs & {
   setPresets: Dispatch<SetStateAction<RoutinePreset[]>>;
-  setSelectedPresetId: Dispatch<SetStateAction<string | null>>;
-  setSelectedDays: Dispatch<SetStateAction<Set<number>>>;
 };
 
 export const usePresetItemActions = ({

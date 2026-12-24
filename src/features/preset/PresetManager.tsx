@@ -5,19 +5,11 @@
 
 "use client";
 
-import { type Routine } from "@/types/routine";
+import type { PresetManagerProps } from "./presetApplyParams";
 import { PresetCreateSection } from "./components/PresetCreateSection";
 import { PresetListSection } from "./components/PresetListSection";
 import { usePresetManagerState } from "./usePresetManagerState";
 import { PRESET_MANAGER_TEXT } from "./presetManagerPresentation";
-
-interface PresetManagerProps {
-  currentRoutines: Routine[];
-  onApplyPreset: (
-    routines: Omit<Routine, "id" | "sortOrder" | "createdAt" | "updatedAt">[],
-    targetDays: number[],
-  ) => void;
-}
 
 export const PresetManager = ({
   currentRoutines,

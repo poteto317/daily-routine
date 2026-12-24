@@ -1,12 +1,10 @@
-import type { Routine, RoutinePreset } from "@/types/routine";
+import type { PresetSelection } from "./presetApplyParams";
 import { createRoutinesFromPreset } from "./storage";
 import { canApplyPreset } from "./presetApplySelectionValidation";
 import { findPresetById } from "./presetLookup";
 
 type PresetApplyFailureReason =
-  | "invalid-selection"
-  | "preset-not-found"
-  | "empty-preset";
+  "invalid-selection" | "preset-not-found" | "empty-preset";
 
 type PresetApplyResult =
   | { applied: true; presetName: string; failureReason: null }
@@ -16,15 +14,9 @@ type PresetApplyResult =
       failureReason: PresetApplyFailureReason;
     };
 
-export const applyPresetSelection = (params: {
-  presets: RoutinePreset[];
-  selectedPresetId: string | null;
-  selectedDays: Set<number>;
-  onApplyPreset: (
-    routines: Omit<Routine, "id" | "sortOrder" | "createdAt" | "updatedAt">[],
-    targetDays: number[],
-  ) => void;
-}): PresetApplyResult => {
+export const applyPresetSelection = (
+  params: PresetSelection,
+): PresetApplyResult => {
   const { presets, selectedPresetId, selectedDays, onApplyPreset } = params;
 
   if (!canApplyPreset(selectedPresetId, selectedDays)) {

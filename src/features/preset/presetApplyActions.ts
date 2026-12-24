@@ -1,16 +1,9 @@
 import type { Dispatch, SetStateAction } from "react";
-import type { Routine, RoutinePreset } from "@/types/routine";
+import type { PresetSelection } from "./presetApplyParams";
 import { applyPresetSelection } from "./presetApplyWorkflow";
 import { PRESET_MANAGER_MESSAGES } from "./presetManagerPresentation";
 
-type ApplyPresetHandlerArgs = {
-  presets: RoutinePreset[];
-  selectedPresetId: string | null;
-  selectedDays: Set<number>;
-  onApplyPreset: (
-    routines: Omit<Routine, "id" | "sortOrder" | "createdAt" | "updatedAt">[],
-    targetDays: number[],
-  ) => void;
+export type ApplyPresetHandlerArgs = PresetSelection & {
   setSelectedPresetId: Dispatch<SetStateAction<string | null>>;
   setSelectedDays: Dispatch<SetStateAction<Set<number>>>;
 };
