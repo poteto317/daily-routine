@@ -47,25 +47,25 @@ const isTestAccountMissingError = (error: unknown): boolean =>
   "code" in error &&
   TEST_ACCOUNT_MISSING_CODES.has((error as { code: string }).code);
 
-export const signInWithEmail = async (email: string, password: string) => {
+const authenticateWithEmail = async (
+  operation: typeof signInWithEmailAndPassword,
+  email: string,
+  password: string,
+): Promise<void> => {
   if (shouldUseLocalAuth()) {
     signInLocalEmailUser(email);
     return;
   }
 
   const auth = requireFirebaseAuth(texts.authService.firebaseNotConfigured);
-  await signInWithEmailAndPassword(auth, email, password);
+  await operation(auth, email, password);
 };
 
-export const signUpWithEmail = async (email: string, password: string) => {
-  if (shouldUseLocalAuth()) {
-    signInLocalEmailUser(email);
-    return;
-  }
+export const signInWithEmail = (email: string, password: string) =>
+  authenticateWithEmail(signInWithEmailAndPassword, email, password);
 
-  const auth = requireFirebaseAuth(texts.authService.firebaseNotConfigured);
-  await createUserWithEmailAndPassword(auth, email, password);
-};
+export const signUpWithEmail = (email: string, password: string) =>
+  authenticateWithEmail(createUserWithEmailAndPassword, email, password);
 
 export const signOutUser = async () => {
   if (shouldUseLocalAuth()) {
