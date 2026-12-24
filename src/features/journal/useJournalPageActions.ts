@@ -1,24 +1,7 @@
-import type { Dispatch, SetStateAction } from "react";
-import type { JournalEntry } from "@/types/routine";
+import type { JournalPageActionBindings } from "./journalPageActionBindings";
 import { createJournalPageActionsResult } from "./journalPageActionsResult";
 import { useJournalPageMutationActions } from "./useJournalPageMutationActions";
 import { useJournalPageReloadAction } from "./useJournalPageReloadAction";
-
-type SetValue<T> = Dispatch<SetStateAction<T>>;
-
-type UseJournalPageActionsParams = {
-  titleInput: string;
-  contentInput: string;
-  dateInput: string | null;
-  editingEntry: JournalEntry | null;
-  handleCancelForm: () => void;
-  setTodayEntry: SetValue<JournalEntry | null>;
-  setTitleInput: SetValue<string>;
-  setContentInput: SetValue<string>;
-  setDateInput: SetValue<string | null>;
-  setSortedEntries: SetValue<JournalEntry[]>;
-  setShowForm: SetValue<boolean>;
-};
 
 export const useJournalPageActions = ({
   titleInput,
@@ -32,7 +15,7 @@ export const useJournalPageActions = ({
   setDateInput,
   setSortedEntries,
   setShowForm,
-}: UseJournalPageActionsParams) => {
+}: JournalPageActionBindings) => {
   const { loadData } = useJournalPageReloadAction({
     setTodayEntry,
     setTitleInput,
