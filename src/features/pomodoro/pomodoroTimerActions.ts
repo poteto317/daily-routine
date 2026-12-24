@@ -8,7 +8,7 @@ type SetBoolean = Dispatch<SetStateAction<boolean>>;
 type SetNumber = Dispatch<SetStateAction<number>>;
 type SetTimerState = Dispatch<SetStateAction<TimerState>>;
 
-type CompletionArgs = {
+export type PomodoroCompletionArgs = {
   timerState: TimerState;
   focusMinutes: number;
   breakMinutes: number;
@@ -21,7 +21,7 @@ type CompletionArgs = {
   setTimeLeft: SetNumber;
 };
 
-type TimerControlState = {
+export type TimerControlState = {
   nextIsRunning: boolean;
   nextTimerState: TimerState;
   nextTimeLeft: number;
@@ -78,7 +78,7 @@ export const applyPomodoroCompletion = ({
   setCompletedToday,
   setTimerState,
   setTimeLeft,
-}: CompletionArgs): void => {
+}: PomodoroCompletionArgs): void => {
   playTimerCompletionSound(audio);
   notifyTimerCompletion(timerState);
 
