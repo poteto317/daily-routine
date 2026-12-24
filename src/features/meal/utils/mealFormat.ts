@@ -1,3 +1,4 @@
+import { compareMealsByDateTimeDesc } from "./compareMealsByDateTimeDesc";
 import { type MealRecord, type MealType } from "@/types/routine";
 import { getCurrentTime, getTodayString } from "@/lib/storage/core";
 
@@ -37,11 +38,7 @@ export const getMealTypeIcon = (mealType: MealType): string => {
 export const sortMealsByDateTimeDesc = (
   records: MealRecord[],
 ): MealRecord[] => {
-  return records.slice().sort((a, b) => {
-    const dateCompare = b.date.localeCompare(a.date);
-    if (dateCompare !== 0) return dateCompare;
-    return b.time.localeCompare(a.time);
-  });
+  return records.slice().sort(compareMealsByDateTimeDesc);
 };
 
 export const sortMealsByTimeAsc = (records: MealRecord[]): MealRecord[] => {

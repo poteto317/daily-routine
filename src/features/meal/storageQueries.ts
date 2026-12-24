@@ -1,3 +1,4 @@
+import { compareMealsByDateTimeDesc } from "./utils/compareMealsByDateTimeDesc";
 import { type MealRecord } from "@/types/routine";
 import { getMealHistory } from "./storageData";
 import { getTodayString } from "@/lib/storage/core";
@@ -21,9 +22,5 @@ export const getMealRecordsByPeriod = (
       records.push(...meals);
     }
   });
-  return records.sort((a, b) => {
-    const dateCompare = b.date.localeCompare(a.date);
-    if (dateCompare !== 0) return dateCompare;
-    return b.time.localeCompare(a.time);
-  });
+  return records.sort(compareMealsByDateTimeDesc);
 };

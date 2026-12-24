@@ -75,6 +75,8 @@ describe("mealFormat utils", () => {
       ];
 
       const sorted = sortMealsByDateTimeDesc(meals);
+      expect(sorted).not.toBe(meals);
+      expect(meals.map((meal) => meal.id)).toEqual(["1", "2", "3"]);
       expect(sorted.map((m) => m.id)).toEqual(["2", "3", "1"]);
     });
   });
