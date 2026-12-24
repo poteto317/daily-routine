@@ -4,15 +4,9 @@ import {
   saveCurrentPage,
 } from "./pageStatePersistence";
 import { handleHomePopState } from "./homePopStateActions";
-import type { PageType } from "@/features/routine/pages/types";
+import type { HomePopStateCallbackRefs } from "./homePopStateActions";
 
-type HomePopStateRefs = {
-  showFormRef: { current: boolean };
-  closeFormActionRef: { current: () => void };
-  setCurrentPageActionRef: { current: (page: PageType) => void };
-};
-
-export const useHomePopStateListener = (refs: HomePopStateRefs) => {
+export const useHomePopStateListener = (refs: HomePopStateCallbackRefs) => {
   useEffect(() => {
     const handlePopState = (event: PopStateEvent) => {
       handleHomePopState({
