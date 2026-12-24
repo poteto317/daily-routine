@@ -43,6 +43,7 @@ describe("useBudgetExpenseItemManagementFormState", () => {
 
     expect(result.current.showForm).toBe(false);
     expect(result.current.nameInput).toBe("");
+    expect(result.current.kindInput).toBe("variable");
     expect(result.current.amountInput).toBe("");
   });
 

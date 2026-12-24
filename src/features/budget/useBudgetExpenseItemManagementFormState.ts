@@ -1,35 +1,13 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import type { BudgetExpenseItemKind } from "@/types/routine";
+import { useBudgetItemFormState } from "./useBudgetItemFormState";
 
-/** 支出項目作成フォームの表示/非表示・入力値・フォーカス対象inputを管理する。 */
 export const useBudgetExpenseItemManagementFormState = () => {
-  const [showForm, setShowForm] = useState(false);
-  const [nameInput, setNameInput] = useState("");
-  const [amountInput, setAmountInput] = useState("");
+  const form = useBudgetItemFormState();
   const [kindInput, setKindInput] = useState<BudgetExpenseItemKind>("fixed");
-  const inputRef = useRef<HTMLInputElement>(null);
-
   const openForm = (initialKind: BudgetExpenseItemKind) => {
     setKindInput(initialKind);
-    setShowForm(true);
+    form.openForm();
   };
-
-  const closeForm = () => {
-    setShowForm(false);
-    setNameInput("");
-    setAmountInput("");
-  };
-
-  return {
-    inputRef,
-    nameInput,
-    amountInput,
-    kindInput,
-    showForm,
-    setNameInput,
-    setAmountInput,
-    setKindInput,
-    openForm,
-    closeForm,
-  };
+  return { ...form, kindInput, setKindInput, openForm };
 };
