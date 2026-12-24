@@ -175,6 +175,45 @@ const fail = (reason) => {
   process.exitCode = 1;
 };
 
+const documentPolicy = ({ rawHeaders }) => {
+  const headers = cspHeaderValues(rawHeaders);
+  return { headers, nonce: headers[0] ? nonceOf(headers[0]) : null };
+};
+
+const checkDocuments = (first, second) => {
+  const a = documentPolicy(first);
+  const b = documentPolicy(second);
+  return [
+    assertDocumentCsp(a.headers, a.nonce ?? ""),
+    assertDocumentCsp(b.headers, b.nonce ?? ""),
+    assertHtmlScriptNonces(first.text, a.nonce ?? ""),
+    assertHtmlScriptNonces(second.text, b.nonce ?? ""),
+    assertDistinctNonces(a.nonce, b.nonce),
+  ];
+};
+
+export const verifyResponses = async (origin, get = request) => {
+  const first = await get(`${origin}/`);
+  const second = await get(`${origin}/`);
+  if (!first.ok || !second.ok) {
+    throw new Error(`ホームの取得に失敗: ${first.status} ${second.status}`);
+  }
+  const checks = checkDocuments(first, second);
+  const version = await get(`${origin}/api/version`);
+  if (!version.ok) {
+    throw new Error(`/api/version の取得に失敗: ${version.status}`);
+  }
+  checks.push(assertAppVersion(first.text, version.text));
+  for (const path of ["/sw.js", "/firebase-messaging-sw.js"]) {
+    const worker = await get(`${origin}${path}`);
+    if (!worker.ok) {
+      throw new Error(`${path} の取得に失敗: ${worker.status}`);
+    }
+    checks.push(assertWorkerCsp(cspHeaderValues(worker.rawHeaders)));
+  }
+  return checks.filter((reason) => reason !== null);
+};
+
 const main = async () => {
   const port = await freePort();
   const origin = `http://127.0.0.1:${port}`;
@@ -193,37 +232,7 @@ const main = async () => {
 
   try {
     await waitForHome(origin);
-    const first = await request(`${origin}/`);
-    const second = await request(`${origin}/`);
-    if (!first.ok || !second.ok) {
-      throw new Error(`ホームの取得に失敗: ${first.status} ${second.status}`);
-    }
-    const firstHtml = first.text;
-    const secondHtml = second.text;
-    const firstCsp = cspHeaderValues(first.rawHeaders);
-    const secondCsp = cspHeaderValues(second.rawHeaders);
-    const firstNonce = firstCsp[0] ? nonceOf(firstCsp[0]) : null;
-    const secondNonce = secondCsp[0] ? nonceOf(secondCsp[0]) : null;
-    const checks = [
-      assertDocumentCsp(firstCsp, firstNonce ?? ""),
-      assertDocumentCsp(secondCsp, secondNonce ?? ""),
-      assertHtmlScriptNonces(firstHtml, firstNonce ?? ""),
-      assertHtmlScriptNonces(secondHtml, secondNonce ?? ""),
-      assertDistinctNonces(firstNonce, secondNonce),
-    ];
-    const version = await request(`${origin}/api/version`);
-    if (!version.ok) {
-      throw new Error(`/api/version の取得に失敗: ${version.status}`);
-    }
-    checks.push(assertAppVersion(firstHtml, version.text));
-    for (const path of ["/sw.js", "/firebase-messaging-sw.js"]) {
-      const worker = await request(`${origin}${path}`);
-      if (!worker.ok) {
-        throw new Error(`${path} の取得に失敗: ${worker.status}`);
-      }
-      checks.push(assertWorkerCsp(cspHeaderValues(worker.rawHeaders)));
-    }
-    const reasons = checks.filter((reason) => reason !== null);
+    const reasons = await verifyResponses(origin);
     if (reasons.length > 0) {
       fail(reasons.join("\n"));
       return;
