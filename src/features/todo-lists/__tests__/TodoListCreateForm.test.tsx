@@ -2,10 +2,6 @@ import { createRef } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { TodoListCreateForm } from "../TodoListCreateForm";
 
-jest.mock("@/lib/isImeComposingKeyDown", () => ({
-  isImeComposingKeyDown: jest.fn(() => false),
-}));
-
 const defaultProps = {
   inputRef: createRef<HTMLInputElement>(),
   titleInput: "",
@@ -162,4 +158,20 @@ describe("TodoListCreateForm", () => {
 
     expect(defaultProps.onCreateAction).not.toHaveBeenCalled();
   });
+});
+
+it("変換中の Enter では作成せず、変換確定後は一度作成する", () => {
+  const onCreateAction = jest.fn();
+  render(
+    <TodoListCreateForm
+      {...defaultProps}
+      titleInput="仕事"
+      onCreateAction={onCreateAction}
+    />,
+  );
+  const input = screen.getByRole("textbox");
+  fireEvent.keyDown(input, { key: "Enter", isComposing: true });
+  expect(onCreateAction).not.toHaveBeenCalled();
+  fireEvent.keyDown(input, { key: "Enter" });
+  expect(onCreateAction).toHaveBeenCalledTimes(1);
 });
