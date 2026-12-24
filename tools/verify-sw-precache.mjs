@@ -9,7 +9,6 @@ import { fileURLToPath } from "node:url";
 
 // Task 1: 初期エントリ約 13 + CSS メディア約 11 ≈ 24。余裕を見て 30。
 const MAX_PRECACHE_COUNT = 30;
-const root = process.cwd();
 
 const readUniqueMatches = (text, pattern) => [
   ...new Set(text.match(pattern) ?? []),
@@ -85,7 +84,7 @@ export const evaluatePrecache = ({
   };
 };
 
-const sumExistingBytes = (relativeNames) => {
+const sumExistingBytes = (root, relativeNames) => {
   let totalBytes = 0;
   for (const name of relativeNames) {
     const file = path.join(root, ".next", name);
@@ -94,7 +93,7 @@ const sumExistingBytes = (relativeNames) => {
   return totalBytes;
 };
 
-export const main = () => {
+export const inspectPrecache = (root) => {
   const { paths: precached, relative: precachedSet } = parsePrecached(
     fs.readFileSync(path.join(root, "public/sw.js"), "utf8"),
   );
@@ -116,13 +115,7 @@ export const main = () => {
       mediaRefs.add(m);
     }
   }
-  const {
-    missing,
-    missingCssInPrecache,
-    missingMedia,
-    foreignAppChunks,
-    ok,
-  } = evaluatePrecache({
+  const result = evaluatePrecache({
     precachedCount: precached.length,
     maxCount: MAX_PRECACHE_COUNT,
     refChunks,
@@ -131,24 +124,47 @@ export const main = () => {
     mediaRefs,
     missingCssFiles,
   });
-  const totalBytes = sumExistingBytes(precachedSet);
+  return {
+    ...result,
+    precachedCount: precached.length,
+    refChunkCount: refChunks.length,
+    cssCount: cssFiles.length,
+    mediaCount: mediaRefs.size,
+    totalBytes: sumExistingBytes(root, precachedSet),
+  };
+};
+
+export const main = () => {
+  const {
+    precachedCount,
+    refChunkCount,
+    cssCount,
+    mediaCount,
+    totalBytes,
+    missing,
+    missingCssInPrecache,
+    missingMedia,
+    missingCssFiles,
+    foreignAppChunks,
+    ok,
+  } = inspectPrecache(process.cwd());
 
   console.log(
-    `事前キャッシュ件数: ${precached.length}（合格基準 ${MAX_PRECACHE_COUNT} 件以下）`,
+    `事前キャッシュ件数: ${precachedCount}（合格基準 ${MAX_PRECACHE_COUNT} 件以下）`,
   );
   console.log(`合計サイズ: ${(totalBytes / 1_000_000).toFixed(2)} MB（10 進）`);
   console.log(
-    `ホームの参照チャンク: ${refChunks.length} 件、欠けたもの: ${missing.length} 件`,
+    `ホームの参照チャンク: ${refChunkCount} 件、欠けたもの: ${missing.length} 件`,
   );
   for (const m of missing) console.log(`  欠け: ${m}`);
   console.log(
-    `ホームの CSS: ${cssFiles.length} 件、ディスク欠落: ${missingCssFiles.length} 件、precache 欠落: ${missingCssInPrecache.length} 件`,
+    `ホームの CSS: ${cssCount} 件、ディスク欠落: ${missingCssFiles.length} 件、precache 欠落: ${missingCssInPrecache.length} 件`,
   );
   for (const m of missingCssFiles) console.log(`  欠け（CSS ファイル）: ${m}`);
   for (const m of missingCssInPrecache)
     console.log(`  欠け（CSS precache）: ${m}`);
   console.log(
-    `ホームの CSS が参照するメディア: ${mediaRefs.size} 件、欠けたもの: ${missingMedia.length} 件`,
+    `ホームの CSS が参照するメディア: ${mediaCount} 件、欠けたもの: ${missingMedia.length} 件`,
   );
   for (const m of missingMedia) console.log(`  欠け（メディア）: ${m}`);
   console.log(`ホーム以外の app チャンク混入: ${foreignAppChunks.length} 件`);
@@ -159,7 +175,8 @@ export const main = () => {
 
 const isDirectRun =
   process.argv[1] &&
-  path.resolve(fileURLToPath(import.meta.url)) === path.resolve(process.argv[1]);
+  path.resolve(fileURLToPath(import.meta.url)) ===
+    path.resolve(process.argv[1]);
 if (isDirectRun) {
   main();
 }
