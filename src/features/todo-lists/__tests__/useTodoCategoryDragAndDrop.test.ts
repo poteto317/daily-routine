@@ -121,3 +121,34 @@ describe("useTodoCategoryDragAndDrop", () => {
     expect(result.current.sensors.length).toBeGreaterThan(0);
   });
 });
+
+it("終了時の順序で添字を解決し、消えた移動先では並べ替えずに解除する", () => {
+  const onReorderCategories = jest.fn();
+  const { result, rerender } = renderHook(
+    (rows) =>
+      useTodoCategoryDragAndDrop({ categories: rows, onReorderCategories }),
+    { initialProps: categories },
+  );
+  const start = () =>
+    act(() =>
+      result.current.handleDragStart({ active: { id: "a" } } as Parameters<
+        typeof result.current.handleDragStart
+      >[0]),
+    );
+  const end = () =>
+    act(() =>
+      result.current.handleDragEnd({
+        active: { id: "a" },
+        over: { id: "c" },
+      } as Parameters<typeof result.current.handleDragEnd>[0]),
+    );
+  start();
+  rerender([...categories].reverse());
+  end();
+  expect(onReorderCategories).toHaveBeenCalledWith(2, 0);
+  start();
+  rerender(categories.slice(0, 2));
+  end();
+  expect(onReorderCategories).toHaveBeenCalledTimes(1);
+  expect(result.current.activeId).toBeNull();
+});
