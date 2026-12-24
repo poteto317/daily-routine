@@ -110,7 +110,7 @@ describe("account-admin helpers", () => {
     expect(ACCOUNT_ADMIN_TOOLBAR_TEXT.createAccount).toBe(
       "➕ 新規アカウント作成",
     );
-    expect(ACCOUNT_ADMIN_LEGEND_TEXT.items).toHaveLength(4);
+    expect(Object.keys(ACCOUNT_ADMIN_LEGEND_TEXT.items)).toHaveLength(4);
     expect(
       ACCOUNT_ADMIN_MESSAGES.confirmDeleteAccount("a@example.com"),
     ).toContain('"a@example.com"');
