@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { Dispatch, SetStateAction } from "react";
 
 type CreateAccountAdminCreateFormFieldsStateResultArgs = {
@@ -11,24 +12,17 @@ type CreateAccountAdminCreateFormFieldsStateResultArgs = {
   setCreatePassword: Dispatch<SetStateAction<string>>;
 };
 
-export const createAccountAdminCreateFormFieldsStateResult = ({
-  createDisplayName,
-  createEmail,
-  createIsAdmin,
-  createPassword,
-  setCreateDisplayName,
-  setCreateEmail,
-  setCreateIsAdmin,
-  setCreatePassword,
-}: CreateAccountAdminCreateFormFieldsStateResultArgs) => {
-  return {
-    createDisplayName,
-    createEmail,
-    createIsAdmin,
-    createPassword,
-    setCreateDisplayName,
-    setCreateEmail,
-    setCreateIsAdmin,
-    setCreatePassword,
-  };
-};
+export const createAccountAdminCreateFormFieldsStateResult = (
+  args: CreateAccountAdminCreateFormFieldsStateResultArgs,
+) =>
+  pickFields(
+    args,
+    "createDisplayName",
+    "createEmail",
+    "createIsAdmin",
+    "createPassword",
+    "setCreateDisplayName",
+    "setCreateEmail",
+    "setCreateIsAdmin",
+    "setCreatePassword",
+  );

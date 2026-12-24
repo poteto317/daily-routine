@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 type AccountAdminActionsResultArgs = {
   actionLoading: boolean;
   handleCreate: (event: React.FormEvent) => Promise<void>;
@@ -5,16 +6,13 @@ type AccountAdminActionsResultArgs = {
   handleDelete: (account: import("./types").Account) => Promise<void>;
 };
 
-export const createAccountAdminActionsResult = ({
-  actionLoading,
-  handleCreate,
-  handleUpdate,
-  handleDelete,
-}: AccountAdminActionsResultArgs) => {
-  return {
-    actionLoading,
-    handleCreate,
-    handleUpdate,
-    handleDelete,
-  };
-};
+export const createAccountAdminActionsResult = (
+  args: AccountAdminActionsResultArgs,
+) =>
+  pickFields(
+    args,
+    "actionLoading",
+    "handleCreate",
+    "handleUpdate",
+    "handleDelete",
+  );
