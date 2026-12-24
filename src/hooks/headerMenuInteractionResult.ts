@@ -1,35 +1,15 @@
-import type { PageType } from "@/types/pageType";
+import { pickFields } from "@/lib/pickFields";
+import {
+  headerMenuActionKeys,
+  type HeaderMenuActions,
+} from "./headerMenuInteractionActionsResult";
 
-type CreateHeaderMenuInteractionResultArgs = {
+type CreateHeaderMenuInteractionResultArgs = HeaderMenuActions & {
   menuButtonRef: React.RefObject<HTMLButtonElement | null>;
   setMenuItemRef: (index: number, element: HTMLButtonElement | null) => void;
-  closeMenu: () => void;
-  handleMenuToggleClick: () => void;
-  handleNavigateClick: (page: PageType) => void;
-  handleLogoutClick: () => void;
-  handleMenuItemKeyDown: (
-    event: React.KeyboardEvent<HTMLButtonElement>,
-    currentIndex: number,
-  ) => void;
-  handleMenuKeyDown: (event: React.KeyboardEvent<HTMLElement>) => void;
 };
 
-export const createHeaderMenuInteractionResult = ({
-  menuButtonRef,
-  setMenuItemRef,
-  closeMenu,
-  handleMenuToggleClick,
-  handleNavigateClick,
-  handleLogoutClick,
-  handleMenuItemKeyDown,
-  handleMenuKeyDown,
-}: CreateHeaderMenuInteractionResultArgs) => ({
-  menuButtonRef,
-  setMenuItemRef,
-  closeMenu,
-  handleMenuToggleClick,
-  handleNavigateClick,
-  handleLogoutClick,
-  handleMenuItemKeyDown,
-  handleMenuKeyDown,
-});
+export const createHeaderMenuInteractionResult = (
+  args: CreateHeaderMenuInteractionResultArgs,
+) =>
+  pickFields(args, "menuButtonRef", "setMenuItemRef", ...headerMenuActionKeys);

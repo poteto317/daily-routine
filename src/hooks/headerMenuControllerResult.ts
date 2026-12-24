@@ -1,3 +1,4 @@
+import { pickFields } from "@/lib/pickFields";
 import type { Dispatch, SetStateAction } from "react";
 import type { HeaderMenuItem } from "@/hooks/useHeaderMenuItems";
 import type { PageType } from "@/types/pageType";
@@ -10,16 +11,14 @@ type CreateHeaderMenuControllerResultArgs = {
   onLogoutAction: () => Promise<void>;
 };
 
-export const createHeaderMenuControllerResult = ({
-  isMenuOpen,
-  setIsMenuOpenAction,
-  filteredMenuItems,
-  onNavigateAction,
-  onLogoutAction,
-}: CreateHeaderMenuControllerResultArgs) => ({
-  isMenuOpen,
-  setIsMenuOpenAction,
-  filteredMenuItems,
-  onNavigateAction,
-  onLogoutAction,
-});
+export const createHeaderMenuControllerResult = (
+  args: CreateHeaderMenuControllerResultArgs,
+) =>
+  pickFields(
+    args,
+    "isMenuOpen",
+    "setIsMenuOpenAction",
+    "filteredMenuItems",
+    "onNavigateAction",
+    "onLogoutAction",
+  );
