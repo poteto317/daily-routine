@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { usePersistedList } from "@/hooks/usePersistedList";
 import type { TodoCategory } from "./types";
 import type { TodoItemBgColorValue } from "./todoItemBgColor";
 import { getTodoCategories, saveTodoCategories } from "./storage";
@@ -23,14 +23,10 @@ export const useTodoCategoryManagementDataState = ({
   colorInput,
   closeForm,
 }: UseTodoCategoryManagementDataStateParams) => {
-  const [categories, setCategories] = useState<TodoCategory[]>(() =>
-    getTodoCategories(),
+  const { items: categories, persist } = usePersistedList(
+    getTodoCategories,
+    saveTodoCategories,
   );
-
-  const persist = (nextCategories: TodoCategory[]) => {
-    setCategories(nextCategories);
-    saveTodoCategories(nextCategories);
-  };
 
   const handleCreate = () => {
     const nextCategories = createTodoCategoryAndPersist({
