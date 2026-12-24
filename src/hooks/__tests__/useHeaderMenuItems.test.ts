@@ -1,7 +1,7 @@
+import { createMenuDataDeps } from "./createMenuDataDeps";
 import { useHeaderMenuItems } from "@/hooks/useHeaderMenuItems";
 import { getHeaderMenuItemData } from "@/hooks/headerMenuItemData";
 import { createHeaderMenuItems } from "@/hooks/headerMenuItemsBuilder";
-import type { HeaderMenuDataDeps } from "@/hooks/headerMenuDataDeps";
 
 jest.mock("@/hooks/headerMenuItemData", () => ({
   getHeaderMenuItemData: jest.fn(),
@@ -18,12 +18,7 @@ const mockCreateHeaderMenuItems = createHeaderMenuItems as jest.MockedFunction<
   typeof createHeaderMenuItems
 >;
 
-const menuDataDeps: HeaderMenuDataDeps = {
-  getSettings: jest.fn(),
-  getTodoLists: jest.fn(() => []),
-  getSelectedTodoListId: jest.fn(() => null),
-  setSelectedTodoListId: jest.fn(),
-};
+const menuDataDeps = createMenuDataDeps();
 
 describe("useHeaderMenuItems", () => {
   beforeEach(() => {
