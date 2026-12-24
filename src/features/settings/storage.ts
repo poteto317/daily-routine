@@ -3,6 +3,7 @@
  */
 import type { AppSettings } from "@/types/routine";
 import { setStorageItem, getUserScopedKey } from "@/lib/storage/core";
+import { resolveVisibleFeatures } from "./state/resolveVisibleFeatures";
 import { STORAGE_KEY_SETTINGS } from "./storageKeys";
 
 /** saveSettings が呼ばれたときに window で発火する CustomEvent 名 */
@@ -19,24 +20,7 @@ const DEFAULT_SETTINGS: AppSettings = {
     enabled: false,
     monitoredLines: [],
   },
-  visibleFeatures: {
-    journal: true,
-    weeklyLog: true,
-    calendar: true,
-    statistics: true,
-    pomodoro: true,
-    worktracker: true,
-    weightTracker: true,
-    workoutTracker: true,
-    meal: true,
-    budget: true,
-    weather: true,
-    preset: true,
-    todoLists: true,
-    syncManagement: true,
-    testMatrix: true,
-    accountAdmin: true,
-  },
+  visibleFeatures: resolveVisibleFeatures(),
   backgroundRefreshIntervalMinutes: 30,
 };
 
