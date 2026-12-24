@@ -1,17 +1,6 @@
-import type { MoodType, WorkTemplate } from "@/types/routine";
+import type { ResetFormParams } from "./workTrackerSessionParams";
 
-type SetValue<T> = (value: T) => void;
-
-export const createWorkTrackerResetFormAction = (params: {
-  setWorkName: SetValue<string>;
-  setNotes: SetValue<string>;
-  setSelectedMood: SetValue<MoodType>;
-  setSelectedTemplate: SetValue<WorkTemplate | null>;
-  setElapsedTime: SetValue<number>;
-  setShowInputForm: SetValue<boolean>;
-  setShowTemplateDropdown: SetValue<boolean>;
-  clearStartTime: () => void;
-}) => {
+export const createWorkTrackerResetFormAction = (params: ResetFormParams) => {
   return () => {
     const {
       setWorkName,

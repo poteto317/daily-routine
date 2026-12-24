@@ -1,24 +1,11 @@
+import type { SaveSessionParams } from "./workTrackerSessionParams";
 import { useCallback } from "react";
-import type { MoodType, WorkSession, WorkTemplate } from "@/types/routine";
 import {
   createWorkTrackerCancelSessionHookHandler,
   createWorkTrackerDeleteSessionHookHandler,
   createWorkTrackerSaveSessionHookHandler,
 } from "./workTrackerHookActions";
 import { createWorkTrackerSessionCommandActionsResult } from "./workTrackerSessionCommandActionsResult";
-
-type SetValue<T> = (value: T) => void;
-
-type UseWorkTrackerSessionCommandActionsParams = {
-  workName: string;
-  selectedMood: MoodType;
-  elapsedTime: number;
-  notes: string;
-  getStartTime: () => Date | null;
-  setSessions: SetValue<WorkSession[]>;
-  setTemplates: SetValue<WorkTemplate[]>;
-  resetForm: () => void;
-};
 
 export const useWorkTrackerSessionCommandActions = ({
   elapsedTime,
@@ -29,7 +16,7 @@ export const useWorkTrackerSessionCommandActions = ({
   setSessions,
   setTemplates,
   workName,
-}: UseWorkTrackerSessionCommandActionsParams) => {
+}: SaveSessionParams) => {
   const handleSaveSession = useCallback(() => {
     createWorkTrackerSaveSessionHookHandler({
       workName,

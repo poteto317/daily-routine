@@ -1,4 +1,5 @@
-import type { MoodType, WorkSession, WorkTemplate } from "@/types/routine";
+import type { SaveSessionParams } from "./workTrackerSessionParams";
+import type { WorkSession } from "@/types/routine";
 import {
   deleteWorkSession,
   getTodayWorkSessions,
@@ -14,16 +15,9 @@ import { WORK_TRACKER_MESSAGES } from "./workTrackerPageText";
 
 type SetValue<T> = (value: T) => void;
 
-export const createWorkTrackerSaveSessionHandler = (params: {
-  workName: string;
-  selectedMood: MoodType;
-  elapsedTime: number;
-  notes: string;
-  getStartTime: () => Date | null;
-  setSessions: SetValue<WorkSession[]>;
-  setTemplates: SetValue<WorkTemplate[]>;
-  resetForm: () => void;
-}) => {
+export const createWorkTrackerSaveSessionHandler = (
+  params: SaveSessionParams,
+) => {
   const {
     workName,
     selectedMood,
