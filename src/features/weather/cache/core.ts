@@ -1,19 +1,16 @@
 import { toJstDateKey } from "@/lib/storage/core";
 import { type WeatherData } from "../api";
 import { getWeatherAge } from "./age";
-import {
-  LOCATION_DIFF_THRESHOLD,
-  WEATHER_CACHE_KEY,
-  WEATHER_PREFERRED_LOCATION_KEY,
-} from "./constants";
+import { LOCATION_DIFF_THRESHOLD, WEATHER_CACHE_KEY } from "./constants";
 import { dropPastDays } from "./dropPastDays";
 import { type CachedWeatherData, type StoredForecast } from "./types";
 import { WEATHER_CONSOLE_MESSAGES } from "../texts";
 
-type PreferredWeatherLocation = {
-  latitude: number;
-  longitude: number;
-};
+export {
+  savePreferredWeatherLocation,
+  getPreferredWeatherLocation,
+  clearPreferredWeatherLocation,
+} from "./preferredLocation";
 
 export const cacheWeatherData = (
   data: WeatherData,
@@ -122,53 +119,5 @@ export const clearWeatherCache = (): void => {
     localStorage.removeItem(WEATHER_CACHE_KEY);
   } catch (error) {
     console.warn(WEATHER_CONSOLE_MESSAGES.cacheClearFailed, error);
-  }
-};
-
-export const savePreferredWeatherLocation = (
-  latitude: number,
-  longitude: number,
-): void => {
-  try {
-    const preferredLocation: PreferredWeatherLocation = { latitude, longitude };
-    localStorage.setItem(
-      WEATHER_PREFERRED_LOCATION_KEY,
-      JSON.stringify(preferredLocation),
-    );
-  } catch (error) {
-    console.warn(WEATHER_CONSOLE_MESSAGES.preferredLocationSaveFailed, error);
-  }
-};
-
-export const getPreferredWeatherLocation =
-  (): PreferredWeatherLocation | null => {
-    try {
-      const stored = localStorage.getItem(WEATHER_PREFERRED_LOCATION_KEY);
-      if (!stored) return null;
-
-      const parsed = JSON.parse(stored) as Partial<PreferredWeatherLocation>;
-      if (
-        typeof parsed.latitude !== "number" ||
-        typeof parsed.longitude !== "number"
-      ) {
-        localStorage.removeItem(WEATHER_PREFERRED_LOCATION_KEY);
-        return null;
-      }
-
-      return {
-        latitude: parsed.latitude,
-        longitude: parsed.longitude,
-      };
-    } catch (error) {
-      console.warn(WEATHER_CONSOLE_MESSAGES.preferredLocationLoadFailed, error);
-      return null;
-    }
-  };
-
-export const clearPreferredWeatherLocation = (): void => {
-  try {
-    localStorage.removeItem(WEATHER_PREFERRED_LOCATION_KEY);
-  } catch (error) {
-    console.warn(WEATHER_CONSOLE_MESSAGES.preferredLocationClearFailed, error);
   }
 };
