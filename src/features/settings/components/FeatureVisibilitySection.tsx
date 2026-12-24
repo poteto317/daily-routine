@@ -13,7 +13,6 @@ import {
   getUpdatedVisibleFeatures,
 } from "../helpers/featureVisibility";
 import {
-  getFeatureMenuIds,
   getFullMenuOrder,
   moveFeature,
   splitFeatureItems,
@@ -50,7 +49,7 @@ export const FeatureVisibilitySection = ({
     todoListMenuIds,
     todoLists.filter(isTodoListVisible).map(toMenuId),
   );
-  const { sortable, fixed } = splitFeatureItems(
+  const { sortable, fixed, menuIdsByKey } = splitFeatureItems(
     FEATURE_VISIBILITY_ITEMS,
     fullOrder,
     todoListMenuIds,
@@ -58,18 +57,10 @@ export const FeatureVisibilitySection = ({
 
   const handleDragEnd = ({ active, over }: DragEndEvent) => {
     if (!over) return;
-    const idsOf = (key: string) =>
-      getFeatureMenuIds(
-        key as keyof VisibleFeaturesState,
-        fullOrder,
-        todoListMenuIds,
-      );
-    const order = moveFeature(
-      fullOrder,
-      idsOf(String(active.id)),
-      idsOf(String(over.id)),
-      todoListMenuIds,
-    );
+    const activeIds = menuIdsByKey.get(String(active.id));
+    const overIds = menuIdsByKey.get(String(over.id));
+    if (!activeIds || !overIds) return;
+    const order = moveFeature(fullOrder, activeIds, overIds, todoListMenuIds);
     if (order) setMenuOrderAction(order);
   };
 

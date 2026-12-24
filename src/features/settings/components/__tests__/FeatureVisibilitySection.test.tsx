@@ -64,6 +64,25 @@ describe("FeatureVisibilitySection", () => {
     expect(names.slice(0, 2)).toEqual(["家計簿", "ジャーナル"]);
   });
 
+  it("Todoが追加された後の移動では最新のリストIDを使う", () => {
+    const setMenuOrderAction = jest.fn();
+    const section = (menuOrder: string[]) => (
+      <FeatureVisibilitySection
+        menuOrder={menuOrder}
+        setMenuOrderAction={setMenuOrderAction}
+        visibleFeatures={allOn}
+        setVisibleFeatures={jest.fn()}
+      />
+    );
+    jest.mocked(getTodoLists).mockReturnValueOnce([]);
+    const { rerender } = render(section([]));
+    rerender(section(["journal", "todo-list-a", "budget"]));
+    dragEnd("todoLists", "journal");
+    const [order] = setMenuOrderAction.mock.calls[0];
+    expect(order.slice(0, 3)).toEqual(["todo-list-a", "journal", "budget"]);
+    expect(order).not.toContain("todo-lists");
+  });
+
   it("固定の項目にはドラッグハンドルを出さない", () => {
     render(
       <FeatureVisibilitySection
@@ -150,6 +169,9 @@ describe("FeatureVisibilitySection", () => {
 
   it.each([
     ["journal", null],
+    ["unknown", "journal"],
+    ["journal", "unknown"],
+    ["syncManagement", "journal"],
     ["journal", "journal"],
     ["journal", "syncManagement"],
   ])("%s → %s は保存しない", (active, over) => {

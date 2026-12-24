@@ -82,21 +82,25 @@ export const splitFeatureItems = <T extends { key: FeatureKey }>(
   items: readonly T[],
   fullOrder: string[],
   todoListMenuIds: string[],
-): { sortable: T[]; fixed: T[] } => {
-  const positioned = items.map((item) => ({
-    item,
-    ids: getFeatureMenuIds(item.key, fullOrder, todoListMenuIds),
-  }));
-
-  return {
-    sortable: positioned
-      .filter(({ ids }) => ids.length > 0)
-      .sort((a, b) => fullOrder.indexOf(a.ids[0]) - fullOrder.indexOf(b.ids[0]))
-      .map(({ item }) => item),
-    fixed: positioned
-      .filter(({ ids }) => ids.length === 0)
-      .map(({ item }) => item),
-  };
+): {
+  sortable: T[];
+  fixed: T[];
+  menuIdsByKey: ReadonlyMap<string, string[]>;
+} => {
+  const menuIdsByKey = new Map<string, string[]>();
+  const positioned: { item: T; index: number }[] = [];
+  const fixed: T[] = [];
+  for (const item of items) {
+    const ids = getFeatureMenuIds(item.key, fullOrder, todoListMenuIds);
+    if (ids.length === 0) {
+      fixed.push(item);
+      continue;
+    }
+    menuIdsByKey.set(item.key, ids);
+    positioned.push({ item, index: fullOrder.indexOf(ids[0]) });
+  }
+  positioned.sort((a, b) => a.index - b.index);
+  return { sortable: positioned.map(({ item }) => item), fixed, menuIdsByKey };
 };
 
 /**
