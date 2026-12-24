@@ -30,7 +30,7 @@ export const InlineInsertForm = ({
     <li>
       <div
         role="form"
-        aria-label="アイテムを挿入"
+        aria-label={texts.list.insertLabel}
         className="flex gap-2 py-1.5 pl-2"
       >
         <input
@@ -62,7 +62,7 @@ export const InlineInsertForm = ({
           type="button"
           onClick={onCancelAction}
           className="text-sm text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300 px-2 transition-colors"
-          aria-label="キャンセル"
+          aria-label={texts.list.cancelInsertLabel}
         >
           ✕
         </button>

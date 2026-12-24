@@ -46,7 +46,14 @@
     "colorPickerLabel": "背景色",
     "outdentLabel": "インデントを下げる",
     "indentLabel": "インデントを上げる",
-    "deleteLabel": "削除"
+    "deleteLabel": "削除",
+    "insertLabel": "アイテムを挿入",
+    "cancelInsertLabel": "キャンセル",
+    "dragLabel": "並び替え",
+    "bulkColorLabel": "一括背景色変更",
+    "actionMenuLabel": "アクションメニュー",
+    "undoLabel": "元に戻す",
+    "redoLabel": "やり直す"
   },
   "categoryManagement": {
     "title": "🏷️ カテゴリ管理",
