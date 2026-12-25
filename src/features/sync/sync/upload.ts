@@ -10,6 +10,8 @@ import {
 } from "@/lib/storage/core";
 import { collectLocalSyncData } from "./localData";
 import { getDeviceId } from "./deviceId";
+import { expectUploadEcho } from "./pendingUploadEcho";
+import { toUploadError } from "./uploadError";
 import { recordSyncFailure } from "./syncFailure";
 import { pruneSyncSnapshots } from "./snapshots";
 import { saveUploadWithSnapshot } from "./snapshotStore";
@@ -93,11 +95,11 @@ const recordUploadSuccess = ({
  */
 const performUploadOperation = async (
   prepared: PreparedUpload,
+  signal: AbortSignal,
 ): Promise<{ status: Partial<SyncStatus>; snapshotId: string }> => {
-  const snapshotId = await saveUploadWithSnapshot(
-    prepared.userId,
-    prepared.syncData,
-  );
+  const { userId, syncData } = prepared;
+  expectUploadEcho(userId, syncData.lastModified);
+  const snapshotId = await saveUploadWithSnapshot(userId, syncData, signal);
   return { status: recordUploadSuccess(prepared), snapshotId };
 };
 
@@ -119,7 +121,7 @@ export const uploadToFirestore = async (
 
     setSyncStatus({ isSyncing: true, error: null });
     const { status, snapshotId } = await withTimeout(
-      () => performUploadOperation(prepared),
+      (signal) => performUploadOperation(prepared, signal),
       SYNC_TIMEOUT_MS,
       texts.syncError.timeout,
     );
@@ -132,7 +134,7 @@ export const uploadToFirestore = async (
       throw error;
     }
     throw recordSyncFailure(
-      error,
+      toUploadError(error),
       texts.syncError.uploadFailed,
       "upload-failed",
     );
