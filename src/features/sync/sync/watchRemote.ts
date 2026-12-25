@@ -1,6 +1,7 @@
 import type { Unsubscribe } from "firebase/firestore";
 import { getSyncErrorMessage } from "./errorMessage";
 import { getDeviceId } from "./deviceId";
+import { acknowledgeUploadEcho } from "./pendingUploadEcho";
 import { notifyRemoteChange } from "./remoteChangeNotification";
 import { setSyncStatusFromComparison } from "./remoteStatus";
 import { setSyncStatus } from "./statusStore";
@@ -26,6 +27,7 @@ const ensureBridge = (): void => {
 
       const data = snapshot.data() as SyncData;
       const remoteLastModified = extractTimestamp(data.lastModified);
+      acknowledgeUploadEcho(remoteLastModified);
       setSyncStatusFromComparison(remoteLastModified);
 
       const hasChanges =

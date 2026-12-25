@@ -2,6 +2,11 @@ import {
   resetWatchRemoteForTests,
   watchRemoteChanges,
 } from "../sync/watchRemote";
+import {
+  expectUploadEcho,
+  isUploadEchoMissing,
+  resetUploadEchoForTests,
+} from "../sync/pendingUploadEcho";
 import { resetUserDocWatchForTests } from "../sync/userDocWatch";
 
 // ---------- firebase モック ----------
@@ -105,6 +110,21 @@ describe("watchRemoteChanges", () => {
     watchRemoteChanges(jest.fn());
     await flush();
     expect(mockOnSnapshot).toHaveBeenCalledTimes(2);
+  });
+
+  it("この端末のアップロードが購読に届いたら、控えを消す", async () => {
+    resetUploadEchoForTests();
+    expectUploadEcho("user-1", 200);
+    watchRemoteChanges(jest.fn());
+    await flush();
+    const receive = mockOnSnapshot.mock.calls[0][1] as (
+      snapshot: ReturnType<typeof makeSnapshot>,
+    ) => void;
+
+    receive(makeSnapshot(true, { deviceId: "device-a", lastModified: 100 }));
+    expect(isUploadEchoMissing("user-1", 100)).toBe(true);
+    receive(makeSnapshot(true, { deviceId: "device-a", lastModified: 200 }));
+    expect(isUploadEchoMissing("user-1", 100)).toBe(false);
   });
 
   it("スナップショットが存在しない場合 callback(false) を呼び setSyncStatusFromComparison(0) を呼ぶ", async () => {

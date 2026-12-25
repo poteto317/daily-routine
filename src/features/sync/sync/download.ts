@@ -1,5 +1,5 @@
 import { buildSyncSuccessStatus } from "./successStatus";
-import { doc, getDocFromServer } from "firebase/firestore";
+import { doc } from "firebase/firestore";
 import { FirebaseError, getSignedInUser } from "@/lib/firebase";
 import { getFirestoreInstance } from "@/lib/firebaseFirestore";
 import {
@@ -11,6 +11,7 @@ import {
   migrateToUserStorage,
 } from "@/lib/storage/core";
 import { reloadAfterDownload } from "@/hooks/headerSyncReload";
+import { readLatestSyncDoc } from "./readLatestSyncDoc";
 import { recordSyncFailure } from "./syncFailure";
 import { saveSyncDataToLocal, collectLocalSyncData } from "./localData";
 import { setSyncStatus } from "./statusStore";
@@ -37,10 +38,8 @@ const performDownloadOperation = async (
   migrateToUserStorage(user.uid);
   const firestore = getFirestoreInstance();
   const docRef = doc(firestore, "users", user.uid);
-  const docSnap = await getDocFromServer(docRef);
-  // 時間切れの後に届いたデータで、端末のデータを変えない
-  signal.throwIfAborted();
-  // 時間切れになったアップロードが送信待ちだと、サーバーに無い自分の内容が返る。
+  const docSnap = await readLatestSyncDoc(docRef, user.uid, signal);
+  // users/{uid} を待ち行列に入る書き込みで変えると、サーバーに無い自分の内容が返る（今はその経路は無く、足したときの備え）。
   // 同期済みと記録すると、ページを閉じたときに編集が失われたことに気付けない
   if (docSnap.metadata.hasPendingWrites) {
     throw new FirebaseError(texts.syncError.downloadFailed, "pending-writes");
