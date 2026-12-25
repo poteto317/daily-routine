@@ -1,5 +1,9 @@
 import { runTransaction } from "firebase/firestore";
-import { isPermissionDenied, writeDirectly } from "../firestoreDirectWrite";
+import {
+  isPermissionDenied,
+  readDirectly,
+  writeDirectly,
+} from "../firestoreDirectWrite";
 
 jest.mock("firebase/firestore", () => ({ runTransaction: jest.fn() }));
 jest.mock("@/lib/firebaseFirestore", () => ({
@@ -41,6 +45,16 @@ describe("writeDirectly", () => {
       writeDirectly(async () => controller.abort(reason), controller.signal),
     ).rejects.toBe(reason);
     expect(commit).not.toHaveBeenCalled();
+  });
+});
+
+describe("readDirectly", () => {
+  it("トランザクションで読んだ文書を返す", async () => {
+    const get = jest.fn().mockResolvedValue("document");
+    mockRunTransaction.mockImplementation((_db, update) => update({ get }));
+
+    await expect(readDirectly("ref" as never)).resolves.toBe("document");
+    expect(get).toHaveBeenCalledWith("ref");
   });
 });
 
