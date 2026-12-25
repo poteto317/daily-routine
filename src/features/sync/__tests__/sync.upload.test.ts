@@ -1,11 +1,13 @@
 import {
   mockGetDocs,
   mockGetSignedInUser,
+  mockRunTransaction,
   mockSetDoc,
   mockWriteBatch,
   setupSyncTestEnvironment,
 } from "./sync.test.utils";
 import { uploadToFirestore } from "../sync";
+import { isUploadEchoMissing } from "../sync/pendingUploadEcho";
 import { getSyncStatus } from "../sync/statusStore";
 import { SYNC_TIMEOUT_MS, SYNC_UPLOAD_WARN_BYTES } from "../sync/constants";
 import { getSyncedContentHash } from "../sync/syncedContentHash";
@@ -86,20 +88,79 @@ describe("sync upload", () => {
     });
   });
 
-  it("最新の同期データと履歴の 3 文書を、1 つのバッチで書く", async () => {
-    const set = jest.fn();
-    const commit = jest.fn().mockResolvedValue(undefined);
-    mockWriteBatch.mockReturnValueOnce({ set, commit } as never);
-
+  it("最新の同期データと履歴の 3 文書を、待ち行列に入らない 1 回の書き込みで確定する", async () => {
     await uploadToFirestore();
 
-    expect(set.mock.calls.map(([ref]) => ref.path)).toEqual([
+    expect(mockSetDoc.mock.calls.map(([ref]) => ref.path)).toEqual([
       "users/user-1",
       "users/user-1/syncSnapshots/generated-snapshot-id",
       "users/user-1/syncSnapshots/generated-snapshot-id/payload/main",
     ]);
-    expect(commit).toHaveBeenCalledTimes(1);
-    expect(mockSetDoc).not.toHaveBeenCalled();
+    expect(mockRunTransaction).toHaveBeenCalledTimes(1);
+    expect(mockRunTransaction).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.any(Function),
+      { maxAttempts: 1 },
+    );
+    expect(mockWriteBatch).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["deadline-exceeded", "同期がタイムアウトしました"],
+    ["unavailable", "アップロードに失敗しました"],
+    ["auth/network-request-failed", "アップロードに失敗しました"],
+    ["permission-denied", "SDK message"],
+  ])("%s で失敗したら「%s」と表示する", async (code, message) => {
+    mockRunTransaction.mockRejectedValueOnce(
+      Object.assign(new Error("SDK message"), { code }),
+    );
+
+    await expect(uploadToFirestore()).rejects.toMatchObject({
+      code: "upload-failed",
+      message,
+    });
+
+    expect(getSyncStatus()).toMatchObject({ isSyncing: false, error: message });
+    expect(mockGetDocs).not.toHaveBeenCalled();
+  });
+
+  it("書き込む内容を組み立てる前に時間切れになったら、確定しない", async () => {
+    jest.useFakeTimers();
+    try {
+      const build = mockRunTransaction.getMockImplementation()!;
+      let start!: () => void;
+      mockRunTransaction.mockImplementationOnce(async (...args) => {
+        await new Promise<void>((resolve) => (start = resolve));
+        return build(...args);
+      });
+
+      const promise = uploadToFirestore();
+      const failure = expect(promise).rejects.toMatchObject({
+        code: "upload-failed",
+      });
+      await jest.advanceTimersByTimeAsync(SYNC_TIMEOUT_MS + 100);
+      await failure;
+      start();
+      await jest.advanceTimersByTimeAsync(0);
+
+      expect(mockSetDoc).not.toHaveBeenCalled();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it("書き込みを始める前に、購読に届くのを待つアップロードとして控える", async () => {
+    let missingDuringWrite: boolean | undefined;
+    mockSetDoc.mockImplementationOnce(async () => {
+      missingDuringWrite = isUploadEchoMissing("user-1", 0);
+    });
+
+    await uploadToFirestore();
+
+    expect(missingDuringWrite).toBe(true);
+    expect(
+      isUploadEchoMissing("user-1", getSyncStatus().remoteLastModified!),
+    ).toBe(false);
   });
 
   it("履歴の一覧の応答を待たずに完了する", async () => {

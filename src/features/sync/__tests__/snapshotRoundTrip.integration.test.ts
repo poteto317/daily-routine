@@ -21,6 +21,8 @@ import {
   getSyncStatus,
   uploadToFirestore,
 } from "../sync";
+import { resetUploadEchoForTests } from "../sync/pendingUploadEcho";
+import { saveUploadWithSnapshot } from "../sync/snapshotStore";
 import { setSyncStatus } from "../sync/statusStore";
 import { routineFixture, todoListFixture } from "./sync.test.fixtures";
 
@@ -31,6 +33,9 @@ const mockFirestoreDocs = new Map<string, MockDocData>();
 
 /** トランザクションの読み取りと確定の間に、別の端末の更新などを挟む */
 const mockBeforeCommit = jest.fn(async () => {});
+
+/** 購読が最後に受け取った古い内容。あれば、購読中の文書の通常の読み取りはこれを返す */
+const mockStaleDocs = new Map<string, MockDocData | undefined>();
 
 jest.mock("firebase/firestore", () => {
   type CollectionRef = { type: "collection"; path: string };
@@ -52,7 +57,17 @@ jest.mock("firebase/firestore", () => {
     };
   };
 
-  const getDocFromServer = async (ref: DocRef) => toSnapshot(ref.path);
+  const readCurrent = async (ref: DocRef) => toSnapshot(ref.path);
+
+  const getDocFromServer = async (ref: DocRef) => {
+    if (!mockStaleDocs.has(ref.path)) return readCurrent(ref);
+    const stale = mockStaleDocs.get(ref.path);
+    return {
+      ...toSnapshot(ref.path),
+      exists: () => stale !== undefined,
+      data: () => stale,
+    };
+  };
 
   const isDirectChild = (collectionPath: string, path: string) =>
     path.startsWith(`${collectionPath}/`) &&
@@ -103,15 +118,15 @@ jest.mock("firebase/firestore", () => {
     // 本物と同じく、読んだ文書が変わっていたら失敗し、書き込みは最後にまとめて反映する
     runTransaction: async (
       _db: unknown,
-      update: (transaction: unknown) => Promise<void>,
+      update: (transaction: unknown) => Promise<unknown>,
     ) => {
       const reads = new Map<string, MockDocData | undefined>();
       const writes: Array<() => void> = [];
-      await update({
+      const result = await update({
         get: async (ref: DocRef) => {
           if (writes.length > 0) throw new Error("書き込みの後は読めない");
           reads.set(ref.path, mockFirestoreDocs.get(ref.path));
-          return getDocFromServer(ref);
+          return readCurrent(ref);
         },
         set: (ref: DocRef, data: MockDocData) => {
           writes.push(() => {
@@ -131,6 +146,7 @@ jest.mock("firebase/firestore", () => {
         }
       }
       writes.forEach((write) => write());
+      return result;
     },
     writeBatch: () => {
       const sets: Array<[DocRef, MockDocData]> = [];
@@ -179,6 +195,8 @@ describe("同期スナップショットの保存→復元の流れ", () => {
   beforeEach(() => {
     localStorage.clear();
     mockFirestoreDocs.clear();
+    mockStaleDocs.clear();
+    resetUploadEchoForTests();
     setCurrentUserId(null);
     // アップロードごとに uploadedAt が異なるよう、呼ばれるたびに進める
     now = 1_700_000_000_000;
@@ -287,6 +305,53 @@ describe("同期スナップショットの保存→復元の流れ", () => {
     ).rejects.toMatchObject({ code: "download-failed" });
     expect(getRoutines()).toEqual([routineA]);
     expect(getSyncStatus().isSyncing).toBe(false);
+  });
+
+  it.each([
+    ["アップロードの前の内容", true],
+    ["文書なし", false],
+  ])(
+    "アップロードの直後に購読が古い内容（%s）を返しても、ダウンロードで端末の内容は戻らない",
+    async (_label, hasOldContent) => {
+      if (hasOldContent) {
+        saveRoutines([routineB]);
+        await uploadToFirestore();
+      }
+      mockStaleDocs.set(LATEST_PATH, mockFirestoreDocs.get(LATEST_PATH));
+      saveRoutines([routineA]);
+      await uploadToFirestore();
+
+      await downloadFromFirestore({ reload: false });
+
+      expect(getRoutines()).toEqual([routineA]);
+    },
+  );
+
+  it("アップロードの確定に失敗したら、最新データも履歴も書かれない", async () => {
+    saveRoutines([routineA]);
+    mockBeforeCommit.mockRejectedValueOnce(new Error("denied"));
+
+    await expect(uploadToFirestore()).rejects.toMatchObject({
+      code: "upload-failed",
+    });
+
+    expect(mockFirestoreDocs.size).toBe(0);
+  });
+
+  it("書き込みの前に中止されていたら、中止の理由で失敗し、何も書かない", async () => {
+    const controller = new AbortController();
+    const reason = new Error("時間切れ");
+    controller.abort(reason);
+
+    await expect(
+      saveUploadWithSnapshot(
+        "user-1",
+        { routines: [], lastModified: 1, deviceId: "device" } as never,
+        controller.signal,
+      ),
+    ).rejects.toBe(reason);
+
+    expect(mockFirestoreDocs.size).toBe(0);
   });
 
   const countSnapshots = () =>

@@ -2,7 +2,7 @@ import {
   mockExistingSyncDocument,
   mockMissingSyncDocument,
   mockGetDoc,
-  mockWriteBatch,
+  mockRunTransaction,
   mockSetDoc,
   setupSyncTestEnvironment,
 } from "./sync.test.utils";
@@ -105,7 +105,7 @@ describe("sync latest", () => {
     mockMissingSyncDocument();
     await expect(syncLatestData()).resolves.toBe("uploaded");
     expect(setSyncStatusFromComparison).not.toHaveBeenCalled();
-    expect(mockWriteBatch).toHaveBeenCalledTimes(1);
+    expect(mockRunTransaction).toHaveBeenCalledTimes(1);
     expect(mockGetDoc).toHaveBeenCalledTimes(1);
   });
 

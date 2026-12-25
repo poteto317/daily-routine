@@ -72,7 +72,7 @@ const toLatestSyncDoc = (
 
 /**
  * 履歴を新しい順（uploadedAt の降順）でメタのみ取得する。
- * サーバーから読み、まだ届いていない（送信待ちの）履歴は除く。
+ * サーバーから読み、まだ届いていない（送信待ちの）履歴は除く（今は待ち行列に入る追加は無く、足したときの備え）。
  * maxCount を渡すと、新しい方からその件数までにする（親文書の data も受信するため）
  */
 export const listSnapshotsNewestFirst = async (
@@ -135,30 +135,34 @@ export const readSnapshot = async (
 
 /**
  * アップロードするデータを、最新の同期データと新しい履歴（メタと本文）として
- * 1 つのバッチで書く。作った履歴の ID を返す
+ * 1 回の要求でまとめて書く。作った履歴の ID を返す。
+ * writeBatch は JSON を URL エンコードして送り、日本語のデータでは送信量が 2 倍以上になるので使わない。
  */
 export const saveUploadWithSnapshot = async (
   userId: string,
   syncData: SyncData,
+  signal: AbortSignal,
 ): Promise<string> => {
   const snapshotRef = doc(getSyncSnapshotsCollectionRef(userId));
   const { lastModified, deviceId } = syncData;
   const payload = createSyncPayload(syncData);
-  const batch = writeBatch(getFirestoreInstance());
-  batch.set(
-    getLatestSyncDataRef(userId),
-    toLatestSyncDoc(payload, lastModified, deviceId),
-  );
-  // 移行中は親にも data を残す（旧クライアントが nextLatest.data で昇格するため）
-  batch.set(snapshotRef, {
-    id: snapshotRef.id,
-    uploadedAt: lastModified,
-    deviceId,
-    data: payload,
-    updatedAt: serverTimestamp(),
-  });
-  batch.set(getSnapshotPayloadRef(userId, snapshotRef.id), { data: payload });
-  await batch.commit();
+  await writeDirectly((transaction) => {
+    transaction.set(
+      getLatestSyncDataRef(userId),
+      toLatestSyncDoc(payload, lastModified, deviceId),
+    );
+    // 移行中は親にも data を残す（旧クライアントが nextLatest.data で昇格するため）
+    transaction.set(snapshotRef, {
+      id: snapshotRef.id,
+      uploadedAt: lastModified,
+      deviceId,
+      data: payload,
+      updatedAt: serverTimestamp(),
+    });
+    transaction.set(getSnapshotPayloadRef(userId, snapshotRef.id), {
+      data: payload,
+    });
+  }, signal);
   return snapshotRef.id;
 };
 
