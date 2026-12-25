@@ -7,9 +7,11 @@ import {
   mockGetDoc,
   mockGetSignedInUser,
   mockMissingSyncDocument,
+  mockRunTransaction,
   setupSyncTestEnvironment,
 } from "./sync.test.utils";
 import { downloadFromFirestore } from "../sync";
+import { expectUploadEcho } from "../sync/pendingUploadEcho";
 import { getSyncStatus, setSyncStatus } from "../sync/statusStore";
 import { SYNC_TIMEOUT_MS } from "../sync/constants";
 import { getSyncedContentHash } from "../sync/syncedContentHash";
@@ -339,6 +341,97 @@ describe("sync download", () => {
     } finally {
       jest.useRealTimers();
     }
+  });
+
+  describe("購読に届いていないアップロードがあるとき", () => {
+    const docOf = (lastModified: number, routines: unknown[]) =>
+      ({
+        exists: () => true,
+        data: () => ({ routines, lastModified }),
+      }) as never;
+
+    it("古い内容が返ったら読み直し、新しい内容だけを保存する", async () => {
+      expectUploadEcho("user-1", 200);
+      mockGetDoc
+        .mockResolvedValueOnce(docOf(100, []))
+        .mockResolvedValueOnce(docOf(200, [routineFixture]));
+
+      await downloadFromFirestore({ reload: false });
+
+      expect(routineStorage.saveRoutines).toHaveBeenCalledTimes(1);
+      expect(routineStorage.saveRoutines).toHaveBeenCalledWith([
+        routineFixture,
+      ]);
+      expect(getSyncStatus().remoteLastModified).toBe(200);
+    });
+
+    it.each([
+      ["控えが無い", () => {}],
+      ["同じ内容が返った", () => expectUploadEcho("user-1", 100)],
+      ["控えが別のユーザーのもの", () => expectUploadEcho("user-2", 200)],
+    ])("%sなら、読み取りは 1 回のまま", async (_label, arrange) => {
+      arrange();
+      mockGetDoc.mockResolvedValue(docOf(100, []));
+
+      await downloadFromFirestore({ reload: false });
+
+      expect(mockGetDoc).toHaveBeenCalledTimes(1);
+      expect(mockRunTransaction).not.toHaveBeenCalled();
+    });
+
+    it("読み直しに失敗したら、古い内容を保存せずに失敗する", async () => {
+      expectUploadEcho("user-1", 200);
+      mockGetDoc
+        .mockResolvedValueOnce(docOf(100, []))
+        .mockRejectedValueOnce(new Error("SDK message"));
+
+      await expect(downloadFromFirestore()).rejects.toMatchObject({
+        code: "download-failed",
+        message: "ダウンロードに失敗しました",
+      });
+
+      expect(routineStorage.saveRoutines).not.toHaveBeenCalled();
+    });
+
+    it("読み直しの間に別のユーザーに切り替わったら、保存せずに失敗する", async () => {
+      expectUploadEcho("user-1", 200);
+      mockGetDoc
+        .mockResolvedValueOnce(docOf(100, []))
+        .mockImplementationOnce(async () => {
+          storageCore.setCurrentUserId("user-2");
+          return docOf(200, []);
+        });
+
+      await expect(downloadFromFirestore()).rejects.toMatchObject({
+        code: "download-failed",
+      });
+
+      expect(routineStorage.saveRoutines).not.toHaveBeenCalled();
+    });
+
+    it("読み直しが時間切れの後に終わっても、端末のデータを変えない", async () => {
+      jest.useFakeTimers();
+      try {
+        expectUploadEcho("user-1", 200);
+        let respond!: (value: never) => void;
+        mockGetDoc
+          .mockResolvedValueOnce(docOf(100, []))
+          .mockReturnValueOnce(new Promise((resolve) => (respond = resolve)));
+
+        const promise = downloadFromFirestore();
+        const failure = expect(promise).rejects.toMatchObject({
+          message: "同期がタイムアウトしました",
+        });
+        await jest.advanceTimersByTimeAsync(SYNC_TIMEOUT_MS + 100);
+        await failure;
+        respond(docOf(200, []));
+        await jest.advanceTimersByTimeAsync(0);
+
+        expect(routineStorage.saveRoutines).not.toHaveBeenCalled();
+      } finally {
+        jest.useRealTimers();
+      }
+    });
   });
 
   it("送信待ちの自分の内容が返ったら、同期済みにせず失敗する", async () => {

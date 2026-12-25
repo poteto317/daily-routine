@@ -2,6 +2,7 @@ import { getFirestoreInstance } from "@/lib/firebaseFirestore";
 import * as firestore from "firebase/firestore";
 import * as firebaseLib from "@/lib/firebase";
 import { setCurrentUserId } from "@/lib/storage/core";
+import { resetUploadEchoForTests } from "../sync/pendingUploadEcho";
 import * as todoListsStorage from "@/features/todo-lists/storage";
 
 jest.mock("firebase/firestore", () => {
@@ -32,12 +33,18 @@ jest.mock("firebase/firestore", () => {
     // 書いた内容はためておき、最後に setDoc / deleteDoc の呼び出しにする。
     // まとめての反映と競合は、snapshotRoundTrip.integration.test.ts の代役で確かめる
     runTransaction: jest.fn(
-      async (_db: unknown, update: (transaction: unknown) => Promise<void>) => {
+      async (
+        _db: unknown,
+        update: (transaction: unknown) => Promise<unknown>,
+      ) => {
         const writes: Array<() => unknown> = [];
-        await update({
+        const result = await update({
           get: async (ref: unknown) => {
             if (writes.length > 0) throw new Error("書き込みの後は読めない");
-            return getDoc(ref);
+            return {
+              metadata: { hasPendingWrites: false },
+              ...(await getDoc(ref)),
+            };
           },
           set: (ref: unknown, data: unknown) => {
             writes.push(() => setDoc(ref, data));
@@ -47,6 +54,7 @@ jest.mock("firebase/firestore", () => {
           },
         });
         for (const write of writes) await write();
+        return result;
       },
     ),
     limit: jest.fn((count: number) => ({ limit: count })),
@@ -170,6 +178,7 @@ export const mockMissingSyncDocument = (): void => {
 
 export const setupSyncTestEnvironment = (): void => {
   setCurrentUserId(null);
+  resetUploadEchoForTests();
   jest.clearAllMocks();
   localStorage.clear();
   mockGetSignedInUser.mockResolvedValue({ uid: "user-1" } as never);
