@@ -7,6 +7,7 @@
       "confirmDeletePreset": "このプリセットを削除しますか？",
       "alertNoSelectionForApply": "プリセットと適用する曜日を選択してください",
       "alertEmptyPreset": "ルーティンがないプリセットは適用できません",
+      "confirmApplyPresetTemplate": "{days} のルーティン {count}件を削除して、「{presetName}」に置き換えます。よろしいですか？",
       "alertPresetAppliedTemplate": "{presetName} を選択した曜日に適用しました"
     }
   },

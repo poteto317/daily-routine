@@ -22,6 +22,10 @@ export const useSyncSnapshotActionHandlers = ({
 }: UseSyncSnapshotActionHandlersParams) => {
   const handleApply = useCallback(
     async (snapshotId: string) => {
+      if (!window.confirm(texts.snapshotManager.applyConfirm)) {
+        return false;
+      }
+
       setActiveSnapshotId(snapshotId);
 
       try {

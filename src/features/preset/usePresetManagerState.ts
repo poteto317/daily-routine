@@ -21,6 +21,7 @@ export const usePresetManagerState = ({
     setSelectedDays: baseState.setSelectedDays,
   });
   const actionHandlers = usePresetManagerActionHandlers({
+    currentRoutines,
     presets: baseState.presets,
     selectedPresetId: baseState.selectedPresetId,
     selectedDays: baseState.selectedDays,

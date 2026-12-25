@@ -4,6 +4,7 @@ export type ApplyPreset = (
   targetDays: number[],
 ) => void;
 export type PresetSelection = {
+  currentRoutines: Routine[];
   presets: RoutinePreset[];
   selectedPresetId: string | null;
   selectedDays: Set<number>;

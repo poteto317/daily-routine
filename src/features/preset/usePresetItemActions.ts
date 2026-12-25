@@ -12,6 +12,7 @@ export type PresetItemActionParams = ApplyPresetHandlerArgs & {
 };
 
 export const usePresetItemActions = ({
+  currentRoutines,
   presets,
   selectedPresetId,
   selectedDays,
@@ -22,6 +23,7 @@ export const usePresetItemActions = ({
 }: PresetItemActionParams) => {
   const handleDeletePreset = createPresetDeleteHandler({ setPresets });
   const handleApplyPreset = createPresetApplyHandler({
+    currentRoutines,
     presets,
     selectedPresetId,
     selectedDays,
