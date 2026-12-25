@@ -75,14 +75,23 @@ export const deleteRoutineGroupFromState = (
   return routines.filter((routine) => routine.groupId !== groupId);
 };
 
+/** 指定曜日のいずれかに属するルーティン（プリセット適用で置き換わる対象） */
+export const getRoutinesOnDays = (
+  routines: Routine[],
+  days: number[],
+): Routine[] => {
+  return routines.filter((routine) =>
+    routine.daysOfWeek.some((day) => days.includes(day)),
+  );
+};
+
 export const replaceRoutinesForDaysInState = (
   routines: Routine[],
   targetDays: number[],
   newRoutineInputs: RoutineBatchCreateInput[],
 ): Routine[] => {
-  const keptRoutines = routines.filter(
-    (routine) => !routine.daysOfWeek.some((day) => targetDays.includes(day)),
-  );
+  const replaced = new Set(getRoutinesOnDays(routines, targetDays));
+  const keptRoutines = routines.filter((routine) => !replaced.has(routine));
 
   return sortRoutinesByOrder([
     ...keptRoutines,

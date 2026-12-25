@@ -143,6 +143,45 @@ describe("useSyncSnapshotActionHandlers", () => {
     expect(setActiveSnapshotId).not.toHaveBeenCalled();
   });
 
+  it("履歴適用は確認してから行う", async () => {
+    const { result } = renderHook(() =>
+      useSyncSnapshotActionHandlers({
+        setActiveSnapshotId: jest.fn(),
+        setSnapshots: jest.fn(),
+      }),
+    );
+
+    await act(async () => {
+      await result.current.handleApply("snapshot-1");
+    });
+
+    expect(window.confirm).toHaveBeenCalledWith(
+      texts.snapshotManager.applyConfirm,
+    );
+  });
+
+  it("履歴適用をキャンセルした場合は、復元もリロードもしない", async () => {
+    (window.confirm as jest.Mock).mockReturnValueOnce(false);
+    const setActiveSnapshotId = jest.fn();
+    const { result } = renderHook(() =>
+      useSyncSnapshotActionHandlers({
+        setActiveSnapshotId,
+        setSnapshots: jest.fn(),
+      }),
+    );
+
+    let applied: boolean | undefined;
+    await act(async () => {
+      applied = await result.current.handleApply("snapshot-1");
+    });
+
+    expect(applySyncSnapshot).not.toHaveBeenCalled();
+    expect(reloadAfterDownload).not.toHaveBeenCalled();
+    expect(setActiveSnapshotId).not.toHaveBeenCalled();
+    expect(window.alert).not.toHaveBeenCalled();
+    expect(applied).toBe(false);
+  });
+
   it.each(["handleApply", "handleDelete"] as const)(
     "%s が時間切れなら、ページの再読み込みを促す alert を出す",
     async (handler) => {

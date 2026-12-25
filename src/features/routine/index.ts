@@ -11,6 +11,7 @@ export { PageLayout } from "./pages/PageLayout";
 
 // Routine feature - フック
 export { useRoutines } from "./hooks/useRoutines";
+export { getRoutinesOnDays } from "./hooks/routineCrudActions";
 export {
   usePageNavigation,
   useHomeViewState,

@@ -1,6 +1,7 @@
 import type { Dispatch, SetStateAction } from "react";
 import type { PresetSelection } from "./presetApplyParams";
 import { applyPresetSelection } from "./presetApplyWorkflow";
+import { DAY_LABELS } from "./presetConstants";
 import { PRESET_MANAGER_MESSAGES } from "./presetManagerPresentation";
 
 export type ApplyPresetHandlerArgs = PresetSelection & {
@@ -9,6 +10,7 @@ export type ApplyPresetHandlerArgs = PresetSelection & {
 };
 
 export const createPresetApplyHandler = ({
+  currentRoutines,
   presets,
   selectedPresetId,
   selectedDays,
@@ -18,10 +20,19 @@ export const createPresetApplyHandler = ({
 }: ApplyPresetHandlerArgs) => {
   return () => {
     const result = applyPresetSelection({
+      currentRoutines,
       presets,
       selectedPresetId,
       selectedDays,
       onApplyPreset,
+      confirmReplace: ({ presetName, days, routineCount }) =>
+        window.confirm(
+          PRESET_MANAGER_MESSAGES.confirmApplyPreset({
+            presetName,
+            dayLabels: days.map((day) => DAY_LABELS[day]),
+            routineCount,
+          }),
+        ),
     });
     if (!result.applied) {
       if (result.failureReason === "invalid-selection") {

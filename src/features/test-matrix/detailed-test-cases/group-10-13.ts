@@ -363,7 +363,8 @@ export const DETAILED_TEST_CASES_GROUP_10_13: DetailTestCaseMap = {
     {
       id: "12-3-1",
       scenario: "プリセットを月曜に適用",
-      expected: "月曜にプリセット内のルーティンが一括追加される",
+      expected:
+        "月曜にプリセット内のルーティンが一括追加される（月曜に既存ルーティンがあれば確認ダイアログ→確認後に置き換え）",
       pc: "unchecked",
       sp: "unchecked",
       note: "",
@@ -371,7 +372,8 @@ export const DETAILED_TEST_CASES_GROUP_10_13: DetailTestCaseMap = {
     {
       id: "12-3-2",
       scenario: "プリセットを全曜日に適用",
-      expected: "全曜日にルーティンが追加される",
+      expected:
+        "全曜日にルーティンが追加される（既存ルーティンがあれば確認ダイアログ→確認後に置き換え）",
       pc: "unchecked",
       sp: "unchecked",
       note: "",
