@@ -30,7 +30,9 @@ firebase functions:secrets:set BUDGET_RECEIPT_API_KEY --project <project-id>
 firebase deploy --only functions:scanBudgetReceipt --project <project-id>
 ```
 
-Secret の変更後もこの関数だけを再デプロイします。`none` を登録して再デプロイすると解析を停止できます。不具合報告・運動記録の `ANTHROPIC_API_KEY` とは独立しています。
+キーの有効期限は Claude Console で確認してください。期限前に新しい専用キーを発行し、上の 2 コマンドで Secret の更新とこの関数だけの再デプロイを行います。新しいバージョンが使われていることを架空のレシートで確認してから、旧キーを無効化します。
+
+`none` を登録して再デプロイすると解析を停止できます。不具合報告・運動記録の `ANTHROPIC_API_KEY` とは独立しています。
 
 - リージョンは `asia-northeast1`。入力は 2 MiB 以下の JPEG の Base64 と支出カテゴリ名（100 件、各 100 文字まで）です。写真とカテゴリ名を Claude に送ります。関数は写真・キー・応答本文をログや DB に記録しません。
 - `budgetReceiptUsage` にはハッシュ化した利用者 ID ごとに JST の日付と回数だけを記録します。1 日 20 回までです。解析前に枠を消費し、実行後の失敗や中止でも戻しません。
