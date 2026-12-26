@@ -88,7 +88,6 @@ export const DraggableRoutineList = ({
                 onToggle={onToggleAction}
                 onEdit={onEditAction}
                 onDelete={onDeleteAction}
-                isEditMode={true}
               />
             ) : (
               <SortableRoutineNormalDragItem

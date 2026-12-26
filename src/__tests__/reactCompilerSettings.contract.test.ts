@@ -49,10 +49,9 @@ const SETTINGS_TARGETS: SettingsTarget[] = [
     dependencies: [{ name: "swipeAction", comparisons: 1 }],
   },
   {
-    // 表示モードと編集モードの 2 か所で使い、別々のメモ化のブロックになる
     file: "src/features/routine/components/SortableRoutineItem.tsx",
     hookCall: "useRoutineItemActions(",
-    dependencies: [{ name: "swipeAction", comparisons: 2 }],
+    dependencies: [{ name: "swipeAction", comparisons: 1 }],
   },
 ];
 

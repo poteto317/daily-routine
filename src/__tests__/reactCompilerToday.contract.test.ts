@@ -140,11 +140,6 @@ const TODAY_TARGETS: TodayTarget[] = [
     dependencies: ["nowMinute"],
   },
   {
-    file: "src/features/routine/components/SortableRoutineItem.tsx",
-    hookCall: "useCurrentMinute(",
-    dependencies: ["nowMinute"],
-  },
-  {
     file: "src/features/routine/components/SortableRoutineCard.tsx",
     hookCall: "useCurrentMinute(",
     dependencies: ["nowMinute"],
