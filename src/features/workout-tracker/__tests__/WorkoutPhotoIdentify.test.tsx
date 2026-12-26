@@ -4,7 +4,7 @@ import { onAuthStateChanged } from "firebase/auth";
 import * as firebaseLib from "@/lib/firebase";
 import { WorkoutPhotoIdentify } from "../page/components/WorkoutPhotoIdentify";
 import { requestWorkoutExerciseIds } from "../photo/identifyWorkoutExerciseApi";
-import { prepareWorkoutPhoto } from "../photo/prepareWorkoutPhoto";
+import { preparePhoto } from "@/lib/photo/preparePhoto";
 import texts from "../locales/ja.json";
 
 jest.mock("firebase/auth", () => ({ onAuthStateChanged: jest.fn() }));
@@ -16,16 +16,16 @@ jest.mock("@/lib/firebase", () => ({
 jest.mock("../photo/identifyWorkoutExerciseApi", () => ({
   requestWorkoutExerciseIds: jest.fn(),
 }));
-jest.mock("../photo/prepareWorkoutPhoto", () => ({
-  ...jest.requireActual("../photo/prepareWorkoutPhoto"),
-  prepareWorkoutPhoto: jest.fn(),
+jest.mock("@/lib/photo/preparePhoto", () => ({
+  ...jest.requireActual("@/lib/photo/preparePhoto"),
+  preparePhoto: jest.fn(),
 }));
 
 const { UnreadablePhotoError } = jest.requireActual(
-  "../photo/unreadablePhotoError",
+  "@/lib/photo/unreadablePhotoError",
 );
 const request = requestWorkoutExerciseIds as jest.Mock;
-const prepare = prepareWorkoutPhoto as jest.Mock;
+const prepare = preparePhoto as jest.Mock;
 // import * の getter は書き換えられないので、モックの実体を書き換える
 const config = jest.requireMock<{ isFirebaseConfigured: boolean }>(
   "@/lib/firebase",

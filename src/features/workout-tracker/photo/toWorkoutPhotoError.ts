@@ -1,4 +1,4 @@
-import { UnreadablePhotoError } from "./unreadablePhotoError";
+import { UnreadablePhotoError } from "@/lib/photo/unreadablePhotoError";
 
 export type WorkoutPhotoError =
   "limit" | "unavailable" | "unreadable" | "appCheck" | "failed";

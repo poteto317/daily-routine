@@ -18,9 +18,9 @@ jest.mock("@/lib/firebase", () => ({
 jest.mock("../photo/identifyWorkoutExerciseApi", () => ({
   requestWorkoutExerciseIds: jest.fn(),
 }));
-jest.mock("../photo/prepareWorkoutPhoto", () => ({
-  ...jest.requireActual("../photo/prepareWorkoutPhoto"),
-  prepareWorkoutPhoto: jest.fn(() => Promise.resolve("QUJD")),
+jest.mock("@/lib/photo/preparePhoto", () => ({
+  ...jest.requireActual("@/lib/photo/preparePhoto"),
+  preparePhoto: jest.fn(() => Promise.resolve("QUJD")),
 }));
 
 const request = requestWorkoutExerciseIds as jest.Mock;
