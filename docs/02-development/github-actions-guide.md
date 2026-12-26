@@ -92,6 +92,8 @@ uses: actions/checkout@<コミット SHA> # vX.Y.Z
 
 - 定期更新の PR は、項目ごとに 5 件が開いていると新しく作られない（セキュリティ更新は別枠）。取り込まないものは閉じる。
 - 定期更新の対象は直接の依存。推移的な依存と `overrides` で固定した版は、`npm audit`（2 つのディレクトリ）と Dependabot の警告で気付く（セキュリティ更新の PR が作られないことがある）。
+- `overrides` の parse5 は、`jest-environment-jsdom` の下の `jsdom` と `@types/jsdom` が、脆弱性（GHSA-wp8c-jm64-5g84）のある 7 系を求めるための置き換え。両方の求める範囲が 8.1.1 以上の版を含む（`^8.0.0` など）ようになったら外せる。依存元と範囲は `npm explain parse5` で見る（`overridden` の行では、`was` の後ろが依存元の求める範囲）。外して `npm install` した後、`npm ls parse5` に 8.1.1 未満が無く、`npm audit` が 0 件なことを確かめる。parse5 8 系は ESM だけなので、テストの実行には `require` で ESM を読める Node（22.12 以上）が要る。
+- Vite 6 は parse5 7 系（GHSA-wp8c-jm64-5g84 の対象）を自分のファイルに同梱していて、`overrides` では置き換わらず、`npm audit` でも分からない。読むのは自分たちの Storybook の HTML だけなので受け入れる。Vite のメジャー更新のときに `grep parse5 node_modules/vite/package.json` で同梱元の範囲を見て、8.1.1 以上だけになるか、parse5 を使わなくなっていたら、この項目を消す（`^8.0.0` のように 8.1.1 未満も含む範囲なら、Vite の公開元の lockfile で版を確かめる）。
 - `npm audit` は、月次の更新 PR を扱うときに実行する。
 - 取り込み前の `npm ci` は依存の `preinstall` / `postinstall` などを手元で実行し、続く `npm run verify` などは依存のコードも実行する。実行する前に、PR のブランチで `git diff -U6 origin/main...HEAD -- package-lock.json firebase-functions/package-lock.json` を見て、新しく増えた依存と、`"hasInstallScript": true` の付いた依存の追加や版の変更を確かめる。心当たりのないものがあれば実行せず、公開元と変更内容を調べる。
 - GitHub Actions が無効な間は CI が走らない。取り込む前に、PR のブランチで `npm ci`、`npm ci --prefix firebase-functions`、`npm run verify`、`npm run verify:icons`、`npm run test:e2e` を実行する。Node は `.nvmrc` の版を使う。Playwright を更新する PR では `npx playwright install chromium` も実行する。
