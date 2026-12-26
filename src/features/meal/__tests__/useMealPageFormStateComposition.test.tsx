@@ -31,7 +31,6 @@ describe("useMealPageFormState composition", () => {
     const actions = {
       handleCancelForm: jest.fn(),
       openForm: jest.fn(),
-      resetForm: jest.fn(),
     };
     const inputState = {
       descriptionInput: "",
@@ -57,7 +56,6 @@ describe("useMealPageFormState composition", () => {
       ...visibilityState,
       handleCancelForm: actions.handleCancelForm,
       openForm: actions.openForm,
-      resetForm: actions.resetForm,
     };
     (createMealPageFormStateResult as jest.Mock).mockReturnValue(resultState);
 
@@ -90,7 +88,6 @@ describe("useMealPageFormState composition", () => {
       visibilityState,
       handleCancelForm: actions.handleCancelForm,
       openForm: actions.openForm,
-      resetForm: actions.resetForm,
     });
     expect(result.current).toBe(resultState);
   });

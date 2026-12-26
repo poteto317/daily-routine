@@ -1,4 +1,4 @@
-import { type MealRecord, type MealType } from "@/types/routine";
+import { type MealType } from "@/types/routine";
 import { generateId } from "@/lib/storage/core";
 import { getMealHistory, saveMealHistory } from "./storageData";
 
@@ -28,26 +28,6 @@ export const addMealRecord = (
     updatedAt: now,
   });
 
-  saveMealHistory(history);
-};
-
-export const updateMealRecord = (
-  date: string,
-  mealId: string,
-  updates: Partial<Omit<MealRecord, "id" | "date" | "createdAt">>,
-): void => {
-  const history = getMealHistory();
-  const records = history[date];
-  if (!records) return;
-
-  const index = records.findIndex((record) => record.id === mealId);
-  if (index === -1) return;
-
-  history[date][index] = {
-    ...records[index],
-    ...updates,
-    updatedAt: new Date().toISOString(),
-  };
   saveMealHistory(history);
 };
 

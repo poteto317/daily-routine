@@ -1,11 +1,3 @@
 export { getMealHistory, saveMealHistory } from "./storageData";
-export {
-  getMealRecordsByDate,
-  getTodayMealRecords,
-  getMealRecordsByPeriod,
-} from "./storageQueries";
-export {
-  addMealRecord,
-  updateMealRecord,
-  deleteMealRecord,
-} from "./storageMutations";
+export { getMealRecordsByDate, getTodayMealRecords } from "./storageQueries";
+export { addMealRecord, deleteMealRecord } from "./storageMutations";

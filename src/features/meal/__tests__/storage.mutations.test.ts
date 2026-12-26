@@ -12,7 +12,7 @@ const mockGenerateId = coreStorage.generateId as jest.MockedFunction<
   typeof coreStorage.generateId
 >;
 
-import { addMealRecord, deleteMealRecord, updateMealRecord } from "../storage";
+import { addMealRecord, deleteMealRecord } from "../storage";
 
 describe("meal storage mutations", () => {
   beforeEach(() => {
@@ -31,34 +31,6 @@ describe("meal storage mutations", () => {
     const savedHistory = (mockSetStorageItem as jest.Mock).mock.calls[0][1];
     expect(savedHistory["2026-02-09"][0].id).toBe("meal-1");
     expect(savedHistory["2026-02-09"][0].notes).toBe("外食");
-    (Date.prototype.toISOString as jest.Mock).mockRestore();
-  });
-
-  it("updateMealRecordは既存記録を更新する", () => {
-    mockGetStorageItem.mockReturnValue({
-      "2026-02-09": [
-        {
-          id: "1",
-          date: "2026-02-09",
-          mealType: "breakfast",
-          time: "08:00",
-          description: "朝",
-          createdAt: "2026-02-09T08:00:00Z",
-          updatedAt: "2026-02-09T08:00:00Z",
-        },
-      ],
-    });
-    jest
-      .spyOn(Date.prototype, "toISOString")
-      .mockReturnValue("2026-02-09T09:00:00Z");
-
-    updateMealRecord("2026-02-09", "1", { description: "朝（更新）" });
-
-    const savedHistory = (mockSetStorageItem as jest.Mock).mock.calls[0][1];
-    expect(savedHistory["2026-02-09"][0].description).toBe("朝（更新）");
-    expect(savedHistory["2026-02-09"][0].updatedAt).toBe(
-      "2026-02-09T09:00:00Z",
-    );
     (Date.prototype.toISOString as jest.Mock).mockRestore();
   });
 

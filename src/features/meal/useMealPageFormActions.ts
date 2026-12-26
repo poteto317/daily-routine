@@ -2,7 +2,6 @@ import type { Dispatch, SetStateAction } from "react";
 import {
   createCancelMealFormAction,
   createOpenMealFormAction,
-  createResetMealFormAction,
 } from "./mealPageStateActions";
 
 type UseMealPageFormActionsArgs = {
@@ -23,9 +22,5 @@ export const useMealPageFormActions = ({
       setNotesInput,
     }),
     openForm: createOpenMealFormAction({ setShowForm }),
-    resetForm: createResetMealFormAction({
-      setDescriptionInput,
-      setNotesInput,
-    }),
   };
 };

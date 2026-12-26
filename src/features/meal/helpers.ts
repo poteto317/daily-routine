@@ -1,5 +1,6 @@
 import { type MealType } from "@/types/routine";
 import mealTexts from "./locales/ja.json";
+import { getMealTypeIcon, getMealTypeLabel } from "./utils/mealFormat";
 
 /**
  * Meal page messages and helpers
@@ -46,8 +47,15 @@ type MealTypeOption = {
   label: string;
 };
 
-export const MEAL_TYPE_OPTIONS: MealTypeOption[] = mealTexts.inputForm
-  .typeOptions as MealTypeOption[];
+/** 選択肢の並び順 */
+const MEAL_TYPES: MealType[] = ["breakfast", "lunch", "dinner", "snack"];
+
+export const MEAL_TYPE_OPTIONS: MealTypeOption[] = MEAL_TYPES.map(
+  (mealType) => ({
+    value: mealType,
+    label: `${getMealTypeIcon(mealType)} ${getMealTypeLabel(mealType)}`,
+  }),
+);
 
 // Recent section
 export const MEAL_RECENT_TITLE = mealTexts.recentSection.title;
