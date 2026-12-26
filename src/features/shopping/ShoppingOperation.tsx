@@ -1,3 +1,9 @@
+import { useState } from "react";
+import {
+  expensesOn,
+  readCheckoutBudget,
+} from "@/features/budget/checkout/snapshot";
+import { adjustmentPreview, paymentMessage } from "./PurchaseBudget";
 import { ItemForm } from "./ItemForm";
 import { OfferForm } from "./OfferForm";
 import { PurchaseForm, CorrectionForm } from "./PurchaseForm";
@@ -107,11 +113,19 @@ function OperationForm({ action, today, commit, onCancel, saveError }: Props) {
           today={today}
           item={item}
           offer={action.offer}
-          onSave={(entry) => {
+          onSave={(entry, choice) => {
             const updated = recordPurchase(item, entry);
-            save(
-              updated,
+            commit(
+              {
+                original: item,
+                next: updated,
+                payment: choice && {
+                  ...choice,
+                  purchaseId: updated.purchases[0].id,
+                },
+              },
               page.recorded +
+                paymentMessage(choice) +
                 (updated.schedule
                   ? " " + scheduleLabel(updated.schedule, item.schedule)
                   : ""),
@@ -124,8 +138,18 @@ function OperationForm({ action, today, commit, onCancel, saveError }: Props) {
         <CorrectionForm
           {...common}
           purchase={action.purchase}
-          onSave={(change) =>
-            save(correctPurchase(item, action.purchase.id, change))
+          onSave={(change, choice) =>
+            commit(
+              {
+                original: item,
+                next: correctPurchase(item, action.purchase.id, change),
+                payment: choice && {
+                  ...choice,
+                  purchaseId: action.purchase.id,
+                },
+              },
+              page.saved + paymentMessage(choice),
+            )
           }
         />
       );
@@ -162,27 +186,61 @@ function OperationForm({ action, today, commit, onCancel, saveError }: Props) {
           <p>{t.removeAll}</p>
         </ShoppingForm>
       );
-    case "undo": {
-      const last = item.purchases[0];
-      const result = restoresSchedule(item)
-        ? t.restore
-        : item.schedule
-          ? t.keep
-          : item.done
-            ? t.active
-            : t.undoOnly;
+    case "undo":
       return (
-        <ShoppingForm
-          {...confirm}
-          submit={t.undo}
-          onSubmit={() => save(undoLatest(item), page.undoResult)}
-        >
-          <p className="font-semibold wrap-anywhere">
-            {dateLabel(last.date)} ・ {yen(last.amount)} {last.product}
-          </p>
-          <p>{result}</p>
-        </ShoppingForm>
+        <UndoPurchase
+          item={item}
+          commit={commit}
+          onCancel={onCancel}
+          saveError={saveError}
+        />
       );
-    }
   }
+}
+
+function UndoPurchase({
+  item,
+  commit,
+  onCancel,
+  saveError,
+}: Pick<Props, "commit" | "onCancel" | "saveError"> & { item: ShoppingItem }) {
+  const last = item.purchases[0];
+  const [data] = useState(readCheckoutBudget);
+  const { choice, message, error } = adjustmentPreview(
+    last,
+    null,
+    data ? expensesOn(data, last.date) : null,
+  );
+  const result = restoresSchedule(item)
+    ? t.restore
+    : item.schedule
+      ? t.keep
+      : item.done
+        ? t.active
+        : t.undoOnly;
+
+  return (
+    <ShoppingForm
+      onCancel={onCancel}
+      error={saveError}
+      validationError={error}
+      submit={t.undo}
+      onSubmit={() =>
+        commit(
+          {
+            original: item,
+            next: undoLatest(item),
+            payment: choice && { ...choice, purchaseId: last.id },
+          },
+          page.undoResult,
+        )
+      }
+    >
+      <p className="font-semibold wrap-anywhere">
+        {dateLabel(last.date)} ・ {yen(last.amount)} {last.product}
+      </p>
+      <p>{result}</p>
+      {message && <p>{message}</p>}
+    </ShoppingForm>
+  );
 }

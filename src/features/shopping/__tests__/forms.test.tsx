@@ -168,12 +168,15 @@ describe("製品候補と購入の入力", () => {
       "7日ごと → 6日ごと",
     );
     click("購入を記録");
-    expect(onSave).toHaveBeenCalledWith({
-      amount: null,
-      date: today,
-      store: offer.store,
-      product: offer.product,
-    });
+    expect(onSave).toHaveBeenCalledWith(
+      {
+        amount: null,
+        date: today,
+        store: offer.store,
+        product: offer.product,
+      },
+      { kind: "pending" },
+    );
   });
   it("未来、前回より前、不正な実績額を拒否し、未入力・同日・0円を区別する", () => {
     render(<PurchaseForm {...props} today={today} item={regular} />);
@@ -191,6 +194,7 @@ describe("製品候補と購入の入力", () => {
     click("購入を記録");
     expect(onSave).toHaveBeenCalledWith(
       expect.objectContaining({ amount: 0, date: purchase.date }),
+      { kind: "pending" },
     );
   });
   it("訂正対象は購入額と店だけ", () => {
