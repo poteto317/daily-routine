@@ -2,10 +2,11 @@ import type { Routine } from "@/types/routine";
 import { createPresetAndReload } from "../presetCreateWorkflow";
 import { savePresetEditAndReload } from "../presetEditSaveWorkflow";
 import { getPresets, savePresets } from "../storage";
-import { createPreset, createRoutineFixture } from "./storageTestFixtures";
+import { createRoutine } from "./presetFixtures";
+import { createPreset } from "./storageTestFixtures";
 
 const createRoutineWithInvalidStartTime = (id: string): Routine => {
-  const routine = createRoutineFixture({ id, daysOfWeek: [1] });
+  const routine = createRoutine({ id, daysOfWeek: [1] });
   (routine as unknown as { startTime: unknown }).startTime = null;
   return routine;
 };
@@ -15,7 +16,7 @@ const createRoutineWithInvalidField = (
   field: keyof Routine,
   value: unknown,
 ): Routine => {
-  const routine = createRoutineFixture({ id, daysOfWeek: [1] });
+  const routine = createRoutine({ id, daysOfWeek: [1] });
   (routine as unknown as Record<keyof Routine, unknown>)[field] = value;
   return routine;
 };
@@ -65,7 +66,7 @@ describe("元曜日からの保存と実 storage の整合性", () => {
   );
 
   it("作成時に有効・不正ルーティンが混在すると有効分だけを保存し再読込後も維持する", () => {
-    const validRoutine = createRoutineFixture({
+    const validRoutine = createRoutine({
       id: "valid",
       title: "有効な朝食",
       daysOfWeek: [1],
@@ -100,7 +101,7 @@ describe("元曜日からの保存と実 storage の整合性", () => {
     });
 
     const result = createPresetAndReload({
-      currentRoutines: [createRoutineFixture({ daysOfWeek: [1] })],
+      currentRoutines: [createRoutine({ daysOfWeek: [1] })],
       newPresetName: "月曜日",
       newPresetDescription: "朝用",
       sourceDay: 1,
@@ -116,7 +117,7 @@ describe("元曜日からの保存と実 storage の整合性", () => {
   it("notificationMinutes 0 のルーティンも元曜日の全件として保存する", () => {
     const result = createPresetAndReload({
       currentRoutines: [
-        createRoutineFixture({
+        createRoutine({
           daysOfWeek: [1],
           notificationMinutes: 0,
         }),
@@ -197,7 +198,7 @@ describe("元曜日からの保存と実 storage の整合性", () => {
         { title: "既存", startTime: "06:00", duration: 10, category: "life" },
       ],
     });
-    const validRoutine = createRoutineFixture({
+    const validRoutine = createRoutine({
       id: "valid",
       title: "有効な朝食",
       daysOfWeek: [1],
@@ -240,7 +241,7 @@ describe("元曜日からの保存と実 storage の整合性", () => {
       editPresetName: "更新後",
       editPresetDescription: "",
       sourceDay: 1,
-      currentRoutines: [createRoutineFixture({ daysOfWeek: [1] })],
+      currentRoutines: [createRoutine({ daysOfWeek: [1] })],
     });
 
     expect(result).toEqual({
@@ -264,7 +265,7 @@ describe("元曜日からの保存と実 storage の整合性", () => {
       editPresetName: "更新後",
       editPresetDescription: "",
       sourceDay: 1,
-      currentRoutines: [createRoutineFixture({ daysOfWeek: [1] })],
+      currentRoutines: [createRoutine({ daysOfWeek: [1] })],
     });
 
     expect(result).toEqual({
@@ -299,7 +300,7 @@ describe("元曜日からの保存と実 storage の整合性", () => {
       editPresetName: "古い編集内容",
       editPresetDescription: "",
       sourceDay: 1,
-      currentRoutines: [createRoutineFixture({ daysOfWeek: [1] })],
+      currentRoutines: [createRoutine({ daysOfWeek: [1] })],
     });
 
     expect(result).toEqual({
@@ -325,7 +326,7 @@ describe("元曜日からの保存と実 storage の整合性", () => {
       editPresetName: "更新後",
       editPresetDescription: "",
       sourceDay: 1,
-      currentRoutines: [createRoutineFixture({ daysOfWeek: [1] })],
+      currentRoutines: [createRoutine({ daysOfWeek: [1] })],
     });
 
     expect(result.saved).toBe(true);

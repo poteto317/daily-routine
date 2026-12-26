@@ -1,7 +1,7 @@
 import type { Routine, RoutinePreset } from "@/types/routine";
 import { replaceRoutinesForDaysInState } from "@/features/routine/hooks/routineCrudActions";
 import { applyPresetSelection } from "../presetApplyWorkflow";
-import { createRoutineFixture } from "./storageTestFixtures";
+import { createRoutine } from "./presetFixtures";
 
 describe("applyPresetSelection", () => {
   it("空テンプレートのプリセットを適用しても対象曜日の既存ルーティンを削除しない", () => {
@@ -12,7 +12,7 @@ describe("applyPresetSelection", () => {
       createdAt: "2026-03-07T00:00:00.000Z",
       updatedAt: "2026-03-07T00:00:00.000Z",
     };
-    const originalRoutines = [createRoutineFixture({ daysOfWeek: [1] })];
+    const originalRoutines = [createRoutine({ daysOfWeek: [1] })];
     let currentRoutines: Routine[] = originalRoutines;
 
     const confirmReplace = jest.fn();
@@ -64,9 +64,9 @@ describe("applyPresetSelection", () => {
     return { result, onApplyPreset, confirmReplace };
   };
   const existing = [
-    createRoutineFixture({ id: "mon", daysOfWeek: [1] }),
-    createRoutineFixture({ id: "tue", daysOfWeek: [2] }),
-    createRoutineFixture({ id: "wed", daysOfWeek: [3] }),
+    createRoutine({ id: "mon", daysOfWeek: [1] }),
+    createRoutine({ id: "tue", daysOfWeek: [2] }),
+    createRoutine({ id: "wed", daysOfWeek: [3] }),
   ];
 
   it("消えるルーティンがあるときは、その曜日と件数を添えて確認してから適用する", () => {

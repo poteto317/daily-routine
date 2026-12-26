@@ -1,26 +1,24 @@
 import type { Routine } from "@/types/routine";
 import { hasPresetRoutineCoreFields } from "../presetRoutineValidation";
-import { createRoutineFixture } from "./storageTestFixtures";
+import { createRoutine } from "./presetFixtures";
 
 const createMalformedRoutine = (
   field: keyof Routine,
   value: unknown,
 ): Routine => {
-  const routine = createRoutineFixture();
+  const routine = createRoutine();
   (routine as unknown as Record<keyof Routine, unknown>)[field] = value;
   return routine;
 };
 
 describe("hasPresetRoutineCoreFields", () => {
   it("プリセットへ変換できるルーティンを受け入れる", () => {
-    expect(hasPresetRoutineCoreFields(createRoutineFixture())).toBe(true);
+    expect(hasPresetRoutineCoreFields(createRoutine())).toBe(true);
   });
 
   it("通知なしを表す notificationMinutes 0 を受け入れる", () => {
     expect(
-      hasPresetRoutineCoreFields(
-        createRoutineFixture({ notificationMinutes: 0 }),
-      ),
+      hasPresetRoutineCoreFields(createRoutine({ notificationMinutes: 0 })),
     ).toBe(true);
   });
 
