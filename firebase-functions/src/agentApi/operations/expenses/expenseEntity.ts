@@ -1,5 +1,5 @@
 import { generateId } from "../idGenerator";
-import { formatJstTime } from "../jstTime";
+import { formatJstTime } from "../../../date-utils/jstTime";
 import type { CreateExpenseInput, ExpensePatchInput } from "./expenseInput";
 import type { Expense } from "./expenseTypes";
 

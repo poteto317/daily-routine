@@ -2,6 +2,7 @@ import type { Firestore } from "../../adminSdk";
 import {
   IMAGE_FILE_NAME_PATTERN,
   MANAGED_REPORT_IMAGES_PREFIX,
+  reportImageDir,
 } from "../imageFormats";
 import {
   claimExpiredReservation,
@@ -18,7 +19,11 @@ export async function reclaimExpiredImages(
   const lease = await claimExpiredReservation(db, reportId, now);
   if (!lease) return;
 
-  const prefix = `${MANAGED_REPORT_IMAGES_PREFIX}/${lease.uid}/${reportId}/`;
+  const prefix = reportImageDir(
+    MANAGED_REPORT_IMAGES_PREFIX,
+    lease.uid,
+    reportId,
+  );
   const paths = lease.images.map(({ path }) => path);
   if (
     paths.some(

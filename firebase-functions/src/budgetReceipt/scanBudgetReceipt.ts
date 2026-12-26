@@ -3,7 +3,7 @@ import { defineSecret } from "firebase-functions/params";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { z } from "zod";
 import type { Firestore } from "../adminSdk";
-import { isAnonymousSignInProvider } from "../bugReport/isAnonymousBugReportOwner";
+import { isAnonymousSignInProvider } from "../auth/isAnonymousSignInProvider";
 import { consumePhotoQuota } from "../claude/consumePhotoQuota";
 import { isClaudeDisabledKey } from "../claude/isClaudeDisabledKey";
 import { jpegPhoto } from "../claude/photoSchema";

@@ -11,7 +11,7 @@ import {
   reserveImages,
   submitReservedReport,
 } from "./imageReservations";
-import { isAnonymousSignInProvider } from "../isAnonymousBugReportOwner";
+import { isAnonymousSignInProvider } from "../../auth/isAnonymousSignInProvider";
 import { validateImageReport } from "./validateImageReport";
 
 const region = "asia-northeast1";

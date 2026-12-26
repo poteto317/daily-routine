@@ -1,10 +1,13 @@
 import {
-  IMAGE_FILE_NAME_PATTERN,
+  sniffImageMediaType,
   type ImageMediaType,
+} from "../images/sniffImageMediaType";
+import {
+  IMAGE_FILE_NAME_PATTERN,
   MANAGED_REPORT_IMAGES_PREFIX,
   MAX_IMAGE_BYTES,
   MAX_REPORT_IMAGES,
-  sniffImageMediaType,
+  reportImageDir,
 } from "./imageFormats";
 
 export interface WarnLogger {
@@ -64,7 +67,7 @@ function extractValidPath(
     return null;
   }
   const prefix = ["bugReports", MANAGED_REPORT_IMAGES_PREFIX]
-    .map((root) => `${root}/${uid}/${reportId}/`)
+    .map((root) => reportImageDir(root, uid, reportId))
     .find((candidate) => path.startsWith(candidate));
   if (!prefix) {
     return null;

@@ -1,13 +1,12 @@
 import { HttpsError } from "firebase-functions/v2/https";
 import { z } from "zod";
 import {
-  MAX_IMAGE_BYTES,
-  MAX_REPORT_IMAGES,
-  sniffImageMediaType,
-  type ImageMediaType,
-} from "../imageFormats";
+  decodeBase64Image,
+  maxBase64Length,
+} from "../../images/decodeBase64Image";
+import type { ImageMediaType } from "../../images/sniffImageMediaType";
+import { MAX_IMAGE_BYTES, MAX_REPORT_IMAGES } from "../imageFormats";
 
-const maxEncodedLength = 4 * Math.ceil(MAX_IMAGE_BYTES / 3);
 const reportSchema = z.object({
   description: z.string().trim().min(1).max(2000),
   title: z.string().trim().max(100).default(""),
@@ -23,7 +22,7 @@ const reportSchema = z.object({
   images: z
     .array(
       z.object({
-        base64: z.string().min(4).max(maxEncodedLength),
+        base64: z.string().min(4).max(maxBase64Length(MAX_IMAGE_BYTES)),
         contentType: z.string().max(10),
       }),
     )
@@ -48,17 +47,11 @@ export function validateImageReport(input: unknown): {
   return {
     fields,
     images: images.map(({ base64, contentType }) => {
-      const bytes = Buffer.from(base64, "base64");
-      const actualType = sniffImageMediaType(bytes);
-      if (
-        bytes.length > MAX_IMAGE_BYTES ||
-        !actualType ||
-        actualType !== contentType ||
-        bytes.toString("base64") !== base64
-      ) {
+      const image = decodeBase64Image(base64, MAX_IMAGE_BYTES);
+      if (!image || image.mediaType !== contentType) {
         throw new HttpsError("invalid-argument", "Invalid report image");
       }
-      return { bytes, contentType: actualType };
+      return { bytes: image.bytes, contentType: image.mediaType };
     }),
   };
 }

@@ -1,6 +1,6 @@
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
-import { isValidDate } from "../agentApi/validation/dateFormats";
+import { isValidDate } from "../date-utils/dateFormats";
 import {
   createClaudeClient,
   createClaudeRequestOptions,
