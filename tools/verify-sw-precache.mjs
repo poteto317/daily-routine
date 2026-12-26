@@ -134,7 +134,7 @@ export const inspectPrecache = (root) => {
   };
 };
 
-export const main = () => {
+const main = () => {
   const {
     precachedCount,
     refChunkCount,
