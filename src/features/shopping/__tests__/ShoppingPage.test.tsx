@@ -1,6 +1,12 @@
 import { act, render, fireEvent, screen, within } from "@testing-library/react";
 import { getUserScopedKey, setCurrentUserId } from "@/lib/storage/core";
 import { regular, weekly, offer } from "../__fixtures__/shopping";
+import {
+  getMonthlyExpenses,
+  saveBudgetCategories,
+  saveBudgetData,
+} from "@/features/budget/storage";
+import { row } from "@/features/budget/checkout/__fixtures__/expenses";
 import { ShoppingPage } from "../ShoppingPage";
 import { readShoppingItems, saveShoppingItems } from "../storage";
 import type { ShoppingItem } from "../types";
@@ -69,6 +75,9 @@ it("単発の追加、編集、購入、履歴からの再開、削除の確認"
   click("買った");
   field("購入金額（円）", "178");
   click("購入を記録");
+  expect(getMonthlyExpenses("2025-01")).toEqual([
+    expect.objectContaining({ amount: 178, origin: "shopping" }),
+  ]);
   expect(screen.queryByText("低脂肪乳")).toBeNull();
   click("購入履歴");
   click(/低脂肪乳の詳細/);
@@ -76,12 +85,15 @@ it("単発の追加、編集、購入、履歴からの再開、削除の確認"
   click("もう一度買う");
   expect(readShoppingItems()[0].done).toBe(false);
   click("品目を削除");
-  expect(screen.getByText(/購入履歴も/)).toBeVisible();
+  expect(screen.getByText(/購入履歴も/)).toHaveTextContent(
+    "家計簿の支出は残ります",
+  );
   click("キャンセル");
   expect(readShoppingItems()).toHaveLength(1);
   click("品目を削除");
   click("削除する");
   expect(readShoppingItems()).toHaveLength(0);
+  expect(getMonthlyExpenses("2025-01")).toHaveLength(1);
 });
 
 it("期限の早い順に表示し、見送り後の再提案を新しい期限まで抑える", () => {
@@ -145,6 +157,9 @@ it("購入日の時点で次回を調整し、訂正と取消が価格履歴に�
   field("購入金額（円）", "199");
   click("購入を記録");
   expect(status()).toHaveTextContent("7日ごと → 6日ごと");
+  const [expense] = getMonthlyExpenses("2025-01");
+  expect(expense.amount).toBe(199);
+  expect(expense.categoryId).toBeUndefined();
   unmount();
   render(<ShoppingPage />);
   click("繰り返し");
@@ -155,9 +170,14 @@ it("購入日の時点で次回を調整し、訂正と取消が価格履歴に�
   field("購入店", "本店");
   click("変更を保存");
   expect(screen.getByText("285円")).toBeInTheDocument();
+  expect(getMonthlyExpenses("2025-01")).toEqual([
+    expect.objectContaining({ id: expense.id, amount: 299 }),
+  ]);
   click("最新の購入を取り消す");
   expect(screen.getByText(/購入前の予定に戻/)).toBeVisible();
+  expect(screen.getByText(/家計簿の支出も削除/)).toBeVisible();
   click("取り消す");
+  expect(getMonthlyExpenses("2025-01")).toEqual([]);
   expect(readShoppingItems()[0].schedule).toEqual(weekly);
   expect(readShoppingItems()[0].purchases).toHaveLength(1);
 });
@@ -202,8 +222,12 @@ it("いつか買う品に複数の製品候補を保存し、比較した候補�
   click("削除する");
   click("この製品を買った");
   expect(screen.getByLabelText("製品名")).toHaveValue("IH式");
+  expect(getMonthlyExpenses("2025-01")).toHaveLength(0);
   field("購入金額（円）", "11980");
   click("購入を記録");
+  expect(getMonthlyExpenses("2025-01")).toEqual([
+    expect.objectContaining({ amount: 11980 }),
+  ]);
   expect(readShoppingItems()[0]).toMatchObject({
     done: true,
     offers: [{ product: "IH式", amount: 13000 }],
@@ -271,4 +295,182 @@ it("壊れた内容を品目なしとして扱わない", () => {
   render(<ShoppingPage />);
   expect(screen.getByRole("alert")).toHaveTextContent("読み込めません");
   expect(screen.queryByRole("button", { name: "追加" })).toBeNull();
+});
+
+const purchaseDay = "2025-01-07";
+const storeReceipt = {
+  ...row("scan", 498, "receipt"),
+  date: purchaseDay,
+  categoryId: "daily",
+};
+const food = { id: "food", name: "食品", createdAt: storeReceipt.createdAt };
+const categoryLabel = "家計簿のカテゴリ（任意）";
+const expenses = () => getMonthlyExpenses("2025-01");
+function openPurchase() {
+  saveShoppingItems([{ ...regular, purchases: [] }]);
+  saveBudgetCategories([food]);
+  render(<ShoppingPage />);
+  click("買った");
+}
+it.each(["", "0"])(
+  "%s で記録した後の金額入力で、任意カテゴリを購入日に保存する",
+  (initial) => {
+    openPurchase();
+    field("購入日", "2024-12-31");
+    field("購入金額（円）", initial);
+    click("購入を記録");
+    expect(getMonthlyExpenses("2024-12")).toEqual([]);
+    click("繰り返し");
+    click("洗剤の詳細");
+    click("金額・店を訂正");
+    field("購入金額（円）", "４９８");
+    field(categoryLabel, "food");
+    click("変更を保存");
+    expect(getMonthlyExpenses("2024-12")).toEqual([
+      expect.objectContaining({
+        amount: 498,
+        date: "2024-12-31",
+        categoryId: "food",
+      }),
+    ]);
+    expect(expenses()).toEqual([]);
+    expect(readShoppingItems()[0].purchases[0]).not.toHaveProperty("review");
+  },
+);
+it("先に撮ったレシートに同額の購入を含め、取り消し後も支出を残す", () => {
+  saveBudgetData({ expenses: { "2025-01": [storeReceipt] } });
+  openPurchase();
+  field("購入金額（円）", "498");
+  expect(screen.getByRole("radio", { name: /レシート/ })).toBeChecked();
+  expect(screen.queryByLabelText(categoryLabel)).toBeNull();
+  click("購入を記録");
+  const [item] = readShoppingItems();
+  expect(expenses()).toEqual([
+    {
+      ...storeReceipt,
+      purchaseLinks: [
+        { purchaseId: item.purchases[0].id, date: purchaseDay, amount: 498 },
+      ],
+    },
+  ]);
+  expect(status()).toHaveTextContent("登録済みの支出にまとめました");
+  click("繰り返し");
+  click("洗剤の詳細");
+  click("最新の購入を取り消す");
+  expect(screen.getByText(/家計簿の支払合計は変わりません/)).toBeVisible();
+  click("取り消す");
+  expect(expenses()).toEqual([{ ...storeReceipt, purchaseLinks: [] }]);
+});
+it("候補が複数のときは選択を必須にし、別会計なら新しい支出のカテゴリを選べる", () => {
+  const candidates = [storeReceipt, { ...storeReceipt, id: "second" }];
+  saveBudgetData({ expenses: { "2025-01": candidates } });
+  openPurchase();
+  field("購入金額（円）", "498");
+  click("購入を記録");
+  expect(screen.getByRole("alert")).toHaveTextContent("別の会計");
+  expect(readShoppingItems()[0].purchases).toHaveLength(0);
+  fireEvent.click(screen.getByLabelText("別の会計として登録"));
+  field(categoryLabel, "food");
+  click("購入を記録");
+  expect(expenses()).toEqual([
+    ...candidates,
+    expect.objectContaining({
+      origin: "shopping",
+      amount: 498,
+      categoryId: "food",
+    }),
+  ]);
+});
+it("購入直前にカテゴリが変わったら入力を破棄せず止める", () => {
+  openPurchase();
+  field("購入金額（円）", "250");
+  field(categoryLabel, "food");
+  saveBudgetCategories([]);
+  click("購入を記録");
+  expect(screen.getByRole("alert")).toHaveTextContent("カテゴリ");
+  expect(screen.getByLabelText("購入金額（円）")).toHaveValue("250");
+  expect(expenses()).toEqual([]);
+  expect(readShoppingItems()[0].purchases).toHaveLength(0);
+});
+it("連携前の購入は金額を訂正しても支出にしない", () => {
+  saveShoppingItems([regular]);
+  render(<ShoppingPage />);
+  click("洗剤の詳細");
+  click("金額・店を訂正");
+  expect(screen.getByText(/連携開始前/)).toBeVisible();
+  field("購入金額（円）", "210");
+  click("変更を保存");
+  expect(expenses()).toHaveLength(0);
+});
+
+it("カテゴリに不正な要素や重複IDがあっても有効な候補だけを表示し、未分類を選べる", () => {
+  saveShoppingItems([{ ...regular, purchases: [] }]);
+  const key = getUserScopedKey("budget-categories", "test");
+  const raw = JSON.stringify([
+    null,
+    { id: "bad", name: {} },
+    food,
+    { ...food, name: "別の名前" },
+    { ...food, id: "other", name: "日用品" },
+  ]);
+  localStorage.setItem(key, raw);
+  render(<ShoppingPage />);
+  click("買った");
+  field("購入金額（円）", "220");
+  const choices = within(screen.getByLabelText(categoryLabel)).getAllByRole(
+    "option",
+  );
+  expect(choices.map((option) => option.textContent)).toEqual([
+    "未分類",
+    "日用品",
+  ]);
+  click("購入を記録");
+  expect(expenses()).toHaveLength(1);
+  expect(expenses()[0].categoryId).toBeUndefined();
+  expect(localStorage.getItem(key)).toBe(raw);
+});
+
+it.each(["rename", "remove", "create"])(
+  "選択したレシートのカテゴリ情報が変わったら購入も支出も変更しない %s",
+  (change) => {
+    const initial = {
+      ...storeReceipt,
+      categoryId: change === "create" ? "daily" : food.id,
+    };
+    saveBudgetData({ expenses: { "2025-01": [initial] } });
+    openPurchase();
+    field("購入金額（円）", "498");
+    expect(screen.getByRole("radio", { name: /レシート/ })).toBeChecked();
+    saveBudgetCategories(
+      change === "remove"
+        ? []
+        : [{ ...food, id: initial.categoryId, name: "別名" }],
+    );
+    click("購入を記録");
+    expect(readShoppingItems()[0].purchases).toHaveLength(0);
+    expect(expenses()).toEqual([initial]);
+    expect(screen.getByRole("alert")).toHaveTextContent("カテゴリ");
+  },
+);
+
+it("外部から日付だけ変更されたレシートの割当を持ち越さず、新しい日の購入を1件にまとめる", () => {
+  const moved = {
+    ...storeReceipt,
+    categoryId: food.id,
+    purchaseLinks: [
+      { purchaseId: "other-day", amount: 498, date: "2025-01-06" },
+    ],
+  };
+  saveBudgetData({ expenses: { "2025-01": [moved] } });
+  openPurchase();
+  field("購入金額（円）", "498");
+  expect(screen.getByRole("radio", { name: /レシート/ })).toBeChecked();
+  click("購入を記録");
+  const id = readShoppingItems()[0].purchases[0].id;
+  expect(expenses()).toEqual([
+    {
+      ...moved,
+      purchaseLinks: [{ purchaseId: id, amount: 498, date: purchaseDay }],
+    },
+  ]);
 });

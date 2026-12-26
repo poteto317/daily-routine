@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Field, ShoppingForm, type FormActions } from "./formFields";
+import type { PaymentChoice } from "./purchaseExpense";
+import { PurchaseBudget, usePurchaseBudget } from "./PurchaseBudget";
 import { muted } from "./controls";
 import { dateLabel, scheduleLabel, yen } from "./format";
 import { afterPurchase } from "./schedule";
@@ -10,7 +12,12 @@ import texts from "./locales/ja.json";
 const t = texts.purchase;
 type Payment = Pick<Purchase, "amount" | "store">;
 
-type PaymentProps = FormActions<Payment> & {
+type PaymentActions<T> = Omit<FormActions<T>, "onSave"> & {
+  onSave: (value: T, choice?: PaymentChoice) => void;
+};
+type PaymentProps = PaymentActions<Payment> & {
+  date: string;
+  previous?: Purchase;
   initial: Payment;
   header?: ReactNode;
   children?: ReactNode;
@@ -19,6 +26,8 @@ type PaymentProps = FormActions<Payment> & {
 };
 
 function PaymentForm({
+  date,
+  previous,
   header,
   children,
   initial,
@@ -31,12 +40,17 @@ function PaymentForm({
   const [amount, setAmount] = useState(String(initial.amount ?? ""));
   const [store, setStore] = useState(initial.store);
   const value = parseYen(amount);
+  const budget = usePurchaseBudget(date, value ?? null, previous);
   return (
     <ShoppingForm
       validationError={
-        dateError ?? (value === undefined ? t.invalidAmount : undefined)
+        dateError ?? (value === undefined ? t.invalidAmount : budget.error)
       }
-      onSubmit={() => onSave({ amount: value ?? null, store: store.trim() })}
+      onSubmit={() => {
+        const payment = { amount: value ?? null, store: store.trim() };
+        if (budget.choice) onSave(payment, budget.choice);
+        else onSave(payment);
+      }}
       onCancel={onCancel}
       submit={submit}
       error={saveError}
@@ -54,11 +68,12 @@ function PaymentForm({
         <Field label={t.store} value={store} onValue={setStore} optional />
       </div>
       {children}
+      {value !== undefined && !dateError && <PurchaseBudget budget={budget} />}
     </ShoppingForm>
   );
 }
 
-type PurchaseFormProps = FormActions<PurchaseInput> & {
+type PurchaseFormProps = PaymentActions<PurchaseInput> & {
   item: ShoppingItem;
   offer?: Offer;
   today: string;
@@ -90,13 +105,14 @@ export function PurchaseForm({
   return (
     <PaymentForm
       {...actions}
+      date={date}
       submit={t.submit}
       initial={{ amount: null, store: offer?.store ?? "" }}
       dateError={
         valid ? undefined : previous ? t.invalidDate : t.invalidFirstDate
       }
-      onSave={(payment) =>
-        onSave({ ...payment, date, product: product.trim() })
+      onSave={(payment, choice) =>
+        onSave({ ...payment, date, product: product.trim() }, choice)
       }
       header={
         <div className="space-y-2">
@@ -133,7 +149,6 @@ export function PurchaseForm({
           {scheduleLabel(next, item.schedule)}
         </p>
       )}
-      <p className={muted}>{t.budget}</p>
     </PaymentForm>
   );
 }
@@ -141,10 +156,12 @@ export function PurchaseForm({
 export function CorrectionForm({
   purchase,
   ...actions
-}: FormActions<Payment> & { purchase: Purchase }) {
+}: PaymentActions<Payment> & { purchase: Purchase }) {
   return (
     <PaymentForm
       {...actions}
+      date={purchase.date}
+      previous={purchase}
       initial={purchase}
       submit={texts.common.save}
       header={
