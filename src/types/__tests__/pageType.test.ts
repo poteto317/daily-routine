@@ -14,6 +14,7 @@ const expectedPages = [
   "workout-tracker",
   "weather",
   "meal",
+  "shopping-list",
   "budget",
   "budget-category-management",
   "budget-allowance-settings",

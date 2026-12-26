@@ -51,6 +51,7 @@ const PAGES: [FeaturePageType, () => Promise<object>, string][] = [
     "WorkoutTrackerPage",
   ],
   ["meal", () => import("@/features/meal/MealPage"), "MealPage"],
+  ["shopping-list", () => import("@/features/shopping"), "ShoppingPage"],
   ["budget", () => import("@/features/budget/BudgetPage"), "BudgetPage"],
   [
     "budget-category-management",

@@ -52,6 +52,7 @@ export const VISIBLE_FEATURE_ITEMS = [
   { key: "workoutTracker", label: "運動記録", icon: "💪" },
   { key: "meal", label: "食事記録", icon: "🍽️" },
   { key: "budget", label: "家計簿", icon: "💰" },
+  { key: "shoppingList", label: "買い物リスト", icon: "🛒" },
   { key: "weather", label: "天気予報", icon: "🌤️" },
   { key: "preset", label: "プリセット管理", icon: "📋" },
   { key: "todoLists", label: "Todoリスト", icon: "✅" },

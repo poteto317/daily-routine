@@ -46,6 +46,8 @@ export const PAGE_LOADERS: Record<
     ),
   meal: () =>
     import("@/features/meal/MealPage").then((module) => module.MealPage),
+  "shopping-list": () =>
+    import("@/features/shopping").then((module) => module.ShoppingPage),
   budget: () =>
     import("@/features/budget/BudgetPage").then((module) => module.BudgetPage),
   "budget-category-management": () =>

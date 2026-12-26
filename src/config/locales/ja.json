@@ -120,6 +120,12 @@
         "route": "budget"
       },
       {
+        "id": "shopping-list",
+        "label": "買い物リスト",
+        "icon": "🛒",
+        "route": "shopping-list"
+      },
+      {
         "id": "weather",
         "label": "天気予報",
         "icon": "🌤️",

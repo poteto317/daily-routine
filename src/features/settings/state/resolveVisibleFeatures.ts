@@ -17,6 +17,7 @@ export const resolveVisibleFeatures = (
   workoutTracker: saved?.workoutTracker ?? true,
   meal: saved?.meal ?? true,
   budget: saved?.budget ?? true,
+  shoppingList: saved?.shoppingList ?? true,
   weather: saved?.weather ?? true,
   preset: saved?.preset ?? true,
   todoLists: saved?.todoLists ?? true,

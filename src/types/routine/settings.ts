@@ -19,6 +19,7 @@ export interface AppSettings {
     workoutTracker?: boolean;
     meal?: boolean;
     budget?: boolean;
+    shoppingList?: boolean;
     weather?: boolean;
     preset?: boolean;
     todoLists?: boolean;

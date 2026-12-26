@@ -85,6 +85,7 @@ export const REORDERABLE_MENU_IDS: ReadonlySet<string> = new Set([
   "workout-tracker",
   "meal",
   "budget",
+  "shopping-list",
   "weather",
   "preset",
   LEGACY_TODO_LISTS_MENU_ID,
