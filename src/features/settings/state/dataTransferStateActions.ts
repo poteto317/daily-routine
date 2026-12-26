@@ -1,3 +1,4 @@
+import { getCurrentUserId } from "@/lib/storage/core";
 import type { MutableRefObject } from "react";
 import type { TransferOptions, TransferStatus } from "./constants";
 import type { ImportPayload } from "./dataTransferHelpers";
@@ -74,7 +75,9 @@ export const runImportTransfer = async ({
   }
 
   try {
+    const uid = getCurrentUserId();
     const text = await file.text();
+    if (getCurrentUserId() !== uid) return selectedFileResult("error");
     const data = JSON.parse(text);
     const selectedTypes = getSelectedTypeLabels(importOptions);
 
@@ -87,6 +90,7 @@ export const runImportTransfer = async ({
       return selectedFileResult("idle");
     }
 
+    if (getCurrentUserId() !== uid) return selectedFileResult("error");
     importSelectedData(data, importOptions);
     return selectedFileResult("success");
   } catch {

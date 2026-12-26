@@ -52,6 +52,23 @@ const createTransferField = <T>(
   },
 });
 
+/** 項目全体（IDの重複など）を検査し、キーがある場合は null も検証する。 */
+export const checkedField = <T>(
+  key: string,
+  save: (value: T) => void,
+  valid: (value: unknown) => value is T,
+): TransferField => ({
+  key,
+  hasValue: (payload) => Object.hasOwn(payload, key),
+  validate: (payload) => {
+    if (Object.hasOwn(payload, key) && !valid(payload[key]))
+      throw new Error(DATA_TRANSFER_ERROR_MESSAGES.invalidFieldFormat(key));
+  },
+  restore: (payload) => {
+    if (Object.hasOwn(payload, key)) save(payload[key] as T);
+  },
+});
+
 /** 形を問わずそのまま保存する項目 */
 export const anyField = <T>(
   key: string,

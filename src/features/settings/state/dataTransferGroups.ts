@@ -5,6 +5,8 @@ import {
   saveMonthlyHistory,
   saveRoutines,
 } from "@/features/routine/storage";
+import { saveShoppingItems } from "@/features/shopping/storage";
+import { canRestoreShoppingItems } from "@/features/shopping/validation";
 import { savePresets } from "@/features/preset/storage";
 import { saveSettings } from "@/features/settings/storage";
 import { collectTransferPayload } from "@/features/sync/sync/featureRegistry";
@@ -12,6 +14,7 @@ import { DATA_TRANSFER_ERROR_MESSAGES } from "./errorMessages";
 import {
   anyField,
   arrayField,
+  checkedField,
   objectField,
   type TransferField,
   type TransferPayload,
@@ -117,6 +120,12 @@ const GROUP_DEFINITIONS: Record<TransferGroupKey, TransferGroupDefinition> = {
   todoLists: {
     collect: collectTodoListTransferData,
     fields: TODO_LIST_TRANSFER_FIELDS,
+  },
+  shoppingList: {
+    collect: () => collectTransferPayload(["shoppingItems"]),
+    fields: [
+      checkedField("shoppingItems", saveShoppingItems, canRestoreShoppingItems),
+    ],
   },
   budget: {
     collect: collectBudgetTransferData,

@@ -11,6 +11,7 @@ export const TRANSFER_GROUP_KEYS = [
   "settings",
   "records",
   "todoLists",
+  "shoppingList",
   "budget",
   "presets",
 ] as const;
