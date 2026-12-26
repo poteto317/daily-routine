@@ -1,5 +1,7 @@
 /** @jest-environment jsdom */
 
+const ENTERPRISE_ENV = "NEXT_PUBLIC_FIREBASE_APPCHECK_ENTERPRISE_SITE_KEY";
+const originalEnterprise = process.env[ENTERPRISE_ENV];
 const SITE_KEY_ENV = "NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY";
 const DEBUG_ENV = "NEXT_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN";
 const PLANTED_TOKEN = "debug-token-should-not-leak";
@@ -8,6 +10,10 @@ const mockInitializeAppCheck = jest.fn();
 
 jest.mock("firebase/app-check", () => ({
   initializeAppCheck: (...args: unknown[]) => mockInitializeAppCheck(...args),
+  ReCaptchaEnterpriseProvider: class {
+    readonly type = "enterprise";
+    constructor(readonly siteKey: string) {}
+  },
   ReCaptchaV3Provider: class {
     readonly siteKey: string;
     constructor(siteKey: string) {
@@ -41,6 +47,7 @@ const loadAppCheck = async () => import("../appCheck");
 beforeEach(() => {
   jest.resetModules();
   mockInitializeAppCheck.mockReset();
+  delete process.env[ENTERPRISE_ENV];
   delete process.env[SITE_KEY_ENV];
   delete process.env[DEBUG_ENV];
   delete (globalThis as DebugGlobal).FIREBASE_APPCHECK_DEBUG_TOKEN;
@@ -49,6 +56,8 @@ beforeEach(() => {
 
 afterEach(() => {
   setHost(originalHost);
+  if (originalEnterprise === undefined) delete process.env[ENTERPRISE_ENV];
+  else process.env[ENTERPRISE_ENV] = originalEnterprise;
   if (originalSiteKey === undefined) delete process.env[SITE_KEY_ENV];
   else process.env[SITE_KEY_ENV] = originalSiteKey;
   if (originalDebugEnv === undefined) delete process.env[DEBUG_ENV];
@@ -57,9 +66,24 @@ afterEach(() => {
 });
 
 describe("initializeAppCheckIfBrowser", () => {
+  it("Enterprise を優先し、公開サイトキーを整えて初期化する", async () => {
+    process.env[ENTERPRISE_ENV] = "  enterprise-key ";
+    process.env[SITE_KEY_ENV] = "old";
+    const { initializeAppCheckIfBrowser, isAppCheckReady } =
+      await loadAppCheck();
+    initializeAppCheckIfBrowser({} as never);
+    expect(mockInitializeAppCheck.mock.calls[0][1].provider).toMatchObject({
+      type: "enterprise",
+      siteKey: "enterprise-key",
+    });
+    expect(isAppCheckReady()).toBe(true);
+  });
+
   it("サイトキーがあるとき reCAPTCHA v3 と自動更新で 1 回だけ初期化する", async () => {
+    process.env[ENTERPRISE_ENV] = "your-enterprise-site-key";
     process.env[SITE_KEY_ENV] = "test-site-key";
-    const { initializeAppCheckIfBrowser, isAppCheckReady } = await loadAppCheck();
+    const { initializeAppCheckIfBrowser, isAppCheckReady } =
+      await loadAppCheck();
     const app = { name: "[DEFAULT]" };
 
     initializeAppCheckIfBrowser(app as never);
@@ -139,9 +163,9 @@ describe("initializeAppCheckIfBrowser", () => {
       initializeAppCheckIfBrowser({ name: "[DEFAULT]" } as never);
 
       expect(seen).toBe(PLANTED_TOKEN);
-      expect(
-        (globalThis as DebugGlobal).FIREBASE_APPCHECK_DEBUG_TOKEN,
-      ).toBe(PLANTED_TOKEN);
+      expect((globalThis as DebugGlobal).FIREBASE_APPCHECK_DEBUG_TOKEN).toBe(
+        PLANTED_TOKEN,
+      );
     },
   );
 

@@ -1,15 +1,22 @@
-# Firebase App Check（不具合報告と Auth）
+# Firebase App Check（写真の読み取り、不具合報告、Auth）
 
-公式 Web アプリ以外からの不具合報告の直叩きと、Identity Toolkit の乱用を抑えるための運用手順です。アプリの初期化とルールはリポジトリに入っています。コンソールの強制は、この手順の順で人が行います。
+公式 Web アプリ以外からの写真解析や不具合報告の直接呼び出しと、Identity Toolkit の乱用を抑えるための運用手順です。アプリの初期化とルールはリポジトリに入っています。コンソールの強制は、この手順の順で人が行います。
 
-## サイト登録
+## reCAPTCHA Enterprise のサイト登録
+
+1. Firebase と同じプロジェクトに [Web 用のスコアベースのキー](https://firebase.google.com/docs/app-check/web/recaptcha-enterprise-provider)を作成し、許可ドメインに本番のホストを指定します。
+2. Firebase コンソールの App Check で対象 Web アプリに reCAPTCHA Enterprise の公開サイトキーを登録します。
+3. Vercel の本番環境に `NEXT_PUBLIC_FIREBASE_APPCHECK_ENTERPRISE_SITE_KEY` を設定し、フロントエンドをビルドし直します。ローカルでは必要な場合だけ `.env.local` に入れ、下記のデバッグトークンを使います。
+4. ブラウザーで申請が成功することを確認します。文書用の CSP は [reCAPTCHA の接続先](https://developers.google.com/recaptcha/docs/faq)を許可しています。レシート関数の App Check は関数単位で必須です。Auth や Firestore 全体の強制設定を変える必要はありません。
+
+## 既存の reCAPTCHA v3 を使う場合
 
 1. Google reCAPTCHA 管理画面で reCAPTCHA v3 のサイトを作ります。
 2. 許可ドメインに、本番のホストと、ローカル確認用の `localhost` を入れます。
 3. Firebase コンソールの App Check で、この Web アプリに reCAPTCHA v3 のサイトキーを登録します。
 4. サイトキーを `NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY` に入れます。`.env.local` と、本番の Vercel 環境変数の両方です。サイトキーは公開値です。デバッグトークン用の環境変数は使いません。
 
-サイトキーが空、または見本の `your-` で始まる値のまま Firebase を使うと、アプリは App Check を初期化しません。このとき不具合報告と、運動記録の写真からの種目判定が使えませんが、ログインと同期は止まりません。
+両方を設定すると Enterprise が優先されます。両方とも未設定、空、または見本の `your-` で始まる値のままでは App Check は初期化されません。レシートの読み取り、不具合報告、運動記録の写真からの種目判定は使えませんが、ログインと同期は止まりません。
 
 ## デバッグトークン
 

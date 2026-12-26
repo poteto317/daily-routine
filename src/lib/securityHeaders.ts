@@ -28,11 +28,11 @@ const SHARED_CSP_PREFIX = [
   "frame-src 'self' https://*.firebaseapp.com https://*.google.com https://apis.google.com",
 ];
 
-const SHARED_CSP_SUFFIX = [
+const buildCspSuffix = (connectSrc: string) => [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  `connect-src ${CONNECT_SRC}`,
+  `connect-src ${connectSrc}`,
   "worker-src 'self' blob:",
   "form-action 'self'",
 ];
@@ -48,13 +48,17 @@ export const buildContentSecurityPolicy = (
   const scriptSrc = options.allowUnsafeEval
     ? `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'unsafe-eval'`
     : `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`;
-  return [...SHARED_CSP_PREFIX, scriptSrc, ...SHARED_CSP_SUFFIX].join("; ");
+  // App Check の reCAPTCHA は文書からのみ接続する。
+  const connectSrc = CONNECT_SRC + " https://www.google.com/recaptcha/";
+  return [...SHARED_CSP_PREFIX, scriptSrc, ...buildCspSuffix(connectSrc)].join(
+    "; ",
+  );
 };
 
 export const WORKER_CONTENT_SECURITY_POLICY = [
   ...SHARED_CSP_PREFIX,
   "script-src 'self' https://www.gstatic.com",
-  ...SHARED_CSP_SUFFIX,
+  ...buildCspSuffix(CONNECT_SRC),
 ].join("; ");
 
 export const SECURITY_HEADERS: { key: string; value: string }[] = [
