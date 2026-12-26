@@ -167,7 +167,7 @@
 
 ## 第 4 回
 
-第 3 回までに本文を読んでいなかった範囲（カレンダー、天気、統計、プリセット、Service Worker、`src/app`、`src/layouts`、部品類など）を全部読み、採用の基準を満たしたもの。`weather` と `src/service-worker` を「候補が無かった」とした第 1 回の判定は、この回で改めた。
+第 3 回までに本文を読んでいなかった範囲（カレンダー、天気、統計、プリセット、Service Worker、`src/app`、`src/layouts`、部品類など）を全部読み、採用の基準を満たしたもの。`weather` と `src/service-worker` を「候補が無かった」とした第 1 回の判定は、この回で改めた。`bug-report` と `notification` は、第 2 回の F5 で改めた。
 
 - I1: `SortableRoutineItem` から、本番で通らない表示モードの分岐と `shouldUseSwipeOnlyRoutineItem` を消し、編集モード専用にする。
 - I2: テストマトリクスの OK・NG・未確認の数え方（3 か所）を 1 つの関数にする。
@@ -176,3 +176,8 @@
 - I5: 月間集計の日ごとの計算を、週間集計と同じ `buildDailyStatsForDateKeys` で書く。
 - I6: 本番で読まれない戻り値を消す（プリセットの複製の `failureReason`、メニューのフォーカスの `clearRestoreFocus` と `shouldRestoreFocusRef`）。
 - I7: Service Worker の、送り手が無く何もしない `TEST` メッセージの分岐を消す。
+
+## 終わりの判定
+
+第 4 回の後の再調査で、採用の基準を満たす候補は 0 件だった。残ったのは、余っている引数や戻り値、渡すだけの小さい関数など、直しても減るものがほとんど無い軽微なものだけで、直さない。
+本文は、各回の調査を合わせて `src` と Functions の本番コードの全体を読んだ（文言とテストマトリクスのデータは、参照の検索だけ）。
