@@ -26,7 +26,6 @@ jest.mock("@/lib/firebase", () => ({
   getAuthInstance: jest.fn(),
   getFCMToken: jest.fn(),
   getSignedInUser: jest.fn(),
-  app: undefined,
 }));
 
 jest.mock("firebase/auth", () => ({

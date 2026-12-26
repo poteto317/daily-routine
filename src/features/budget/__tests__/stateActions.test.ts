@@ -9,7 +9,6 @@ import {
 } from "../stateActions";
 
 const snapshot: MonthStateSnapshot = {
-  monthKey: "2026-03",
   expenses: [
     {
       id: "e1",

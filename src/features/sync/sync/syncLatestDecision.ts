@@ -84,5 +84,3 @@ export const resolveSyncLatestPlan = ({
     }),
   };
 };
-
-export type { SyncLatestPlan };

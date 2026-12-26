@@ -8,8 +8,8 @@ jest.mock("../page/weightTrackerStateResult", () => ({
   createWeightTrackerStateResult: jest.fn(),
 }));
 
-jest.mock("../page/useWeightTrackerActions", () => ({
-  useWeightTrackerActions: jest.fn(),
+jest.mock("../page/useWeightTrackerMutationActions", () => ({
+  useWeightTrackerMutationActions: jest.fn(),
 }));
 
 jest.mock("../page/useWeightTrackerDataState", () => ({
@@ -22,7 +22,7 @@ jest.mock("../page/useWeightTrackerFormState", () => ({
 
 import { createWeightPageActionBindings } from "../page/weightPageActionBindings";
 import { createWeightTrackerStateResult } from "../page/weightTrackerStateResult";
-import { useWeightTrackerActions } from "../page/useWeightTrackerActions";
+import { useWeightTrackerMutationActions } from "../page/useWeightTrackerMutationActions";
 import { useWeightTrackerDataState } from "../page/useWeightTrackerDataState";
 import { useWeightTrackerFormState } from "../page/useWeightTrackerFormState";
 import { useWeightTrackerState } from "../page/useWeightTrackerState";
@@ -59,7 +59,7 @@ describe("useWeightTrackerState", () => {
     (createWeightPageActionBindings as jest.Mock).mockReturnValue(
       actionBindings,
     );
-    (useWeightTrackerActions as jest.Mock).mockReturnValue(actionState);
+    (useWeightTrackerMutationActions as jest.Mock).mockReturnValue(actionState);
     (createWeightTrackerStateResult as jest.Mock).mockReturnValue(resultState);
   });
 
@@ -82,7 +82,9 @@ describe("useWeightTrackerState", () => {
     expect(
       (createWeightPageActionBindings as jest.Mock).mock.calls[0][0],
     ).not.toHaveProperty("today");
-    expect(useWeightTrackerActions).toHaveBeenCalledWith({ bound: true });
+    expect(useWeightTrackerMutationActions).toHaveBeenCalledWith({
+      bound: true,
+    });
     expect(createWeightTrackerStateResult).toHaveBeenCalledWith(
       expect.objectContaining({
         today: "2024-01-12",

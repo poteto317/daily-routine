@@ -1,10 +1,7 @@
 import type { BudgetIncomeItem } from "@/types/routine";
 import { createBudgetIncomeItem } from "./budgetIncomeItemFactory";
-import {
-  addBudgetItem,
-  updateBudgetItem,
-  removeBudgetItem,
-} from "./budgetItemMutations";
+import { updateBudgetItem } from "./budgetItemMutations";
+import { addCategory, removeCategory } from "@/lib/categoryMutations";
 
 /**
  * 収入項目を追加する。名前が空白のみの場合は追加せず同じ配列を返す。
@@ -14,7 +11,7 @@ export const addBudgetIncomeItem = (
   name: string,
   amount: number,
 ): BudgetIncomeItem[] =>
-  addBudgetItem(items, name, (normalized) =>
+  addCategory(items, name, (normalized) =>
     createBudgetIncomeItem(normalized, amount),
   );
 
@@ -26,4 +23,4 @@ export const updateBudgetIncomeItem = updateBudgetItem<BudgetIncomeItem>;
 /**
  * 収入項目を削除する。
  */
-export const removeBudgetIncomeItem = removeBudgetItem<BudgetIncomeItem>;
+export const removeBudgetIncomeItem = removeCategory<BudgetIncomeItem>;

@@ -4,9 +4,4 @@ export { calculateMonthlyStats } from "./statistics/monthly";
 export { calculateCategoryStats } from "./statistics/category";
 export { calculateWeeklyGoalProgress } from "./statistics/weeklyGoals";
 
-export type {
-  DailyStats,
-  WeeklyStats,
-  MonthlyStats,
-  WeeklyGoalProgress,
-} from "./statistics/types";
+export type { DailyStats, WeeklyStats, MonthlyStats } from "./statistics/types";

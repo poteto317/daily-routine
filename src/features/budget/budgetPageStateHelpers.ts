@@ -3,7 +3,6 @@ import { getMonthlyExpenses } from "./storage";
 import { getDefaultExpenseDate, toMonthKey } from "./utils/date";
 
 export type MonthStateSnapshot = {
-  monthKey: string;
   expenses: Expense[];
   defaultExpenseDate: string;
 };
@@ -20,7 +19,6 @@ export const getMonthStateSnapshot = (
   const monthKey = toMonthKey(date);
 
   return {
-    monthKey,
     expenses: getMonthlyExpenses(monthKey),
     defaultExpenseDate: getDefaultExpenseDate(date, todayKey),
   };

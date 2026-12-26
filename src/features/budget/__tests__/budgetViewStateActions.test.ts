@@ -8,7 +8,6 @@ describe("budgetViewStateActions", () => {
   it("初期 state を作る", () => {
     const initialDate = new Date("2026-03-07T12:00:00+09:00");
     const initialSnapshot = {
-      monthKey: "2026-03",
       expenses: [
         {
           id: "e-mar",

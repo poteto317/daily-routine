@@ -1,7 +1,7 @@
 import { getTodayWeightRecord } from "../storage";
 import { createWeightPageActionBindings } from "./weightPageActionBindings";
 import { createWeightTrackerStateResult } from "./weightTrackerStateResult";
-import { useWeightTrackerActions } from "./useWeightTrackerActions";
+import { useWeightTrackerMutationActions } from "./useWeightTrackerMutationActions";
 import { useWeightTrackerFormState } from "./useWeightTrackerFormState";
 import { useWeightTrackerDataState } from "./useWeightTrackerDataState";
 
@@ -26,17 +26,18 @@ export const useWeightTrackerState = () => {
     initialTodayRecord,
     getTodayWeightRecord,
   });
-  const { handleDeleteRecord, handleSaveWeight } = useWeightTrackerActions(
-    createWeightPageActionBindings({
-      weightInput,
-      notesInput,
-      setTodayRecord,
-      setWeightInput,
-      setNotesInput,
-      setShowForm,
-      setRecentRecords,
-    }),
-  );
+  const { handleDeleteRecord, handleSaveWeight } =
+    useWeightTrackerMutationActions(
+      createWeightPageActionBindings({
+        weightInput,
+        notesInput,
+        setTodayRecord,
+        setWeightInput,
+        setNotesInput,
+        setShowForm,
+        setRecentRecords,
+      }),
+    );
 
   return createWeightTrackerStateResult({
     today,

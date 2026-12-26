@@ -1,10 +1,7 @@
 import { type MealRecord } from "@/types/routine";
+import { formatDateWithWeekday } from "@/lib/formatDateWithWeekday";
 import { CardPanel } from "@/components";
-import {
-  formatMealDate,
-  getMealTypeIcon,
-  getMealTypeLabel,
-} from "../utils/mealFormat";
+import { getMealTypeIcon, getMealTypeLabel } from "../utils/mealFormat";
 import {
   formatMealRecentMemo,
   getMealRecentItemClassName,
@@ -50,7 +47,7 @@ export const MealRecentSection = ({
                     </span>
                     <div>
                       <p className="text-sm font-medium text-gray-600 dark:text-gray-700">
-                        {formatMealDate(meal.date)} {meal.time}
+                        {formatDateWithWeekday(meal.date)} {meal.time}
                         {isToday && (
                           <span className="ml-2 text-xs bg-green-600 text-white px-2 py-0.5 rounded">
                             {MEAL_RECENT_TODAY_BADGE}

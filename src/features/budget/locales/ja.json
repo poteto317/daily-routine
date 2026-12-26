@@ -114,9 +114,7 @@
     "cancelButton": "キャンセル",
     "emptyMessage": "カテゴリはまだありません",
     "emptyDescription": "「＋ 新しいカテゴリを追加」からカテゴリを作成してください",
-    "deleteConfirm": "「{name}」を削除しますか？この操作は元に戻せません。",
-    "editLabel": "編集",
-    "editNamePlaceholder": "カテゴリ名を入力"
+    "deleteConfirm": "「{name}」を削除しますか？この操作は元に戻せません。"
   },
   "summary": {
     "monthlyLabel": "月に使える金額",
@@ -149,7 +147,6 @@
     "emptyMessage": "項目はまだありません",
     "emptyDescription": "「＋ 新しい項目を追加」から項目を作成してください",
     "deleteConfirm": "「{name}」を削除しますか？この操作は元に戻せません。",
-    "editLabel": "編集",
     "editNamePlaceholder": "項目名を入力",
     "editAmountPlaceholder": "金額を入力",
     "saveLabel": "保存",

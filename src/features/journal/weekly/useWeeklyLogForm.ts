@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-export type WeeklyLogForm = {
+type WeeklyLogForm = {
   isEditing: boolean;
   /** 書いている週の開始日。閉じている間は null */
   editingWeekStart: string | null;

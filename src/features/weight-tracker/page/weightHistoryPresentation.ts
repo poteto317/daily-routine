@@ -1,7 +1,7 @@
 import texts from "../locales/ja.json";
 
 export const WEIGHT_HISTORY_TODAY_BADGE = texts.historyItem.todayBadge;
-export const WEIGHT_HISTORY_NOTE_PREFIX = texts.historyItem.notePrefix;
+const WEIGHT_HISTORY_NOTE_PREFIX = texts.historyItem.notePrefix;
 export const WEIGHT_HISTORY_DELETE_ARIA_LABEL =
   texts.historyItem.deleteAriaLabel;
 

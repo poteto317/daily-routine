@@ -1,6 +1,6 @@
 import { type MealRecord } from "@/types/routine";
+import { formatDateWithWeekday } from "@/lib/formatDateWithWeekday";
 import {
-  formatMealDate,
   getMealTypeIcon,
   getMealTypeLabel,
   sortMealsByTimeAsc,
@@ -36,7 +36,7 @@ export const MealTodaySection = ({
     <div className="mb-6 p-4 bg-green-50 dark:bg-green-100 rounded-lg">
       <div className="flex items-center justify-between mb-3">
         <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-900">
-          {MEAL_TODAY_TITLE_LABEL} ({formatMealDate(today)})
+          {MEAL_TODAY_TITLE_LABEL} ({formatDateWithWeekday(today)})
         </h2>
         {!showForm && (
           <button

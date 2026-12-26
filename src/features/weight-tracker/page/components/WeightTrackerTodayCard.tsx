@@ -1,5 +1,5 @@
 import { type WeightRecord } from "@/types/routine";
-import { formatWeightDate } from "../weightRecordQueries";
+import { formatDateWithWeekday } from "@/lib/formatDateWithWeekday";
 import {
   formatWeightTodayNote,
   getWeightTodayEditButtonLabel,
@@ -38,7 +38,7 @@ export const WeightTrackerTodayCard = ({
     <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-100 rounded-lg">
       <div className="flex items-center justify-between mb-2">
         <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-900">
-          {WEIGHT_TODAY_TITLE} ({formatWeightDate(today)})
+          {WEIGHT_TODAY_TITLE} ({formatDateWithWeekday(today)})
         </h2>
         {!showForm && (
           <button

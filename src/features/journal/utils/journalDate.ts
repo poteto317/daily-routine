@@ -1,4 +1,6 @@
+import { buildDateString } from "@/lib/calendarMonth";
 import { isDateKey, isDateKeyFormat, isRealDate } from "@/lib/dateKey";
+import { formatDateWithWeekday } from "@/lib/formatDateWithWeekday";
 
 /**
  * 保存・更新で受け付ける最も古い日付（YYYY-MM-DD）。日付欄の min にも使う。
@@ -11,13 +13,14 @@ export const JOURNAL_MIN_DATE = "1900-01-01";
 export type JournalDateError =
   "invalid-format" | "not-real" | "too-old" | "future";
 
+/** 端末のローカルの年月日で、今日の日付キーを返す */
 export const getTodayDateString = (): string => {
   const today = new Date();
-  const year = today.getFullYear();
-  const month = String(today.getMonth() + 1).padStart(2, "0");
-  const day = String(today.getDate()).padStart(2, "0");
-
-  return `${year}-${month}-${day}`;
+  return buildDateString(
+    today.getFullYear(),
+    today.getMonth() + 1,
+    today.getDate(),
+  );
 };
 
 /**
@@ -40,13 +43,7 @@ export const formatJournalDate = (dateStr: string): string => {
   // 日付欄の値が空・不正でも、例外や "Invalid Date" にせず入力をそのまま返す
   if (!isDateKey(dateStr)) return dateStr;
 
-  const date = new Date(`${dateStr}T00:00:00`);
-  return date.toLocaleDateString("ja-JP", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    weekday: "short",
-  });
+  return formatDateWithWeekday(dateStr);
 };
 
 export const formatUpdatedAt = (dateTimeStr: string): string => {

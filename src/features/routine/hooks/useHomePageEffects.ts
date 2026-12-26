@@ -3,7 +3,7 @@ import { useFirebaseSync } from "./useFirebaseSync";
 import { useHomePopState } from "./useHomePopState";
 import type { PageType } from "../pages/types";
 
-export type HomePageEffectsInput = {
+type HomePageEffectsInput = {
   showForm: boolean;
   closeFormAction: () => void;
   setCurrentPageAction: (page: PageType) => void;

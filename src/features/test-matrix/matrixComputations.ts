@@ -10,10 +10,7 @@ export type DetailData = Record<string, DetailTestCase[]>;
  * saveTestMatrixDetailData が保存前にこの形式へ正規化して localStorage へ書き込む。
  * 読み込み時は mergeStoredDetailData で DETAILED_TEST_CASES の値を補完して DetailData へ復元する。
  */
-type StoredDetailCase = Pick<
-  DetailTestCase,
-  "id" | "pc" | "sp" | "note"
->;
+type StoredDetailCase = Pick<DetailTestCase, "id" | "pc" | "sp" | "note">;
 export type StoredDetailData = Record<string, StoredDetailCase[]>;
 
 type ResolvedItemStatus = {
@@ -31,7 +28,7 @@ export type MatrixOverviewStats = {
   progressPct: number;
 };
 
-export type CategoryStats = {
+type CategoryStats = {
   okCount: number;
   ngCount: number;
   totalCount: number;

@@ -3,7 +3,6 @@ export {
   buildDailyProgressFromRoutines,
   createDailyResetProgress,
   stripCompletionState,
-  type DailyProgressState,
 } from "./routineStateProgressModel";
 export {
   assignSortOrder,

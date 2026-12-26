@@ -1,5 +1,6 @@
 import { ItemActionIcon } from "@/components/ItemActionIcon";
 import { type WeightRecord } from "@/types/routine";
+import { formatDateWithWeekday } from "@/lib/formatDateWithWeekday";
 import {
   formatWeightChange,
   formatWeightHistoryNote,
@@ -7,10 +8,7 @@ import {
   WEIGHT_HISTORY_DELETE_ARIA_LABEL,
   WEIGHT_HISTORY_TODAY_BADGE,
 } from "../weightHistoryPresentation";
-import {
-  calculateWeightChange,
-  formatWeightDate,
-} from "../weightRecordQueries";
+import { calculateWeightChange } from "../weightRecordQueries";
 
 type WeightTrackerHistoryItemProps = {
   record: WeightRecord;
@@ -34,7 +32,7 @@ export const WeightTrackerHistoryItem = ({
       <div className="flex-1">
         <div className="flex items-center gap-2 mb-1">
           <span className="font-medium text-gray-700 dark:text-gray-800">
-            {formatWeightDate(record.date)}
+            {formatDateWithWeekday(record.date)}
           </span>
           {record.date === today && (
             <span className="px-2 py-0.5 text-xs font-medium bg-blue-500 text-white rounded">

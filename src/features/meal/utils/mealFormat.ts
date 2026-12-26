@@ -7,15 +7,6 @@ export const getTodayDateString = (): string => getTodayString();
 
 export const getCurrentTimeString = (): string => getCurrentTime();
 
-export const formatMealDate = (dateStr: string): string => {
-  return new Date(`${dateStr}T00:00:00`).toLocaleDateString("ja-JP", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    weekday: "short",
-  });
-};
-
 export const getMealTypeLabel = (mealType: MealType): string =>
   mealTexts.mealTypes.labels[mealType];
 

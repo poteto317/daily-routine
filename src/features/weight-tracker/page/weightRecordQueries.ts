@@ -3,14 +3,6 @@ import { getTodayString } from "@/lib/storage/core";
 
 export const getTodayDateKey = (): string => getTodayString();
 
-export const formatWeightDate = (dateStr: string): string =>
-  new Date(`${dateStr}T00:00:00`).toLocaleDateString("ja-JP", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    weekday: "short",
-  });
-
 export const calculateWeightChange = (
   currentWeight: number,
   previousWeight: number,

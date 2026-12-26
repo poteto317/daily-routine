@@ -1,7 +1,10 @@
+import {
+  type ConfirmDelete,
+  deleteCategoryAndPersist,
+} from "@/lib/categoryPersistence";
 import { normalizeCategoryName } from "@/lib/normalizeCategoryName";
 import type { BudgetItem } from "./budgetItemMutations";
 
-type ConfirmDelete = (message: string) => boolean;
 export type ItemState<T> = { items: T[]; persist: (next: T[]) => void };
 export type CreateItemParams<T> = ItemState<T> & {
   nameInput: string;
@@ -16,15 +19,6 @@ export type DeleteItemParams<T> = ItemState<T> & {
   item: T;
   message: string;
   confirmDelete?: ConfirmDelete;
-};
-
-export const persistAddedItem = <T>(
-  { items, persist }: ItemState<T>,
-  next: T[],
-) => {
-  if (next === items) return null;
-  persist(next);
-  return next;
 };
 
 // 同じ更新前配列から別々に保存すると、一方の変更が失われるため一括で反映する。
@@ -43,17 +37,10 @@ export const updateItemAndPersist = <T extends BudgetItem>(
 };
 
 export const deleteItemAndPersist = <T extends BudgetItem>(
-  {
-    items,
-    item,
-    message,
-    persist,
-    confirmDelete = window.confirm,
-  }: DeleteItemParams<T>,
+  { items, item, ...rest }: DeleteItemParams<T>,
   remove: (items: T[], itemId: string) => T[],
-) => {
-  if (!confirmDelete(message)) return null;
-  const next = remove(items, item.id);
-  persist(next);
-  return next;
-};
+) =>
+  deleteCategoryAndPersist(
+    { categories: items, category: item, ...rest },
+    remove,
+  );

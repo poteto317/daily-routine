@@ -8,8 +8,8 @@ jest.mock("../mealPageStateResult", () => ({
   createMealPageStateResult: jest.fn(),
 }));
 
-jest.mock("../useMealPageActions", () => ({
-  useMealPageActions: jest.fn(),
+jest.mock("../useMealPageMutationActions", () => ({
+  useMealPageMutationActions: jest.fn(),
 }));
 
 jest.mock("../useMealPageDataState", () => ({
@@ -22,7 +22,7 @@ jest.mock("../useMealPageFormState", () => ({
 
 import { createMealPageActionBindings } from "../mealPageActionBindings";
 import { createMealPageStateResult } from "../mealPageStateResult";
-import { useMealPageActions } from "../useMealPageActions";
+import { useMealPageMutationActions } from "../useMealPageMutationActions";
 import { useMealPageDataState } from "../useMealPageDataState";
 import { useMealPageFormState } from "../useMealPageFormState";
 import { useMealPageState } from "../useMealPageState";
@@ -70,7 +70,7 @@ describe("useMealPageState", () => {
     (useMealPageDataState as jest.Mock).mockReturnValue(mealData);
     (useMealPageFormState as jest.Mock).mockReturnValue(formState);
     (createMealPageActionBindings as jest.Mock).mockReturnValue(actionBindings);
-    (useMealPageActions as jest.Mock).mockReturnValue(actionState);
+    (useMealPageMutationActions as jest.Mock).mockReturnValue(actionState);
     (createMealPageStateResult as jest.Mock).mockReturnValue(resultState);
   });
 
@@ -94,7 +94,7 @@ describe("useMealPageState", () => {
     expect(
       (createMealPageActionBindings as jest.Mock).mock.calls[0][0],
     ).not.toHaveProperty("today");
-    expect(useMealPageActions).toHaveBeenCalledWith({ bound: true });
+    expect(useMealPageMutationActions).toHaveBeenCalledWith({ bound: true });
     expect(createMealPageStateResult).toHaveBeenCalledWith(
       expect.objectContaining({
         today: "2024-01-12",

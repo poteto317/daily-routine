@@ -8,18 +8,18 @@ import {
   type CreateItemParams,
   type UpdateItemParams,
   type DeleteItemParams,
-  persistAddedItem,
   updateItemAndPersist,
   deleteItemAndPersist,
 } from "./budgetItemPersistence";
+import { persistIfChanged } from "@/lib/categoryPersistence";
 
 export const createBudgetIncomeItemAndPersist = (
   params: CreateItemParams<BudgetIncomeItem>,
 ): BudgetIncomeItem[] | null => {
-  const { items, nameInput, amount } = params;
+  const { items, nameInput, amount, persist } = params;
   const nextItems = addBudgetIncomeItem(items, nameInput, amount);
 
-  return persistAddedItem(params, nextItems);
+  return persistIfChanged(items, nextItems, persist);
 };
 
 export const updateBudgetIncomeItemAndPersist = (

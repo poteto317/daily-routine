@@ -1,10 +1,7 @@
 import type { BudgetExpenseItem, BudgetExpenseItemKind } from "@/types/routine";
 import { createBudgetExpenseItem } from "./budgetExpenseItemFactory";
-import {
-  addBudgetItem,
-  updateBudgetItem,
-  removeBudgetItem,
-} from "./budgetItemMutations";
+import { updateBudgetItem } from "./budgetItemMutations";
+import { addCategory, removeCategory } from "@/lib/categoryMutations";
 
 /**
  * 支出項目（固定費・変動費）を追加する。名前が空白のみの場合は追加せず同じ配列を返す。
@@ -15,7 +12,7 @@ export const addBudgetExpenseItem = (
   amount: number,
   kind: BudgetExpenseItemKind,
 ): BudgetExpenseItem[] =>
-  addBudgetItem(items, name, (normalized) =>
+  addCategory(items, name, (normalized) =>
     createBudgetExpenseItem(normalized, amount, kind),
   );
 
@@ -37,4 +34,4 @@ export const updateBudgetExpenseItemKind = (
 /**
  * 支出項目を削除する。
  */
-export const removeBudgetExpenseItem = removeBudgetItem<BudgetExpenseItem>;
+export const removeBudgetExpenseItem = removeCategory<BudgetExpenseItem>;
