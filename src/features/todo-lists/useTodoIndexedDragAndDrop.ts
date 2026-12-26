@@ -5,7 +5,7 @@ import type {
   SensorDescriptor,
   SensorOptions,
 } from "@dnd-kit/core";
-import { useTodoDndSensors } from "./useTodoDndSensors";
+import { useSortableListSensors } from "@/hooks/useSortableListSensors";
 import { getTodoDropIds } from "./todoDropIds";
 
 const EMPTY_SENSORS: SensorDescriptor<SensorOptions>[] = [];
@@ -23,7 +23,7 @@ export const useTodoIndexedDragAndDrop = ({
   disabled?: boolean;
 }) => {
   const [activeId, setActiveId] = useState<string | null>(null);
-  const sensors = useTodoDndSensors();
+  const sensors = useSortableListSensors();
   const handleDragStart = useCallback(
     (event: DragStartEvent) => {
       setActiveId(String(event.active.id));

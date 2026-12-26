@@ -29,25 +29,3 @@ export const isHoliday = (date: Date): boolean => {
 
   return false;
 };
-
-export const isWeekday = (date: Date): boolean => {
-  const dayOfWeek = date.getDay();
-  return dayOfWeek >= 1 && dayOfWeek <= 5 && !isHoliday(date);
-};
-
-export const isWeekend = (date: Date): boolean => {
-  const dayOfWeek = date.getDay();
-  return (dayOfWeek === 0 || dayOfWeek === 6) && !isHoliday(date);
-};
-
-export const getDateType = (date: Date): "weekday" | "weekend" | "holiday" => {
-  if (isHoliday(date)) {
-    return "holiday";
-  }
-
-  if (isWeekend(date)) {
-    return "weekend";
-  }
-
-  return "weekday";
-};

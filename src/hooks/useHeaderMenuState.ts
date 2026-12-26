@@ -6,7 +6,7 @@ import {
 } from "react";
 import { createHeaderMenuStateResult } from "@/hooks/headerMenuStateResult";
 
-export type UseHeaderMenuStateResult = {
+type UseHeaderMenuStateResult = {
   isMenuOpen: boolean;
   setIsMenuOpenAction: Dispatch<SetStateAction<boolean>>;
   closeMenu: () => void;

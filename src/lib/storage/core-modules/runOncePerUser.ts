@@ -1,3 +1,5 @@
+import { getUserScopedKey } from "./userScope";
+
 /** 実行済みかどうか。読めない環境では判断できないので false を返す */
 const isAlreadyDone = (markerKey: string): boolean => {
   try {
@@ -33,7 +35,7 @@ export const runOncePerUser = (
 ): void => {
   if (typeof window === "undefined") return;
 
-  const markerKey = `user:${uid}:${markerSuffix}`;
+  const markerKey = getUserScopedKey(markerSuffix, uid);
   if (isAlreadyDone(markerKey)) return;
 
   let shouldMarkDone = false;

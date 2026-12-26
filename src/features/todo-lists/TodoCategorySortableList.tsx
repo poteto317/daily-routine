@@ -17,7 +17,7 @@ import {
   TodoCategoryManagementItem,
   type TodoCategoryManagementItemProps,
 } from "./TodoCategoryManagementItem";
-import { restrictToSortableListBounds } from "./restrictToSortableListBounds";
+import { restrictToSortableListBounds } from "@/lib/restrictToSortableListBounds";
 
 // 参照を安定させるため、モジュールの外に定数として置く
 const MODIFIERS = [restrictToSortableListBounds];

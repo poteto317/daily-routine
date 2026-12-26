@@ -11,7 +11,7 @@ export const FIXED_HOLIDAYS: Record<string, string> = {
   "11-23": "勤労感謝の日",
 };
 
-export interface HappyMonday {
+interface HappyMonday {
   month: number;
   week: number;
   name: string;

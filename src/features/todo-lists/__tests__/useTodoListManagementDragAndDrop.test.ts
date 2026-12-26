@@ -1,11 +1,11 @@
 import { dragEnd } from "./todoDragEvent";
 import { renderHook } from "@testing-library/react";
 
-// センサーの種類と設定値は useTodoDndSensors.test.ts が確かめる。
+// センサーの種類と設定値は useSortableListSensors.test.ts が確かめる。
 // ここでは共通のセンサーをそのまま返すこと（同一性）だけを確かめる。
 const mockSharedSensors = [{ sensor: "shared" }];
-jest.mock("../useTodoDndSensors", () => ({
-  useTodoDndSensors: () => mockSharedSensors,
+jest.mock("@/hooks/useSortableListSensors", () => ({
+  useSortableListSensors: () => mockSharedSensors,
 }));
 import { useTodoListManagementDragAndDrop } from "../useTodoListManagementDragAndDrop";
 
@@ -44,7 +44,7 @@ describe("useTodoListManagementDragAndDrop", () => {
     expect(onReorderLists).toHaveBeenCalledWith("list-c", "list-a");
   });
 
-  it("sensors は共通の useTodoDndSensors の戻り値をそのまま返す", () => {
+  it("sensors は共通の useSortableListSensors の戻り値をそのまま返す", () => {
     const { result } = renderHook(() =>
       useTodoListManagementDragAndDrop({ onReorderLists: jest.fn() }),
     );

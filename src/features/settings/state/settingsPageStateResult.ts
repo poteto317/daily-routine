@@ -108,9 +108,4 @@ export const createSettingsPageStateResult = ({
   };
 };
 
-export type {
-  NotificationState,
-  SettingsFormState,
-  TrainDelayState,
-  TransferState,
-};
+export type { SettingsFormState, TrainDelayState };

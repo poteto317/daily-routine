@@ -130,5 +130,3 @@ export const runNotificationDelivery = async ({
     return getNotificationRuntimeErrorResult();
   }
 };
-
-export type { NotificationTestResult, ServiceWorkerContainerLike };

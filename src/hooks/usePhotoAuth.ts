@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { onAuthStateChanged } from "firebase/auth";
 import { getAuthInstance, isFirebaseConfigured } from "@/lib/firebase";
 
-export type PhotoAuthStatus =
-  "unavailable" | "loading" | "signed-out" | "signed-in";
+type PhotoAuthStatus = "unavailable" | "loading" | "signed-out" | "signed-in";
 
 /**
  * 写真の判定に使うログイン状態を購読する。

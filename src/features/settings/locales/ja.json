@@ -141,10 +141,6 @@
       "idle": "📥 選択したデータをインポート"
     }
   },
-  "saveButton": {
-    "saved": "✓ 保存しました",
-    "save": "保存"
-  },
   "appearance": {
     "themeLabel": "テーマ",
     "betaLabel": "Beta",

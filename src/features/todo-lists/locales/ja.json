@@ -15,9 +15,7 @@
     "emptyDescription": "「＋ 新しいリストを追加」からリストを作成してください",
     "visibleLabel": "表示",
     "hiddenLabel": "非表示",
-    "deleteConfirm": "「{title}」を削除しますか？この操作は元に戻せません。",
-    "editLabel": "編集",
-    "editTitlePlaceholder": "リスト名を入力"
+    "deleteConfirm": "「{title}」を削除しますか？この操作は元に戻せません。"
   },
   "list": {
     "editListTitleLabel": "リスト名を編集",
@@ -66,8 +64,6 @@
     "cancelButton": "キャンセル",
     "emptyMessage": "カテゴリはまだありません",
     "emptyDescription": "「＋ 新しいカテゴリを追加」からカテゴリを作成してください",
-    "deleteConfirm": "「{name}」を削除しますか？この操作は元に戻せません。",
-    "editLabel": "編集",
-    "editNamePlaceholder": "カテゴリ名を入力"
+    "deleteConfirm": "「{name}」を削除しますか？この操作は元に戻せません。"
   }
 }

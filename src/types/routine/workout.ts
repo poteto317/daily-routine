@@ -33,7 +33,7 @@ export interface StrengthWorkoutRecord extends WorkoutRecordBase {
   sets?: number;
 }
 
-export interface RunningWorkoutRecord extends WorkoutRecordBase {
+interface RunningWorkoutRecord extends WorkoutRecordBase {
   label: "running";
   /** 消費カロリー(kcal) */
   caloriesBurned: number;

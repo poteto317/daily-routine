@@ -10,7 +10,7 @@ import type {
 } from "./types";
 
 /** バリデーションエラーの種別（locales のキーと対応） */
-export type BugReportValidationError =
+type BugReportValidationError =
   | "descriptionRequired"
   | "descriptionTooLong"
   | "titleTooLong"

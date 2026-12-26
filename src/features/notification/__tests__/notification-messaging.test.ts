@@ -1,7 +1,4 @@
-import {
-  clearNotificationSchedules,
-  scheduleNotifications,
-} from "../notification-messaging";
+import { scheduleNotifications } from "../notification-messaging";
 import type { NotificationSchedule } from "../notification-types";
 import {
   closeReceivingPort,
@@ -104,68 +101,6 @@ describe("notification-messaging", () => {
       });
 
       await expect(scheduleNotifications(schedules)).resolves.toBe(false);
-    });
-  });
-
-  describe("clearNotificationSchedules", () => {
-    it("activeなService Workerがなければfalseを返す", async () => {
-      setServiceWorker({ ready: Promise.resolve({ active: null }) });
-
-      await expect(clearNotificationSchedules()).resolves.toBe(false);
-    });
-
-    it("成功応答を受け取るとtrueを返し、CLEAR_SCHEDULESを送る", async () => {
-      const postMessage = jest.fn((message, transfer) => {
-        const [port2] = transfer as [MessagePort];
-        port2.postMessage({ success: true });
-      });
-      setServiceWorker({
-        ready: Promise.resolve({ active: { postMessage } }),
-      });
-
-      await expect(clearNotificationSchedules()).resolves.toBe(true);
-      expect(postMessage).toHaveBeenCalledWith(
-        { type: "CLEAR_SCHEDULES" },
-        expect.any(Array),
-      );
-    });
-
-    it("失敗応答を受け取るとfalseを返す", async () => {
-      const postMessage = jest.fn((message, transfer) => {
-        const [port2] = transfer as [MessagePort];
-        port2.postMessage({ success: false });
-      });
-      setServiceWorker({
-        ready: Promise.resolve({ active: { postMessage } }),
-      });
-
-      await expect(clearNotificationSchedules()).resolves.toBe(false);
-    });
-
-    it("Service Worker取得中に例外が起きるとfalseを返す", async () => {
-      setServiceWorker({
-        get ready() {
-          throw new Error("unavailable");
-        },
-      });
-
-      await expect(clearNotificationSchedules()).resolves.toBe(false);
-    });
-
-    it("応答がないままタイムアウトするとfalseを返す", async () => {
-      jest.useFakeTimers();
-      setServiceWorker({
-        ready: Promise.resolve({ active: { postMessage: jest.fn() } }),
-      });
-
-      const resultPromise = clearNotificationSchedules();
-      // navigator.serviceWorker.ready の await(microtask)を解決させてから
-      // setTimeoutが登録された状態を確実に作った上でタイマーを進める
-      await jest.advanceTimersByTimeAsync(0);
-      await jest.advanceTimersByTimeAsync(5000);
-
-      await expect(resultPromise).resolves.toBe(false);
-      expect(closeReceivingPort).toHaveBeenCalledTimes(1);
     });
   });
 });

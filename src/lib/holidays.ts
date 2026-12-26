@@ -1,6 +1,1 @@
-export {
-  isHoliday,
-  isWeekday,
-  isWeekend,
-  getDateType,
-} from "./holidays-modules/predicates";
+export { isHoliday } from "./holidays-modules/predicates";

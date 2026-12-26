@@ -16,7 +16,7 @@ import {
   TodoListManagementItem,
   type TodoListManagementItemProps,
 } from "./TodoListManagementItem";
-import { restrictToSortableListBounds } from "./restrictToSortableListBounds";
+import { restrictToSortableListBounds } from "@/lib/restrictToSortableListBounds";
 
 /** 行の中心を一覧の枠の中に制限する（参照を安定させるためモジュールの外に置く） */
 const MODIFIERS = [restrictToSortableListBounds];
