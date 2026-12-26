@@ -91,6 +91,7 @@ Firestore を使う流れでは、`snapshotRoundTrip.integration.test.ts` のよ
 
 - `global` / `window` / `navigator` / `document` の値の差し替えと、それらのオブジェクトのスパイ（`jest.spyOn(window, "confirm")` など）は、`afterEach` で戻します。`Date.prototype` などのプロトタイプのスパイも同じです。
 - `Object.defineProperty` で差し替えるときは、先に `Object.getOwnPropertyDescriptor` で元の定義を控えて `afterEach` で戻します。元の定義が無ければ `delete` します。差し替えには `configurable: true` を付けます。
+- `process.env` は `Object.defineProperty` で差し替えません。Windows の Jest では、入れた値が読み取りに反映されません。代入で差し替え、型の上で読み取り専用の `NODE_ENV` には `Reflect.set(process.env, "NODE_ENV", 値)` を使います。元の値を控えて戻し、元の値が無ければ削除します。
 - `jest.useFakeTimers()` を使ったら `afterEach` で `jest.useRealTimers()` に戻します。
 - そのテストの中だけで作ったオブジェクト（DOM 要素やイベント）のスパイは、戻さなくてかまいません。
 

@@ -32,10 +32,8 @@ describe("proxy の CSP（#78）", () => {
       Reflect.deleteProperty(process.env, "NODE_ENV");
       return;
     }
-    Object.defineProperty(process.env, "NODE_ENV", {
-      value,
-      configurable: true,
-    });
+    // Windows の Jest の process.env は、defineProperty で入れた値を読み取りに反映しない
+    Reflect.set(process.env, "NODE_ENV", value);
   };
 
   afterEach(() => {
