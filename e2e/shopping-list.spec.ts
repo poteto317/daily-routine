@@ -15,7 +15,7 @@ const budget = (page: Page) =>
   );
 
 test.describe("買い物リスト", () => {
-  test("買い時はリストの中でだけ提案し、見送り・購入・訂正で家計簿を変えない", async ({
+  test("買い時はリストの中でだけ提案し、見送り後の購入と訂正を家計簿に一度だけ反映する", async ({
     page,
   }) => {
     await loginAnonymously(page);
@@ -39,6 +39,7 @@ test.describe("買い物リスト", () => {
       page.getByRole("status").filter({ hasText: "17日ごと" }),
     ).toContainText("2026年12月13日");
     await expect(reminder).toBeHidden();
+    expect(await budget(page)).toEqual(before);
     await button(page, "繰り返し").click();
     await button(page, "買った").click();
     await field(page, "購入金額（円）").fill("498");
@@ -52,9 +53,74 @@ test.describe("買い物リスト", () => {
     await button(page, "変更を保存").click();
     await expect(page.getByText("中央薬局")).toBeVisible();
     await expect(page.getByText("398円").first()).toBeVisible();
-    expect(await budget(page)).toEqual(before);
+    await navigateViaMenu(page, "家計簿");
+    await expect(
+      page.getByRole("button", { name: /の支出を編集/ }),
+    ).toHaveCount(1);
+    await expect(
+      page.getByText("買い物リスト", { exact: true }).first(),
+    ).toBeVisible();
+    await expect(page.getByText(/[￥¥]398/).first()).toBeVisible();
+    await navigateViaMenu(page, "買い物リスト");
+    await button(page, "購入履歴").click();
+    await page.getByRole("button", { name: /洗濯洗剤の詳細.*398円/ }).click();
+    await button(page, "最新の購入を取り消す").click();
+    await button(page, "取り消す").click();
+    await navigateViaMenu(page, "家計簿");
+    await expect(page.getByRole("heading", { name: /支出一覧/ })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /の支出を編集/ }),
+    ).toHaveCount(0);
   });
 
+  test("スマホ幅で先に登録したレシートとまとめて、カテゴリと件数を家計簿に表示する", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await loginAnonymously(page);
+    await page.clock.setFixedTime(new Date("2026-12-10T12:00:00+09:00"));
+    await page.evaluate(() => {
+      // ローカル匿名ログインでは撮影できないので、読み取り確認後の1件を用意する。
+      const prefix = "user:local-anonymous:budget-";
+      const date = "2026-12-10";
+      const createdAt = date + "T01:00:00Z";
+      const receipt = {
+        id: "r",
+        origin: "receipt",
+        amount: 498,
+        categoryId: "food",
+        date,
+        createdAt,
+        purchaseLinks: [],
+      };
+      localStorage.setItem(
+        prefix + "data",
+        JSON.stringify({ expenses: { "2026-12": [receipt] } }),
+      );
+      localStorage.setItem(
+        prefix + "categories",
+        JSON.stringify([{ id: "food", name: "食費", createdAt }]),
+      );
+    });
+    await navigateViaMenu(page, "買い物リスト");
+    await button(page, "追加").click();
+    await field(page, "品名").fill("コーヒー豆");
+    await button(page, "追加する").click();
+    await button(page, "買った").click();
+    await field(page, "購入金額（円）").fill("498");
+    await expect(page.getByRole("radio", { name: /レシート/ })).toBeChecked();
+    await button(page, "購入を記録").click();
+    await navigateViaMenu(page, "家計簿");
+    await expect(
+      page.getByRole("button", { name: /の支出を編集/ }),
+    ).toHaveCount(1);
+    await expect(page.getByText("レシート · 買い物1件")).toBeVisible();
+    const label = page.getByText(/🏷.*食費/);
+    await expect(label).toBeVisible();
+    expect(await label.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+      true,
+    );
+  });
   test("画面を開いたまま日本時間で日付をまたぐと買い時と未指定の購入日が更新される", async ({
     page,
   }) => {
