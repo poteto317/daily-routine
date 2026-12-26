@@ -15,6 +15,21 @@ describe("DETAILED_TEST_CASES", () => {
     },
   );
 
+  it("買い物リストの主要操作はそれぞれ画面で確認できる詳細手順がある", () => {
+    const items = buildInitialData().find(
+      (category) => category.id === "shopping-list",
+    )?.items;
+    expect(items?.map((item) => item.id)).toEqual([
+      "28-1",
+      "28-2",
+      "28-3",
+      "28-4",
+      "28-5",
+    ]);
+    for (const item of items ?? [])
+      expect(DETAILED_TEST_CASES[item.id]?.length).toBeGreaterThan(0);
+  });
+
   it("業務日誌の詳細ケースは 27-1〜27-3 にあり、ジャーナルの 3-7〜3-9 には残らない", () => {
     expect(Object.keys(DETAILED_TEST_CASES)).toEqual(
       expect.arrayContaining(["27-1", "27-2", "27-3"]),
