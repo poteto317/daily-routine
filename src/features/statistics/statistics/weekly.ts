@@ -3,7 +3,6 @@ import {
   buildDailyStatsForDateKeys,
   summarizeDailyStats,
 } from "./dailyAggregation";
-import { calculateRate } from "./helpers";
 import { type DailyStats, type WeeklyStats } from "./types";
 import { addDaysToDateKey, getWeekStartKey } from "./weeklyGoalDateKeys";
 
@@ -21,17 +20,11 @@ export const calculateWeeklyStats = (startDate: Date): WeeklyStats => {
     weekDateKeys,
     allHistory,
   );
-  const totals = summarizeDailyStats(days);
 
   return {
     weekStart: weekStartKey,
     weekEnd: weekDateKeys[DAYS_IN_WEEK - 1]!,
     days,
-    averageAchievementRate: calculateRate(
-      totals.totalCompleted,
-      totals.totalRoutines,
-    ),
-    totalCompleted: totals.totalCompleted,
-    totalRoutines: totals.totalRoutines,
+    ...summarizeDailyStats(days),
   };
 };

@@ -2,7 +2,7 @@ export const checkPeriodNavigation = ({
   createStatisticsNextPeriodAction,
   createStatisticsPreviousPeriodAction,
 }: Pick<
-  typeof import("../page/statisticsPageStateActions"),
+  typeof import("../page/statisticsPeriodActions"),
   "createStatisticsNextPeriodAction" | "createStatisticsPreviousPeriodAction"
 >) => {
   it("週表示の前後移動 action を作る", () => {

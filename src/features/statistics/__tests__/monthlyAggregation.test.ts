@@ -2,7 +2,6 @@ import type { DailyStats } from "../statistics/types";
 import {
   buildMonthlyDailyStats,
   buildMonthlyStats,
-  getDaysInMonth,
 } from "../statistics/monthlyAggregation";
 
 jest.mock("../statistics/daily", () => ({
@@ -24,11 +23,6 @@ describe("monthlyAggregation", () => {
       totalCount: 0,
       achievementRate: 0,
     }));
-  });
-
-  it("月の日数を返す", () => {
-    expect(getDaysInMonth(2024, 2)).toBe(29);
-    expect(getDaysInMonth(2025, 2)).toBe(28);
   });
 
   it("月次の日別統計をその月の日数分だけ組み立てる", () => {

@@ -1,8 +1,6 @@
 import { createHistory } from "./statisticsTestUtils";
 import {
   buildDailyStatsForDateKeys,
-  buildDailyStatsForDates,
-  buildDateRange,
   summarizeDailyStats,
 } from "../statistics/dailyAggregation";
 
@@ -27,29 +25,7 @@ describe("dailyAggregation", () => {
     }));
   });
 
-  it("開始日と終了日を含む日付範囲を構築する", () => {
-    const start = new Date("2024-01-30");
-    const end = new Date("2024-02-02");
-
-    const result = buildDateRange(start, end);
-
-    expect(result.map((date) => date.toISOString().split("T")[0])).toEqual([
-      "2024-01-30",
-      "2024-01-31",
-      "2024-02-01",
-      "2024-02-02",
-    ]);
-    expect(result[0]).not.toBe(start);
-    expect(result[0].getTime()).toBe(start.getTime());
-  });
-
-  it("開始日が終了日より後なら空配列を返す", () => {
-    expect(
-      buildDateRange(new Date("2024-02-02"), new Date("2024-01-30")),
-    ).toEqual([]);
-  });
-
-  it("日付配列を日別統計に変換する", () => {
+  it("日付キーの配列を日別統計に変換する", () => {
     mockCalculateDailyStats
       .mockReturnValueOnce({
         date: "2024-01-10",
@@ -75,8 +51,8 @@ describe("dailyAggregation", () => {
       }),
     };
 
-    const result = buildDailyStatsForDates(
-      [new Date("2024-01-10"), new Date("2024-01-11")],
+    const result = buildDailyStatsForDateKeys(
+      ["2024-01-10", "2024-01-11"],
       historyMap,
     );
 
