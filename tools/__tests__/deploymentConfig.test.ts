@@ -22,3 +22,11 @@ it("Vercel CLI の除外先を Functions のソースに合わせる", () => {
   }
   expect(rules).not.toContain("functions/");
 });
+
+it("Vercel の関数を東京で動かす", () => {
+  const vercel = JSON.parse(readConfig("vercel.json")) as {
+    regions?: string[];
+  };
+
+  expect(vercel.regions).toEqual(["hnd1"]);
+});
