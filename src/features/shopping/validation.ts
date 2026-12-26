@@ -98,6 +98,9 @@ function validHistory(values: unknown, ids: Set<string>) {
         !text(entry.id) ||
         ids.has(entry.id) ||
         !text(entry.name) ||
+        (entry.budget !== undefined &&
+          entry.budget !== "pending" &&
+          entry.budget !== "posted") ||
         !isDay(entry.date)
       )
         return false;
