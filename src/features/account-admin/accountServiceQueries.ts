@@ -10,7 +10,6 @@ import {
   ACCOUNTS_COLLECTION,
   ACCOUNT_ADMIN_GRANTS_COLLECTION,
   getAccountAdminGrantRef,
-  getAccountDocRef,
 } from "./accountServiceCore";
 
 const stringOrEmpty = (value: unknown): string =>
@@ -47,10 +46,4 @@ export const getAccounts = async (): Promise<Account[]> => {
   return accounts.docs
     .map((entry) => toAccount(entry, adminIds.has(entry.id)))
     .sort((left, right) => right.createdAt.localeCompare(left.createdAt));
-};
-
-export const getAccount = async (uid: string): Promise<Account | null> => {
-  const entry = await getDocFromServer(getAccountDocRef(uid));
-  if (!entry.exists()) return null;
-  return toAccount(entry, await checkIsAdmin(entry.id));
 };

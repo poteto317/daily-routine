@@ -14,7 +14,6 @@ jest.mock("../accountService", () => ({
   createAccountRecord: jest.fn(),
   createAuthUser: jest.fn(),
   deleteAccountRecord: jest.fn(),
-  getAccount: jest.fn(),
   getAccounts: jest.fn(),
   updateAccountRecord: jest.fn(),
 }));
@@ -23,7 +22,6 @@ import {
   createAccountRecord,
   createAuthUser,
   deleteAccountRecord,
-  getAccount,
   getAccounts,
   updateAccountRecord,
 } from "../accountService";
@@ -178,6 +176,5 @@ describe("account-admin logic", () => {
   it("公開indexに主要exportがある", () => {
     expect(accountAdminIndex.AccountAdminPage).toBeDefined();
     expect(accountAdminIndex.checkIsAdmin).toBe(checkIsAdmin);
-    expect(accountAdminIndex.getAccount).toBe(getAccount);
   });
 });

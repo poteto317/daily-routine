@@ -7,7 +7,7 @@ import {
 export const checkCreateAccount = ({
   createAccountAdminCreateHandler,
 }: Pick<
-  typeof import("../accountAdminActionStateActions"),
+  typeof import("../accountAdminFormSubmitActions"),
   "createAccountAdminCreateHandler"
 >) => {
   it("create handler が preventDefault 後に submitCreateAccount を呼ぶ", async () => {
@@ -37,7 +37,7 @@ export const checkCreateAccount = ({
 export const checkDeleteAccount = ({
   createAccountAdminDeleteHandler,
 }: Pick<
-  typeof import("../accountAdminActionStateActions"),
+  typeof import("../accountAdminDeleteActions"),
   "createAccountAdminDeleteHandler"
 >) => {
   const account = createTestAccount();

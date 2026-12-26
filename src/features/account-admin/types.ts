@@ -22,5 +22,4 @@ export interface CreateAccountInput {
 export interface UpdateAccountInput {
   displayName?: string;
   isAdmin?: boolean;
-  password?: string;
 }
