@@ -1,6 +1,8 @@
 import { buildDateString, getDaysInMonth } from "@/lib/calendarMonth";
-import { calculateDailyStats } from "./daily";
-import { summarizeDailyStats } from "./dailyAggregation";
+import {
+  buildDailyStatsForDateKeys,
+  summarizeDailyStats,
+} from "./dailyAggregation";
 import type { DailyStats, HistoryMap, MonthlyStats } from "./types";
 
 export const buildMonthlyDailyStats = (
@@ -8,13 +10,12 @@ export const buildMonthlyDailyStats = (
   month: number,
   monthHistory: HistoryMap,
 ): DailyStats[] => {
-  const daysInMonth = getDaysInMonth(year, month);
+  const dateKeys = Array.from(
+    { length: getDaysInMonth(year, month) },
+    (_, index) => buildDateString(year, month, index + 1),
+  );
 
-  return Array.from({ length: daysInMonth }, (_, index) => {
-    const day = index + 1;
-    const dateStr = buildDateString(year, month, day);
-    return calculateDailyStats(dateStr, monthHistory[dateStr] ?? null);
-  });
+  return buildDailyStatsForDateKeys(dateKeys, monthHistory);
 };
 
 const findMonthlyAchievementExtremes = (
