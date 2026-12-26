@@ -70,37 +70,31 @@ export const useRoutineForegroundSync = (
       }, 0);
     };
 
+    const resume = () => {
+      scheduleRefresh();
+      startFallbackTimer(() => runRefresh(false));
+    };
+
     const handleVisibilityChange = () => {
       if (document.visibilityState === "visible") {
-        scheduleRefresh();
-        startFallbackTimer(() => runRefresh(false));
+        resume();
         return;
       }
       clearPendingRefresh();
       stopFallbackTimer();
     };
 
-    const handlePageShow = () => {
-      scheduleRefresh();
-      startFallbackTimer(() => runRefresh(false));
-    };
-
-    const handleFocus = () => {
-      scheduleRefresh();
-      startFallbackTimer(() => runRefresh(false));
-    };
-
     document.addEventListener("visibilitychange", handleVisibilityChange);
-    window.addEventListener("pageshow", handlePageShow);
-    window.addEventListener("focus", handleFocus);
+    window.addEventListener("pageshow", resume);
+    window.addEventListener("focus", resume);
     startFallbackTimer(() => runRefresh(false));
 
     return () => {
       clearPendingRefresh();
       stopFallbackTimer();
       document.removeEventListener("visibilitychange", handleVisibilityChange);
-      window.removeEventListener("pageshow", handlePageShow);
-      window.removeEventListener("focus", handleFocus);
+      window.removeEventListener("pageshow", resume);
+      window.removeEventListener("focus", resume);
     };
   }, [
     isLoaded,

@@ -1,5 +1,5 @@
 import { FieldGroup, LabeledField } from "@/components";
-import { ROUTINE_CATEGORIES } from "@/types/routine";
+import { HOLIDAY_DAY_VALUE, ROUTINE_CATEGORIES } from "@/types/routine";
 import { uiTextConfig } from "@/config";
 import type { RoutineFormCoreProps } from "./routineFormViewTypes";
 import {
@@ -54,7 +54,7 @@ export const RoutineFormCoreFields = ({
                 onClick={() => toggleDay(day.value)}
                 className={getRoutineDayButtonClassName({
                   isSelected: daysOfWeek.includes(day.value),
-                  isHoliday: day.value === 7,
+                  isHoliday: day.value === HOLIDAY_DAY_VALUE,
                 })}
               >
                 {day.label}

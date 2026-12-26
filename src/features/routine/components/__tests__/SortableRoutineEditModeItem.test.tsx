@@ -31,23 +31,6 @@ jest.mock("@/components/SwipeableRoutineItem", () => ({
   }) => <div data-testid="swipeable-wrapper">{children}</div>,
 }));
 
-jest.mock("../helpers", () => ({
-  getRoutineCardStyle: jest.fn(() => "mock-card-style"),
-  isRoutinePast: jest.fn(() => false),
-  getCategoryInfo: jest.fn(() => ({
-    emoji: "💪",
-    label: "健康",
-    color: "bg-green-100 text-green-800",
-  })),
-  getDurationLabel: jest.fn(() => "30分"),
-  getNotificationLabel: jest.fn(() => null),
-  getRoutineTitleClassName: jest.fn(() => "mock-title-class"),
-  ROUTINE_ITEM_ACTION_BUTTONS_TEXT: {
-    editAriaLabel: "編集",
-    deleteAriaLabel: "削除",
-  },
-}));
-
 const routine = createDragRoutine();
 
 describe("SortableRoutineEditModeItem", () => {

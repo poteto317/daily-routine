@@ -1,7 +1,7 @@
 import {
   ROUTINE_FORM_CATEGORY_LABEL,
   ROUTINE_FORM_DAYS_LABEL,
-} from "../helpers";
+} from "../routineFormCorePresentation";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { RoutineFormCoreFields } from "../RoutineFormCoreFields";
