@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { applyHeaderSyncFeedback } from "./headerSyncFeedback";
 import { createHeaderSyncFeedbackActionsResult } from "./headerSyncFeedbackActionsResult";
-import { HEADER_SYNC_CONFIRM_MESSAGES } from "./headerSyncMessages";
+import texts from "./locales/ja.json";
 import type { HeaderSyncResult } from "./useHeaderSync";
 
 type UseHeaderSyncFeedbackActionsArgs = {
@@ -16,13 +16,13 @@ export const useHeaderSyncFeedbackActions = ({
   confirmAction = confirm,
 }: UseHeaderSyncFeedbackActionsArgs) => {
   const handleUploadClick = useCallback(async () => {
-    if (!confirmAction(HEADER_SYNC_CONFIRM_MESSAGES.upload)) return;
+    if (!confirmAction(texts.headerSync.confirm.upload)) return;
     const result = await handleUpload();
     applyHeaderSyncFeedback({ result });
   }, [handleUpload, confirmAction]);
 
   const handleDownloadClick = useCallback(async () => {
-    if (!confirmAction(HEADER_SYNC_CONFIRM_MESSAGES.download)) return;
+    if (!confirmAction(texts.headerSync.confirm.download)) return;
     const result = await handleDownload();
     applyHeaderSyncFeedback({ result });
   }, [handleDownload, confirmAction]);

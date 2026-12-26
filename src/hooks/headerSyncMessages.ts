@@ -1,18 +1,9 @@
-/** ヘッダーの同期ボタンの確認文と、結果のメッセージ */
+/** ヘッダーの同期ボタンを押した結果のメッセージ */
 
 import type { HeaderSyncResult } from "./useHeaderSync";
+import texts from "./locales/ja.json";
 
-export const HEADER_SYNC_CONFIRM_MESSAGES = {
-  upload: "ローカルデータをクラウドにアップロードしますか？",
-  download: "クラウドデータをダウンロードしてローカルデータを上書きしますか？",
-} as const;
-
-const HEADER_SYNC_MESSAGES = {
-  uploaded: "現在のローカルデータをクラウドへアップロードしました。",
-  downloaded:
-    "最後にアップロードされたクラウドデータをダウンロードして反映します。",
-  error: "同期に失敗しました。通信状況を確認して再試行してください。",
-} as const;
+const HEADER_SYNC_MESSAGES = texts.headerSync.feedback;
 
 export const getHeaderSyncFeedbackMessage = (
   result: HeaderSyncResult,
