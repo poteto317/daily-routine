@@ -143,18 +143,7 @@ npm run test:e2e
 npm run test:e2e:ui
 ```
 
-**カバーしているフロー**
-
-| ファイル                            | 内容                                                 |
-| ----------------------------------- | ---------------------------------------------------- |
-| `e2e/routine-creation.spec.ts`      | 匿名ログイン → ルーティン作成 → 一覧表示             |
-| `e2e/todo-list.spec.ts`             | Todoリスト作成 → Todo追加 → 完了操作と進捗更新       |
-| `e2e/settings-persistence.spec.ts`  | 設定変更 → リロード後も値が保持される                |
-| `e2e/menu-navigation.spec.ts`       | ハンバーガーメニューからの各ページ遷移               |
-| `e2e/budget-allowance.spec.ts`      | 家計簿の収入・固定費・変動費項目作成と入力確定       |
-| `e2e/data-transfer.spec.ts`         | データ管理画面での JSON エクスポートとインポート復元 |
-| `e2e/preset-edit-sort.spec.ts`      | プリセット編集・時刻順並び替えの動作検証             |
-| `e2e/storage-write-failure.spec.ts` | ストレージ書き込み失敗時のエラー通知と状態維持       |
+カバーしているフロー（テストファイルの一覧）は [e2e/README.md](../../e2e/README.md) を参照してください。
 
 ログインやメニュー遷移など共通の操作は `e2e/helpers.ts` にまとめています。
 
@@ -176,7 +165,7 @@ npm run tailwind:scan
 # プロダクションビルドテスト
 npm run build
 
-# 高速一括検証（tailwind:scan + lint + typecheck + typecheck:functions + test + test:budget-jst-boundary + test:tools）
+# 高速一括検証（tailwind:scan + lint + typecheck + typecheck:functions + test + test:jst-boundary + test:tools）
 npm run verify:fast
 
 # フル一括検証（verify:fast + build + verify:csp-nonce + verify:sw-precache）

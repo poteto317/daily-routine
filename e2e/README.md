@@ -25,26 +25,34 @@ npm run test:e2e:ui
 
 ## テストスイート一覧
 
-| ファイル                        | テスト内容                                                                     |
-| ------------------------------- | ------------------------------------------------------------------------------ |
-| `routine-creation.spec.ts`      | 匿名ログインからルーティン新規作成、バリデーション、一覧表示までのメインフロー |
-| `todo-list.spec.ts`             | Todo リスト作成、アイテム追加、インデント、完了チェック、進捗バー更新          |
-| `settings-persistence.spec.ts`  | 設定変更（テーマやポモドーロ時間など）後のリロードによる LocalStorage 永続化   |
-| `menu-navigation.spec.ts`       | ヘッダーのハンバーガーメニューからの各機能ページへの正常遷移                   |
-| `budget-allowance.spec.ts`      | 家計簿における定期収入・固定費・変動費の項目作成、キーボード確定挙動           |
-| `data-transfer.spec.ts`         | 設定画面での JSON バックアップエクスポートおよびインポート復元フロー           |
-| `preset-edit-sort.spec.ts`      | ルーティンプリセットの編集画面におけるルーティンの時刻順並び替え動作           |
-| `storage-write-failure.spec.ts` | LocalStorage 容量超過・書き込み失敗時のエラーバナー通知とフォーム入力の保持    |
+| ファイル                        | テスト内容                                                                                                    |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `routine-creation.spec.ts`      | 匿名ログインからルーティン新規作成、バリデーション、一覧表示までのメインフロー                                |
+| `todo-list.spec.ts`             | Todo リスト作成、アイテム追加（選んだ項目の下への追加を含む）、完了と進捗の更新、キーボード確定後のフォーカス |
+| `settings-persistence.spec.ts`  | ポモドーロの集中時間を変更した後のリロードによる LocalStorage 永続化、OS がダークの端末でのライトへの切り替え |
+| `menu-navigation.spec.ts`       | ヘッダーのハンバーガーメニューからの各機能ページへの正常遷移                                                  |
+| `budget-allowance.spec.ts`      | 家計簿における定期収入・固定費・変動費の項目作成、キーボード確定挙動                                          |
+| `data-transfer.spec.ts`         | 設定画面での JSON バックアップエクスポートおよびインポート復元フロー                                          |
+| `preset-edit-sort.spec.ts`      | ルーティンプリセットの編集画面におけるルーティンの時刻順並び替え動作                                          |
+| `storage-write-failure.spec.ts` | LocalStorage 容量超過・書き込み失敗時のエラーバナー通知とフォーム入力の保持                                   |
+| `shopping-list.spec.ts`         | 買い物リストの提案、購入の家計簿への登録と訂正、日付の切り替わり、保存と復元                                  |
+| `home-fonts.spec.ts`            | ホームで等幅フォントを先読みせず、タイマーで読み込むこと                                                      |
 
 ---
 
-## 共通ヘルパー (`e2e/helpers.ts`)
+## 共通ヘルパー
 
-テスト間で共通利用されるヘルパー関数群です：
+`e2e/helpers.ts` のヘルパー関数です：
 
 - `loginAnonymously(page)`: 匿名ユーザーとしてのログイン処理
 - `navigateViaMenu(page, label)`: ハンバーガーメニューを開いて指定ラベルのページへ遷移
 - `clearStorageOnFirstNavigation(page)`: 初回遷移時だけ localStorage を初期化し、再読み込み時は保持
+
+ほかの共通ファイル：
+
+- `fixtures.ts`: 初回遷移時に localStorage を初期化する `test` と、`expect`・`Page`
+- `routineForm.ts`: ルーティンの追加フォームの入力（`startRoutine`）と送信（`submitRoutine`）
+- `todoListForm.ts`: Todo リストの作成フォームを開く（`openTodoListForm`）、リストの作成（`submitTodoList`）
 
 ---
 

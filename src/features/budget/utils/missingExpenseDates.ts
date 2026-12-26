@@ -19,7 +19,7 @@ import {
  *
  * @param monthKey 表示中の月（"YYYY-MM"）
  * @param expenses 支出の記録
- * @param todayKey 端末のローカルの今日（"YYYY-MM-DD"）
+ * @param todayKey 日本時間の今日（"YYYY-MM-DD"）
  */
 export const listMissingExpenseDates = (
   monthKey: string,
