@@ -4,6 +4,7 @@
     "body": "他の端末でデータが更新されました。設定画面から同期してください。"
   },
   "syncError": {
+    "restoreUserChanged": "ログイン状態が変わったため復元を中止しました。",
     "localReadFailed": "端末のデータを読み込めず、同期状態を確認できません。",
     "noRemoteData": "リモートデータが見つかりません",
     "downloadFailed": "ダウンロードに失敗しました",
