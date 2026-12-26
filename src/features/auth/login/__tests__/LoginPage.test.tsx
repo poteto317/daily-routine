@@ -1,7 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
+import texts from "../locales/ja.json";
 
 let mockIsFirebaseConfigured = true;
 let mockIsLocalAuthEnabled = false;
+const mockHandleTestLogin = jest.fn();
 
 jest.mock("@/components", () => ({
   CardPanel: ({ children }: { children: React.ReactNode }) => (
@@ -32,20 +34,30 @@ jest.mock("../useLoginPageState", () => ({
     handleEmailChange: jest.fn(),
     handlePasswordChange: jest.fn(),
     handleAnonymousLogin: jest.fn(),
-    handleTestLogin: jest.fn(),
+    handleTestLogin: () => mockHandleTestLogin(),
     toggleMode: jest.fn(),
   })),
 }));
 
 import { LoginPage } from "../LoginPage";
 
+const expectNoTestLogin = () => {
+  expect(
+    screen.queryByRole("button", { name: "テストアカウントでログイン" }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByText(texts.loginPage.testAccountHint),
+  ).not.toBeInTheDocument();
+};
+
 describe("LoginPage", () => {
   beforeEach(() => {
     mockIsFirebaseConfigured = true;
     mockIsLocalAuthEnabled = false;
+    mockHandleTestLogin.mockClear();
   });
 
-  it("Firebase 未設定時はローカルモード案内を表示し、ログイン操作は可能なままにする", () => {
+  it("ローカル擬似認証では、ローカルモード案内とテストアカウントを表示し、どのログイン操作も可能にする", () => {
     mockIsFirebaseConfigured = false;
     mockIsLocalAuthEnabled = true;
 
@@ -61,9 +73,24 @@ describe("LoginPage", () => {
     expect(
       screen.getByRole("button", { name: "テストアカウントでログイン" }),
     ).toBeEnabled();
+    expect(
+      screen.getByText(texts.loginPage.testAccountHint),
+    ).toBeInTheDocument();
   });
 
-  it("Firebase 未設定かつローカル認証無効時は設定警告を表示し、ログイン操作を無効化する", () => {
+  it("テストアカウントのボタンを押すと、テストログインを 1 回呼ぶ", () => {
+    mockIsFirebaseConfigured = false;
+    mockIsLocalAuthEnabled = true;
+
+    render(<LoginPage />);
+    fireEvent.click(
+      screen.getByRole("button", { name: "テストアカウントでログイン" }),
+    );
+
+    expect(mockHandleTestLogin).toHaveBeenCalledTimes(1);
+  });
+
+  it("Firebase 未設定かつローカル認証無効時は、設定警告を表示してログイン操作を無効化し、テストアカウントは出さない", () => {
     mockIsFirebaseConfigured = false;
 
     render(<LoginPage />);
@@ -73,17 +100,27 @@ describe("LoginPage", () => {
     expect(
       screen.getByRole("button", { name: "匿名でログイン" }),
     ).toBeDisabled();
-    expect(
-      screen.getByRole("button", { name: "テストアカウントでログイン" }),
-    ).toBeDisabled();
+    expectNoTestLogin();
   });
 
-  it("Firebase 設定済みならローカルモード案内を表示しない", () => {
-    render(<LoginPage />);
+  it.each([
+    { label: "無効", localAuthEnabled: false },
+    { label: "有効", localAuthEnabled: true },
+  ])(
+    "Firebase 設定済みなら、ローカル認証のフラグが$labelでもローカルモード案内とテストアカウントを出さない",
+    ({ localAuthEnabled }) => {
+      mockIsLocalAuthEnabled = localAuthEnabled;
 
-    expect(
-      screen.queryByText("ローカルモードでログインできます"),
-    ).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "ログイン" })).toBeEnabled();
-  });
+      render(<LoginPage />);
+
+      expect(
+        screen.queryByText("ローカルモードでログインできます"),
+      ).not.toBeInTheDocument();
+      expectNoTestLogin();
+      expect(screen.getByRole("button", { name: "ログイン" })).toBeEnabled();
+      expect(
+        screen.getByRole("button", { name: "匿名でログイン" }),
+      ).toBeEnabled();
+    },
+  );
 });
