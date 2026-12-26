@@ -12,11 +12,8 @@ export const createPresetDuplicateHandler = ({
   setPresets,
 }: DuplicatePresetHandlerArgs) => {
   return (presetId: string) => {
-    const { presets: nextPresets, duplicated } = duplicatePresetAndReload(
-      presets,
-      presetId,
-    );
-    if (!duplicated) return;
+    const nextPresets = duplicatePresetAndReload(presets, presetId);
+    if (!nextPresets) return;
     setPresets(nextPresets);
   };
 };
