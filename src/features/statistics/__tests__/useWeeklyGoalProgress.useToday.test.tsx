@@ -17,9 +17,8 @@ import { useJstTodayKey } from "@/hooks/useToday";
 import { calculateWeeklyGoalProgress } from "../statistics";
 import { useWeeklyGoalProgress } from "../page/useWeeklyGoalProgress";
 
-// 週目標の今日（options.now が無いとき）は、共通フック useJstTodayKey の値で決める。
+// 週目標の今日は、共通フック useJstTodayKey の値で決める。
 // 時計（2026-11-04）と違う日をフックから返し、フックの値が使われることを確かめる（L-060）。
-// 1・2 件目は直す前では落ちる。3 件目（options.now）は直す前でも通り、注入された時計を優先する挙動の固定
 describe("useWeeklyGoalProgress の今日は共通フック useJstTodayKey から取る", () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -59,20 +58,6 @@ describe("useWeeklyGoalProgress の今日は共通フック useJstTodayKey か�
       expect.objectContaining({
         today: new Date("2026-11-23T00:00:00+09:00"),
       }),
-    );
-  });
-
-  it("options.now を渡したときは、フックの日付ではなく now() の値を使う", () => {
-    const injectedToday = new Date("2026-08-19T12:00:00+09:00");
-
-    renderHook(() =>
-      useWeeklyGoalProgress(new Date("2026-08-17T12:00:00+09:00"), {
-        now: () => injectedToday,
-      }),
-    );
-
-    expect(calculateWeeklyGoalProgress).toHaveBeenCalledWith(
-      expect.objectContaining({ today: injectedToday }),
     );
   });
 });

@@ -18,9 +18,13 @@ describe("useWeeklyGoalProgress", () => {
     jest.clearAllMocks();
   });
 
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   it("現在のルーティンと全履歴を純粋集計へ渡す", () => {
+    jest.useFakeTimers().setSystemTime(new Date("2026-08-19T12:00:00+09:00"));
     const selectedDate = new Date("2026-08-17T12:00:00+09:00");
-    const today = new Date("2026-08-19T12:00:00+09:00");
     const routines = [{ id: "exercise" }];
     const history = { "2026-08-17": { date: "2026-08-17" } };
     const calculated = [{ goalId: "exercise", completedCount: 1 }];
@@ -28,28 +32,22 @@ describe("useWeeklyGoalProgress", () => {
     (getMonthlyHistory as jest.Mock).mockReturnValue(history);
     (calculateWeeklyGoalProgress as jest.Mock).mockReturnValue(calculated);
 
-    const { result } = renderHook(() =>
-      useWeeklyGoalProgress(selectedDate, { now: () => today }),
-    );
+    const { result } = renderHook(() => useWeeklyGoalProgress(selectedDate));
 
     expect(calculateWeeklyGoalProgress).toHaveBeenCalledWith({
       selectedDate,
-      today,
+      today: new Date("2026-08-19T00:00:00+09:00"),
       routines,
       history,
     });
     expect(result.current).toBe(calculated);
   });
 
-  describe("options.now が無いときの今日（JST）", () => {
+  describe("今日（JST）", () => {
     beforeEach(() => {
       (getRoutines as jest.Mock).mockReturnValue([]);
       (getMonthlyHistory as jest.Mock).mockReturnValue({});
       (calculateWeeklyGoalProgress as jest.Mock).mockReturnValue([]);
-    });
-
-    afterEach(() => {
-      jest.useRealTimers();
     });
 
     it("今日の JST の 0 時の Date を渡す", () => {
