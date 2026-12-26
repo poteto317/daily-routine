@@ -1,6 +1,14 @@
 import type { DetailTestCase } from "./detailedTestCases";
 import type { CheckStatus, TestField } from "./types";
 
+type DeviceStatuses = Record<TestField, CheckStatus>;
+
+type StatusCounts = {
+  okCount: number;
+  ngCount: number;
+  uncheckedCount: number;
+};
+
 const STATUS_CYCLE: CheckStatus[] = ["unchecked", "ok", "ng", "na"];
 
 export const STATUS_DISPLAY: Record<
@@ -44,3 +52,18 @@ export const calculateStatusFromDetails = (
 
   return "unchecked";
 };
+
+/**
+ * PC と SP の状態の組を数える。
+ * OK は両方が ok、NG と未確認はどちらかが当てはまるもの。
+ * 片方が ng でもう片方が unchecked の組は、NG と未確認の両方に数える。
+ */
+export const countDeviceStatuses = (
+  statuses: DeviceStatuses[],
+): StatusCounts => ({
+  okCount: statuses.filter(({ pc, sp }) => pc === "ok" && sp === "ok").length,
+  ngCount: statuses.filter(({ pc, sp }) => pc === "ng" || sp === "ng").length,
+  uncheckedCount: statuses.filter(
+    ({ pc, sp }) => pc === "unchecked" || sp === "unchecked",
+  ).length,
+});

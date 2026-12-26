@@ -1,5 +1,8 @@
 import type { DetailTestCase } from "./detailedTestCases";
-import { calculateStatusFromDetails } from "./statusHelpers";
+import {
+  calculateStatusFromDetails,
+  countDeviceStatuses,
+} from "./statusHelpers";
 import type { CheckStatus, TestCategory, TestItem } from "./types";
 
 export type DetailData = Record<string, DetailTestCase[]>;
@@ -61,21 +64,19 @@ export const isItemMatchedByFilter = (
   return pcStatus === filterStatus || spStatus === filterStatus;
 };
 
+const countItemStatuses = (items: TestItem[], detailData: DetailData) =>
+  countDeviceStatuses(
+    items.map((item) => {
+      const { pcStatus, spStatus } = resolveItemStatus(item, detailData);
+      return { pc: pcStatus, sp: spStatus };
+    }),
+  );
+
 export const calculateCategoryStats = (
   category: TestCategory,
   detailData: DetailData,
 ): CategoryStats => {
-  const resolved = category.items.map((item) =>
-    resolveItemStatus(item, detailData),
-  );
-
-  const okCount = resolved.filter(
-    (status) => status.pcStatus === "ok" && status.spStatus === "ok",
-  ).length;
-
-  const ngCount = resolved.filter(
-    (status) => status.pcStatus === "ng" || status.spStatus === "ng",
-  ).length;
+  const { okCount, ngCount } = countItemStatuses(category.items, detailData);
 
   return {
     okCount,
@@ -88,21 +89,12 @@ export const calculateOverviewStats = (
   categories: TestCategory[],
   detailData: DetailData,
 ): MatrixOverviewStats => {
-  const resolved = categories
-    .flatMap((category) => category.items)
-    .map((item) => resolveItemStatus(item, detailData));
-
-  const totalCount = resolved.length;
-  const okCount = resolved.filter(
-    (status) => status.pcStatus === "ok" && status.spStatus === "ok",
-  ).length;
-  const ngCount = resolved.filter(
-    (status) => status.pcStatus === "ng" || status.spStatus === "ng",
-  ).length;
-  const uncheckedCount = resolved.filter(
-    (status) =>
-      status.pcStatus === "unchecked" || status.spStatus === "unchecked",
-  ).length;
+  const items = categories.flatMap((category) => category.items);
+  const totalCount = items.length;
+  const { okCount, ngCount, uncheckedCount } = countItemStatuses(
+    items,
+    detailData,
+  );
 
   const progressPct =
     totalCount > 0

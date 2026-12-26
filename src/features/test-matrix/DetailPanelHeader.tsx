@@ -1,6 +1,7 @@
 import type { DetailTestCase } from "./detailedTestCases";
 import testMatrixTexts from "./locales/ja.json";
 import { getTotalCasesLabel } from "./helpers";
+import { countDeviceStatuses } from "./statusHelpers";
 
 interface DetailPanelHeaderProps {
   itemId: string;
@@ -18,15 +19,7 @@ export const DetailPanelHeader = ({
   onClose,
 }: DetailPanelHeaderProps) => {
   const allCases = cases.length;
-  const okCases = cases.filter(
-    (caseItem) => caseItem.pc === "ok" && caseItem.sp === "ok",
-  ).length;
-  const ngCases = cases.filter(
-    (caseItem) => caseItem.pc === "ng" || caseItem.sp === "ng",
-  ).length;
-  const uncheckedCases = cases.filter(
-    (caseItem) => caseItem.pc === "unchecked" || caseItem.sp === "unchecked",
-  ).length;
+  const { okCount, ngCount, uncheckedCount } = countDeviceStatuses(cases);
 
   return (
     <div className="sticky top-0 z-10 bg-white border-b border-gray-200 px-4 py-3">
@@ -49,13 +42,13 @@ export const DetailPanelHeader = ({
       </div>
       <div className="flex items-center gap-3 text-xs">
         <span className="px-2 py-0.5 rounded bg-green-100 text-green-700 font-medium">
-          ✅ {okCases}
+          ✅ {okCount}
         </span>
         <span className="px-2 py-0.5 rounded bg-red-100 text-red-700 font-medium">
-          ❌ {ngCases}
+          ❌ {ngCount}
         </span>
         <span className="px-2 py-0.5 rounded bg-gray-100 text-gray-500 font-medium">
-          ⬜ {uncheckedCases}
+          ⬜ {uncheckedCount}
         </span>
         <span className="text-gray-400">{getTotalCasesLabel(allCases)}</span>
       </div>
