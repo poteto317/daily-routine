@@ -9,7 +9,15 @@ export interface ClaudeResponse {
 }
 
 export const createClaudeClient = (apiKey: string) =>
-  new Anthropic({ apiKey, timeout: CLAUDE_TIMEOUT_MS, maxRetries: 0 });
+  new Anthropic({
+    apiKey,
+    // 環境変数やリダイレクトで写真・キーの送信先を変えない。
+    baseURL: "https://api.anthropic.com",
+    authToken: null,
+    fetchOptions: { redirect: "error" },
+    timeout: CLAUDE_TIMEOUT_MS,
+    maxRetries: 0,
+  });
 
 // SDK の timeout は応答ヘッダーまで。本文の読み込みも打ち切るため、毎回新しい signal を渡す。
 export const createClaudeRequestOptions = () => ({

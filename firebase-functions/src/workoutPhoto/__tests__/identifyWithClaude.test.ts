@@ -174,6 +174,9 @@ describe("createClaudeIdentifySender", () => {
 
     expect(MockedAnthropic).toHaveBeenCalledWith({
       apiKey: "sk-ant-test",
+      baseURL: "https://api.anthropic.com",
+      authToken: null,
+      fetchOptions: { redirect: "error" },
       timeout: 45_000,
       maxRetries: 0,
     });
