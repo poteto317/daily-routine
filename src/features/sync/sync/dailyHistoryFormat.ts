@@ -1,7 +1,6 @@
+import { isRecord } from "@/lib/isRecord";
 import type { DailyHistory } from "@/types/routine";
 import type { SyncPayload } from "./types";
-
-export const DAILY_HISTORY_SUBCOLLECTION = "dailyHistory";
 
 const MONTH_KEY_PREFIX_PATTERN = /^\d{4}-\d{2}-/;
 const OTHER_MONTH_KEY = "other";
@@ -22,19 +21,20 @@ export const monthKeyOfDate = (dateKey: string): string =>
     ? dateKey.slice(0, 7)
     : OTHER_MONTH_KEY;
 
+export type DailyHistorySplit<TBase extends object = Record<string, unknown>> =
+  {
+    basePayload: TBase;
+    monthEntries: Map<string, Record<string, DailyHistory>>;
+    months: string[];
+  };
+
 /**
  * payload から dailyHistory を分離し、月別の entries マップと昇順一意の月キー配列を返す。
  * basePayload には dailyHistory キーを含めない。
  */
-export const splitDailyHistoryFromPayload = <
-  T extends Partial<SyncPayload>,
->(
+export const splitDailyHistoryFromPayload = <T extends Partial<SyncPayload>>(
   payload: T,
-): {
-  basePayload: Omit<T, "dailyHistory">;
-  monthEntries: Map<string, Record<string, DailyHistory>>;
-  months: string[];
-} => {
+): DailyHistorySplit<Omit<T, "dailyHistory">> => {
   const { dailyHistory, ...basePayload } = payload;
   const monthEntries = new Map<string, Record<string, DailyHistory>>();
   if (dailyHistory && typeof dailyHistory === "object") {
@@ -51,6 +51,20 @@ export const splitDailyHistoryFromPayload = <
   const months = Array.from(monthEntries.keys()).sort();
   return { basePayload, monthEntries, months };
 };
+
+/** 最新の同期データに保存する、dailyHistory を月一覧に置き換えた形 */
+export const toMonthlyBaseDoc = <TBase extends object>({
+  basePayload,
+  months,
+}: Pick<DailyHistorySplit<TBase>, "basePayload" | "months">) => ({
+  ...basePayload,
+  dailyHistoryMonths: months,
+});
+
+/** 月別ドキュメントの保存形 */
+export const toMonthDoc = (entries: Record<string, DailyHistory>) => ({
+  entries,
+});
 
 const RESERVED_MONTH_DOC_ID_PATTERN = /^__.*__$/;
 
@@ -79,8 +93,12 @@ export const parseStoredMonthKeys = (raw: unknown): StoredMonthKeysResult => {
   return { kind: "valid", months };
 };
 
-const isPlainObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
+/**
+ * 書き換え・削除で消す候補になる、保存済みの月。
+ * 月一覧が壊れていても書き込みと削除を止めないよう、読めなければ空にする
+ */
+export const getRemovableMonths = (stored: StoredMonthKeysResult): string[] =>
+  stored.kind === "valid" ? stored.months : [];
 
 /**
  * 期待する全月が揃っており、各ドキュメントの entries が plain object のときだけ
@@ -99,7 +117,7 @@ export const mergeDailyHistoryDocs = (
   for (const monthKey of expectedMonths) {
     if (!docMap.has(monthKey)) return null;
     const entries = docMap.get(monthKey);
-    if (!isPlainObject(entries)) return null;
+    if (!isRecord(entries)) return null;
     Object.assign(merged, entries as Record<string, DailyHistory>);
   }
   return merged;

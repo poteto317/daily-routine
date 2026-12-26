@@ -1,8 +1,6 @@
 import { buildSyncSuccessStatus } from "./successStatus";
-import { doc } from "firebase/firestore";
 import { FirebaseError } from "@/lib/firebase";
 import { assertRestoreUser, getRestoreUserId } from "./restoreUser";
-import { getFirestoreInstance } from "@/lib/firebaseFirestore";
 import {
   getCurrentUserId,
   getLocalChangeGeneration,
@@ -11,13 +9,13 @@ import {
   migrateToUserStorage,
 } from "@/lib/storage/core";
 import { reloadAfterDownload } from "@/hooks/headerSyncReload";
-import {
-  getLatestDailyHistoryCollectionRef,
-  readMergedDailyHistory,
-  readStoredMonthsOrThrow,
-} from "./dailyHistoryRefs";
+import { hydrateDailyHistory } from "./dailyHistoryRead";
 import { readLatestSyncDoc } from "./readLatestSyncDoc";
 import { recordSyncFailure } from "./syncFailure";
+import {
+  getLatestDailyHistoryCollectionRef,
+  getLatestSyncDataRef,
+} from "./syncRefs";
 import { saveSyncDataToLocal, collectLocalSyncData } from "./localData";
 import { setSyncStatus } from "./statusStore";
 import { extractTimestamp, normalizeSyncTimestamp } from "./timestamp";
@@ -26,21 +24,6 @@ import { withTimeout } from "@/lib/withTimeout";
 import { saveSyncedContentHash } from "./syncedContentHash";
 import type { SyncData, SyncStatus } from "./types";
 import texts from "../locales/ja.json";
-
-const hydrateLatestDailyHistory = async (
-  userId: string,
-  raw: Partial<SyncData> & { dailyHistoryMonths?: unknown },
-  signal: AbortSignal,
-): Promise<Partial<SyncData>> => {
-  const parsedMonths = readStoredMonthsOrThrow(raw.dailyHistoryMonths);
-  if (parsedMonths.kind !== "valid") return raw;
-  const dailyHistory = await readMergedDailyHistory(
-    getLatestDailyHistoryCollectionRef(userId),
-    parsedMonths.months,
-    { signal },
-  );
-  return { ...raw, dailyHistory };
-};
 
 /**
  * Firestore からのダウンロード操作を実行する。
@@ -56,8 +39,7 @@ const performDownloadOperation = async (
   signal.throwIfAborted();
   assertRestoreUser(userId);
   migrateToUserStorage(userId);
-  const firestore = getFirestoreInstance();
-  const docRef = doc(firestore, "users", userId);
+  const docRef = getLatestSyncDataRef(userId);
   const docSnap = await readLatestSyncDoc(docRef, userId, signal);
   // users/{uid} を待ち行列に入る書き込みで変えると、サーバーに無い自分の内容が返る（今はその経路は無く、足したときの備え）。
   // 同期済みと記録すると、ページを閉じたときに編集が失われたことに気付けない
@@ -73,7 +55,12 @@ const performDownloadOperation = async (
   const raw = docSnap.data() as Partial<SyncData> & {
     dailyHistoryMonths?: unknown;
   };
-  const data = await hydrateLatestDailyHistory(userId, raw, signal);
+  const { data } = await hydrateDailyHistory({
+    data: raw,
+    rawMonths: raw.dailyHistoryMonths,
+    getCollectionRef: () => getLatestDailyHistoryCollectionRef(userId),
+    signal,
+  });
   assertRestoreUser(userId);
 
   const remoteLastModified = extractTimestamp(data.lastModified);
