@@ -973,7 +973,7 @@ Progressive Web App (PWA) 技術と Workbox による Service Worker を活用�
 - **言語**: TypeScript 5（strict mode）
 - **UIライブラリ**: React 19.2.3
 - **スタイリング**: Tailwind CSS 4
-- **状態管理**: React Hooks（useState, useEffect, useReducer, カスタムフック）
+- **状態管理**: React Hooks（useState, useEffect, useReducer, カスタムフック）。画面をまたぐ同期状態の共有は zustand
 - **ドラッグ&ドロップ**: @dnd-kit
 - **チャート**: Chart.js + react-chartjs-2
 - **PWA**: Workbox（InjectManifest による custom-sw.js コンパイルパイプライン）
