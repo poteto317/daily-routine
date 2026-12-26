@@ -151,25 +151,30 @@ npm run lint
 npm run typecheck
 npm run typecheck:functions
 npm run test -- --runInBand
+npm run test:tools
 npm run verify:fast
 npm run verify
 npm run storybook
 npm run test:e2e
 ```
 
-`npm run verify` は以下を順に実行します（1〜5 は `npm run verify:fast` と同じ）。
+`npm run verify` は以下を順に実行します（1〜7 は `npm run verify:fast` と同じ）。
 
 1. Tailwind shorthand チェック
 2. ESLint
 3. TypeScript 型検査（本体 + テスト用 tsconfig）
 4. Cloud Functions の TypeScript 型検査
 5. Jest（`--runInBand`）
-6. Next.js production build
+6. 家計簿の日付境界テスト（`TZ=UTC`）
+7. 補助スクリプトのテスト（`npm run test:tools`）
+8. Next.js production build
+9. CSP の nonce の検査
+10. Service Worker のプリキャッシュの検査
 
 ## テスト
 
 - テストフレームワークは Jest + React Testing Library です。
-- 各機能のテストは `src/**/__tests__/` にあります。Cloud Functions のテストは `firebase-functions/src/**/__tests__/`、補助スクリプトのテストは `tools/` にあり、`npm test` でまとめて実行されます。
+- 各機能のテストは `src/**/__tests__/` にあります。Cloud Functions のテストは `firebase-functions/src/**/__tests__/`、補助スクリプトのテストは `tools/__tests__/` にあります。`.test.ts` は `npm test` でまとめて実行され、`.test.mjs`（Node.js のテストランナーを使うもの）は `npm run test:tools` で実行します。
 - ブラウザ操作の E2E テストは Playwright（`e2e/`）で実行できます。
 - CI 相当の確認は `npm run verify` を使ってください。
 
