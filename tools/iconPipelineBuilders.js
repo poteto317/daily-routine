@@ -44,9 +44,5 @@ const buildIconPipeline = (sharp, svgBuffer, target) => {
 };
 
 module.exports = {
-  BRAND_BACKGROUND,
-  MASKABLE_SAFE_ZONE_RATIO,
-  buildMaskableIconPipeline,
-  buildStandardIconPipeline,
   buildIconPipeline,
 };
