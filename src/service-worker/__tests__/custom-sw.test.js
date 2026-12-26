@@ -27,16 +27,15 @@ jest.mock("../custom-sw/warmDocumentCache", () => ({
 
 import { precacheAndRoute } from "workbox-precaching";
 import { registerRoute } from "workbox-routing";
-import { NetworkFirst } from "workbox-strategies";
+import { NetworkFirst, StaleWhileRevalidate } from "workbox-strategies";
 import { handleSchedulerMessage } from "../custom-sw/schedulerControl";
 import { handleNotificationClick } from "../custom-sw/notificationClickHandler";
 import { warmDocumentCache } from "../custom-sw/warmDocumentCache";
 
 describe("custom-sw", () => {
-  let listeners = {};
+  const listeners = {};
 
-  beforeEach(() => {
-    listeners = {};
+  beforeAll(async () => {
     global.self.addEventListener = jest.fn((event, handler) => {
       listeners[event] = handler;
     });
@@ -44,12 +43,31 @@ describe("custom-sw", () => {
     global.self.clients = {
       claim: jest.fn().mockResolvedValue(undefined),
     };
+    await import("../custom-sw.js");
+  });
+
+  const strategiesFor = (destination, sameOrigin) =>
+    registerRoute.mock.calls
+      .filter(([matches]) => matches({ request: { destination }, sameOrigin }))
+      .map(([, strategy]) => strategy);
+
+  it.each(["script", "style"])(
+    "%s は自サイトだけをキャッシュし、外部の読み込みはブラウザーに任せる",
+    (destination) => {
+      expect(strategiesFor(destination, true)).toEqual([
+        expect.any(StaleWhileRevalidate),
+      ]);
+      expect(strategiesFor(destination, false)).toEqual([]);
+    },
+  );
+
+  it("HTML はネットワーク優先で、API 通信はキャッシュしない", () => {
+    expect(strategiesFor("document", true)).toEqual([expect.any(NetworkFirst)]);
+    expect(strategiesFor("", true)).toEqual([]);
+    expect(strategiesFor("", false)).toEqual([]);
   });
 
   it("ルートの事前キャッシュとルーティングを設定し各イベントリスナーを登録する", async () => {
-    // custom-sw.js を読み込む
-    await import("../custom-sw.js");
-
     expect(precacheAndRoute).toHaveBeenCalled();
     expect(registerRoute).toHaveBeenCalled();
     // 応答が遅いだけのときも、待ち続けずにキャッシュした HTML へ切り替える

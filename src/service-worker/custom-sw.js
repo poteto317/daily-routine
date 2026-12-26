@@ -32,10 +32,11 @@ registerRoute(
   }),
 );
 
-// スクリプト・スタイルはStaleWhileRevalidate（コンテンツハッシュ付きURLで安全）
+// 外部の reCAPTCHA などはワーカーの CSP で再取得できないため、ブラウザーに任せる。
 registerRoute(
-  ({ request }) =>
-    request.destination === "script" || request.destination === "style",
+  ({ request, sameOrigin }) =>
+    sameOrigin &&
+    (request.destination === "script" || request.destination === "style"),
   new StaleWhileRevalidate({
     cacheName: "dynamic-cache",
     plugins: [
