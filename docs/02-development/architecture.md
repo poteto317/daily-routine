@@ -134,7 +134,7 @@ LocalStorage の容量制限（QuotaExceededError）やブラウザのプライ�
 | **Services**       | `src/services/`             | 認証サービス（`authService.ts`）とローカル擬似認証（`localAuthService.ts`）。                                                                                                                                                                                                                                                                                                                                                  |
 | **Config / Types** | `src/config/`, `src/types/` | アプリ設定の定数と、ルーティンなど複数機能で共有する型定義。                                                                                                                                                                                                                                                                                                                                                                   |
 
-> 注意: `src/lib/` は規約の依存ルールに挙がっていませんが、`src/lib/storage/exports/*.ts`（ルーティンと設定の読み取りの再公開）と `src/lib/dateKeyMigration.ts` が `@/features/*` を参照しています。
+> 注意: `src/lib/` は規約の依存ルールに挙がっていませんが、`src/lib/storage/exports/` の `routine.ts` と `settings.ts`（読み取りの再公開）、`src/lib/storage/` の `userDataKeys.ts` と `core-modules/userScope.ts`（保存キー）が `@/features/*` を参照しています。
 
 ### 3-2. Feature ディレクトリの内部構成
 
