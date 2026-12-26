@@ -1,7 +1,11 @@
 import { getUserScopedKey } from "./userScope";
 import { cloneDefaultValue, parseStorageValue } from "./storageValueGuard";
 import { runStorageWrite } from "./storageWrite";
-import { isSyncBatchActive } from "./storageBatch";
+import {
+  isSyncBatchActive,
+  recordRestoreWrite,
+  runScopedWrite,
+} from "./storageBatch";
 import {
   LOCAL_DATA_UPDATED_AT_KEY,
   setLocalDataUpdatedAt,
@@ -45,9 +49,10 @@ const writeSerializedItem = <T>(
   options?: SetStorageItemOptions,
 ): void => {
   const serialized = JSON.stringify(value);
-  const changed = localStorage.getItem(resolvedKey) !== serialized;
+  const before = localStorage.getItem(resolvedKey);
   localStorage.setItem(resolvedKey, serialized);
-  recordStorageWriteIfNeeded(key, changed, options);
+  recordRestoreWrite(key, resolvedKey, before, serialized);
+  recordStorageWriteIfNeeded(key, before !== serialized, options);
 };
 
 const deleteItem = (
@@ -55,9 +60,10 @@ const deleteItem = (
   resolvedKey: string,
   options?: SetStorageItemOptions,
 ): void => {
-  const changed = localStorage.getItem(resolvedKey) !== null;
+  const before = localStorage.getItem(resolvedKey);
   localStorage.removeItem(resolvedKey);
-  recordStorageWriteIfNeeded(key, changed, options);
+  recordRestoreWrite(key, resolvedKey, before, null);
+  recordStorageWriteIfNeeded(key, before !== null, options);
 };
 
 const readRawItem = (key: string, scoped: boolean): string | null => {
@@ -95,7 +101,7 @@ export const setStorageItem = <T>(
   value: T,
   options?: SetStorageItemOptions,
 ): boolean => {
-  return runStorageWrite(key, () => {
+  return runScopedWrite(key, () => {
     writeSerializedItem(key, getResolvedStorageKey(key), value, options);
   });
 };
@@ -114,7 +120,7 @@ export const removeStorageItem = (
   key: string,
   options?: SetStorageItemOptions,
 ): void => {
-  runStorageWrite(key, () => {
+  runScopedWrite(key, () => {
     deleteItem(key, getResolvedStorageKey(key), options);
   });
 };

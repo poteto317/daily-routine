@@ -1,4 +1,7 @@
 {
+  "restore": {
+    "writeFailed": "端末への保存に失敗したため、復元を中止しました。"
+  },
   "firebaseAuth": {
     "configIncomplete": "クラウド設定が不完全です",
     "notInitialized": "認証機能が初期化されていません",
