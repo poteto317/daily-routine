@@ -2,6 +2,7 @@ import {
   findGroupedItem,
   appendGroupedItem,
   replaceGroupedItem,
+  removeGroupedItem,
 } from "../groupedItems";
 import { readObject } from "../dataAccess";
 import type { SyncDocData } from "../../syncDoc";
@@ -59,13 +60,7 @@ export const removeEntry = (
   history: JournalHistory,
   key: string,
   id: string,
-): JournalHistory => {
-  const remaining = history[key].filter((entry) => entry.id !== id);
-  const otherDays = Object.fromEntries(
-    Object.entries(history).filter(([dayKey]) => dayKey !== key),
-  );
-  return remaining.length > 0 ? { ...otherDays, [key]: remaining } : otherDays;
-};
+): JournalHistory => removeGroupedItem(history, key, id);
 
 /**
  * 更新後のエントリを履歴に置く。

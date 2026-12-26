@@ -1,6 +1,6 @@
 import type { TodoList } from "./todoTypes";
 
-export type TodoListSummary = Omit<TodoList, "items"> & {
+type TodoListSummary = Omit<TodoList, "items"> & {
   itemCount: number;
   completedCount: number;
 };

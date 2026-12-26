@@ -6,7 +6,7 @@ import type { OperationContext, OperationOutcome } from "./operations/types";
 import type { RouteMatch } from "./router";
 import { assertKnownQueryKeys } from "./validation";
 
-export type OperationRequest = Omit<OperationContext, "data">;
+type OperationRequest = Omit<OperationContext, "data">;
 
 /**
  * ルートに対応する操作を実行する。

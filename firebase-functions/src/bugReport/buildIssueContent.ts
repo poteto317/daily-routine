@@ -24,7 +24,7 @@ export interface BugReportContentSource {
 }
 
 /** Issue 本文に埋め込むスクリーンショット節の情報 */
-export interface IssueImageSection {
+interface IssueImageSection {
   readonly images: ReadonlyArray<{ readonly url: string }>;
   readonly skippedCount: number;
 }

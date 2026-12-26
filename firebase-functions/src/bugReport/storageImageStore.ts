@@ -3,7 +3,7 @@ import type { ImageStore } from "./resolveReportImages";
 
 const CACHE_CONTROL = "private, no-store, max-age=0";
 
-export interface FileMetadataLike {
+interface FileMetadataLike {
   readonly size?: unknown;
   readonly generation?: string | number;
   readonly metageneration?: string | number;

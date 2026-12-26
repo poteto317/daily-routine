@@ -1,5 +1,5 @@
 /** Admin Auth の getUser に必要な最小形（テスト差し替え用）。 */
-export type AuthUserLookup = {
+type AuthUserLookup = {
   getUser(uid: string): Promise<{
     email?: string | null;
     providerData: ReadonlyArray<{ providerId: string }>;
@@ -8,7 +8,7 @@ export type AuthUserLookup = {
 
 export type BugReportOwnerAccess = "allowed" | "anonymous_not_allowed";
 
-export const ANONYMOUS_OWNER_ERROR_CODE = "anonymous_not_allowed";
+const ANONYMOUS_OWNER_ERROR_CODE = "anonymous_not_allowed";
 
 /** claim 前に報告へ書く拒否フィールド（updatedAt は呼び出し側で付与） */
 export const anonymousOwnerRejectionFields = (): {

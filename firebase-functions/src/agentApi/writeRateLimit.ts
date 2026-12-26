@@ -5,12 +5,12 @@ import { API_KEYS_COLLECTION } from "../constants";
 export const WRITE_LIMIT_PER_WINDOW = 60;
 export const WRITE_WINDOW_MS = 60_000;
 
-export type WriteWindow = {
+type WriteWindow = {
   writeWindowStart: number;
   writeWindowCount: number;
 };
 
-export type WriteDecision =
+type WriteDecision =
   | { allowed: true; next: WriteWindow }
   | { allowed: false; retryAfterSeconds: number };
 

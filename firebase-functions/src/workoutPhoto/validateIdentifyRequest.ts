@@ -2,8 +2,8 @@ import { HttpsError } from "firebase-functions/v2/https";
 import { z } from "zod";
 import { jpegPhoto } from "../claude/photoSchema";
 
-export const MAX_PHOTO_EXERCISES = 200;
-export const MAX_PHOTO_FIELD_LENGTH = 200;
+const MAX_PHOTO_EXERCISES = 200;
+const MAX_PHOTO_FIELD_LENGTH = 200;
 
 const fieldSchema = z.string().min(1).max(MAX_PHOTO_FIELD_LENGTH);
 const requestSchema = z.object({

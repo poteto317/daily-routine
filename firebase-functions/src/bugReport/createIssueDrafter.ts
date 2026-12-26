@@ -9,7 +9,7 @@ import {
 import { isClaudeDisabledKey } from "../claude/isClaudeDisabledKey";
 
 /** 起票内容の出どころ。整形が呼ばれなければ none、呼ばれて採用できなければ fallback */
-export type IssueContentSource = "claude" | "fallback" | "none";
+type IssueContentSource = "claude" | "fallback" | "none";
 
 type CreateIssueDrafterDeps = {
   reportId: string;
@@ -22,7 +22,7 @@ type CreateIssueDrafterDeps = {
   };
 };
 
-export type IssueDrafter = {
+type IssueDrafter = {
   /** 報告を整形する。整形しない・できない場合は null（従来の内容で起票する） */
   draftIssue: (
     report: BugReportContentSource,

@@ -3,7 +3,7 @@ import {
   type ImageMediaType,
 } from "./sniffImageMediaType";
 
-export type DecodedImage = { bytes: Buffer; mediaType: ImageMediaType };
+type DecodedImage = { bytes: Buffer; mediaType: ImageMediaType };
 
 /** maxBytes の画像を base64 にしたときの最大の長さ */
 export const maxBase64Length = (maxBytes: number): number =>

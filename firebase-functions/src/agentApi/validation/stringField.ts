@@ -1,7 +1,7 @@
 import { invalidField } from "./fieldError";
 import type { JsonObject } from "./body";
 
-export type StringOptions = {
+type StringOptions = {
   maxLength: number;
   trim?: boolean;
   allowEmpty?: boolean;

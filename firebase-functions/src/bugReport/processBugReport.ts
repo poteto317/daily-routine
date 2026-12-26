@@ -17,9 +17,9 @@ import { shouldSkipProcessing } from "./shouldSkipProcessing";
 import type { ProcessableBugReport } from "./types";
 
 /** 処理結果 */
-export type ProcessBugReportResult = "skipped" | "issued" | "error";
+type ProcessBugReportResult = "skipped" | "issued" | "error";
 
-export interface ProcessBugReportDeps {
+interface ProcessBugReportDeps {
   /** 処理枠と処理ロックを確保し、成功なら true を返す */
   claimProcessing: () => Promise<boolean>;
   /** Issue を作成し結果を返す */

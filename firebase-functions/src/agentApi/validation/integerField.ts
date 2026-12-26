@@ -1,7 +1,7 @@
 import { invalidField } from "./fieldError";
 import type { JsonObject } from "./body";
 
-export type IntegerRange = { min: number; max: number };
+type IntegerRange = { min: number; max: number };
 
 /** min 以上 max 以下の整数フィールドを読み取る。未指定は undefined */
 export const readInteger = (

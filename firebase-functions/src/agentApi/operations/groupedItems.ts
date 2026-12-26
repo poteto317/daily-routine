@@ -29,3 +29,16 @@ export const replaceGroupedItem = <T extends { id: string }>(
   ...groups,
   [key]: groups[key].map((item) => (item.id === updated.id ? updated : item)),
 });
+
+/** 1 件除く。空になったグループはキーごと消し、残るキーの位置は変えない。 */
+export const removeGroupedItem = <T extends { id: string }>(
+  groups: Groups<T>,
+  key: string,
+  id: string,
+): Groups<T> => {
+  const next = { ...groups };
+  const remaining = groups[key].filter((item) => item.id !== id);
+  if (remaining.length > 0) next[key] = remaining;
+  else delete next[key];
+  return next;
+};
