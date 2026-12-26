@@ -24,28 +24,11 @@ import texts from "./locales/ja.json";
 
 export { getLocalAuthUser, subscribeLocalAuthUser } from "./localAuthService";
 
-const TEST_ACCOUNT = {
-  email: appConfig.auth.testAccount.email,
-  password: appConfig.auth.testAccount.password,
-};
-
-/** テストアカウントがまだ作られていないとみなす Firebase のエラーコード */
-const TEST_ACCOUNT_MISSING_CODES = new Set([
-  "auth/user-not-found",
-  "auth/invalid-credential",
-]);
-
 /** Firebase が設定済みなら Auth を返し、未設定なら message のエラーを投げる */
 const requireFirebaseAuth = (message: string) => {
   if (!isFirebaseConfigured) throw new Error(message);
   return getAuthInstance();
 };
-
-const isTestAccountMissingError = (error: unknown): boolean =>
-  !!error &&
-  typeof error === "object" &&
-  "code" in error &&
-  TEST_ACCOUNT_MISSING_CODES.has((error as { code: string }).code);
 
 const authenticateWithEmail = async (
   operation: typeof signInWithEmailAndPassword,
@@ -91,24 +74,10 @@ export const signInAnonymousUser = async () => {
   await signInAnonymously(auth);
 };
 
-/**
- * テストアカウントでログインする。
- * アカウントがまだ無い（user-not-found / invalid-credential）ときは作成してログインする。
- */
-export const signInAsTestUser = async () => {
-  if (shouldUseLocalAuth()) {
-    signInLocalTestUser(TEST_ACCOUNT.email);
-    return;
+/** テストアカウントでログインする。ローカル擬似認証専用で、Firebase には問い合わせない */
+export const signInAsTestUser = async (): Promise<void> => {
+  if (!shouldUseLocalAuth()) {
+    throw new Error(texts.authService.testAccountLocalOnly);
   }
-
-  if (!isFirebaseConfigured) {
-    throw new Error(texts.authService.cloudNotConfigured);
-  }
-
-  try {
-    await signInWithEmail(TEST_ACCOUNT.email, TEST_ACCOUNT.password);
-  } catch (error: unknown) {
-    if (!isTestAccountMissingError(error)) throw error;
-    await signUpWithEmail(TEST_ACCOUNT.email, TEST_ACCOUNT.password);
-  }
+  signInLocalTestUser(appConfig.auth.testAccount.email);
 };

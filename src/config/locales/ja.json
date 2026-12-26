@@ -43,8 +43,7 @@
     },
     "auth": {
       "testAccount": {
-        "email": "test@example.com",
-        "password": "test123456"
+        "email": "test@example.com"
       }
     }
   },

@@ -1,4 +1,4 @@
-import { type UserCredential } from "firebase/auth";
+import texts from "@/services/locales/ja.json";
 import {
   mockCreateUserWithEmailAndPassword,
   mockSignInWithEmailAndPassword,
@@ -12,35 +12,15 @@ describe("AuthContext signInAsTestUser", () => {
     setupAuthTestDefaults();
   });
 
-  it("既存のテストアカウントでログインできる", async () => {
-    const mockAuth = withMockAuthInstance();
-    mockSignInWithEmailAndPassword.mockResolvedValue({} as UserCredential);
+  it("Firebase 設定時は、Firebase を呼ばずにエラーを呼び出し元へ返す", async () => {
+    withMockAuthInstance();
 
     const { result } = renderUseAuthHook();
-    await result.current.signInAsTestUser();
 
-    expect(mockSignInWithEmailAndPassword).toHaveBeenCalledWith(
-      mockAuth,
-      "test@example.com",
-      "test123456",
+    await expect(result.current.signInAsTestUser()).rejects.toThrow(
+      texts.authService.testAccountLocalOnly,
     );
-  });
-
-  it("テストアカウントが存在しない場合は新規作成する", async () => {
-    const mockAuth = withMockAuthInstance();
-    mockSignInWithEmailAndPassword.mockRejectedValue({
-      code: "auth/user-not-found",
-    });
-    mockCreateUserWithEmailAndPassword.mockResolvedValue({} as UserCredential);
-
-    const { result } = renderUseAuthHook();
-    await result.current.signInAsTestUser();
-
-    expect(mockSignInWithEmailAndPassword).toHaveBeenCalled();
-    expect(mockCreateUserWithEmailAndPassword).toHaveBeenCalledWith(
-      mockAuth,
-      "test@example.com",
-      "test123456",
-    );
+    expect(mockSignInWithEmailAndPassword).not.toHaveBeenCalled();
+    expect(mockCreateUserWithEmailAndPassword).not.toHaveBeenCalled();
   });
 });
