@@ -15,9 +15,9 @@ import {
 } from "./coreSyncEntries";
 import { shoppingSyncFeature } from "./shoppingSyncData";
 import type { SyncFeatureEntry } from "./syncFeature";
-import { todoListSyncFeature } from "./todoListSyncData";
+import { todoListSyncFeatures } from "./todoListSyncData";
 import type { SyncPayload } from "./types";
-import { workoutSyncFeature } from "./workoutSyncData";
+import { workoutSyncFeatures } from "./workoutSyncData";
 
 /**
  * 同期の collect / normalize / save / hasLocal が読む唯一の一覧。
@@ -32,13 +32,13 @@ const SYNC_FEATURES: readonly SyncFeatureEntry[] = [
   workSessionSyncFeature,
   workTemplatesSyncFeature,
   weightSyncFeature,
-  workoutSyncFeature,
+  ...workoutSyncFeatures,
   journalSyncFeature,
   weeklyLogSyncFeature,
   budgetSyncFeature,
   mealSyncFeature,
   presetsSyncFeature,
-  todoListSyncFeature,
+  ...todoListSyncFeatures,
   shoppingSyncFeature,
 ];
 

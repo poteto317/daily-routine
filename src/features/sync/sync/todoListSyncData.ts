@@ -9,50 +9,22 @@ import {
   STORAGE_KEY_TODO_LISTS,
 } from "@/features/todo-lists/storageKeys";
 import type { SyncFeatureEntry } from "./syncFeature";
-import type { SyncPayload } from "./types";
+import { syncFieldEntry } from "./syncFieldEntry";
 
-type TodoListSyncData = Pick<
-  SyncPayload,
-  "todoLists" | "todoCategories"
->;
-
-type TodoListSyncDataSummary = {
-  todoLists: unknown[];
-  todoCategories: unknown[];
-};
-
-const collectTodoListSyncData = (): TodoListSyncData => ({
-  todoLists: getTodoLists(),
-  todoCategories: getTodoCategories(),
-});
-
-/**
- * リモートに存在しないフィールドは、その機能を知らない古いバージョンの端末が
- * アップロードしたデータである可能性がある。[]で正規化すると同期対象なし＝
- * ローカルのデータを削除、と誤って上書きしてしまうため、欠損時はローカルの値を
- * 維持する。
- * （明示的な空配列[]はユーザーが全削除した結果としてそのまま尊重する）
- */
-const normalizeTodoListSyncData = (
-  data: Partial<TodoListSyncData>,
-): TodoListSyncData => ({
-  todoLists: data.todoLists ?? getTodoLists(),
-  todoCategories: data.todoCategories ?? getTodoCategories(),
-});
-
-const saveTodoListSyncData = (data: TodoListSyncData): void => {
-  saveTodoLists(data.todoLists);
-  saveTodoCategories(data.todoCategories);
-};
-
-const hasTodoListSyncData = (data: TodoListSyncDataSummary): boolean =>
-  data.todoLists.length > 0 || data.todoCategories.length > 0;
-
-export const todoListSyncFeature: SyncFeatureEntry = {
-  payloadKeys: ["todoLists", "todoCategories"],
-  storageKeys: [STORAGE_KEY_TODO_LISTS, STORAGE_KEY_TODO_CATEGORIES],
-  collect: collectTodoListSyncData,
-  normalize: (partial) => normalizeTodoListSyncData(partial),
-  save: (normalized) => saveTodoListSyncData(normalized as TodoListSyncData),
-  hasLocal: (data) => hasTodoListSyncData(data),
-};
+/** 並び順がそのまま保存順になる */
+export const todoListSyncFeatures: readonly SyncFeatureEntry[] = [
+  syncFieldEntry({
+    key: "todoLists",
+    storageKey: STORAGE_KEY_TODO_LISTS,
+    kind: "array",
+    read: getTodoLists,
+    write: saveTodoLists,
+  }),
+  syncFieldEntry({
+    key: "todoCategories",
+    storageKey: STORAGE_KEY_TODO_CATEGORIES,
+    kind: "array",
+    read: getTodoCategories,
+    write: saveTodoCategories,
+  }),
+];

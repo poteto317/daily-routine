@@ -1,5 +1,6 @@
-import { todoListSyncFeature } from "../sync/todoListSyncData";
+import { todoListSyncFeatures } from "../sync/todoListSyncData";
 import type { SyncPayload } from "../sync/types";
+import { combineSyncFeatures } from "./combineSyncFeatures";
 import { todoCategoryFixture, todoListFixture } from "./sync.test.fixtures";
 import * as todoListsStorage from "@/features/todo-lists/storage";
 
@@ -9,6 +10,8 @@ jest.mock("@/features/todo-lists/storage", () => ({
   getTodoCategories: jest.fn(() => []),
   saveTodoCategories: jest.fn(),
 }));
+
+const todoListSyncFeature = combineSyncFeatures(todoListSyncFeatures);
 
 describe("todoListSyncData", () => {
   beforeEach(() => {
@@ -32,13 +35,16 @@ describe("todoListSyncData", () => {
   });
 
   it("Todoリストとカテゴリをまとめて保存する", () => {
-    todoListSyncFeature.save({
-      todoLists: [todoListFixture],
-      todoCategories: [todoCategoryFixture],
-    }, {
-      todoLists: [todoListFixture],
-      todoCategories: [todoCategoryFixture],
-    });
+    todoListSyncFeature.save(
+      {
+        todoLists: [todoListFixture],
+        todoCategories: [todoCategoryFixture],
+      },
+      {
+        todoLists: [todoListFixture],
+        todoCategories: [todoCategoryFixture],
+      },
+    );
 
     expect(todoListsStorage.saveTodoLists).toHaveBeenCalledWith([
       todoListFixture,
@@ -53,12 +59,12 @@ describe("todoListSyncData", () => {
       todoCategoryFixture,
     ]);
 
-    expect(todoListSyncFeature.normalize({ todoLists: [todoListFixture] })).toEqual(
-      {
-        todoLists: [todoListFixture],
-        todoCategories: [todoCategoryFixture],
-      },
-    );
+    expect(
+      todoListSyncFeature.normalize({ todoLists: [todoListFixture] }),
+    ).toEqual({
+      todoLists: [todoListFixture],
+      todoCategories: [todoCategoryFixture],
+    });
   });
 
   it("カテゴリが明示的に空配列の場合はそのまま空配列として正規化する（ユーザーが全カテゴリを削除した結果を尊重する）", () => {
