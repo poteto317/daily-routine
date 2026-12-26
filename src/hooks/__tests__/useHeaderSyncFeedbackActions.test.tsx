@@ -1,5 +1,4 @@
 import { act, renderHook } from "@testing-library/react";
-import texts from "@/layouts/texts";
 
 jest.mock("@/hooks/headerSyncFeedback", () => ({
   applyHeaderSyncFeedback: jest.fn(),
@@ -59,7 +58,7 @@ describe("useHeaderSyncFeedbackActions", () => {
     });
 
     expect(confirmAction).toHaveBeenCalledWith(
-      texts.headerSyncButton.uploadConfirm,
+      "ローカルデータをクラウドにアップロードしますか？",
     );
     expect(handleUpload).toHaveBeenCalled();
     expect(applyHeaderSyncFeedback).toHaveBeenCalledWith({
@@ -90,7 +89,7 @@ describe("useHeaderSyncFeedbackActions", () => {
     });
 
     expect(confirmAction).toHaveBeenCalledWith(
-      texts.headerSyncButton.downloadConfirm,
+      "クラウドデータをダウンロードしてローカルデータを上書きしますか？",
     );
     expect(handleDownload).toHaveBeenCalled();
     expect(applyHeaderSyncFeedback).toHaveBeenCalledWith({
@@ -121,7 +120,7 @@ describe("useHeaderSyncFeedbackActions", () => {
     });
 
     expect(confirmAction).toHaveBeenCalledWith(
-      texts.headerSyncButton.uploadConfirm,
+      "ローカルデータをクラウドにアップロードしますか？",
     );
     expect(handleUpload).not.toHaveBeenCalled();
     expect(applyHeaderSyncFeedback).not.toHaveBeenCalled();
@@ -150,7 +149,7 @@ describe("useHeaderSyncFeedbackActions", () => {
     });
 
     expect(confirmAction).toHaveBeenCalledWith(
-      texts.headerSyncButton.downloadConfirm,
+      "クラウドデータをダウンロードしてローカルデータを上書きしますか？",
     );
     expect(handleDownload).not.toHaveBeenCalled();
     expect(applyHeaderSyncFeedback).not.toHaveBeenCalled();
