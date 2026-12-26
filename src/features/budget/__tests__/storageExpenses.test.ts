@@ -59,6 +59,19 @@ describe("budget storageExpenses", () => {
     });
   });
 
+  it("保存できなければ false を返す", () => {
+    mockGetBudgetData.mockImplementation(() => ({ expenses: {} }));
+    mockSaveBudgetData.mockReturnValueOnce(false);
+    expect(addExpense("2026-05-10", 500)).toBe(false);
+  });
+
+  it("保存後の更新通知だけ失敗した場合は同じ支出を再登録させない", () => {
+    const data = { expenses: {} };
+    mockGetBudgetData.mockReturnValue(data);
+    mockSaveBudgetData.mockReturnValueOnce(false);
+    expect(addExpense("2026-05-10", 500)).toBe(true);
+  });
+
   it("categoryIdを省略した場合はundefinedとして保存される", () => {
     mockGetBudgetData.mockReturnValue({ expenses: {} });
 
