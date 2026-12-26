@@ -5,13 +5,15 @@ import {
   SYNCED_CHANGE_GENERATION_KEY,
   writeNewChangeGeneration,
 } from "./writeChangeGeneration";
+import {
+  LOCAL_DATA_UPDATED_AT_KEY,
+  writeLocalDataUpdatedAt,
+} from "./writeLocalDataUpdatedAt";
 
 let currentUserId: string | null = null;
 
 const ROUTINES_KEY = STORAGE_KEY_ROUTINES;
 const COPIED_ROUTINES_KEY = "_legacy-routines-copy";
-const LOCAL_DATA_UPDATED_AT_KEY = "local-data-updated-at";
-const LOCAL_DATA_UPDATED_AT_EVENT = "local-data-updated-at-changed";
 
 export const setCurrentUserId = (uid: string | null): void => {
   currentUserId = uid;
@@ -46,15 +48,10 @@ const markMigratedDataChanged = (uid: string): void => {
     getUserScopedKey(LOCAL_CHANGE_GENERATION_KEY, uid),
     getUserScopedKey(SYNCED_CHANGE_GENERATION_KEY, uid),
   );
-  const timestamp = Date.now();
-  localStorage.setItem(
+  // 失敗は migrateToUserStorage へ伝え、移行済みの印を付けずに次回もう一度書く
+  writeLocalDataUpdatedAt(
     getUserScopedKey(LOCAL_DATA_UPDATED_AT_KEY, uid),
-    String(timestamp),
-  );
-  window.dispatchEvent(
-    new CustomEvent(LOCAL_DATA_UPDATED_AT_EVENT, {
-      detail: { timestamp },
-    }),
+    Date.now(),
   );
 };
 
