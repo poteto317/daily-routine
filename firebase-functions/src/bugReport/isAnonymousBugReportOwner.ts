@@ -19,11 +19,6 @@ export const anonymousOwnerRejectionFields = (): {
   errorCode: ANONYMOUS_OWNER_ERROR_CODE,
 });
 
-/** Callable の ID トークン向け。sign_in_provider が anonymous なら真。 */
-export const isAnonymousSignInProvider = (
-  signInProvider: string | undefined,
-): boolean => signInProvider === "anonymous";
-
 /**
  * 報告の持ち主が匿名相当か、または Auth で確認できないかを判定する。
  * providerData が空かつ email が無い → 匿名。

@@ -1,5 +1,5 @@
 /** @jest-environment node */
-import { formatJstTime, toJstDateKey } from "../../operations/jstTime";
+import { formatJstTime, toJstDateKey } from "../jstTime";
 
 describe("formatJstTime", () => {
   it("UTC の時刻を JST の HH:mm にする", () => {

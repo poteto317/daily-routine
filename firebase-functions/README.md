@@ -78,7 +78,7 @@ firebase-functions/
     │   ├── processBugReport.ts   # 処理ロック → 画像解決 → 整形 → 起票 → 状態更新の手順
     │   ├── resolveReportImages.ts# Storage から添付画像を検証・取得し URL を発行する
     │   ├── storageImageStore.ts  # Cloud Storage アダプタ（15 分の V4 読み取り署名）
-    │   ├── imageFormats.ts       # 許可画像形式とマジックナンバー判定
+    │   ├── imageFormats.ts       # 報告画像の枚数・サイズの上限、ファイル名とフォルダの規則
     │   ├── draftIssueWithClaude.ts # Claude による Issue の整形（画像入力対応）
     │   ├── createScrumBoardItem.ts  # スクラムかんばん API の呼び出し
     │   ├── scrumBoardSession.ts     # スクラムかんばんのセッション Cookie 認証
@@ -91,12 +91,14 @@ firebase-functions/
     ├── notificationCleanup.ts # 通知送信履歴と古い端末登録の定期クリーンアップ (毎日 00:00 JST)
     ├── notification-helpers/  # 通知対象の判定と FCM 送信・送信履歴の記録
     ├── cleanup-helpers/       # 削除の閾値日時の計算と送信履歴・古い端末登録の削除
+    ├── auth/                  # 複数の関数で共有する匿名サインインの判定
+    ├── images/                # 画像の形式判定（マジックナンバー）と base64 の検査
     ├── claude/                # Claude を使う機能で共有する定義（API キー・失敗の分類）
     ├── budgetReceipt/         # レシートの読み取りと支出候補の検証
     ├── workoutPhoto/          # 写真からの種目判定（入力検証・1 日の回数・Claude 呼び出し）
     ├── sync.ts                # 通知用ルーティン同期エンドポイント
     ├── sync-helpers/          # syncRoutines のリクエスト検証・CORS・保存・応答
-    └── date-utils/            # 曜日・日本の祝日判定と通知判定用の現在時刻コンテキスト
+    └── date-utils/            # 曜日・日本の祝日判定、通知判定用の現在時刻コンテキスト、日付の形式・実在の判定、JST への変換
 ```
 
 テストは各ディレクトリの `__tests__/` にあり、ルートの `npm test` で一緒に実行されます。Firestore や FCM はモックやフェイク（`agentApi/__tests__/fakeFirestore.ts`）に置き換えて検証します。

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { HttpsError } from "firebase-functions/v2/https";
 import type { Firestore } from "../adminSdk";
-import { toJstDateKey } from "../agentApi/operations/jstTime";
+import { toJstDateKey } from "../date-utils/jstTime";
 
 export const PHOTO_DAILY_LIMIT = 20;
 type PhotoUsage = "workoutPhotoUsage" | "budgetReceiptUsage";

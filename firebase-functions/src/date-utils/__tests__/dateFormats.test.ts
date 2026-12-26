@@ -5,7 +5,7 @@ import {
   isValidDate,
   MONTH_PATTERN,
   TIME_PATTERN,
-} from "../../validation/dateFormats";
+} from "../dateFormats";
 
 describe("isRealDate", () => {
   it.each(["2026-02-28", "2024-02-29", "2026-12-31", "2000-02-29"])(

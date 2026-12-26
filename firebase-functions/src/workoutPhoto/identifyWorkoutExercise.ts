@@ -2,7 +2,7 @@ import * as logger from "firebase-functions/logger";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import type { Firestore } from "../adminSdk";
 import { anthropicApiKey } from "../claude/anthropicApiKey";
-import { isAnonymousSignInProvider } from "../bugReport/isAnonymousBugReportOwner";
+import { isAnonymousSignInProvider } from "../auth/isAnonymousSignInProvider";
 import { isClaudeDisabledKey } from "../claude/isClaudeDisabledKey";
 import { consumePhotoQuota } from "../claude/consumePhotoQuota";
 import { IdentifyError } from "./identifyError";

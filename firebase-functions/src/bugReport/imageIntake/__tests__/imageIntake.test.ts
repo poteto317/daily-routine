@@ -20,7 +20,10 @@ import {
   submitReservedReport,
 } from "../imageReservations";
 import { reclaimExpiredImages, removeLateImage } from "../imageCleanup";
-import { MANAGED_REPORT_IMAGES_PREFIX } from "../../imageFormats";
+import {
+  MANAGED_REPORT_IMAGES_PREFIX,
+  MAX_IMAGE_BYTES,
+} from "../../imageFormats";
 
 const now = 1000;
 const pendingEnd = now + 60 * 60 * 1000;
@@ -31,6 +34,8 @@ const pngAttachment = {
   contentType: "image/png",
   base64: png.toString("base64"),
 };
+const pngOf = (length: number): Buffer =>
+  Buffer.concat([png, Buffer.alloc(length - png.length)]);
 const meta = {
   appVersion: "1",
   userAgent: "",
@@ -81,6 +86,45 @@ describe("image report input", () => {
     { ...input, images: [{ ...pngAttachment, base64: "A".repeat(7_000_000) }] },
   ])("denies malformed or oversized input", (body) => {
     expect(() => validateImageReport(body)).toThrow();
+  });
+
+  it("accepts an image of exactly 5MB", () => {
+    const base64 = pngOf(MAX_IMAGE_BYTES).toString("base64");
+    const { images } = validateImageReport({
+      ...input,
+      images: [{ ...pngAttachment, base64 }],
+    });
+    expect(images[0].bytes).toHaveLength(MAX_IMAGE_BYTES);
+  });
+
+  // 5MB + 1 バイトは base64 の長さが 5MB と同じになり、長さの確認だけでは拒めない
+  it.each([
+    ["5MB + 1 byte", pngOf(MAX_IMAGE_BYTES + 1).toString("base64")],
+    ["an unsupported format", Buffer.from("plain text").toString("base64")],
+    ["non canonical base64", `${pngAttachment.base64}?`],
+  ])("reports %s as an invalid image", (_label, base64) => {
+    expect(() =>
+      validateImageReport({ ...input, images: [{ ...pngAttachment, base64 }] }),
+    ).toThrow(
+      expect.objectContaining({
+        code: "invalid-argument",
+        message: "Invalid report image",
+      }),
+    );
+  });
+
+  it("reports a base64 text over the length limit as an invalid report", () => {
+    expect(() =>
+      validateImageReport({
+        ...input,
+        images: [{ ...pngAttachment, base64: "A".repeat(7_000_000) }],
+      }),
+    ).toThrow(
+      expect.objectContaining({
+        code: "invalid-argument",
+        message: "Invalid report",
+      }),
+    );
   });
 });
 

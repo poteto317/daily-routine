@@ -11,7 +11,7 @@ import {
   type IssueDraft,
 } from "./buildIssueContent";
 import { DRAFT_SYSTEM_PROMPT, buildDraftPrompt } from "./buildDraftPrompt";
-import type { ImageMediaType } from "./imageFormats";
+import type { ImageMediaType } from "../images/sniffImageMediaType";
 
 export interface DraftImage {
   readonly mediaType: ImageMediaType;

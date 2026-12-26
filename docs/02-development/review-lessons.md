@@ -90,7 +90,7 @@ AI エージェント向け API（PR #175）の開発では、タスクごとの
   3. 境界値（閏日、100 年未満）を、最初のテストが持っていなかったため、発見が遅れました。リファクタリング時に境界値のテストを追加して初めて発覚しました。
 - **修正内容（汎用）**: 年を `setUTCFullYear` で直接設定する（この補正が入らない）。日付・時刻の検証では、閏日（2/29）、月末（4/31）、年の下限・上限、0 埋めの有無をテストする。
 - **予防**: 標準の日付 API の癖（補正・タイムゾーン）を把握した上で、境界値のテストを最初から書く。
-- **この PR での例**: `validation/dateFormats.ts`（`18057c8`）。
+- **この PR での例**: `firebase-functions/src/date-utils/dateFormats.ts`（`18057c8`）。
 
 ### 1-4. HTTP の仕様の細部（スキーム名の大文字小文字）
 
@@ -1066,7 +1066,7 @@ PR #178（家計簿で、金額 0 円の支出を、今日より前の日付に�
   - 判断の根拠（影響の範囲、修正のコスト）を、レビューの記録に残す（10-7 のトリアージの基準）。
   - 判定の関数には、**基準となる時刻（`now`）を引数で渡し**、境界（深夜 0 時、JST の 0 時）を、テストで確認する。
 - **予防**: 「今日」「今月」など、**時間に依存する言葉**を使うルールは、**どの環境で、どのタイムゾーンで評価するか**を、設計に書く。複数の環境に同じルールを持つなら、**環境ごとの違い**を、docs に残す。
-- **この PR での例**: `src/features/budget/utils/expenseAmountRule.ts`、`firebase-functions/src/agentApi/operations/jstTime.ts`（`toJstDateKey`）、`__tests__/operations/expenseAmountRule.test.ts`（JST の 0 時の境界）、`（非公開のエージェント API 仕様）`。
+- **この PR での例**: `src/features/budget/utils/expenseAmountRule.ts`、`firebase-functions/src/date-utils/jstTime.ts`（`toJstDateKey`）、`__tests__/operations/expenseAmountRule.test.ts`（JST の 0 時の境界）、`（非公開のエージェント API 仕様）`。
 
 ### 15-6. docs が、ルールだけを書いて、「適用される条件」を書かない
 

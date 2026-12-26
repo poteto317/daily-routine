@@ -3,7 +3,7 @@ import type { DocumentSnapshot } from "firebase-admin/firestore";
 import { HttpsError } from "firebase-functions/v2/https";
 import { FieldValue, type Firestore } from "../../adminSdk";
 import { BUG_REPORTS_COLLECTION } from "../constants";
-import { MANAGED_REPORT_IMAGES_PREFIX } from "../imageFormats";
+import { MANAGED_REPORT_IMAGES_PREFIX, reportImageDir } from "../imageFormats";
 import {
   addUsage,
   exceedsImageQuota,
@@ -67,8 +67,9 @@ export async function reserveImages(
 ): Promise<BugReportImageRef[]> {
   const reservation = imageReservationRef(db, reportId);
   const usageRefs = imageUsageRefs(db, uid);
+  const dir = reportImageDir(MANAGED_REPORT_IMAGES_PREFIX, uid, reportId);
   const refs = images.map(({ bytes, contentType }, index) => ({
-    path: `${MANAGED_REPORT_IMAGES_PREFIX}/${uid}/${reportId}/${index}.${EXTENSIONS[contentType]}`,
+    path: `${dir}${index}.${EXTENSIONS[contentType]}`,
     contentType,
     size: bytes.length,
   }));
