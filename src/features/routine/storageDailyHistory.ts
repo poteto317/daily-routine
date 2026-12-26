@@ -1,29 +1,9 @@
-import { isHoliday } from "@/lib/holidays";
-import {
-  HOLIDAY_DAY_VALUE,
-  type DailyHistory,
-  type Routine,
-} from "@/types/routine";
+import type { DailyHistory, Routine } from "@/types/routine";
+import { shouldShowRoutineForDate } from "./storageVisibility";
 
 type RoutineSnapshot = DailyHistory["routineSnapshots"][number];
 
-const resolveHistoryDayValue = (date: Date): number => {
-  return isHoliday(date) ? HOLIDAY_DAY_VALUE : date.getDay();
-};
-
-const selectRoutinesForHistory = (
-  routines: Routine[],
-  date: Date,
-): Routine[] => {
-  const targetDayValue = resolveHistoryDayValue(date);
-  return routines.filter((routine) =>
-    routine.daysOfWeek.includes(targetDayValue),
-  );
-};
-
-const createRoutineSnapshots = (
-  routines: Routine[],
-): RoutineSnapshot[] => {
+const createRoutineSnapshots = (routines: Routine[]): RoutineSnapshot[] => {
   return routines.map((routine) => ({
     id: routine.id,
     title: routine.title,
@@ -39,7 +19,10 @@ export const buildDailyHistoryEntry = (
   completedRoutineIds: string[],
   routines: Routine[],
 ): DailyHistory => {
-  const todaysRoutines = selectRoutinesForHistory(routines, new Date(date));
+  const targetDate = new Date(date);
+  const todaysRoutines = routines.filter((routine) =>
+    shouldShowRoutineForDate(routine, targetDate),
+  );
 
   return {
     date,
