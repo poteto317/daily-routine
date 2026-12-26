@@ -1,11 +1,12 @@
 import { useState, type ReactNode } from "react";
+import { isDay } from "@/lib/isDay";
 import { Field, ShoppingForm, type FormActions } from "./formFields";
 import type { PaymentChoice } from "./purchaseExpense";
 import { PurchaseBudget, usePurchaseBudget } from "./PurchaseBudget";
 import { muted } from "./controls";
 import { dateLabel, scheduleLabel, yen } from "./format";
 import { afterPurchase } from "./schedule";
-import { parseYen, isDay } from "./validation";
+import { parseYen } from "./validation";
 import type { ShoppingItem, Offer, Purchase, PurchaseInput } from "./types";
 import texts from "./locales/ja.json";
 

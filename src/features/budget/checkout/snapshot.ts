@@ -1,6 +1,6 @@
 import { getCurrentUserId } from "@/lib/storage/core";
+import { isDay } from "@/lib/isDay";
 import { isRecord } from "@/lib/isRecord";
-import { isDay } from "@/features/shopping/validation";
 import type { BudgetData, Expense } from "@/types/routine";
 import { reconcileExpenseLinks } from "../expenseLinks";
 import { budgetSnapshot } from "../storageData";
@@ -34,7 +34,7 @@ function validLinks(expense: Record<string, unknown>, ids: Set<string>) {
 }
 
 /** 照合と書き戻しに必要な構造だけを検証し、旧支出や未知フィールドを残す。 */
-export function isCheckoutBudget(value: unknown): value is BudgetData {
+function isCheckoutBudget(value: unknown): value is BudgetData {
   if (!isRecord(value) || !isRecord(value.expenses)) return false;
   const expenseIds = new Set<string>();
   const purchaseIds = new Set<string>();
