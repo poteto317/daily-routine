@@ -1,3 +1,5 @@
+import { getBudgetData, saveBudgetData } from "@/features/budget/storageData";
+import { row } from "@/features/budget/checkout/__fixtures__/expenses";
 import {
   getCurrentUserId,
   setCurrentUserId,
@@ -107,4 +109,29 @@ it("利用者が未確定のとき買い物を含む復元で共通キーに書�
   ).toThrow();
   expect(localStorage.getItem("daily-routines")).toBeNull();
   expect(localStorage.getItem("shopping-items")).toBeNull();
+});
+
+it("JSONの書き出しと復元後もレシートの合計と購入の関連を維持し、別の支出を作らない", () => {
+  const purchase = { ...regular.purchases[0], budget: "posted" as const };
+  const item = { ...regular, purchases: [purchase] };
+  const expense = {
+    ...row("linked", 500, "receipt"),
+    date: purchase.date,
+    purchaseLinks: [
+      {
+        purchaseId: purchase.id,
+        date: purchase.date,
+        amount: purchase.amount!,
+      },
+    ],
+  };
+  const original = { expenses: { "2025-01": [expense] } };
+  saveBudgetData(original);
+  saveShoppingItems([item]);
+  const both = { ...options, budget: true };
+  const data = createExportData(both);
+  importSelectedData({ shoppingItems: [], budgetData: { expenses: {} } }, both);
+  importSelectedData(JSON.parse(JSON.stringify(data)), both);
+  expect(readShoppingItems()).toEqual([item]);
+  expect(getBudgetData()).toEqual(original);
 });
