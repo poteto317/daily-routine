@@ -14,7 +14,7 @@ export type JournalFormInputSetters = {
   setDateInput: SetValue<string | null>;
 };
 
-/** フォームの入力をまとめて反映する。入力の項目を足すときは、ここに 1 か所だけ足す */
+/** フォームの入力をまとめて反映する。反映の処理はここだけに置く */
 export const applyJournalFormInputs = (
   { setTitleInput, setContentInput, setDateInput }: JournalFormInputSetters,
   { titleInput, contentInput, dateInput }: JournalFormInputs,
