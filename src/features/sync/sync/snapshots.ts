@@ -31,7 +31,9 @@ export const pruneSyncSnapshots = async (
       .filter(({ id }) => id !== keepSnapshotId)
       .slice(MAX_SYNC_SNAPSHOTS - 1);
     const results = await Promise.allSettled(
-      excess.map(({ id }) => deleteSnapshot(userId, id)),
+      excess.map(({ id, dailyHistoryMonths }) =>
+        deleteSnapshot(userId, id, dailyHistoryMonths),
+      ),
     );
     const failure = results.find((result) => result.status === "rejected");
     if (failure) throw failure.reason;
@@ -121,10 +123,15 @@ export const deleteSyncSnapshot = (snapshotId: string): Promise<void> =>
       const snapshots = await listSnapshotsNewestFirst(userId);
       signal.throwIfAborted();
       const [latest, nextLatest] = snapshots;
+      const target = snapshots.find(({ id }) => id === snapshotId);
       if (latest?.id === snapshotId) {
         await deleteLatestSnapshot(userId, latest, nextLatest, signal);
-      } else if (snapshots.some(({ id }) => id === snapshotId)) {
-        await deleteSnapshotDirectly(userId, snapshotId);
+      } else if (target) {
+        await deleteSnapshotDirectly(
+          userId,
+          snapshotId,
+          target.dailyHistoryMonths,
+        );
       }
     }),
     {

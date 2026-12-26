@@ -106,7 +106,8 @@ describe("sync latest", () => {
     await expect(syncLatestData()).resolves.toBe("uploaded");
     expect(setSyncStatusFromComparison).not.toHaveBeenCalled();
     expect(mockRunTransaction).toHaveBeenCalledTimes(1);
-    expect(mockGetDoc).toHaveBeenCalledTimes(1);
+    // クラウド確認と、アップロード時の既存 dailyHistoryMonths 確認の 2 回
+    expect(mockGetDoc).toHaveBeenCalledTimes(2);
   });
 
   it("syncLatestDataはデータがどちらにもない場合に no-data を返す", async () => {

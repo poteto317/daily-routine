@@ -235,6 +235,10 @@ export const setupSyncTestEnvironment = (): void => {
     } as never;
   });
   mockSetDoc.mockResolvedValue(undefined as never);
+  mockGetDoc.mockResolvedValue({
+    exists: () => false,
+    data: () => undefined,
+  } as never);
   mockGetDocs.mockResolvedValue({ docs: [] } as never);
   mockDeleteDoc.mockResolvedValue(undefined as never);
   mockServerTimestamp.mockReturnValue("server-timestamp" as never);
