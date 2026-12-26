@@ -6,11 +6,19 @@ service cloud.firestore {
     match /users/{userId} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
 
+      match /dailyHistory/{monthKey} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+
       match /syncSnapshots/{snapshotId} {
         allow read, write: if request.auth != null && request.auth.uid == userId;
 
         // 本文は payload/main。移行中は親にも data を残す場合がある。
         match /payload/{docId} {
+          allow read, write: if request.auth != null && request.auth.uid == userId;
+        }
+
+        match /dailyHistory/{monthKey} {
           allow read, write: if request.auth != null && request.auth.uid == userId;
         }
       }
