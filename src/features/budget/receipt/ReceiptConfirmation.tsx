@@ -71,9 +71,9 @@ export const ReceiptConfirmation = ({
     if (result.type === "account") return onAccountChange();
     if (result.type === "changed") setRecheck(true);
     if (result.type === "categoryChanged") {
+      // 会計の選択と確認時点の支出を維持し、再登録時も支出の変更を検知する。
       setCategoryId(null);
       setCategories(result.categories);
-      match.refresh();
     }
     setError(t[result.type]);
   };

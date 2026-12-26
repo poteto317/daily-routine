@@ -430,3 +430,49 @@ it.each(["改名", "削除", "復元"])(
     ]);
   },
 );
+
+it("カテゴリを選び直しても明示した別会計を維持し、同日同額の支出を2件残す", async () => {
+  storage.saveBudgetData({ expenses: { "2024-02": [same] } });
+  open();
+  choose();
+  await review();
+  fireEvent.click(screen.getByLabelText("別の会計として登録"));
+  saveBudgetCategories([{ ...categories[0], name: "外食" }, categories[1]]);
+  fireEvent.click(confirm());
+  expect(confirm()).toBeDisabled();
+  expect(screen.getByLabelText("別の会計として登録")).toBeChecked();
+  fireEvent.change(screen.getByLabelText("カテゴリ（任意）"), {
+    target: { value: "cat-lunch" },
+  });
+  fireEvent.click(confirm());
+  expect(expenses()).toEqual([
+    same,
+    expect.objectContaining({
+      origin: "receipt",
+      amount: 1570,
+      categoryId: "cat-lunch",
+    }),
+  ]);
+});
+
+it("カテゴリと支出が同時に変わったときは選び直しだけで別の購入をまとめない", async () => {
+  storage.saveBudgetData({ expenses: { "2024-02": [same] } });
+  open();
+  choose();
+  await review();
+  const replacement = row("replacement", 1570, "shopping", draft.date);
+  storage.saveBudgetData({ expenses: { "2024-02": [replacement] } });
+  saveBudgetCategories([{ ...categories[0], name: "外食" }, categories[1]]);
+  fireEvent.click(confirm());
+  fireEvent.change(screen.getByLabelText("カテゴリ（任意）"), {
+    target: { value: "cat-lunch" },
+  });
+  fireEvent.click(confirm());
+  expect(expenses()).toEqual([replacement]);
+  expect(confirm()).toBeDisabled();
+  fireEvent.click(screen.getByRole("button", { name: "最新の支出を確認" }));
+  fireEvent.click(confirm());
+  expect(expenses()).toEqual([
+    { ...replacement, categoryId: "cat-lunch", origin: "receipt" },
+  ]);
+});
