@@ -15,7 +15,6 @@ jest.mock("../storage", () => ({
     count: 2,
     averageDuration: 350,
     bestDuration: 300,
-    latestDuration: 400,
     trend: "improving",
   })),
 }));

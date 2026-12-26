@@ -34,7 +34,6 @@ describe("storage/core utils", () => {
       count: 0,
       averageDuration: 0,
       bestDuration: 0,
-      latestDuration: 0,
       trend: "first",
     });
 
@@ -45,6 +44,5 @@ describe("storage/core utils", () => {
     const withZero = calculateSessionStats([0, 0, 150]);
     expect(withZero.count).toBe(3);
     expect(withZero.bestDuration).toBe(150);
-    expect(withZero.latestDuration).toBe(150);
   });
 });

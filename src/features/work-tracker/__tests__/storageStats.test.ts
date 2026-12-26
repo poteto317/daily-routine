@@ -12,7 +12,6 @@ describe("storageStats", () => {
       expect(stats.count).toBe(3);
       expect(stats.averageDuration).toBe(90);
       expect(stats.bestDuration).toBe(60);
-      expect(stats.latestDuration).toBe(60);
     });
 
     it("セッションが無ければ空の集計を返す", () => {
@@ -20,7 +19,6 @@ describe("storageStats", () => {
         count: 0,
         averageDuration: 0,
         bestDuration: 0,
-        latestDuration: 0,
         trend: "first",
       });
     });

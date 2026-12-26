@@ -11,10 +11,9 @@ export const mockSetStorageItem =
 export const mockGenerateId = coreStorage.generateId as jest.MockedFunction<
   typeof coreStorage.generateId
 >;
-export const mockGetTodayString =
-  coreStorage.getTodayString as jest.MockedFunction<
-    typeof coreStorage.getTodayString
-  >;
+const mockGetTodayString = coreStorage.getTodayString as jest.MockedFunction<
+  typeof coreStorage.getTodayString
+>;
 export const mockCalculateSessionStats =
   coreStorage.calculateSessionStats as jest.MockedFunction<
     typeof coreStorage.calculateSessionStats
