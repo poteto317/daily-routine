@@ -1,7 +1,7 @@
 import { normalizeCategoryName } from "@/lib/normalizeCategoryName";
 import type { BudgetItem } from "./budgetItemMutations";
 
-export type ConfirmDelete = (message: string) => boolean;
+type ConfirmDelete = (message: string) => boolean;
 export type ItemState<T> = { items: T[]; persist: (next: T[]) => void };
 export type CreateItemParams<T> = ItemState<T> & {
   nameInput: string;

@@ -15,7 +15,6 @@ import {
 } from "./budgetItemPersistence";
 
 type PersistBudgetExpenseItems = (items: BudgetExpenseItem[]) => void;
-export type { ConfirmDelete } from "./budgetItemPersistence";
 
 export const createBudgetExpenseItemAndPersist = (
   params: CreateItemParams<BudgetExpenseItem> & { kind: BudgetExpenseItemKind },

@@ -1,4 +1,5 @@
 import type { BudgetCategory } from "@/types/routine";
+import { positiveYen } from "../checkout/matching";
 import {
   daysInMonthByKey,
   getDayFromDateValue,
@@ -14,12 +15,9 @@ export const isReceiptDate = (value: unknown): value is string =>
   getDayFromDateValue(value) <=
     daysInMonthByKey(getMonthKeyFromDateValue(value));
 
-const isYen = (value: unknown): value is number =>
-  typeof value === "number" && value > 0 && Number.isSafeInteger(value);
-
 export const parseYen = (value: string): number | null => {
   const amount = Number(value);
-  return /^\d+$/.test(value) && isYen(amount) ? amount : null;
+  return /^\d+$/.test(value) && positiveYen(amount) ? amount : null;
 };
 
 /** 対象外の写真と壊れた応答を区別し、送信した並びでカテゴリを復元する。 */
@@ -44,7 +42,7 @@ export const toReceiptDraft = (
       : undefined;
   return {
     date: isReceiptDate(date) ? date : "",
-    amount: isYen(amount) ? String(amount) : "",
+    amount: positiveYen(amount) ? String(amount) : "",
     categoryId: category?.id ?? "",
   };
 };
