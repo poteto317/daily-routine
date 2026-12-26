@@ -1,4 +1,4 @@
-import { findNextAvailableTime } from "../storage";
+import { findNextAvailableTime } from "@/features/routine/storage";
 import { createRoutine } from "./storage.test-utils";
 
 describe("storage findNextAvailableTime", () => {

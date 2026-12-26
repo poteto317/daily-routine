@@ -1,6 +1,6 @@
 import { persistWorkSession } from "../page/sessionPersistence";
 
-jest.mock("@/lib/storage", () => ({
+jest.mock("../storage", () => ({
   addWorkSession: jest.fn(),
   getOrCreateWorkTemplate: jest.fn(),
   updateWorkTemplateLastUsed: jest.fn(),
@@ -10,7 +10,7 @@ import {
   addWorkSession,
   getOrCreateWorkTemplate,
   updateWorkTemplateLastUsed,
-} from "@/lib/storage";
+} from "../storage";
 
 const mockAddWorkSession = addWorkSession as jest.MockedFunction<
   typeof addWorkSession

@@ -1,7 +1,7 @@
 import {
   filterRoutinesByDayOfWeek,
   shouldShowRoutineForDate,
-} from "../storage";
+} from "@/features/routine/storage";
 import { createRoutine } from "./storage.test-utils";
 
 jest.mock("../holidays", () => ({

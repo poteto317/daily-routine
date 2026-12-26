@@ -1,8 +1,6 @@
 import {
   addWorkTemplate,
-  updateWorkTemplate,
   updateWorkTemplateLastUsed,
-  deleteWorkTemplate,
   getOrCreateWorkTemplate,
 } from "../storageTemplates";
 import * as storageData from "../storageData";
@@ -45,37 +43,6 @@ describe("work-tracker storageTemplates", () => {
     });
   });
 
-  describe("updateWorkTemplate", () => {
-    it("指定IDのテンプレートの名前と更新日時を変更して保存する", () => {
-      const template: WorkTemplate = {
-        id: "t-1",
-        name: "旧タスク",
-        createdAt: "2026-03-01T00:00:00Z",
-        updatedAt: "2026-03-01T00:00:00Z",
-      };
-      mockGetWorkTemplates.mockReturnValue([template]);
-
-      updateWorkTemplate("t-1", "新タスク");
-
-      expect(template.name).toBe("新タスク");
-      expect(mockSaveWorkTemplates).toHaveBeenCalledWith([template]);
-    });
-
-    it("指定IDのテンプレートが存在しない場合は何もしない", () => {
-      const template: WorkTemplate = {
-        id: "t-1",
-        name: "旧タスク",
-        createdAt: "2026-03-01T00:00:00Z",
-        updatedAt: "2026-03-01T00:00:00Z",
-      };
-      mockGetWorkTemplates.mockReturnValue([template]);
-
-      updateWorkTemplate("non-existent-id", "新タスク");
-
-      expect(mockSaveWorkTemplates).not.toHaveBeenCalled();
-    });
-  });
-
   describe("updateWorkTemplateLastUsed", () => {
     it("指定IDのテンプレートのlastUsedAtを更新して保存する", () => {
       const template: WorkTemplate = {
@@ -98,28 +65,6 @@ describe("work-tracker storageTemplates", () => {
       updateWorkTemplateLastUsed("t-999");
 
       expect(mockSaveWorkTemplates).not.toHaveBeenCalled();
-    });
-  });
-
-  describe("deleteWorkTemplate", () => {
-    it("指定IDのテンプレートを除外して保存する", () => {
-      const t1: WorkTemplate = {
-        id: "t-1",
-        name: "タスク1",
-        createdAt: "2026-03-01T00:00:00Z",
-        updatedAt: "2026-03-01T00:00:00Z",
-      };
-      const t2: WorkTemplate = {
-        id: "t-2",
-        name: "タスク2",
-        createdAt: "2026-03-01T00:00:00Z",
-        updatedAt: "2026-03-01T00:00:00Z",
-      };
-      mockGetWorkTemplates.mockReturnValue([t1, t2]);
-
-      deleteWorkTemplate("t-1");
-
-      expect(mockSaveWorkTemplates).toHaveBeenCalledWith([t2]);
     });
   });
 

@@ -1,9 +1,9 @@
 import { type WorkTemplate } from "@/types/routine";
+import { formatTimerLong } from "@/lib/storage/core";
 import {
   calculateTemplateStats,
-  formatTimerLong,
   type WorkSessionsByTemplate,
-} from "@/lib/storage";
+} from "../../storage";
 import {
   formatNewWorkNameLabel,
   getTemplateStatsSummaryLabel,

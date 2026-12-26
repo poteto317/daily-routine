@@ -2,12 +2,8 @@ import {
   addWorkSession,
   calculateTemplateStats,
   deleteWorkSession,
-  getAllWorkSessions,
   getSessionsByTemplate,
-  getSessionsByWorkName,
   getTodayWorkSessions,
-  getWorkNameStats,
-  updateWorkSession,
 } from "../storage";
 import {
   mockCalculateSessionStats,
@@ -21,7 +17,7 @@ jest.mock("@/lib/storage/core");
 describe("work-tracker storage sessions/stats", () => {
   beforeEach(() => setupDefaultStorageMocks());
 
-  it("add/update/deleteWorkSessionが当日履歴を更新する", () => {
+  it("add/deleteWorkSessionが当日履歴を更新する", () => {
     const history = {
       "2026-02-12": [
         {
@@ -43,17 +39,16 @@ describe("work-tracker storage sessions/stats", () => {
       createdAt: "2026-02-12T10:00:00.000Z",
     } as never);
 
-    updateWorkSession("s2", { notes: "集中できた" });
     deleteWorkSession("s1");
 
     const lastSaveCall = (mockSetStorageItem as jest.Mock).mock.calls.at(-1);
     expect(lastSaveCall[0]).toBe("work-sessions");
     expect(lastSaveCall[1]["2026-02-12"]).toEqual([
-      expect.objectContaining({ id: "s2", notes: "集中できた" }),
+      expect.objectContaining({ id: "s2", workName: "実装" }),
     ]);
   });
 
-  it("getTodayWorkSessions/getAllWorkSessions/calculateTemplateStatsが集計できる", () => {
+  it("getTodayWorkSessions/getSessionsByTemplate/calculateTemplateStatsが集計できる", () => {
     const history = {
       "2026-02-12": [
         {
@@ -81,12 +76,11 @@ describe("work-tracker storage sessions/stats", () => {
     } as never);
 
     const today = getTodayWorkSessions();
-    const all = getAllWorkSessions();
-    const stats = calculateTemplateStats(all);
+    const templateSessions = getSessionsByTemplate().get("t1") ?? [];
+    const stats = calculateTemplateStats(templateSessions);
 
     expect(today).toHaveLength(1);
-    expect(all[0].id).toBe("s1");
-    expect(all[1].id).toBe("s2");
+    expect(templateSessions.map(({ id }) => id)).toEqual(["s1", "s2"]);
     expect(mockCalculateSessionStats).toHaveBeenCalledWith([120, 180]);
     expect(stats).toEqual({ count: 2, total: 300 });
   });
@@ -95,17 +89,11 @@ describe("work-tracker storage sessions/stats", () => {
 describe("work-tracker storage sessions/stats の境界と絞り込み", () => {
   beforeEach(() => setupDefaultStorageMocks());
 
-  const session = (
-    id: string,
-    workName: string,
-    createdAt: string,
-    duration?: number,
-  ) => ({
+  const session = (id: string, workName: string, createdAt: string) => ({
     id,
     workTemplateId: "t1",
     workName,
     createdAt,
-    ...(duration === undefined ? {} : { duration }),
   });
 
   describe("今日の履歴の読み書き", () => {
@@ -141,46 +129,13 @@ describe("work-tracker storage sessions/stats の境界と絞り込み", () => {
       });
     });
 
-    // 偽物は同じオブジェクトを返すので、更新と削除は別のテストにして互いの書き換えに頼らない
-    it.each([
-      ["更新", () => updateWorkSession("s1", { notes: "前日のメモ" })],
-      ["削除", () => deleteWorkSession("s1")],
-    ])("今日の履歴が無い日の%sは、例外を投げず保存もしない", (_label, act) => {
+    it("今日の履歴が無い日の削除は、例外を投げず保存もしない", () => {
       mockGetStorageItem.mockReturnValue({
         "2026-02-11": [yesterdaySession()],
       } as never);
 
-      expect(act).not.toThrow();
+      expect(() => deleteWorkSession("s1")).not.toThrow();
       expect(mockSetStorageItem).not.toHaveBeenCalled();
-    });
-
-    // 前日の記録の ID も渡し、今日の配列だけを探す（全部の日を探して保存しない）ことを固定する
-    it.each([
-      ["どの日にも無い ID", "missing"],
-      ["前日の記録の ID", "s1"],
-    ])("今日の履歴に無い ID の更新は保存しない（%s）", (_label, id) => {
-      mockGetStorageItem.mockReturnValue({
-        "2026-02-11": [yesterdaySession()],
-        "2026-02-12": [todaySession()],
-      } as never);
-
-      updateWorkSession(id, { notes: "メモ" });
-
-      expect(mockSetStorageItem).not.toHaveBeenCalled();
-    });
-
-    it("今日の記録の既にある項目を更新すると、他の日はそのまま保存する", () => {
-      mockGetStorageItem.mockReturnValue({
-        "2026-02-11": [yesterdaySession()],
-        "2026-02-12": [todaySession()],
-      } as never);
-
-      updateWorkSession("s2", { workName: "レビュー" });
-
-      expect(mockSetStorageItem).toHaveBeenLastCalledWith("work-sessions", {
-        "2026-02-11": [yesterdaySession()],
-        "2026-02-12": [{ ...todaySession(), workName: "レビュー" }],
-      });
     });
 
     it("前日の記録の ID を削除しても、前日の記録は残る（今の仕様）", () => {
@@ -257,47 +212,6 @@ describe("work-tracker storage sessions/stats の境界と絞り込み", () => {
       } as never);
 
       expect([...getSessionsByTemplate().values()]).toEqual([[valid]]);
-    });
-  });
-
-  describe("作業名での絞り込みと集計", () => {
-    // 日付のキーを古い順に入れ、取り出した並びが期待（新しい順）の逆になるようにする
-    const historyWithSimilarWorkNames = () => ({
-      "2026-02-10": [
-        session("a", "設計", "2026-02-10T09:00:00.000Z", 60),
-        session("x", "基本設計", "2026-02-10T10:00:00.000Z", 30),
-      ],
-      "2026-02-11": [
-        session("y", "設計レビュー", "2026-02-11T08:00:00.000Z", 45),
-        session("b", "設計", "2026-02-11T09:00:00.000Z"),
-      ],
-      "2026-02-12": [session("c", "設計", "2026-02-12T09:00:00.000Z", 90)],
-    });
-
-    it("作業名が完全に一致する記録だけを新しい順に返す", () => {
-      mockGetStorageItem.mockReturnValue(
-        historyWithSimilarWorkNames() as never,
-      );
-
-      expect(getSessionsByWorkName("設計").map(({ id }) => id)).toEqual([
-        "c",
-        "b",
-        "a",
-      ]);
-    });
-
-    it("作業名の集計は、一致する記録の所要時間を新しい順に渡し、その結果を返す", () => {
-      mockGetStorageItem.mockReturnValue(
-        historyWithSimilarWorkNames() as never,
-      );
-      // setupDefaultStorageMocks は calculateSessionStats を置き直さないので、既存と違う値を決める
-      mockCalculateSessionStats.mockReturnValue({
-        count: 3,
-        total: 150,
-      } as never);
-
-      expect(getWorkNameStats("設計")).toEqual({ count: 3, total: 150 });
-      expect(mockCalculateSessionStats).toHaveBeenCalledWith([90, 0, 60]);
     });
   });
 });

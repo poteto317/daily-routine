@@ -15,19 +15,6 @@ export const addWorkSession = (session: WorkSession): void => {
   saveWorkSessionHistory(history);
 };
 
-export const updateWorkSession = (
-  sessionId: string,
-  updates: Partial<WorkSession>,
-): void => {
-  const history = getWorkSessionHistory();
-  const today = getTodayString();
-  if (!history[today]) return;
-  const index = history[today].findIndex((session) => session.id === sessionId);
-  if (index === -1) return;
-  history[today][index] = { ...history[today][index], ...updates };
-  saveWorkSessionHistory(history);
-};
-
 export const deleteWorkSession = (sessionId: string): void => {
   const history = getWorkSessionHistory();
   const today = getTodayString();
@@ -40,9 +27,6 @@ const sortNewestFirst = (sessions: WorkSession[]): WorkSession[] =>
   sessions.sort(
     (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
   );
-
-export const getAllWorkSessions = (): WorkSession[] =>
-  sortNewestFirst(Object.values(getWorkSessionHistory()).flat());
 
 /** テンプレートの ID ごとに、新しい順に並べた記録。 */
 export type WorkSessionsByTemplate = ReadonlyMap<
@@ -67,10 +51,4 @@ export const getSessionsByTemplate = (): WorkSessionsByTemplate => {
     else sessionsByTemplate.set(session.workTemplateId, [session]);
   });
   return sessionsByTemplate;
-};
-
-export const getSessionsByWorkName = (workName: string): WorkSession[] => {
-  return getAllWorkSessions().filter(
-    (session) => session.workName === workName,
-  );
 };

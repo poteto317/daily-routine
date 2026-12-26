@@ -5,20 +5,17 @@ describe("createWorkTrackerSessionActionsResult", () => {
     const handleCancelSession = jest.fn();
     const handleDeleteSession = jest.fn();
     const handleSaveSession = jest.fn();
-    const resetForm = jest.fn();
 
     expect(
       createWorkTrackerSessionActionsResult({
         handleCancelSession,
         handleDeleteSession,
         handleSaveSession,
-        resetForm,
       }),
     ).toEqual({
       handleCancelSession,
       handleDeleteSession,
       handleSaveSession,
-      resetForm,
     });
   });
 });

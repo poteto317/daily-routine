@@ -16,26 +16,12 @@ export const addWorkTemplate = (name: string): WorkTemplate => {
   return newTemplate;
 };
 
-export const updateWorkTemplate = (templateId: string, name: string): void => {
-  const templates = getWorkTemplates();
-  const index = templates.findIndex((template) => template.id === templateId);
-  if (index === -1) return;
-  templates[index].name = name;
-  templates[index].updatedAt = new Date().toISOString();
-  saveWorkTemplates(templates);
-};
-
 export const updateWorkTemplateLastUsed = (templateId: string): void => {
   const templates = getWorkTemplates();
   const index = templates.findIndex((template) => template.id === templateId);
   if (index === -1) return;
   templates[index].lastUsedAt = new Date().toISOString();
   saveWorkTemplates(templates);
-};
-
-export const deleteWorkTemplate = (templateId: string): void => {
-  const templates = getWorkTemplates();
-  saveWorkTemplates(templates.filter((template) => template.id !== templateId));
 };
 
 export const getOrCreateWorkTemplate = (name: string): WorkTemplate => {

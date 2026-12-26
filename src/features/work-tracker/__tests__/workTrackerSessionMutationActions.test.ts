@@ -4,7 +4,7 @@ import {
   createWorkTrackerSaveSessionHandler,
 } from "../page/workTrackerSessionMutationActions";
 
-jest.mock("@/lib/storage", () => ({
+jest.mock("../storage", () => ({
   deleteWorkSession: jest.fn(),
   getTodayWorkSessions: jest.fn(),
   getWorkTemplates: jest.fn(),
@@ -28,7 +28,7 @@ import {
   deleteWorkSession,
   getTodayWorkSessions,
   getWorkTemplates,
-} from "@/lib/storage";
+} from "../storage";
 import { persistWorkSession } from "../page/sessionPersistence";
 import {
   deleteTrackedSession,

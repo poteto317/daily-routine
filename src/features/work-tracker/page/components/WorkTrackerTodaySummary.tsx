@@ -1,4 +1,4 @@
-import { formatTimerLong } from "@/lib/storage";
+import { formatTimerLong } from "@/lib/storage/core";
 import { getSessionCountLabel } from "../todaySummaryPresentation";
 import workTrackerTexts from "../../locales/ja.json";
 

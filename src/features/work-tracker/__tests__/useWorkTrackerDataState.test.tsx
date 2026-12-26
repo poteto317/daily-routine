@@ -1,13 +1,13 @@
 import { act, renderHook } from "@testing-library/react";
 import { useWorkTrackerDataState } from "../page/useWorkTrackerDataState";
 
-jest.mock("@/lib/storage", () => ({
+jest.mock("../storage", () => ({
   getSessionsByTemplate: jest.fn(() => new Map()),
   getTodayWorkSessions: jest.fn(),
   getWorkTemplates: jest.fn(),
 }));
 
-import { getTodayWorkSessions, getWorkTemplates } from "@/lib/storage";
+import { getTodayWorkSessions, getWorkTemplates } from "../storage";
 
 const mockGetTodayWorkSessions = getTodayWorkSessions as jest.MockedFunction<
   typeof getTodayWorkSessions

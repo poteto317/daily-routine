@@ -4,7 +4,7 @@ import {
   deleteWorkSession,
   getTodayWorkSessions,
   getWorkTemplates,
-} from "@/lib/storage";
+} from "../storage";
 import { persistWorkSession } from "./sessionPersistence";
 import { deleteTrackedSession, saveWorkTrackerSession } from "./stateActions";
 import {

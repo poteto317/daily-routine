@@ -1,4 +1,4 @@
-import { hasTimeConflict } from "../storage";
+import { hasTimeConflict } from "@/features/routine/storage";
 import { createRoutine } from "./storage.test-utils";
 
 jest.mock("../holidays", () => ({

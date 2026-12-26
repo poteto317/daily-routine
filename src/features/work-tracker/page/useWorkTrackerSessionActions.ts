@@ -49,6 +49,5 @@ export const useWorkTrackerSessionActions = ({
     handleCancelSession,
     handleDeleteSession,
     handleSaveSession,
-    resetForm,
   });
 };

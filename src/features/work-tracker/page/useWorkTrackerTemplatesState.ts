@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { getWorkTemplates } from "@/lib/storage";
+import { getWorkTemplates } from "../storage";
 import type { WorkTemplate } from "@/types/routine";
 import { createWorkTrackerTemplatesStateResult } from "./workTrackerTemplatesStateResult";
 

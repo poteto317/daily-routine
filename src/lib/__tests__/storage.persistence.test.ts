@@ -1,11 +1,10 @@
 import {
   getDailyProgress,
   getRoutines,
-  getSettings,
   saveDailyProgress,
   saveRoutines,
-  saveSettings,
-} from "../storage";
+} from "@/features/routine/storage";
+import { getSettings, saveSettings } from "@/features/settings/storage";
 import { type DailyProgress } from "@/types/routine";
 import { createRoutine } from "./storage.test-utils";
 

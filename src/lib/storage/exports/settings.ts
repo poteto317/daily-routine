@@ -1,5 +1,1 @@
-export {
-  DEFAULT_SETTINGS,
-  getSettings,
-  saveSettings,
-} from "@/features/settings/storage";
+export { getSettings } from "@/features/settings/storage";
