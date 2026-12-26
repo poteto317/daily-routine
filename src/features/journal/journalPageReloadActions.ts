@@ -1,24 +1,21 @@
 import type { Dispatch, SetStateAction } from "react";
 import type { JournalEntry } from "@/types/routine";
+import {
+  applyJournalFormInputs,
+  type JournalFormInputSetters,
+} from "./journalFormInputs";
 import { getJournalHistory, getTodayJournalEntry } from "./storage";
 import { createReloadedJournalViewState } from "./journalViewStateActions";
 
 type SetValue<T> = Dispatch<SetStateAction<T>>;
 
-export const createLoadJournalDataAction = (params: {
+type JournalReloadSetters = JournalFormInputSetters & {
   setTodayEntry: SetValue<JournalEntry | null>;
-  setTitleInput: SetValue<string>;
-  setContentInput: SetValue<string>;
-  setDateInput: SetValue<string | null>;
   setSortedEntries: SetValue<JournalEntry[]>;
-}) => {
-  const {
-    setTodayEntry,
-    setTitleInput,
-    setContentInput,
-    setDateInput,
-    setSortedEntries,
-  } = params;
+};
+
+export const createLoadJournalDataAction = (params: JournalReloadSetters) => {
+  const { setTodayEntry, setSortedEntries } = params;
 
   return () => {
     const pageData = createReloadedJournalViewState(
@@ -26,9 +23,7 @@ export const createLoadJournalDataAction = (params: {
       getJournalHistory(),
     );
     setTodayEntry(pageData.todayEntry);
-    setTitleInput(pageData.titleInput);
-    setContentInput(pageData.contentInput);
-    setDateInput(pageData.dateInput);
+    applyJournalFormInputs(params, pageData);
     setSortedEntries(pageData.sortedEntries);
   };
 };

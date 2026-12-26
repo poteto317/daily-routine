@@ -1,5 +1,4 @@
 import type { JournalEntry, JournalHistory } from "@/types/routine";
-export { getSortedJournalEntries } from "./journalSortedEntries";
 import { getSortedJournalEntries } from "./journalSortedEntries";
 
 type JournalPageData = {
