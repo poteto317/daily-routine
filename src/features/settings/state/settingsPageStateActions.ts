@@ -1,6 +1,10 @@
 import type { AppSettings } from "@/types/routine";
 import type { VisibleFeaturesState } from "./featureVisibility";
 import type { MonitoredLine } from "./constants";
+import {
+  SETTINGS_NUMBER_RANGES,
+  type NumberRange,
+} from "./settingsNumberRanges";
 
 type ParsedSettingsNumbers = {
   defaultDurationMinutes: number;
@@ -31,8 +35,7 @@ type PersistUpdatedSettingsArgs = {
 
 const parseSettingNumber = (
   value: string,
-  min: number,
-  max: number,
+  { min, max }: NumberRange,
 ): number | null => {
   const parsed = Number.parseInt(value, 10);
   if (Number.isNaN(parsed) || parsed < min || parsed > max) {
@@ -48,18 +51,25 @@ const parseSettingsNumbers = (
   pomodoroBreakInput: string,
   backgroundRefreshIntervalInput: string,
 ): ParsedSettingsNumbers | null => {
-  const defaultDurationMinutes = parseSettingNumber(durationInput, 1, 1440);
+  const defaultDurationMinutes = parseSettingNumber(
+    durationInput,
+    SETTINGS_NUMBER_RANGES.defaultDurationMinutes,
+  );
   const defaultNotificationMinutes = parseSettingNumber(
     notificationInput,
-    0,
-    120,
+    SETTINGS_NUMBER_RANGES.defaultNotificationMinutes,
   );
-  const pomodoroFocusMinutes = parseSettingNumber(pomodoroFocusInput, 1, 90);
-  const pomodoroBreakMinutes = parseSettingNumber(pomodoroBreakInput, 1, 30);
+  const pomodoroFocusMinutes = parseSettingNumber(
+    pomodoroFocusInput,
+    SETTINGS_NUMBER_RANGES.pomodoroFocusMinutes,
+  );
+  const pomodoroBreakMinutes = parseSettingNumber(
+    pomodoroBreakInput,
+    SETTINGS_NUMBER_RANGES.pomodoroBreakMinutes,
+  );
   const backgroundRefreshIntervalMinutes = parseSettingNumber(
     backgroundRefreshIntervalInput,
-    0,
-    60,
+    SETTINGS_NUMBER_RANGES.backgroundRefreshIntervalMinutes,
   );
 
   if (

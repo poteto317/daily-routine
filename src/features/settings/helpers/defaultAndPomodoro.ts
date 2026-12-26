@@ -1,4 +1,6 @@
 import texts from "../locales/ja.json";
+import { SETTINGS_NUMBER_RANGES } from "../state/settingsNumberRanges";
+
 type NumberFieldViewModel = {
   label: string;
   description: string;
@@ -12,21 +14,24 @@ const fields = texts.defaultAndPomodoro;
 
 export const DEFAULT_DURATION_FIELD: NumberFieldViewModel = {
   ...fields.defaultDuration,
-  min: 1,
-  max: 1440,
+  ...SETTINGS_NUMBER_RANGES.defaultDurationMinutes,
 };
 export const DEFAULT_NOTIFICATION_FIELD: NumberFieldViewModel = {
   ...fields.defaultNotification,
-  min: 0,
-  max: 120,
+  ...SETTINGS_NUMBER_RANGES.defaultNotificationMinutes,
 };
 export const BACKGROUND_REFRESH_FIELD: NumberFieldViewModel = {
   ...fields.backgroundRefresh,
-  min: 0,
-  max: 60,
+  ...SETTINGS_NUMBER_RANGES.backgroundRefreshIntervalMinutes,
 };
 
 export const POMODORO_FIELDS = {
-  focus: { ...fields.pomodoroFocus, min: 1, max: 90 },
-  break: { ...fields.pomodoroBreak, min: 1, max: 30 },
+  focus: {
+    ...fields.pomodoroFocus,
+    ...SETTINGS_NUMBER_RANGES.pomodoroFocusMinutes,
+  },
+  break: {
+    ...fields.pomodoroBreak,
+    ...SETTINGS_NUMBER_RANGES.pomodoroBreakMinutes,
+  },
 } satisfies Record<"focus" | "break", NumberFieldViewModel>;

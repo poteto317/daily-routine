@@ -1,4 +1,10 @@
 import type { AppSettings } from "@/types/routine";
+import {
+  BACKGROUND_REFRESH_FIELD,
+  DEFAULT_DURATION_FIELD,
+  DEFAULT_NOTIFICATION_FIELD,
+  POMODORO_FIELDS,
+} from "../helpers/defaultAndPomodoro";
 import type { VisibleFeaturesState } from "../state/featureVisibility";
 import {
   buildUpdatedSettings,
@@ -61,6 +67,27 @@ describe("settingsPageStateActions", () => {
       buildUpdatedSettings({ ...buildArgs, durationInput: "abc" }),
     ).toBeNull();
   });
+
+  // 画面の範囲と保存の範囲がずれると、画面では正常なのに保存されない
+  it.each([
+    ["durationInput", DEFAULT_DURATION_FIELD, 1, 1440],
+    ["notificationInput", DEFAULT_NOTIFICATION_FIELD, 0, 120],
+    ["pomodoroFocusInput", POMODORO_FIELDS.focus, 1, 90],
+    ["pomodoroBreakInput", POMODORO_FIELDS.break, 1, 30],
+    ["backgroundRefreshIntervalInput", BACKGROUND_REFRESH_FIELD, 0, 60],
+  ])(
+    "%s は画面と保存で同じ下限・上限を使い、その外側は保存しない",
+    (inputKey, field, min, max) => {
+      const build = (value: number) =>
+        buildUpdatedSettings({ ...buildArgs, [inputKey]: String(value) });
+
+      expect({ min: field.min, max: field.max }).toEqual({ min, max });
+      expect(build(min)).not.toBeNull();
+      expect(build(max)).not.toBeNull();
+      expect(build(min - 1)).toBeNull();
+      expect(build(max + 1)).toBeNull();
+    },
+  );
 
   it("5項目の設定値をまとめて組み立てる", () => {
     expect(buildUpdatedSettings(buildArgs)).toMatchObject({
