@@ -13,6 +13,7 @@ import {
   workSessionSyncFeature,
   workTemplatesSyncFeature,
 } from "./coreSyncEntries";
+import { shoppingSyncFeature } from "./shoppingSyncData";
 import type { SyncFeatureEntry } from "./syncFeature";
 import { todoListSyncFeature } from "./todoListSyncData";
 import type { SyncPayload } from "./types";
@@ -38,6 +39,7 @@ const SYNC_FEATURES: readonly SyncFeatureEntry[] = [
   mealSyncFeature,
   presetsSyncFeature,
   todoListSyncFeature,
+  shoppingSyncFeature,
 ];
 
 const entryByPayloadKey = new Map<keyof SyncPayload, SyncFeatureEntry>(
@@ -59,8 +61,13 @@ export const hasRegisteredLocalSyncData = (data: SyncPayload): boolean =>
 
 /** 各エントリを正規化してから保存する。日付キー移行は呼び出し側が 1 回だけ行う */
 export const saveRegisteredSyncData = (partial: Partial<SyncPayload>): void => {
-  for (const entry of SYNC_FEATURES) {
-    entry.save(entry.normalize(partial), partial);
+  // 検証に失敗したとき、一部の機能だけが復元されるのを防ぐ。
+  const prepared = SYNC_FEATURES.map((entry) => ({
+    entry,
+    normalized: entry.normalize(partial),
+  }));
+  for (const { entry, normalized } of prepared) {
+    entry.save(normalized, partial);
   }
 };
 

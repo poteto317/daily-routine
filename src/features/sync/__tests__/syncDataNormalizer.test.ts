@@ -49,6 +49,7 @@ const LOCAL = {
   presets: [{ id: "local-p1" }],
   todoLists: [{ id: "local-tl1" }],
   todoCategories: [{ id: "local-tc1" }],
+  shoppingItems: [],
 } satisfies Record<keyof SyncPayload, unknown>;
 
 const mockLocalStorageValues = (): void => {

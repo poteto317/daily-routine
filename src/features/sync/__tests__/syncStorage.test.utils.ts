@@ -5,6 +5,7 @@ import * as pomodoroStorage from "@/features/pomodoro/storage";
 import * as presetStorage from "@/features/preset/storage";
 import * as routineStorage from "@/features/routine/storage";
 import * as settingsStorage from "@/features/settings/storage";
+import * as shoppingStorage from "@/features/shopping/storage";
 import * as todoListsStorage from "@/features/todo-lists/storage";
 import * as weightTrackerStorage from "@/features/weight-tracker/storage";
 import * as workoutTrackerStorage from "@/features/workout-tracker/storage";
@@ -66,6 +67,8 @@ const storageReadMocks: StorageReadMockMap = {
     (mealStorage.getMealHistory as jest.Mock).mockReturnValue(value),
   presets: (value) =>
     (presetStorage.getPresets as jest.Mock).mockReturnValue(value),
+  shoppingItems: (value) =>
+    jest.mocked(shoppingStorage.readShoppingItems).mockReturnValue(value),
   todoLists: (value) =>
     (todoListsStorage.getTodoLists as jest.Mock).mockReturnValue(value),
   todoCategories: (value) =>
@@ -121,6 +124,8 @@ const storageSaveAssertions: StorageSaveAssertionMap = {
     expect(mealStorage.saveMealHistory).toHaveBeenCalledWith(value),
   presets: (value) =>
     expect(presetStorage.savePresets).toHaveBeenCalledWith(value),
+  shoppingItems: (value) =>
+    expect(shoppingStorage.saveShoppingItems).toHaveBeenCalledWith(value),
   todoLists: (value) =>
     expect(todoListsStorage.saveTodoLists).toHaveBeenCalledWith(value),
   todoCategories: (value) =>
@@ -159,6 +164,8 @@ const storageReadAssertions: StorageReadAssertionMap = {
     expect(budgetStorage.getBudgetExpenseItems).toHaveBeenCalled(),
   mealHistory: () => expect(mealStorage.getMealHistory).toHaveBeenCalled(),
   presets: () => expect(presetStorage.getPresets).toHaveBeenCalled(),
+  shoppingItems: () =>
+    expect(shoppingStorage.readShoppingItems).toHaveBeenCalled(),
   todoLists: () => expect(todoListsStorage.getTodoLists).toHaveBeenCalled(),
   todoCategories: () =>
     expect(todoListsStorage.getTodoCategories).toHaveBeenCalled(),
