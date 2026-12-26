@@ -25,6 +25,8 @@ SCRUM_BOARD_PROJECT_ID=8
 
 Secret や起票先を変更したら `firebase deploy --only functions:onBugReportCreated` で反映します。`ANTHROPIC_API_KEY` を変更した場合と、写真からの種目判定を初めて公開する場合は、`firebase deploy --only functions:identifyWorkoutExercise` も実行します。開発用エミュレータから送信を試す場合は、`firebase-functions/.env.local` に検証用の起票先を、`firebase-functions/.secret.local` にその認証情報を設定します。Claude を呼ばない検証では、同じ `.secret.local` に `ANTHROPIC_API_KEY=none` を設定します。
 
+家計簿のレシート読み取りは専用の `BUDGET_RECEIPT_API_KEY` を使います。不具合報告のキーを変更しても影響しません。[レシートの設定](../../firebase-functions/README.md#レシートの読み取り)を参照してください。
+
 ## 不具合報告の処理上限
 
 既定では起票先プロジェクトごとに 1 日 50 回、同じ利用者はそのうち 5 回まで処理します。処理開始時点の UTC 日付で集計し、日本時間の 09:00 に次の日の枠へ切り替わります。外部サービスへの依頼が失敗しても処理枠は消費します。

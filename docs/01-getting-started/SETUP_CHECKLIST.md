@@ -124,23 +124,31 @@ npm run dev
 
 ### Cloud Functions のデプロイ
 
-Cloud Functions は Node.js 24 環境で、常に次の 5 関数をエクスポートします。画像付き報告用の 3 関数は、Storage バケットを整備するまでエクスポートしていません（再開の手順は [bug-report-secrets-config.md の切り替え](../02-development/bug-report-secrets-config.md#切り替え)）。
+Node.js 24 で動作する次の 6 関数を `src/index.ts` からエクスポートします。
 
 - `syncRoutines`: ルーティン通知用同期 (HTTP)
-- `checkNotifications`: 通知チェックスケジューラー (Pub/Sub)。不正な端末登録は読み飛ばす
 - `cleanupNotifications`: 通知クリーンアップスケジューラー (Pub/Sub)
 - `onBugReportCreated`: 報告・問い合わせのかんばん自動起票 (Firestore トリガー)
 - `agentApi`: AI エージェント向け CRUD REST API (HTTP)
+- `identifyWorkoutExercise` は運動種目を写真から判定します（Callable）。
+- `scanBudgetReceipt` はレシート 1 枚を支出 1 件の候補に変換します（Callable）。
+
+`checkNotifications` は停止中です。以下の画像付き報告用 3 関数も未エクスポートです。[画像付き報告の再開手順](../02-development/bug-report-secrets-config.md#切り替え)を参照してください。
+
 - `submitBugReportWithImages`: 画像付き報告の受付 (Callable。今はエクスポートしていない)
 - `cleanupExpiredBugReportImages`: 期限切れ画像の回収 (15 分ごと。今はエクスポートしていない)
 - `cleanupLateBugReportImage`: 回収開始後に確定した画像の削除 (Storage イベント。今はエクスポートしていない)
 
-Cloud Functions をデプロイする場合は、事前に Secret の設定が必須です。`onBugReportCreated` も一緒にデプロイされるため、不具合報告機能を使うかどうかに関わらず必要になります。Claude を使わない場合は `ANTHROPIC_API_KEY` に `none` を登録します（詳細は `docs/02-development/bug-report-secrets-config.md` 参照）：
+レシートの読み取りだけを公開するときは[専用関数の設定手順](../../firebase-functions/README.md#レシートの読み取り)に従います。
+
+全関数をデプロイする場合は、事前に次の Secret を設定します。Claude を使わない機能には対応するキーの値に `none` を登録します。
 
 ```bash
 firebase functions:secrets:set SCRUM_BOARD_CREDENTIALS
-# Claude による Issue の整形に使う Anthropic の API キー（使わない場合は値に none を登録）
+# 不具合報告の整形と運動記録の写真判定に使用
 firebase functions:secrets:set ANTHROPIC_API_KEY
+# レシート専用
+firebase functions:secrets:set BUDGET_RECEIPT_API_KEY
 
 # 任意の起票先は firebase-functions/.env.<project-id> に以下を記載
 # SCRUM_BOARD_ORIGIN と SCRUM_BOARD_PROJECT_ID（起票先を変更する場合）
@@ -193,12 +201,14 @@ Vercel で本番運用する場合は、`.env.local` に設定した Firebase �
 | `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`      | 任意（通知を使う場合。Firebase Console の設定値として一緒に入れてよい） | FCM 送信者 ID（プロジェクト番号）                                                               | `123456789012`                                            |
 | `NEXT_PUBLIC_FIREBASE_APP_ID`                   | Firebase 経路で必須。ローカル認証経路では空                             | Firebase Web アプリ ID                                                                          | `1:123456:web:abcdef`                                     |
 | `NEXT_PUBLIC_FIREBASE_VAPID_KEY`                | 任意（通知を使う場合）                                                  | Web Push (FCM) 通知用 VAPID 公開鍵                                                              | `BEl62v...`                                               |
-| `NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY`        | Firebase 経路で不具合報告を使うとき必須                                 | App Check の reCAPTCHA v3 サイトキー（公開値）。手順は [App Check](../02-development/app-check.md) | `your-recaptcha-site-key` を実キーに置き換える            |
+| `NEXT_PUBLIC_FIREBASE_APPCHECK_ENTERPRISE_SITE_KEY` | App Check に Enterprise を登録した場合 | [レシート読み取り・写真判定・不具合報告用の公開サイトキー](../02-development/app-check.md)。v3 より優先 | Enterprise のサイトキー |
+| `NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY` | App Check に v3 を登録した場合 | 上記機能用の reCAPTCHA v3 公開サイトキー | v3 のサイトキー |
 | `NEXT_PUBLIC_FUNCTIONS_URL`                     | 任意                                                                    | Cloud Functions のベース URL（通知同期用）                                                      | `https://asia-northeast1-<project-id>.cloudfunctions.net` |
 | `NEXT_PUBLIC_BUG_REPORT_IMAGES_ENABLED`         | 任意                                                                    | `true` のときだけ不具合報告の画像添付を表示する（画像系の Functions を再開したときだけ `true`） | 空（無効）                                                |
 | `NEXT_PUBLIC_APP_VERSION`                       | 自動                                                                    | アプリケーションのバージョン（`next.config.ts` で `package.json` から自動注入）                 | `0.1.0`                                                   |
 | `SCRUM_BOARD_CREDENTIALS`                       | Functions Secret                                                        | かんばんのセッション Cookie 認証に使うログイン情報（ユーザー名:パスワード）                       | Secret Manager に登録                                     |
-| `ANTHROPIC_API_KEY`                             | Functions Secret                                                        | 不具合報告の Issue を Claude で整形するための Anthropic API キー（使わない場合は `none`）       | Secret Manager に登録                                     |
+| `ANTHROPIC_API_KEY` | Functions Secret | 不具合報告の整形と運動記録の写真判定を行う Claude 用キー（無効時は `none`） | Secret Manager に登録 |
+| `BUDGET_RECEIPT_API_KEY` | Functions Secret | レシート読み取り専用の Claude 用キー（無効時は `none`） | Secret Manager に登録 |
 | `SCRUM_BOARD_ORIGIN` / `SCRUM_BOARD_PROJECT_ID` | Functions パラメータ                                                    | かんばんの HTTPS オリジンとプロジェクト ID                                                      | 起票先を変更する場合に設定                                |
 
 設定方法:
