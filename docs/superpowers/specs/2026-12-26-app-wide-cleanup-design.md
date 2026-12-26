@@ -120,3 +120,35 @@
 - 全テスト、lint、型チェック（アプリと Functions）、`npm run test:tools`、家計簿の日付境界テスト、ビルド、CSP とプリキャッシュの検査が通る。
 - 画面の確認は、画面の部品を変える D1 と D6 を中心に、既存の画面テストで行う。
 - 直した後の再調査で、基準を満たす候補が 0 件になる。
+
+## 第 2 回
+
+第 1 回の後に全体を調べ直し、採用の基準を満たしたもの。
+
+**共通層・Functions・tools**
+
+- F1: `src/hooks/authSyncHandlers.ts` の使われない再公開を消す。
+- F2: Functions の日記と運動記録で重複する「グループから 1 件除き、空ならキーごと消す」を、`operations/groupedItems.ts` の `removeGroupedItem` にまとめる。残りのキーの位置は保つ。空配列を残す支出は対象にしない。
+- F3: `src/lib/isDay.ts` を `isDateKey` で書く。文字列以外と年 0000 を除く条件は残す。
+- F4: 利用者別キーの手書きを `getUserScopedKey` に替える（`userScope.ts`、`runOncePerUser.ts`）。
+- F5: 参照の無い公開を消す。`src/lib/firebase.ts` の `app`、`isWeekday`・`getDateType`・`isWeekend`、`isTimePassed`、`clearNotificationSchedules`、`requestNotificationPermission`、型 `BugReport`・`BugReportImage`・`TrainLine`。Service Worker の `CLEAR_SCHEDULES` の受け手は、更新前のタブから届き得るので残す。
+- F6: 自分のファイルの中だけで使う値と型の `export` を外す。
+- F7: `firebase-functions-test` を依存から外す。
+
+**機能**
+
+- G1: 中身が再公開だけの `weight-tracker/page/helpers.ts`、`routine/pages/helpers.ts` と、`routine/hooks/index.ts` の使われない再公開を消す。
+- G2: 第 1 回で値を渡すだけになった `useMealPageActions`、`useWeightTrackerActions` と、それぞれの Result を消す。
+- G3: Todo の知識を持たない並べ替えの部品を `src/hooks` と `src/lib` へ移す。
+- G4: 家計簿の項目の追加・削除・保存を、同じ処理の `src/lib` の関数で書く。
+- G5: 記録日の表示の書式（食事・体重・日記）を `src/lib` の 1 関数にまとめる。
+- G6: 家計簿の月の日数と、日記の今日の日付の組み立てを `calendarMonth.ts` の関数で書く。日記の「今日」は端末の時刻帯のままにする。
+- G7: 参照の無い文言のキーを消す。
+- G8: 使われない型・関数の公開と、読まれない戻り値 `MonthStateSnapshot.monthKey` を外す。
+
+**第 2 回で見送ること**
+
+- `syncLatestData`（初回同期の自動判定）: 画面につながっていないが、機能の要否は利用者の判断になる。
+- Todo の題名の正規化を `normalizeCategoryName` で書くこと: 名前が合わず、共通関数の改名が要る。
+- 設定の範囲の数値を文言に埋め込むこと: 置き換える処理が増え、減る重複に見合わない。
+- テストだけが使う公開のうち、2026-12-12 の設計書の「残してよい」に当たるもの。
