@@ -1,6 +1,9 @@
 import type { Dispatch, SetStateAction } from "react";
 import type { DailyHistory } from "@/types/routine";
-import { selectAchievementCalendarDate } from "./achievementCalendarStateActions";
+import {
+  selectAchievementCalendarDate,
+  type AchievementCalendarSelection,
+} from "./achievementCalendarStateActions";
 
 type CalendarSelectionSetters = {
   setSelectedDate: Dispatch<SetStateAction<string | null>>;
@@ -8,10 +11,7 @@ type CalendarSelectionSetters = {
 };
 
 const applyCalendarSelection = (
-  state: {
-    selectedDate: string | null;
-    selectedHistory: DailyHistory | null;
-  },
+  state: AchievementCalendarSelection,
   setters: CalendarSelectionSetters,
 ): void => {
   setters.setSelectedDate(state.selectedDate);

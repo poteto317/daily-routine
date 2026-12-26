@@ -56,7 +56,7 @@ export const checkCalendarNavigation = ({
 export const checkCalendarSelection = ({
   createAchievementCalendarDateClickHandler,
 }: Pick<
-  typeof import("../calendarPageStateActions"),
+  typeof import("../calendarSelectionActions"),
   "createAchievementCalendarDateClickHandler"
 >) => {
   const history = createCalendarHistory();

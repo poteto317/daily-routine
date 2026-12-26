@@ -1,14 +1,15 @@
 import type { DailyHistory, PomodoroHistory } from "@/types/routine";
 import { toMonthDate } from "./utils/calendarDate";
 
-type AchievementCalendarSelection = {
+export type AchievementCalendarSelection = {
   selectedDate: string | null;
   selectedHistory: DailyHistory | null;
 };
 
-type AchievementCalendarNavigationState = AchievementCalendarSelection & {
-  currentDate: Date;
-};
+export type AchievementCalendarNavigationState =
+  AchievementCalendarSelection & {
+    currentDate: Date;
+  };
 
 type AchievementCalendarData = {
   monthHistory: Record<string, DailyHistory>;
@@ -73,10 +74,4 @@ export const buildAchievementCalendarData = ({
     monthHistory: getHistoryForMonth(year, month),
     pomodoroHistory: getPomodoroHistory(),
   };
-};
-
-export type {
-  AchievementCalendarData,
-  AchievementCalendarNavigationState,
-  AchievementCalendarSelection,
 };

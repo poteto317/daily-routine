@@ -3,6 +3,7 @@ import type { DailyHistory } from "@/types/routine";
 import {
   createAchievementCalendarMonthNavigation,
   createAchievementCalendarTodayNavigation,
+  type AchievementCalendarNavigationState,
 } from "./achievementCalendarStateActions";
 
 type CalendarStateSetters = {
@@ -12,11 +13,7 @@ type CalendarStateSetters = {
 };
 
 const applyCalendarNavigation = (
-  state: {
-    currentDate: Date;
-    selectedDate: string | null;
-    selectedHistory: DailyHistory | null;
-  },
+  state: AchievementCalendarNavigationState,
   setters: CalendarStateSetters,
 ): void => {
   setters.setCurrentDate(state.currentDate);
@@ -42,11 +39,7 @@ export const createAchievementCalendarMonthHandler = (args: {
 
 export const createAchievementCalendarTodayHandler = (args: {
   setters: CalendarStateSetters;
-  createTodayNavigation?: () => {
-    currentDate: Date;
-    selectedDate: string | null;
-    selectedHistory: DailyHistory | null;
-  };
+  createTodayNavigation?: () => AchievementCalendarNavigationState;
 }) => {
   const {
     setters,
