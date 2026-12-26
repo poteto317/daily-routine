@@ -28,6 +28,7 @@ describe("settings view helpers", () => {
   it("visibility toggle と class 名を返す", () => {
     const visibleFeatures: VisibleFeaturesState = {
       budget: true,
+      shoppingList: true,
       weather: false,
       statistics: true,
       calendar: true,

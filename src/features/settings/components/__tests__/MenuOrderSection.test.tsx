@@ -35,7 +35,10 @@ describe("MenuOrderSection", () => {
       screen.getByRole("button", { name: texts.menuOrder.resetButton }),
     ).toBeInTheDocument();
 
-    expect(screen.getByText("買い物リスト")).toBeInTheDocument();
+    expect(screen.getAllByText("買い物リスト")).toHaveLength(2);
+    expect(screen.getByText("🛒").closest("li")).toHaveTextContent(
+      "買い物リスト",
+    );
     expect(screen.getByText("ジャーナル")).toBeInTheDocument();
   });
 
@@ -70,6 +73,7 @@ describe("MenuOrderSection", () => {
       "worktracker",
       "meal",
       "budget",
+      "shopping-list",
       "weather",
       "calendar",
       "statistics",
@@ -152,7 +156,21 @@ describe("MenuOrderSection", () => {
       />,
     );
 
-    expect(screen.queryByText("買い物リスト")).not.toBeInTheDocument();
+    expect(screen.getByText("買い物リスト").closest("li")).toHaveTextContent(
+      "🛒",
+    );
+  });
+
+  it("買い物リストを非表示にしても同じ名前のTodoは元のタイトルのまま残る", () => {
+    render(
+      <MenuOrderSection
+        {...defaultProps}
+        visibleFeatures={{ ...allOn, shoppingList: false }}
+      />,
+    );
+    expect(screen.getByText("買い物リスト").closest("li")).toHaveTextContent(
+      "✅",
+    );
   });
 
   it("非表示の Todoリストは出さない", () => {
@@ -168,7 +186,9 @@ describe("MenuOrderSection", () => {
     ]);
     render(<MenuOrderSection {...defaultProps} />);
 
-    expect(screen.queryByText("買い物リスト")).not.toBeInTheDocument();
+    expect(screen.getByText("買い物リスト").closest("li")).toHaveTextContent(
+      "🛒",
+    );
   });
 
   it("並び替えても非表示の項目は位置を保つ", () => {

@@ -12,6 +12,7 @@ export const STATICS_BEFORE_LISTS = [
   "worktracker",
   "meal",
   "budget",
+  "shopping-list",
   "weather",
   "calendar",
   "statistics",

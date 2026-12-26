@@ -62,6 +62,7 @@ describe("settingsPageStateResult", () => {
         workoutTracker: true,
         meal: true,
         budget: true,
+        shoppingList: true,
         weather: true,
         preset: true,
         todoLists: true,

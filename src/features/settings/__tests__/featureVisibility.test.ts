@@ -42,7 +42,8 @@ describe("getInitialVisibleFeatures", () => {
     expect(result.weather).toBe(true);
     expect(result.journal).toBe(false);
     expect(result).not.toHaveProperty("unknown");
-    expect(Object.keys(result)).toHaveLength(16);
+    expect(result.shoppingList).toBe(true);
+    expect(Object.keys(result)).toHaveLength(17);
   });
   it("保存済みの設定が無い（新規の利用者）ときは weeklyLog が true になる", () => {
     expect(getInitialVisibleFeatures().weeklyLog).toBe(true);

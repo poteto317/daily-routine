@@ -14,6 +14,7 @@ export const FEATURE_KEY_MAP = {
   "workout-tracker": "workoutTracker",
   meal: "meal",
   budget: "budget",
+  "shopping-list": "shoppingList",
   weather: "weather",
   preset: "preset",
   "todo-lists": "todoLists",

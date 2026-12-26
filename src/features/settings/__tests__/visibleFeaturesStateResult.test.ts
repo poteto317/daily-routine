@@ -13,6 +13,7 @@ describe("createVisibleFeaturesStateResult", () => {
       workoutTracker: true,
       meal: true,
       budget: true,
+      shoppingList: true,
       weather: false,
       preset: true,
       todoLists: true,
