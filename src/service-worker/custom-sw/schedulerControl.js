@@ -46,10 +46,6 @@ export const handleSchedulerMessage = (event) => {
     return;
   }
 
-  if (event.data.type === "TEST") {
-    return;
-  }
-
   if (event.data.type === "SCHEDULE_NOTIFICATIONS") {
     const { schedules } = event.data;
     setSchedules(schedules);

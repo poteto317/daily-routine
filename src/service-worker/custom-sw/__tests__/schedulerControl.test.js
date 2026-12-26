@@ -29,9 +29,14 @@ describe("schedulerControl", () => {
     expect(checkAndSendNotifications).not.toHaveBeenCalled();
   });
 
-  it("TEST タイプのイベントは何もしない", () => {
-    handleSchedulerMessage({ data: { type: "TEST" } });
+  it("知らない種類のメッセージは無視する", () => {
+    const mockPostMessage = jest.fn();
+    handleSchedulerMessage({
+      data: { type: "UNKNOWN" },
+      ports: [{ postMessage: mockPostMessage }],
+    });
     expect(checkAndSendNotifications).not.toHaveBeenCalled();
+    expect(mockPostMessage).not.toHaveBeenCalled();
   });
 
   it("SCHEDULE_NOTIFICATIONS でスケジュール登録とチェックを開始する", () => {
