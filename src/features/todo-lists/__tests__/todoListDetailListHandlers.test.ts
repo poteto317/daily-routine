@@ -5,7 +5,7 @@ import {
   createUpdateListTitleHandler,
 } from "../todoListDetailListHandlers";
 import { normalizeTitle } from "../todoListTitleNormalization";
-import { updateTodoListHideCompletedAndPersist } from "../pageStateActions";
+import { updateTodoListHideCompletedAndPersist } from "../todoListPageStateActions";
 
 jest.mock("../todoListTitleUpdatePersistAction", () => ({
   updateTodoListTitleAndPersist: jest.fn(),
@@ -15,7 +15,7 @@ jest.mock("../todoListTitleNormalization", () => ({
   normalizeTitle: jest.fn(),
 }));
 
-jest.mock("../pageStateActions", () => ({
+jest.mock("../todoListPageStateActions", () => ({
   updateTodoListAddItemPositionAndPersist: jest.fn(),
   updateTodoListHideCompletedAndPersist: jest.fn(),
 }));

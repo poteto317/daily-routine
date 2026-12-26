@@ -6,7 +6,6 @@ import {
   toggleTodoListVisibility,
 } from "./management";
 import { updateListTitle } from "./todoListMutations";
-import { isTodoListVisible } from "./todoListVisibilityPredicate";
 
 type PersistTodoListsArgs = {
   nextLists: TodoList[];
@@ -87,5 +86,3 @@ export const renameTodoListAndPersist = (
   persist(nextLists);
   return nextLists;
 };
-
-export { isTodoListVisible };

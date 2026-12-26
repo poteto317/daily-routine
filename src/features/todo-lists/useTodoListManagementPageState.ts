@@ -1,10 +1,9 @@
+import { useCategoryNameEditing } from "@/hooks/useCategoryNameEditing";
+import { useNameFormState } from "@/hooks/useNameFormState";
 import { useTodoListManagementFormFocus } from "./useTodoListManagementFormFocus";
-import { useTodoListManagementFormState } from "./useTodoListManagementFormState";
 import { useTodoListManagementDataState } from "./useTodoListManagementDataState";
 import { useTodoListManagementDragAndDrop } from "./useTodoListManagementDragAndDrop";
 import { createTodoListManagementPageStateResult } from "./todoListManagementPageStateResult";
-import { createTodoListManagementTitleEditingBindings } from "./todoListManagementTitleEditingBindings";
-import { useTodoListManagementTitleEditing } from "./useTodoListManagementTitleEditing";
 
 type UseTodoListManagementPageStateParams = {
   navigate: (page: "todo-lists") => void;
@@ -13,8 +12,14 @@ type UseTodoListManagementPageStateParams = {
 export const useTodoListManagementPageState = ({
   navigate,
 }: UseTodoListManagementPageStateParams) => {
-  const { closeForm, inputRef, openForm, setTitleInput, showForm, titleInput } =
-    useTodoListManagementFormState();
+  const {
+    closeForm,
+    inputRef,
+    nameInput: titleInput,
+    openForm,
+    setNameInput: setTitleInput,
+    showForm,
+  } = useNameFormState();
   const dataState = useTodoListManagementDataState({
     titleInput,
     closeForm,
@@ -23,11 +28,9 @@ export const useTodoListManagementPageState = ({
   const dnd = useTodoListManagementDragAndDrop({
     onReorderLists: dataState.handleReorderLists,
   });
-  const titleEditing = useTodoListManagementTitleEditing(
-    createTodoListManagementTitleEditingBindings({
-      handleRename: dataState.handleRename,
-    }),
-  );
+  const titleEditing = useCategoryNameEditing({
+    handleRename: dataState.handleRename,
+  });
 
   useTodoListManagementFormFocus({ inputRef, showForm });
 
@@ -44,11 +47,11 @@ export const useTodoListManagementPageState = ({
     openForm,
     openList: dataState.openList,
     setTitleInput,
-    cancelEditListTitle: titleEditing.cancelEditListTitle,
-    commitEditListTitle: titleEditing.commitEditListTitle,
-    editingListId: titleEditing.editingListId,
-    editingListTitleValue: titleEditing.editingListTitleValue,
-    setEditingListTitleValue: titleEditing.setEditingListTitleValue,
-    startEditListTitle: titleEditing.startEditListTitle,
+    cancelEditListTitle: titleEditing.cancelEditCategoryName,
+    commitEditListTitle: titleEditing.commitEditCategoryName,
+    editingListId: titleEditing.editingCategoryId,
+    editingListTitleValue: titleEditing.editingCategoryNameValue,
+    setEditingListTitleValue: titleEditing.setEditingCategoryNameValue,
+    startEditListTitle: titleEditing.startEditCategoryName,
   });
 };

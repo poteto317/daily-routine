@@ -3,8 +3,11 @@ import { getItemIndentLevel } from "./todoListItemIndentLevel";
 import { getItemBlockEndIndex } from "./todoListItemBlockRange";
 import type { TodoList } from "./types";
 
+/** インデントの上限（段数） */
+export const MAX_INDENT_LEVEL = 3;
+
 /**
- * アイテムをインデント（最大3段階）する。
+ * アイテムをインデント（最大 MAX_INDENT_LEVEL 段）する。
  */
 export const indentItemInList = (
   lists: TodoList[],
@@ -13,7 +16,7 @@ export const indentItemInList = (
 ): TodoList[] =>
   updateTodoItem(lists, listId, itemId, (item) => ({
     ...item,
-    indent: Math.min(getItemIndentLevel(item) + 1, 3),
+    indent: Math.min(getItemIndentLevel(item) + 1, MAX_INDENT_LEVEL),
   }));
 
 /**

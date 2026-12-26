@@ -1,10 +1,30 @@
 import { createItem, createList } from "./todoFixtures";
 import {
+  addTodoItemToLists,
+  indentTodoItemInLists,
+  outdentTodoItemInLists,
   reorderTodoItemsInLists,
+  toggleTodoItemInLists,
   updateTodoItemTitleInLists,
 } from "../todoItemDetailActions";
 
 describe("todoItemDetailActions", () => {
+  it("対象のリストが無いときは、どの操作も空のまま返す", () => {
+    const target = { lists: [], listId: "l1" };
+    const itemTarget = { ...target, itemId: "i1" };
+
+    expect(addTodoItemToLists({ ...target, title: "item" })).toEqual([]);
+    expect(toggleTodoItemInLists(itemTarget)).toEqual([]);
+    expect(indentTodoItemInLists(itemTarget)).toEqual([]);
+    expect(outdentTodoItemInLists(itemTarget)).toEqual([]);
+    expect(
+      reorderTodoItemsInLists({ ...target, fromIndex: 0, toIndex: 1 }),
+    ).toEqual([]);
+    expect(updateTodoItemTitleInLists({ ...itemTarget, title: "new" })).toEqual(
+      [],
+    );
+  });
+
   describe("reorderTodoItemsInLists", () => {
     it("アイテムを移動する", () => {
       const listWithItems = createList({

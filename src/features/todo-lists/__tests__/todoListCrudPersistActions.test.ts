@@ -2,7 +2,6 @@ import { createList } from "./todoFixtures";
 import {
   createTodoListAndPersist,
   deleteTodoListAndPersist,
-  isTodoListVisible,
   persistManagedTodoLists,
   renameTodoListAndPersist,
   toggleTodoListVisibilityAndPersist,
@@ -139,20 +138,6 @@ describe("todoListCrudPersistActions", () => {
       );
 
       expect(nextLists[1].title).toBe("Other");
-    });
-  });
-
-  describe("isTodoListVisible", () => {
-    it("isHidden が未設定のリストは表示状態", () => {
-      expect(isTodoListVisible(baseList)).toBe(true);
-    });
-
-    it("isHidden=true のリストは非表示状態", () => {
-      expect(isTodoListVisible({ ...baseList, isHidden: true })).toBe(false);
-    });
-
-    it("isHidden=false のリストは表示状態", () => {
-      expect(isTodoListVisible({ ...baseList, isHidden: false })).toBe(true);
     });
   });
 });

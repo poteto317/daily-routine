@@ -1,5 +1,4 @@
 import { type RefObject, useEffect } from "react";
-import { shouldFocusTodoListForm } from "./todoListManagementFormState";
 
 type UseTodoListManagementFormFocusParams = {
   inputRef: RefObject<HTMLInputElement | null>;
@@ -11,7 +10,7 @@ export const useTodoListManagementFormFocus = ({
   showForm,
 }: UseTodoListManagementFormFocusParams) => {
   useEffect(() => {
-    if (!shouldFocusTodoListForm(showForm)) return;
+    if (!showForm) return;
     setTimeout(() => inputRef.current?.focus(), 50);
   }, [inputRef, showForm]);
 };

@@ -12,7 +12,7 @@ import {
   reorderTodoItemsAndPersist,
   toggleTodoItemAndPersist,
   updateTodoItemTitleAndPersist,
-} from "./pageStateActions";
+} from "./todoItemPageStateActions";
 
 type TodoListsHandlerArgs = {
   lists: TodoList[];

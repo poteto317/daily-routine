@@ -6,6 +6,17 @@ import {
 } from "../todoListDetailActions";
 
 describe("todoListDetailActions", () => {
+  it("対象のリストが無いときは、どの操作も空のまま返す", () => {
+    const target = { lists: [], listId: "l1" };
+
+    expect(
+      updateTodoListTitleInLists({ ...target, title: "new title" }),
+    ).toEqual([]);
+    expect(
+      updateTodoListAddItemPositionInLists({ ...target, position: "first" }),
+    ).toEqual([]);
+  });
+
   describe("updateTodoListTitleInLists", () => {
     it("指定リストのタイトルを更新する", () => {
       const result = updateTodoListTitleInLists({
