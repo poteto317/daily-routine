@@ -3,6 +3,7 @@
 import { CardPanel } from "@/components";
 import { isLocalAuthEnabled } from "@/features/auth/storage";
 import { isFirebaseConfigured } from "@/lib/firebase";
+import { shouldUseLocalAuth } from "@/services/localAuthService";
 import { LoginAlternativeActions } from "./LoginAlternativeActions";
 import { LoginCredentialForm } from "./LoginCredentialForm";
 import texts from "./locales/ja.json";
@@ -11,11 +12,12 @@ import { useLoginPageState } from "./useLoginPageState";
 
 /**
  * ログインページコンポーネント
- * メール/パスワードでのログイン、新規登録、テストアカウントログイン、匿名ログインをサポート
+ * メール/パスワードでのログイン、新規登録、匿名ログインをサポート。
+ * テストアカウントログインは、ローカル擬似認証のときだけ出す
  */
 export const LoginPage = () => {
   const state = useLoginPageState();
-  const isLocalMode = !isFirebaseConfigured && isLocalAuthEnabled;
+  const isLocalMode = shouldUseLocalAuth();
   const authUnavailable = !isFirebaseConfigured && !isLocalAuthEnabled;
 
   return (
@@ -45,7 +47,7 @@ export const LoginPage = () => {
           isSignUp={state.isSignUp}
           loading={state.loading}
           onToggleMode={state.toggleMode}
-          onTestLogin={state.handleTestLogin}
+          onTestLogin={isLocalMode ? state.handleTestLogin : null}
           onAnonymousLogin={state.handleAnonymousLogin}
         />
 
@@ -70,7 +72,9 @@ export const LoginPage = () => {
         )}
 
         <div className="text-center text-xs text-gray-500 dark:text-gray-600">
-          <p className="mb-2">{texts.loginPage.testAccountHint}</p>
+          {isLocalMode && (
+            <p className="mb-2">{texts.loginPage.testAccountHint}</p>
+          )}
           <p>{texts.loginPage.anonymousHint}</p>
         </div>
       </CardPanel>
