@@ -11,7 +11,7 @@
 - **なし**: 確かめるテストがない
 - 優先度（一部・なしのみ）: **高** = データの消失・金額計算・権限・同期と復元・日付の境目、**中** = ふだん使う操作、**低** = 見た目だけ・実機のみ・BETA
 
-合計 294 項目: あり 233 / 一部 57 / なし 4
+合計 294 項目: あり 235 / 一部 55 / なし 4
 
 ## テストが足りない項目（優先度順）
 
@@ -23,7 +23,7 @@
 - **23-13 Storage / Firestore ルールによる画像制限検証**（一部）: 今はStorageをクライアント全拒否にし関数側で制限。備考の本人作成/削除は旧仕様
 - **26-7 オンライン復帰後のクラウド同期**（一部）: ローカル変更のアップロードは確認。切断→復帰の流れを通す試験はない
 
-### 優先度 中（12 件）
+### 優先度 中（10 件）
 
 - **2-6 タイトル入力**（一部）: 入力と送信は検証。空タイトルで送れない（required）ことは未検証。
 - **2-7 カテゴリ選択（6種）**（一部）: カテゴリの状態更新とグループ表示のみ。6種のボタン表示と選択操作は未検証。
@@ -31,8 +31,6 @@
 - **3-2 日記の編集・更新**（一部）: 編集・更新は確認済み。ただし1日1件の制約は無く、同日追記を検証しており備考と食い違う
 - **12-2 プリセット一覧表示**（一部）: 保存済み一覧の読み込みとカード単体は検証。一覧画面(複数件・0件文言)は未検証。
 - **12-6 プリセット複製**（一部）: 複製の変更が元に影響しないことは検証。元を編集して複製が変わらないかは未検証。
-- **13-3 ポモドーロ集中時間（1〜90分）**（一部）: 保存とリロード後の保持は検証済み。1〜90分の範囲外を弾く検証は無い
-- **13-4 ポモドーロ休憩時間（1〜30分）**（一部）: 保存は検証済み。1〜30分の範囲外を弾く検証は無い
 - **15-3 初回同期（自動判定）**（一部）: 判定ロジックは検証済み。だがsyncLatestDataをアプリから呼ぶ箇所が無い
 - **todo-lists-12 アイテムのDnD並び替え**（一部）: ハンドルでの並び替えと保存は検証。備考の「完了非表示中は無効」は実装・テストともに無い
 - **23-10 画像つき報告の送信と添付リンクの確認**（一部）: 送信と本文のリンク節は確認。リンクは15分の署名URLで後から開けるかは未確認
@@ -601,18 +599,22 @@
 
 ### 13. 設定（Settings）✅
 
-- **13-1 デフォルト所要時間（1〜1440分）** — あり: 値の保存と0での範囲エラー表示を検証。上限1441の境界は未検証
+- **13-1 デフォルト所要時間（1〜1440分）** — あり: 値の保存と0での範囲エラー表示を検証。下限・上限とその外側も確認
+  - `src/features/settings/__tests__/settingsPageStateActions.test.ts:79` 画面と保存で同じ下限・上限を使い、その外側は保存しない
   - `src/features/settings/__tests__/SettingsPage.render-and-save.test.tsx:70` 不正入力でバリデーションエラーが表示される
   - `src/features/settings/__tests__/SettingsPage.render-and-save.test.tsx:53` 入力変更は即時保存される
   - `src/features/settings/__tests__/settingsPageStateActions.test.ts:62` 不正な数値設定は settings を組み立てない
-- **13-2 デフォルト通知時間（0〜120分）** — あり: 値の保存と200での範囲エラーを検証。下限-1の境界は未検証
+- **13-2 デフォルト通知時間（0〜120分）** — あり: 値の保存と200での範囲エラーを検証。下限・上限とその外側も確認
+  - `src/features/settings/__tests__/settingsPageStateActions.test.ts:79` 画面と保存で同じ下限・上限を使い、その外側は保存しない
   - `src/features/settings/__tests__/SettingsPage.render-and-save.test.tsx:70` 不正入力でバリデーションエラーが表示される
   - `src/features/settings/__tests__/settingsPageStateActions.test.ts:102` いずれかが不正ならまとめて null を返す
   - `src/features/settings/__tests__/settingsPageStateActions.test.ts:92` 5項目の設定値をまとめて組み立てる
-- **13-3 ポモドーロ集中時間（1〜90分）** — 一部・優先度 中: 保存とリロード後の保持は検証済み。1〜90分の範囲外を弾く検証は無い
+- **13-3 ポモドーロ集中時間（1〜90分）** — あり: 保存とリロード後の保持、1〜90分の範囲外を保存しないことを検証
+  - `src/features/settings/__tests__/settingsPageStateActions.test.ts:79` 画面と保存で同じ下限・上限を使い、その外側は保存しない
   - `src/features/settings/__tests__/SettingsPage.features.test.tsx:101` ポモドーロ設定は保存ボタンなしで即時保存される
   - `e2e/settings-persistence.spec.ts:5`（E2E） ポモドーロの集中時間を変更するとリロード後も保持される
-- **13-4 ポモドーロ休憩時間（1〜30分）** — 一部・優先度 中: 保存は検証済み。1〜30分の範囲外を弾く検証は無い
+- **13-4 ポモドーロ休憩時間（1〜30分）** — あり: 保存と、1〜30分の範囲外を保存しないことを検証
+  - `src/features/settings/__tests__/settingsPageStateActions.test.ts:79` 画面と保存で同じ下限・上限を使い、その外側は保存しない
   - `src/features/settings/__tests__/SettingsPage.features.test.tsx:101` ポモドーロ設定は保存ボタンなしで即時保存される
   - `src/features/settings/__tests__/SettingsPage.features.test.tsx:123` 保存済み設定が初期値として反映される
 - **13-21 表示中の定期リフレッシュ間隔（0〜60分）設定** — あり: 0で無効、既定30分、設定反映、復帰時の即再評価を検証
@@ -671,21 +673,22 @@
   - `src/features/settings/__tests__/useTrainDelayState.test.tsx:166` 路線を削除できる
 - **13-14 クラウドへアップロード** — あり: アップロードはヘッダーのボタンで検証。設定画面の同期UIは使われていない
   - `src/layouts/__tests__/Header.sync.test.tsx:19` アップロード押下でアップロードを実行する
-  - `src/features/sync/__tests__/sync.upload.test.ts:69` uploadToFirestoreが指定された同期対象をすべてFirestoreへ送信する
+  - `src/features/sync/__tests__/sync.upload.test.ts:87` uploadToFirestoreが指定された同期対象をすべてFirestoreへ送信する
   - `src/hooks/__tests__/useHeaderSyncFeedbackActions.test.tsx:100` 確認ダイアログでキャンセルするとアップロードを実行しない
 - **13-15 クラウドからダウンロード** — あり: ダウンロードはヘッダーのボタンで検証。設定画面の同期UIは使われていない
   - `src/layouts/__tests__/Header.sync.test.tsx:48` ダウンロード押下でクラウドから反映する
-  - `src/features/sync/__tests__/sync.download.test.ts:38` downloadFromFirestoreが指定された同期対象をすべてローカルへ復元する
-  - `src/features/sync/__tests__/sync.download.test.ts:83` downloadFromFirestoreはリモートに存在しない項目のローカルデータを保持する
+  - `src/features/sync/__tests__/sync.download.test.ts:43` downloadFromFirestoreが指定された同期対象をすべてローカルへ復元する
+  - `src/features/sync/__tests__/sync.download.test.ts:88` downloadFromFirestoreはリモートに存在しない項目のローカルデータを保持する
 - **13-16 同期ステータス表示** — あり: 状態表示はヘッダーのボタンで検証。設定画面には表示されない
   - `src/layouts/__tests__/HeaderSyncButton.test.tsx:5` ローカルに新しい更新があるときアップロードボタンを強調表示する
   - `src/layouts/__tests__/HeaderSyncButton.test.tsx:31` クラウドに新しい更新があるときダウンロードボタンを強調表示する
-  - `src/hooks/__tests__/useHeaderSyncStatus.test.tsx:72` sync-status-changed イベントで状態を更新する
+  - `src/hooks/__tests__/useHeaderSyncStatus.test.tsx:77` ストアが変わると状態を更新する
 - **13-17 リアルタイム同期監視** — あり: onSnapshotの購読と他端末の変更検出を検証
   - `src/features/sync/__tests__/watchRemote.test.ts:165` 別デバイスからの変更は callback(true) を呼ぶ
   - `src/features/sync/__tests__/userDocWatch.test.ts:48` 2 回 subscribe しても onSnapshot は 1 回で、snapshot は両方に届く
-  - `src/hooks/__tests__/useHeaderSyncStatus.test.tsx:16` 初期状態を読み取り、mount 時に共有のリモート購読を張る
-- **13-18 入力バリデーション** — あり: 範囲外でエラー表示し保存しないことを検証。ポモドーロ等の範囲は個別に未検証
+  - `src/hooks/__tests__/useHeaderSyncStatus.test.tsx:30` ストアの現在値を返し、mount 時に共有のリモート購読を張る
+- **13-18 入力バリデーション** — あり: 範囲外でエラー表示し保存しないことを検証。数値5項目の範囲は下限・上限とその外側を確認
+  - `src/features/settings/__tests__/settingsPageStateActions.test.ts:79` 画面と保存で同じ下限・上限を使い、その外側は保存しない
   - `src/features/settings/__tests__/SettingsPage.render-and-save.test.tsx:70` 不正入力でバリデーションエラーが表示される
   - `src/features/settings/__tests__/NumberInputField.test.tsx:63` 範囲外の値ならエラー文言を表示する
   - `src/features/settings/__tests__/useSettingsPersistenceEffect.test.tsx:105` 不正な入力なら保存しない
@@ -707,9 +710,9 @@
 - **14-4 Service Worker連携** — 一部・優先度 低: MessageChannelのやり取りはモックで検証。実SWとの連携は未検証
   - `src/features/notification/__tests__/notification-messaging.test.ts:39` 成功応答を受け取るとtrueを返し、正しいpayloadを送る
   - `src/features/notification/__tests__/notification-messaging.test.ts:80` 応答がないままタイムアウトするとfalseを返す
-  - `src/service-worker/custom-sw/__tests__/schedulerControl.test.js:37` SCHEDULE_NOTIFICATIONS でスケジュール登録とチェックを開始する
+  - `src/service-worker/custom-sw/__tests__/schedulerControl.test.js:42` SCHEDULE_NOTIFICATIONS でスケジュール登録とチェックを開始する
 - **14-5 スケジュールクリア** — あり: SW側の消去・停止を検証（指示は更新前のタブから届き得る）
-  - `src/service-worker/custom-sw/__tests__/schedulerControl.test.js:79` CLEAR_SCHEDULES でスケジュールを消去しインターバルを停止する
+  - `src/service-worker/custom-sw/__tests__/schedulerControl.test.js:84` CLEAR_SCHEDULES でスケジュールを消去しインターバルを停止する
 - **14-6 通知権限チェック** — あり: 権限の確認・要求と、未許可時に予定を登録しないことを検証
   - `src/features/notification/__tests__/notification-permission.test.ts:7` 未選択なら渡されたAPIで許可を要求する
   - `src/features/notification/__tests__/notification-permission.test.ts:53` permissionがgrantedの場合はtrueを返す
@@ -718,13 +721,13 @@
 ### 15. クラウド同期（Sync）✅
 
 - **15-1 Firestoreへアップロード** — あり: 送信内容、成功後の状態、履歴への書き込みを検証
-  - `src/features/sync/__tests__/sync.upload.test.ts:69` uploadToFirestoreが指定された同期対象をすべてFirestoreへ送信する
-  - `src/features/sync/__tests__/sync.upload.test.ts:215` アップロード成功後に isSyncing: false・hasLocalChanges: false のステータスを設定する
-  - `src/features/sync/__tests__/snapshotRoundTrip.integration.test.ts:322` ログイン前に保存したルーティンをアップロードすると、ユーザー別のキーに移したうえで最新データと履歴の両方に書く
+  - `src/features/sync/__tests__/sync.upload.test.ts:87` uploadToFirestoreが指定された同期対象をすべてFirestoreへ送信する
+  - `src/features/sync/__tests__/sync.upload.test.ts:235` アップロード成功後に isSyncing: false・hasLocalChanges: false のステータスを設定する
+  - `src/features/sync/__tests__/snapshotRoundTrip.integration.test.ts:340` ログイン前に保存したルーティンをアップロードすると、ユーザー別のキーに移したうえで最新データと履歴の両方に書く
 - **15-2 Firestoreからダウンロード** — あり: 復元と、時間切れの失敗後に端末のデータを変えないことを確認。通信を切った状態の試験は無い
-  - `src/features/sync/__tests__/sync.download.test.ts:38` downloadFromFirestoreが指定された同期対象をすべてローカルへ復元する
-  - `src/features/sync/__tests__/sync.download.test.ts:327` Firebase操作がタイムアウトした場合に isSyncing を false にリセットする
-  - `src/features/sync/__tests__/sync.download.test.ts:412` 読み直しが時間切れの後に終わっても、端末のデータを変えない
+  - `src/features/sync/__tests__/sync.download.test.ts:43` downloadFromFirestoreが指定された同期対象をすべてローカルへ復元する
+  - `src/features/sync/__tests__/sync.download.test.ts:335` Firebase操作がタイムアウトした場合に isSyncing を false にリセットする
+  - `src/features/sync/__tests__/sync.download.test.ts:420` 読み直しが時間切れの後に終わっても、端末のデータを変えない
 - **15-3 初回同期（自動判定）** — 一部・優先度 中: 判定ロジックは検証済み。だがsyncLatestDataをアプリから呼ぶ箇所が無い
   - `src/features/sync/__tests__/syncLatestDecision.test.ts:39` クラウドが新しければ download を返す
   - `src/features/sync/__tests__/syncLatestDecision.test.ts:24` リモートがなくローカルがあれば upload を返す
@@ -738,9 +741,9 @@
   - `src/features/sync/__tests__/localData.deviceId.test.ts:37` JSON 形式に移行して上書きする
   - `src/features/sync/__tests__/watchRemote.test.ts:145` 同じデバイスからの変更は callback(false) を呼び notifyRemoteChange を呼ばない
 - **15-6 同期ステータス管理** — あり: 状態の保存・変更有無の判定・残留同期中の解除を検証
-  - `src/features/sync/__tests__/statusStore.test.ts:71` 現在の状態を部分的に上書きして保存する
+  - `src/features/sync/__tests__/statusStore.test.ts:85` 現在の状態を部分的に上書きして保存する
   - `src/features/sync/__tests__/remoteStatus.test.ts:126` localLastModified > remoteLastModified のとき hasLocalChanges = true
-  - `src/features/sync/__tests__/statusStore.test.ts:165` isSyncing: true が残留している場合に false にリセットする
+  - `src/features/sync/__tests__/statusStore.test.ts:171` isSyncing: true が残留している場合に false にリセットする
 - **15-7 リモート変更通知** — あり: 他端末の変更でブラウザ通知を出し、未許可時は出さないことを検証
   - `src/features/sync/__tests__/remoteChangeNotification.test.ts:55` permission が granted の場合は正しいタイトルとボディで Notification を生成する
   - `src/features/sync/__tests__/watchRemote.test.ts:184` 別デバイスからの変更は notifyRemoteChange を購読数に関わらず 1 回呼ぶ
@@ -899,7 +902,7 @@
   - `src/lib/__tests__/swPrecacheFilter.test.ts:23` 認証後のチャンクも必須とし、別画面は除く
   - `tools/__tests__/verify-sw-precache.test.mjs:53` evaluatePrecache は充足時に合格
 - **17-3 通知スケジューラ（1分間隔チェック）** — 一部・優先度 低: 1分ごとの再チェックと登録送信はモックで確認。実SW下の到達は未確認
-  - `src/service-worker/custom-sw/__tests__/schedulerControl.test.js:37` SCHEDULE_NOTIFICATIONS でスケジュール登録とチェックを開始する
+  - `src/service-worker/custom-sw/__tests__/schedulerControl.test.js:42` SCHEDULE_NOTIFICATIONS でスケジュール登録とチェックを開始する
   - `src/features/notification/__tests__/notification-messaging.test.ts:39` 成功応答を受け取るとtrueを返し、正しいpayloadを送る
 - **17-4 テスト通知** — あり: SWのshowNotificationでテスト通知を出すことを確認
   - `src/features/settings/__tests__/useNotificationTestAction.test.tsx:95` 通知成功なら success 後に idle へ戻り debugMessage を消す
@@ -1174,13 +1177,13 @@
   - `e2e/menu-navigation.spec.ts:13`（E2E） 「${menuItem}」に遷移できる
 - **25-2 直近スナップショット一覧表示（最大5件）** — 一部・優先度 低: 最大5件と端末IDの表示は検証。作成日時の表示は未検証
   - `src/features/sync/__tests__/SyncManagementPage.test.tsx:45` 同期履歴一覧を表示する
-  - `src/features/sync/__tests__/snapshotRoundTrip.integration.test.ts:492` 6 回アップロードすると、履歴は新しい 5 件だけが新しい順に残る
+  - `src/features/sync/__tests__/snapshotRoundTrip.integration.test.ts:511` 6 回アップロードすると、履歴は新しい 5 件だけが新しい順に残る
   - `src/features/sync/__tests__/snapshots.test.ts:165` snapshot 一覧を新しい順でメタのみ取得する
 - **25-3 スナップショット内データ件数サマリープレビュー** — なし・優先度 低: 件数サマリーのプレビューは画面に実装が無く、テストも無い
 - **25-4 選択したスナップショットからのデータ復元** — あり: 確認後の復元と、取り消し時に適用しないことを検証
   - `src/features/sync/__tests__/useSyncSnapshotActionHandlers.test.tsx:146` 履歴適用は確認してから行う
   - `src/features/sync/__tests__/useSyncSnapshotActionHandlers.test.tsx:163` 履歴適用をキャンセルした場合は、復元もリロードもしない
-  - `src/features/sync/__tests__/snapshotRoundTrip.integration.test.ts:350` ローカルを書き換えた後に履歴を復元すると、アップロード時の内容に戻り変更ありの表示が消える
+  - `src/features/sync/__tests__/snapshotRoundTrip.integration.test.ts:369` ローカルを書き換えた後に履歴を復元すると、アップロード時の内容に戻り変更ありの表示が消える
 - **25-5 復元時のデータ保護（欠損フィールドはローカル維持）** — あり: 履歴に無い項目は手元のデータを残すことを検証
   - `src/features/sync/__tests__/snapshots.test.ts:221` snapshot に含まれない項目のローカルデータを保持する（ダウンロードと同じ扱い）
   - `src/features/sync/__tests__/syncDataNormalizer.test.ts:118` 各エントリは欠損フィールドをローカルの値にする
@@ -1188,7 +1191,7 @@
 - **25-6 復元後のローカルストレージ反映と自動リロード** — あり: ローカルへの保存と適用後のリロードを検証
   - `src/features/sync/__tests__/snapshots.test.ts:197` snapshot を適用するとローカルへ保存する
   - `src/features/sync/__tests__/useSyncSnapshotActionHandlers.test.tsx:31` 履歴適用成功時に通知とリロードを実行し、失敗の alert は出さず、true を返す
-  - `src/features/sync/__tests__/snapshotRoundTrip.integration.test.ts:350` ローカルを書き換えた後に履歴を復元すると、アップロード時の内容に戻り変更ありの表示が消える
+  - `src/features/sync/__tests__/snapshotRoundTrip.integration.test.ts:369` ローカルを書き換えた後に履歴を復元すると、アップロード時の内容に戻り変更ありの表示が消える
 - **25-7 履歴の削除と、オフライン時の一覧・復元・削除の失敗** — あり: 履歴の削除と、一覧・復元・削除が30秒で失敗し、つながった後も実行されないことを確認
   - `src/features/sync/__tests__/SyncManagementPage.test.tsx:67` 任意の同期履歴を削除できる
   - `src/features/sync/__tests__/snapshots.edgeCases.test.ts:279` %sの認証待ちで時間切れなら読み込みを始めない
@@ -1219,7 +1222,7 @@
   - `src/app/__tests__/manifest.test.ts:48` スプラッシュ画面用に512x512のpurpose=anyアイコンがある
 - **26-7 オンライン復帰後のクラウド同期** — 一部・優先度 高: ローカル変更のアップロードは確認。切断→復帰の流れを通す試験はない
   - `src/features/sync/__tests__/sync.syncLatest.test.ts:84` syncLatestDataはローカルが新しい場合にアップロードを選択する
-  - `src/features/sync/__tests__/sync.upload.test.ts:69` uploadToFirestoreが指定された同期対象をすべてFirestoreへ送信する
+  - `src/features/sync/__tests__/sync.upload.test.ts:87` uploadToFirestoreが指定された同期対象をすべてFirestoreへ送信する
   - `src/layouts/__tests__/HeaderSyncButton.test.tsx:5` ローカルに新しい更新があるときアップロードボタンを強調表示する
 - **26-8 新しい版の知らせと更新** — 一部・優先度 低: 更新の知らせと自動更新の条件は検証。実際のデプロイ後の切り替えは未確認
   - `src/features/app-update/__tests__/useAppUpdate.test.tsx:139` 操作済みなら再読み込みせずに知らせる
