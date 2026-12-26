@@ -2,7 +2,7 @@ import type { Firestore } from "../adminSdk";
 import { USERS_COLLECTION } from "../constants";
 import { noSyncData, outdatedSyncData } from "./errors";
 import { nextLastModified } from "./lastModified";
-import { saveApiSnapshot } from "./snapshotWriter";
+import { saveApiSnapshot, snapshotPayloadRef } from "./snapshotWriter";
 import { API_DEVICE_ID } from "./syncConstants";
 import { findMissingFields, type SyncDocData } from "./syncDoc";
 
@@ -37,9 +37,7 @@ export const applyChanges = <T extends { changes?: SyncDocData }>(
 
     let payloadExists = false;
     if (latest && latestIsApi) {
-      const payloadSnap = await transaction.get(
-        latest.ref.collection("payload").doc("main"),
-      );
+      const payloadSnap = await transaction.get(snapshotPayloadRef(latest.ref));
       payloadExists = payloadSnap.exists;
     }
 
@@ -68,8 +66,7 @@ export const applyChanges = <T extends { changes?: SyncDocData }>(
       updatedAt: serverTimestamp,
     });
     // payload 欠落の hot は全文 current を基点にする（partial ではない）。親の薄い data だけでは復元が欠ける。
-    const payloadBase =
-      latestIsApi && !payloadExists ? current : undefined;
+    const payloadBase = latestIsApi && !payloadExists ? current : undefined;
     saveApiSnapshot({
       transaction,
       snapshotsRef,
