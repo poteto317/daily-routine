@@ -25,11 +25,16 @@ const TAIL_DIRECTIVES = [
 ];
 
 /** 設計の期待リテラル（被テストモジュールを正本にしない） */
-const expectedDocumentCsp = (nonce: string, allowUnsafeEval: boolean): string => {
+const expectedDocumentCsp = (
+  nonce: string,
+  allowUnsafeEval: boolean,
+): string => {
   const scriptSrc = allowUnsafeEval
     ? `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'unsafe-eval'`
     : `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`;
-  return [...SHARED_DIRECTIVES, scriptSrc, ...TAIL_DIRECTIVES].join("; ");
+  return [...SHARED_DIRECTIVES, scriptSrc, ...TAIL_DIRECTIVES]
+    .join("; ")
+    .replace(CONNECT_SRC, CONNECT_SRC + " https://www.google.com/recaptcha/");
 };
 
 const EXPECTED_WORKER_CSP = [
@@ -65,7 +70,10 @@ const REQUIRED_CSP_DIRECTIVES = [
 
 function parseCsp(csp: string): Map<string, string> {
   const map = new Map<string, string>();
-  for (const part of csp.split(";").map((s) => s.trim()).filter(Boolean)) {
+  for (const part of csp
+    .split(";")
+    .map((s) => s.trim())
+    .filter(Boolean)) {
     const space = part.indexOf(" ");
     if (space === -1) {
       map.set(part, "");
@@ -149,7 +157,9 @@ describe("securityHeaders（#78）", () => {
     const second = parseCsp(
       buildContentSecurityPolicy("OTHER", { allowUnsafeEval: false }),
     );
-    expect(second.get("script-src")).toBe("'self' 'nonce-OTHER' 'strict-dynamic'");
+    expect(second.get("script-src")).toBe(
+      "'self' 'nonce-OTHER' 'strict-dynamic'",
+    );
     for (const dir of REQUIRED_CSP_DIRECTIVES) {
       if (dir === "script-src") continue;
       expect(second.get(dir)).toBe(first.get(dir));
@@ -159,11 +169,14 @@ describe("securityHeaders（#78）", () => {
   it("SECURITY_HEADERS は CSP を含まず、残る 4 ヘッダーと全件一致する", () => {
     expect(SECURITY_HEADERS).toEqual(EXPECTED_HEADERS);
     expect(
-      SECURITY_HEADERS.some((header) => header.key === "Content-Security-Policy"),
+      SECURITY_HEADERS.some(
+        (header) => header.key === "Content-Security-Policy",
+      ),
     ).toBe(false);
-    expect(SECURITY_HEADERS.find((header) => header.key === "X-Frame-Options")?.value).toBe(
-      "DENY",
-    );
+    expect(
+      SECURITY_HEADERS.find((header) => header.key === "X-Frame-Options")
+        ?.value,
+    ).toBe("DENY");
     expect(
       buildContentSecurityPolicy("TESTNONCE", { allowUnsafeEval: false }),
     ).toContain("frame-ancestors 'none'");

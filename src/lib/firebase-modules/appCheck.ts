@@ -1,5 +1,9 @@
 import type { FirebaseApp } from "firebase/app";
-import { initializeAppCheck, ReCaptchaV3Provider } from "firebase/app-check";
+import {
+  initializeAppCheck,
+  ReCaptchaEnterpriseProvider,
+  ReCaptchaV3Provider,
+} from "firebase/app-check";
 
 type AppCheckDebugGlobal = typeof globalThis & {
   FIREBASE_APPCHECK_DEBUG_TOKEN?: boolean | string;
@@ -8,8 +12,7 @@ type AppCheckDebugGlobal = typeof globalThis & {
 let appCheckReady = false;
 const appCheckInitializedApps = new WeakSet<FirebaseApp>();
 
-const readSiteKey = (): string | null => {
-  const raw = process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY;
+const readSiteKey = (raw: string | undefined): string | null => {
   if (typeof raw !== "string") return null;
   const siteKey = raw.trim();
   if (siteKey === "" || siteKey.startsWith("your-")) return null;
@@ -42,7 +45,12 @@ export const initializeAppCheckIfBrowser = (app: FirebaseApp): void => {
   if (typeof window === "undefined") return;
   if (appCheckInitializedApps.has(app)) return;
 
-  const siteKey = readSiteKey();
+  const enterpriseKey = readSiteKey(
+    process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_ENTERPRISE_SITE_KEY,
+  );
+  const siteKey =
+    enterpriseKey ??
+    readSiteKey(process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY);
   if (!siteKey) {
     appCheckReady = false;
     return;
@@ -50,7 +58,9 @@ export const initializeAppCheckIfBrowser = (app: FirebaseApp): void => {
 
   enableLocalDebugFlagIfUnset();
   initializeAppCheck(app, {
-    provider: new ReCaptchaV3Provider(siteKey),
+    provider: enterpriseKey
+      ? new ReCaptchaEnterpriseProvider(enterpriseKey)
+      : new ReCaptchaV3Provider(siteKey),
     isTokenAutoRefreshEnabled: true,
   });
   appCheckInitializedApps.add(app);
