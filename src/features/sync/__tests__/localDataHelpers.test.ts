@@ -1,4 +1,5 @@
 import { hasRegisteredLocalSyncData } from "../sync/featureRegistry";
+import { createDeviceId } from "../sync/localDataHelpers";
 import {
   budgetCategoryFixture,
   budgetExpenseItemFixture,
@@ -9,6 +10,17 @@ import {
 } from "./sync.test.fixtures";
 
 const emptyData = createSyncPayloadFixture();
+
+describe("createDeviceId", () => {
+  it("device- に続けて、時刻と乱数の英数字を付ける", () => {
+    jest.spyOn(Date, "now").mockReturnValue(1_700_000_000_000);
+    jest.spyOn(Math, "random").mockReturnValue(0.123456789);
+
+    expect(createDeviceId()).toBe("device-1700000000000-4fzzzxjyl");
+
+    jest.restoreAllMocks();
+  });
+});
 
 describe("hasRegisteredLocalSyncData", () => {
   it("全て空の場合はfalseを返す", () => {

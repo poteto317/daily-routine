@@ -1,3 +1,3 @@
-export const createDeviceId = (): string => {
-  return `device-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-};
+import { generateId } from "@/lib/storage/core";
+
+export const createDeviceId = (): string => generateId("device");
