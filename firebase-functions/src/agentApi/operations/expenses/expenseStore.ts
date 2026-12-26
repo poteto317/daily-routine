@@ -59,17 +59,10 @@ export const replaceExpense = (
   found: FoundExpense,
   updated: Expense,
 ): ExpensesByMonth => {
-  const nextMonth = toMonthKey(updated.date);
-  if (found.month === nextMonth) {
+  if (found.month === toMonthKey(updated.date)) {
     return replaceGroupedItem(expenses, found.month, updated);
   }
-  return {
-    ...expenses,
-    [found.month]: expenses[found.month].filter(
-      (expense) => expense.id !== updated.id,
-    ),
-    [nextMonth]: [...(expenses[nextMonth] ?? []), updated],
-  };
+  return addExpense(removeExpense(expenses, found), updated);
 };
 
 /** 支出を元の月から取り除く（空になった月の配列は残す） */
