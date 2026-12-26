@@ -2,14 +2,18 @@ import { createItem, createList } from "./todoFixtures";
 import {
   addItemToList,
   deleteItemFromList,
+  toggleItemInList,
+  updateItemTitleInList,
+} from "../todoListItemContentMutations";
+import {
   indentItemInList,
   outdentItemInList,
   reorderItemsInList,
-  toggleItemInList,
-  updateItemTitleInList,
+} from "../todoListItemStructureMutations";
+import {
   updateListAddItemPosition,
   updateListHideCompleted,
-} from "../helpers";
+} from "../todoListMutations";
 import { getItemIndentLevel } from "../todoListItemIndentLevel";
 import type { TodoList, TodoListItem } from "../types";
 
@@ -28,7 +32,7 @@ const createScopeItems = (): TodoListItem[] => [
 const createOtherList = (): TodoList =>
   createList({ id: "list-2", items: createScopeItems() });
 
-describe("todo list helpers", () => {
+describe("todo-lists のリストと項目の変更", () => {
   beforeEach(() => {
     jest.useFakeTimers().setSystemTime(new Date("2026-03-07T12:00:00.000Z"));
     jest.spyOn(Date, "now").mockReturnValue(12345);

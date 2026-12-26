@@ -5,10 +5,6 @@ jest.mock("../todoListManagementPageStateResult", () => ({
   createTodoListManagementPageStateResult: jest.fn(),
 }));
 
-jest.mock("../todoListManagementTitleEditingBindings", () => ({
-  createTodoListManagementTitleEditingBindings: jest.fn(),
-}));
-
 jest.mock("../useTodoListManagementDataState", () => ({
   useTodoListManagementDataState: jest.fn(),
 }));
@@ -21,61 +17,58 @@ jest.mock("../useTodoListManagementFormFocus", () => ({
   useTodoListManagementFormFocus: jest.fn(),
 }));
 
-jest.mock("../useTodoListManagementFormState", () => ({
-  useTodoListManagementFormState: jest.fn(),
+jest.mock("@/hooks/useNameFormState", () => ({
+  useNameFormState: jest.fn(),
 }));
 
-jest.mock("../useTodoListManagementTitleEditing", () => ({
-  useTodoListManagementTitleEditing: jest.fn(),
+jest.mock("@/hooks/useCategoryNameEditing", () => ({
+  useCategoryNameEditing: jest.fn(),
 }));
 
+import { useCategoryNameEditing } from "@/hooks/useCategoryNameEditing";
+import { useNameFormState } from "@/hooks/useNameFormState";
 import { createTodoListManagementPageStateResult } from "../todoListManagementPageStateResult";
-import { createTodoListManagementTitleEditingBindings } from "../todoListManagementTitleEditingBindings";
 import { useTodoListManagementDataState } from "../useTodoListManagementDataState";
 import { useTodoListManagementDragAndDrop } from "../useTodoListManagementDragAndDrop";
 import { useTodoListManagementFormFocus } from "../useTodoListManagementFormFocus";
-import { useTodoListManagementFormState } from "../useTodoListManagementFormState";
 import { useTodoListManagementPageState } from "../useTodoListManagementPageState";
-import { useTodoListManagementTitleEditing } from "../useTodoListManagementTitleEditing";
 
 describe("useTodoListManagementPageState composition", () => {
   const handleReorderLists = jest.fn();
+  const handleRename = jest.fn();
+  const form = {
+    closeForm: jest.fn(),
+    inputRef: createRef<HTMLInputElement>(),
+    nameInput: "Inbox",
+    openForm: jest.fn(),
+    setNameInput: jest.fn(),
+    showForm: false,
+  };
+  const nameEditing = {
+    cancelEditCategoryName: jest.fn(),
+    commitEditCategoryName: jest.fn(),
+    editingCategoryId: "list-1",
+    editingCategoryNameValue: "Work",
+    setEditingCategoryNameValue: jest.fn(),
+    startEditCategoryName: jest.fn(),
+  };
   const dnd = { sensors: [], handleDragEnd: jest.fn() };
 
   beforeEach(() => {
     jest.clearAllMocks();
 
-    (useTodoListManagementFormState as jest.Mock).mockReturnValue({
-      closeForm: jest.fn(),
-      inputRef: createRef<HTMLInputElement>(),
-      openForm: jest.fn(),
-      setTitleInput: jest.fn(),
-      showForm: false,
-      titleInput: "Inbox",
-    });
+    (useNameFormState as jest.Mock).mockReturnValue(form);
     (useTodoListManagementDataState as jest.Mock).mockReturnValue({
       handleCreate: jest.fn(),
       handleDelete: jest.fn(),
-      handleRename: jest.fn(),
+      handleRename,
       handleReorderLists,
       handleToggleVisibility: jest.fn(),
       lists: [],
       openList: jest.fn(),
     });
     (useTodoListManagementDragAndDrop as jest.Mock).mockReturnValue(dnd);
-    (createTodoListManagementTitleEditingBindings as jest.Mock).mockReturnValue(
-      {
-        bound: true,
-      },
-    );
-    (useTodoListManagementTitleEditing as jest.Mock).mockReturnValue({
-      cancelEditListTitle: jest.fn(),
-      commitEditListTitle: jest.fn(),
-      editingListId: null,
-      editingListTitleValue: "",
-      setEditingListTitleValue: jest.fn(),
-      startEditListTitle: jest.fn(),
-    });
+    (useCategoryNameEditing as jest.Mock).mockReturnValue(nameEditing);
     (createTodoListManagementPageStateResult as jest.Mock).mockReturnValue({
       composed: true,
     });
@@ -88,18 +81,13 @@ describe("useTodoListManagementPageState composition", () => {
     );
 
     expect(useTodoListManagementDataState).toHaveBeenCalledWith({
-      closeForm: expect.any(Function),
+      closeForm: form.closeForm,
       navigate,
       titleInput: "Inbox",
     });
-    expect(createTodoListManagementTitleEditingBindings).toHaveBeenCalledWith({
-      handleRename: expect.any(Function),
-    });
-    expect(useTodoListManagementTitleEditing).toHaveBeenCalledWith({
-      bound: true,
-    });
+    expect(useCategoryNameEditing).toHaveBeenCalledWith({ handleRename });
     expect(useTodoListManagementFormFocus).toHaveBeenCalledWith({
-      inputRef: expect.any(Object),
+      inputRef: form.inputRef,
       showForm: false,
     });
     expect(createTodoListManagementPageStateResult).toHaveBeenCalledWith(
@@ -107,6 +95,16 @@ describe("useTodoListManagementPageState composition", () => {
         titleInput: "Inbox",
         showForm: false,
         lists: [],
+        inputRef: form.inputRef,
+        closeForm: form.closeForm,
+        openForm: form.openForm,
+        setTitleInput: form.setNameInput,
+        cancelEditListTitle: nameEditing.cancelEditCategoryName,
+        commitEditListTitle: nameEditing.commitEditCategoryName,
+        editingListId: "list-1",
+        editingListTitleValue: "Work",
+        setEditingListTitleValue: nameEditing.setEditingCategoryNameValue,
+        startEditListTitle: nameEditing.startEditCategoryName,
       }),
     );
     expect(result.current).toEqual({ composed: true });

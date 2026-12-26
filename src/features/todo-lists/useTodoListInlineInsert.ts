@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { normalizeTitle } from "./todoListTitleNormalization";
 
 type UseTodoListInlineInsertParams = {
   listId: string;
@@ -30,7 +31,7 @@ export const useTodoListInlineInsert = ({
 
   const handleInlineAdd = useCallback(
     (insertAfterOrigIndex: number) => {
-      const normalized = inlineInputText.trim();
+      const normalized = normalizeTitle(inlineInputText);
       if (!normalized) return;
       onAddItem(listId, normalized, insertAfterOrigIndex);
       setInsertAfterId(null);

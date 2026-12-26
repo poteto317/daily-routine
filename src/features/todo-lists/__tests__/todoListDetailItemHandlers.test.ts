@@ -6,7 +6,7 @@ import {
   reorderTodoItemsAndPersist,
   toggleTodoItemAndPersist,
   updateTodoItemTitleAndPersist,
-} from "../pageStateActions";
+} from "../todoItemPageStateActions";
 import {
   cutTodoItemsAndPersist,
   pasteTodoItemsAndPersist,
@@ -29,7 +29,7 @@ jest.mock("../todoListTitleNormalization", () => ({
   normalizeTitle: jest.fn(),
 }));
 
-jest.mock("../pageStateActions", () => ({
+jest.mock("../todoItemPageStateActions", () => ({
   addTodoItemAndPersist: jest.fn(),
   indentTodoItemAndPersist: jest.fn(),
   outdentTodoItemAndPersist: jest.fn(),

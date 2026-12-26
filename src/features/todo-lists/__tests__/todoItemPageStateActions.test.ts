@@ -7,12 +7,11 @@ import {
   reorderTodoItemsAndPersist,
   toggleTodoItemAndPersist,
   updateTodoItemTitleAndPersist,
-  updateTodoListHideCompletedAndPersist,
-} from "../pageStateActions";
+} from "../todoItemPageStateActions";
 
 const baseList = createTaskList();
 
-describe("todo-lists pageStateActions", () => {
+describe("todoItemPageStateActions", () => {
   it("Todo追加後に永続化する", () => {
     const persist = jest.fn();
 
@@ -173,19 +172,5 @@ describe("todo-lists pageStateActions", () => {
 
     expect(nextLists[0].items[0].title).toBe("Changed");
     expect(nextLists[0].items[1].title).toBe("Task 2");
-  });
-
-  it("hideCompleted 更新後に永続化する", () => {
-    const persist = jest.fn();
-
-    const nextLists = updateTodoListHideCompletedAndPersist({
-      lists: [baseList],
-      listId: "list-1",
-      hideCompleted: true,
-      persist,
-    });
-
-    expect(nextLists[0].hideCompleted).toBe(true);
-    expect(persist).toHaveBeenCalledWith(nextLists);
   });
 });

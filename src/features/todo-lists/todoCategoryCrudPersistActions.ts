@@ -15,8 +15,6 @@ import {
   deleteCategoryAndPersist,
 } from "@/lib/categoryPersistence";
 
-export type { ConfirmDelete } from "@/lib/categoryPersistence";
-
 export const createTodoCategoryAndPersist = (params: {
   categories: TodoCategory[];
   nameInput: string;

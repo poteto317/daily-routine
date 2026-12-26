@@ -4,7 +4,7 @@ import { updateTodoListTitleAndPersist } from "./todoListTitleUpdatePersistActio
 import {
   updateTodoListAddItemPositionAndPersist,
   updateTodoListHideCompletedAndPersist,
-} from "./pageStateActions";
+} from "./todoListPageStateActions";
 
 type TodoListsHandlerArgs = {
   lists: TodoList[];

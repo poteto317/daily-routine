@@ -1,4 +1,6 @@
+import { getItemIndentLevel } from "./todoListItemIndentLevel";
 import type { TodoList, TodoListItem } from "./types";
+import { updateTodoList } from "./updateTodoList";
 
 /**
  * 指定アイテムをリストから切り取る
@@ -38,13 +40,13 @@ export const cutItemsFromList = (
 const normalizeItemIndents = (items: TodoListItem[]): TodoListItem[] => {
   if (items.length === 0) return items;
   const minIndent = items.reduce(
-    (min, item) => Math.min(min, item.indent ?? 0),
+    (min, item) => Math.min(min, getItemIndentLevel(item)),
     Infinity,
   );
   if (minIndent === 0) return items;
   return items.map((item) => ({
     ...item,
-    indent: (item.indent ?? 0) - minIndent,
+    indent: getItemIndentLevel(item) - minIndent,
   }));
 };
 
@@ -58,13 +60,7 @@ export const pasteItemsToList = (
 ): TodoList[] => {
   if (items.length === 0) return lists;
   const normalizedItems = normalizeItemIndents(items);
-  return lists.map((list) =>
-    list.id === listId
-      ? {
-          ...list,
-          items: [...list.items, ...normalizedItems],
-          updatedAt: new Date().toISOString(),
-        }
-      : list,
-  );
+  return updateTodoList(lists, listId, (list) => ({
+    items: [...list.items, ...normalizedItems],
+  }));
 };
