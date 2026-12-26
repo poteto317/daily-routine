@@ -50,14 +50,12 @@ const importFresh = async () => await import("../serviceWorkerRegistration");
 
 const withNodeEnv = async (value: string, run: () => Promise<void>) => {
   const original = process.env.NODE_ENV;
-  Object.defineProperty(process.env, "NODE_ENV", { value, configurable: true });
+  // Windows の Jest の process.env は、defineProperty で入れた値を読み取りに反映しない
+  Reflect.set(process.env, "NODE_ENV", value);
   try {
     await run();
   } finally {
-    Object.defineProperty(process.env, "NODE_ENV", {
-      value: original,
-      configurable: true,
-    });
+    Reflect.set(process.env, "NODE_ENV", original);
   }
 };
 
