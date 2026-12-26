@@ -1688,4 +1688,46 @@ export const buildInitialData = (): TestCategory[] => [
       },
     ],
   },
+  {
+    id: "shopping-list",
+    title: "28. 買い物リスト（Shopping List）",
+    badge: { text: "実装済", color: "bg-green-500" },
+    items: [
+      {
+        id: "28-1",
+        label: "空のリストと買うものの追加",
+        pc: "unchecked",
+        sp: "unchecked",
+        note: "",
+      },
+      {
+        id: "28-2",
+        label: "買い時の提案と見送り",
+        pc: "unchecked",
+        sp: "unchecked",
+        note: "",
+      },
+      {
+        id: "28-3",
+        label: "購入間隔の調整と手動変更",
+        pc: "unchecked",
+        sp: "unchecked",
+        note: "",
+      },
+      {
+        id: "28-4",
+        label: "いつか買う製品の比較",
+        pc: "unchecked",
+        sp: "unchecked",
+        note: "",
+      },
+      {
+        id: "28-5",
+        label: "価格履歴の確認・訂正と取り消し",
+        pc: "unchecked",
+        sp: "unchecked",
+        note: "",
+      },
+    ],
+  },
 ];
