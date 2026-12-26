@@ -39,7 +39,7 @@ export const BudgetMonthlyExport = ({
         type="button"
         disabled={isEmpty}
         onClick={handleExport}
-        className="w-full px-4 py-2 bg-green-100 dark:bg-green-200 text-green-800 dark:text-green-900 rounded-lg hover:bg-green-200 dark:hover:bg-green-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        className="w-full px-2 sm:px-4 py-2 text-sm sm:text-base bg-green-100 dark:bg-green-200 text-green-800 dark:text-green-900 rounded-lg hover:bg-green-200 dark:hover:bg-green-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
       >
         {exportTexts.button}
       </button>
