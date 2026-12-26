@@ -95,5 +95,3 @@ export const deleteWeightAndReload = ({
   reloadData();
   return true;
 };
-
-export type { WeightFormState, WeightPageData };

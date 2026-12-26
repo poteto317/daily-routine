@@ -6,7 +6,3 @@ export {
   saveWeightRecord,
   deleteWeightRecord,
 } from "./storageRecords";
-export {
-  getWeightRecordsByPeriod,
-  getLatestWeightRecord,
-} from "./storageQueries";
