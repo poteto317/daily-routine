@@ -1,4 +1,4 @@
-import { ApiError, emptyPatch } from "../../errors";
+import { emptyPatch } from "../../errors";
 import {
   compact,
   readAmountAllowingZero,
@@ -8,6 +8,7 @@ import {
   required,
   type JsonObject,
 } from "../../validation";
+import { invalidField } from "../../validation/fieldError";
 import { readArray } from "../dataAccess";
 import type { SyncDocData } from "../../syncDoc";
 import type { Expense } from "./expenseTypes";
@@ -30,11 +31,7 @@ export const assertCategoryExists = (
     (category) => category.id === categoryId,
   );
   if (!exists) {
-    throw new ApiError(
-      400,
-      "invalid_field",
-      "categoryId: 存在しないカテゴリです",
-    );
+    throw invalidField("categoryId", "存在しないカテゴリです");
   }
 };
 

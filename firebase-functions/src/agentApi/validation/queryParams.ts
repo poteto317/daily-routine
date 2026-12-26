@@ -1,8 +1,5 @@
-import { ApiError } from "../errors";
 import { isValidDate, MONTH_PATTERN } from "../../date-utils/dateFormats";
-
-const invalidQuery = (message: string): ApiError =>
-  new ApiError(400, "invalid_query", message);
+import { invalidQuery } from "./queryError";
 
 /**
  * 許可されていないクエリパラメータがあれば 400 invalid_query にする。
