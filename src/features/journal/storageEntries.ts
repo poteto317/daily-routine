@@ -10,7 +10,7 @@ const sortEntriesByLatest = (entries: JournalEntry[]): JournalEntry[] => {
   });
 };
 
-export const getJournalEntries = (date: string): JournalEntry[] => {
+const getJournalEntries = (date: string): JournalEntry[] => {
   const history = getJournalHistory();
   return sortEntriesByLatest(history[date] ?? []);
 };

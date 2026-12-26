@@ -1,6 +1,5 @@
 import {
   getTodayDateKey,
-  formatWeightDate,
   calculateWeightChange,
   getRecentWeightRecords,
 } from "../weightRecordQueries";
@@ -9,15 +8,6 @@ import { type WeightRecord } from "@/types/routine";
 describe("weightRecordQueries", () => {
   it("getTodayDateKey returns a valid string", () => {
     expect(typeof getTodayDateKey()).toBe("string");
-  });
-
-  describe("formatWeightDate", () => {
-    it("日付文字列を日本語ロケール表記に変換する", () => {
-      const formatted = formatWeightDate("2026-03-15");
-      expect(formatted).toContain("2026");
-      expect(formatted).toContain("3");
-      expect(formatted).toContain("15");
-    });
   });
 
   describe("calculateWeightChange", () => {

@@ -28,7 +28,6 @@ jest.mock("../storage", () => ({
 jest.mock("../budgetPageStateHelpers", () => ({
   ...jest.requireActual("../budgetPageStateHelpers"),
   getMonthStateSnapshot: jest.fn(() => ({
-    monthKey: "2026-03",
     expenses: [],
     defaultExpenseDate: "2026-03-08",
   })),
@@ -49,8 +48,7 @@ describe("予算の今日判定は TZ=UTC でも JST（getTodayString）に揃�
     jest.clearAllMocks();
   });
 
-  const isUtc =
-    new Date("2026-03-07T15:30:00.000Z").getTimezoneOffset() === 0;
+  const isUtc = new Date("2026-03-07T15:30:00.000Z").getTimezoneOffset() === 0;
 
   beforeAll(() => {
     if (!isUtc) {

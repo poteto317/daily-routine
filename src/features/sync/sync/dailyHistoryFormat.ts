@@ -10,7 +10,7 @@ export type StoredMonthKeysResult =
   | { kind: "valid"; months: string[] }
   | { kind: "invalid" };
 
-export type DailyHistoryMonthDoc = {
+type DailyHistoryMonthDoc = {
   id: string;
   entries?: unknown;
 };

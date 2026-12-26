@@ -1,3 +1,5 @@
+import { getDaysInMonth } from "@/lib/calendarMonth";
+
 export const toMonthKey = (date: Date): string => {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
 };
@@ -28,7 +30,7 @@ export const isCurrentMonthDate = (date: Date, todayKey: string): boolean =>
   isSameMonthKey(toMonthKey(date), todayKey);
 
 export const daysInMonth = (date: Date): number => {
-  return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+  return getDaysInMonth(date.getFullYear(), date.getMonth() + 1);
 };
 
 /** "YYYY-MM" 形式の月キーを、その月の1日を表す Date に変換する。 */

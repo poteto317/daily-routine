@@ -61,7 +61,6 @@ describe("useBudgetPageState", () => {
 
       if (monthKey === "2026-04") {
         return {
-          monthKey,
           expenses: [
             {
               id: "e-apr",
@@ -75,7 +74,6 @@ describe("useBudgetPageState", () => {
       }
 
       return {
-        monthKey,
         expenses: [
           {
             id: "e-mar",

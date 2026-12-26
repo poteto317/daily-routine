@@ -1,4 +1,4 @@
-import { useMealPageActions } from "./useMealPageActions";
+import { useMealPageMutationActions } from "./useMealPageMutationActions";
 import { createMealPageActionBindings } from "./mealPageActionBindings";
 import { createMealPageStateResult } from "./mealPageStateResult";
 import { useMealPageFormState } from "./useMealPageFormState";
@@ -20,7 +20,7 @@ export const useMealPageState = () => {
     showForm,
     timeInput,
   } = useMealPageFormState(mealData.initialState);
-  const { handleAddMeal, handleDeleteMeal } = useMealPageActions(
+  const { handleAddMeal, handleDeleteMeal } = useMealPageMutationActions(
     createMealPageActionBindings({
       mealTypeInput,
       timeInput,

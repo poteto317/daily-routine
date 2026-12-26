@@ -11,7 +11,6 @@ import {
   matchWorkoutExercises,
   resolveWorkoutPhotoView,
 } from "./workoutPhotoMatches";
-export type { WorkoutPhotoIdentification } from "./workoutPhotoMatches";
 
 const IDLE: WorkoutPhotoIdentification = { type: "idle" };
 

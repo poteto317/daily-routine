@@ -1,7 +1,6 @@
 import {
   getTodayDateString,
   getCurrentTimeString,
-  formatMealDate,
   getMealTypeLabel,
   getMealTypeIcon,
   sortMealsByDateTimeDesc,
@@ -13,15 +12,6 @@ describe("mealFormat utils", () => {
   it("getTodayDateString and getCurrentTimeString return valid strings", () => {
     expect(typeof getTodayDateString()).toBe("string");
     expect(typeof getCurrentTimeString()).toBe("string");
-  });
-
-  describe("formatMealDate", () => {
-    it("日付文字列を日本語ロケール表記に変換する", () => {
-      const formatted = formatMealDate("2026-03-15");
-      expect(formatted).toContain("2026");
-      expect(formatted).toContain("3");
-      expect(formatted).toContain("15");
-    });
   });
 
   describe("getMealTypeLabel", () => {

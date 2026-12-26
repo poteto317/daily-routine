@@ -4,7 +4,7 @@ import { CardPanel } from "@/components";
 import { WeightTrackerHistoryList } from "./page/components/WeightTrackerHistoryList";
 import { WeightTrackerTodayCard } from "./page/components/WeightTrackerTodayCard";
 import { useWeightTrackerState } from "./page/useWeightTrackerState";
-import { WEIGHT_TRACKER_PAGE_TEXT } from "./page/helpers";
+import { WEIGHT_TRACKER_PAGE_TEXT } from "./page/weightPagePresentation";
 
 /**
  * 体重記録ページコンポーネント

@@ -127,16 +127,10 @@ describe("budget helpers and utils", () => {
       isCurrentMonthDate(new Date("2026-03-01T00:00:00+09:00"), "2026-03-07"),
     ).toBe(true);
     expect(
-      isCurrentMonthDate(
-        new Date("2026-04-01T00:00:00+09:00"),
-        "2026-03-07",
-      ),
+      isCurrentMonthDate(new Date("2026-04-01T00:00:00+09:00"), "2026-03-07"),
     ).toBe(false);
     expect(
-      isCurrentMonthDate(
-        new Date("2026-03-01T00:00:00+09:00"),
-        "2026-03-07",
-      ),
+      isCurrentMonthDate(new Date("2026-03-01T00:00:00+09:00"), "2026-03-07"),
     ).toBe(true);
     expect(daysInMonth(date)).toBe(31);
     expect(daysInMonthByKey("2026-03")).toBe(31);
@@ -145,7 +139,10 @@ describe("budget helpers and utils", () => {
     expect(daysInMonthByKey("2024-02")).toBe(29);
     expect(getDefaultExpenseDate(date, "2026-03-07")).toBe("2026-03-07");
     expect(
-      getDefaultExpenseDate(new Date("2026-04-01T00:00:00+09:00"), "2026-03-07"),
+      getDefaultExpenseDate(
+        new Date("2026-04-01T00:00:00+09:00"),
+        "2026-03-07",
+      ),
     ).toBe("2026-04-01");
     expect(formatExpenseDate("2026-03-08")).toBe("3月8日");
   });
@@ -236,9 +233,11 @@ describe("budget helpers and utils", () => {
     ] as never);
 
     expect(
-      getMonthStateSnapshot(new Date("2026-03-03T00:00:00+09:00"), "2026-03-07"),
+      getMonthStateSnapshot(
+        new Date("2026-03-03T00:00:00+09:00"),
+        "2026-03-07",
+      ),
     ).toEqual({
-      monthKey: "2026-03",
       expenses: [expect.objectContaining({ id: "e1", amount: 800 })],
       defaultExpenseDate: "2026-03-07",
     });

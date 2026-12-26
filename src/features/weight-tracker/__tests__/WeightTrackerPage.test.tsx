@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { WeightTrackerPage } from "../WeightTrackerPage";
 import { useWeightTrackerState } from "../page/useWeightTrackerState";
-import { WEIGHT_TRACKER_PAGE_TEXT } from "../page/helpers";
+import { WEIGHT_TRACKER_PAGE_TEXT } from "../page/weightPagePresentation";
 
 jest.mock("../page/useWeightTrackerState");
 

@@ -9,20 +9,20 @@ import {
   type CreateItemParams,
   type UpdateItemParams,
   type DeleteItemParams,
-  persistAddedItem,
   updateItemAndPersist,
   deleteItemAndPersist,
 } from "./budgetItemPersistence";
+import { persistIfChanged } from "@/lib/categoryPersistence";
 
 type PersistBudgetExpenseItems = (items: BudgetExpenseItem[]) => void;
 
 export const createBudgetExpenseItemAndPersist = (
   params: CreateItemParams<BudgetExpenseItem> & { kind: BudgetExpenseItemKind },
 ): BudgetExpenseItem[] | null => {
-  const { items, nameInput, amount, kind } = params;
+  const { items, nameInput, amount, kind, persist } = params;
   const nextItems = addBudgetExpenseItem(items, nameInput, amount, kind);
 
-  return persistAddedItem(params, nextItems);
+  return persistIfChanged(items, nextItems, persist);
 };
 
 export const updateBudgetExpenseItemAndPersist = (

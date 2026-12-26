@@ -8,10 +8,7 @@ import { validateStrengthWorkoutForm } from "./validateStrengthWorkoutForm";
 import { validateRunningWorkoutForm } from "./validateRunningWorkoutForm";
 import texts from "./locales/ja.json";
 
-export type {
-  WorkoutRecordFormValues,
-  WorkoutRecordFormValidation,
-} from "./workoutRecordFormTypes";
+export type { WorkoutRecordFormValues } from "./workoutRecordFormTypes";
 export { validateStrengthWorkoutForm } from "./validateStrengthWorkoutForm";
 export { validateRunningWorkoutForm } from "./validateRunningWorkoutForm";
 

@@ -4,13 +4,13 @@ import { useHomePageData } from "../useHomePageData";
 import {
   createHomePageViewModel,
   type HomePageViewModel,
-} from "../../pages/helpers";
+} from "../../pages/homePageViewModel";
 
 jest.mock("../useHomePageData", () => ({
   useHomePageData: jest.fn(),
 }));
 
-jest.mock("../../pages/helpers", () => ({
+jest.mock("../../pages/homePageViewModel", () => ({
   createHomePageViewModel: jest.fn(),
 }));
 
