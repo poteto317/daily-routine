@@ -39,6 +39,8 @@ describe("toStringQuery", () => {
   );
 
   it("エラーメッセージに対象のキーを含める", () => {
-    expect(() => toStringQuery({ month: ["a", "b"] })).toThrow(/month/);
+    expect(() => toStringQuery({ month: ["a", "b"] })).toThrow(
+      new Error("month は 1 つの文字列で指定してください"),
+    );
   });
 });

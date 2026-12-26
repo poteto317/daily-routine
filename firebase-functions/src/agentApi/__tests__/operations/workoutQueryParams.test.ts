@@ -12,12 +12,20 @@ it("distinguishes absent filters and normalizes only exercise IDs", () => {
 });
 it.each(["", " strength", "other"])("rejects invalid label %s", (value) => {
   expect(() => parseWorkoutLabelQuery(value)).toThrow(
-    expect.objectContaining({ code: "invalid_query" }),
+    expect.objectContaining({
+      status: 400,
+      code: "invalid_query",
+      message: "label は strength または running を指定してください",
+    }),
   );
 });
 it.each([" ", "a".repeat(201)])("rejects invalid exercise ID", (value) => {
   expect(() => parseExerciseIdQuery(value)).toThrow(
-    expect.objectContaining({ code: "invalid_query" }),
+    expect.objectContaining({
+      status: 400,
+      code: "invalid_query",
+      message: "exerciseId は1〜200文字で指定してください",
+    }),
   );
 });
 it("allows the maximum ID length after trimming", () =>

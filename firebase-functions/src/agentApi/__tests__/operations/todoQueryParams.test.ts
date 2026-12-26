@@ -15,7 +15,11 @@ describe("parseQueryListId", () => {
 
   it("undefined は 400 invalid_query", () => {
     expect(() => parseQueryListId(undefined)).toThrow(
-      expect.objectContaining({ status: 400, code: "invalid_query" }),
+      expect.objectContaining({
+        status: 400,
+        code: "invalid_query",
+        message: "listId は必須です（GET /todo/lists で ID を確認できます）",
+      }),
     );
   });
 

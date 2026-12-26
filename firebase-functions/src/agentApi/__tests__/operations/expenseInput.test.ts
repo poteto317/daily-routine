@@ -20,6 +20,9 @@ describe("assertCategoryExists", () => {
       "invalid_field",
     );
     expectApiError(() => assertCategoryExists({}, "x"), 400, "invalid_field");
+    expect(() => assertCategoryExists(data, "nope")).toThrow(
+      new Error("categoryId: 存在しないカテゴリです"),
+    );
   });
 });
 

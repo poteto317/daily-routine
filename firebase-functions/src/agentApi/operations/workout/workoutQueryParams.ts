@@ -1,5 +1,5 @@
-import { ApiError } from "../../errors";
 import { isOneOf } from "../../validation/enumField";
+import { invalidQuery } from "../../validation/queryError";
 import { WORKOUT_LABELS, type WorkoutLabel } from "./workoutTypes";
 
 export const parseWorkoutLabelQuery = (
@@ -7,11 +7,7 @@ export const parseWorkoutLabelQuery = (
 ): WorkoutLabel | undefined => {
   if (value === undefined) return undefined;
   if (!isOneOf(WORKOUT_LABELS, value))
-    throw new ApiError(
-      400,
-      "invalid_query",
-      "label は strength または running を指定してください",
-    );
+    throw invalidQuery("label は strength または running を指定してください");
   return value;
 };
 export const parseExerciseIdQuery = (
@@ -20,10 +16,6 @@ export const parseExerciseIdQuery = (
   if (value === undefined) return undefined;
   const id = value.trim();
   if (!id || id.length > 200)
-    throw new ApiError(
-      400,
-      "invalid_query",
-      "exerciseId は1〜200文字で指定してください",
-    );
+    throw invalidQuery("exerciseId は1〜200文字で指定してください");
   return id;
 };

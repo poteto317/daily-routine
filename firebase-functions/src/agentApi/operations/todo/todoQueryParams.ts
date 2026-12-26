@@ -1,9 +1,6 @@
-import { ApiError } from "../../errors";
+import { invalidQuery } from "../../validation/queryError";
 
 const MAX_LIST_ID_LENGTH = 200;
-
-const invalidQuery = (message: string): ApiError =>
-  new ApiError(400, "invalid_query", message);
 
 /** クエリの listId（必須）を検証・トリムする */
 export const parseQueryListId = (value: string | undefined): string => {

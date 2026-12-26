@@ -14,6 +14,9 @@ describe("parseQueryMonth", () => {
 
   it.each(["2026-2", "2026-13", "", "abc"])("%p は 400 invalid_query", (v) => {
     expectApiError(() => parseQueryMonth(v), 400, "invalid_query");
+    expect(() => parseQueryMonth(v)).toThrow(
+      new Error("month は YYYY-MM 形式で指定してください"),
+    );
   });
 });
 
@@ -28,6 +31,9 @@ describe("parseQueryDate", () => {
     "%p は 400 invalid_query",
     (v) => {
       expectApiError(() => parseQueryDate(v), 400, "invalid_query");
+      expect(() => parseQueryDate(v)).toThrow(
+        new Error("date は YYYY-MM-DD 形式の実在する日付で指定してください"),
+      );
     },
   );
 });
@@ -49,7 +55,7 @@ describe("assertKnownQueryKeys", () => {
     );
     expect(() =>
       assertKnownQueryKeys({ mont: "2026-10", foo: "x" }, ["month"]),
-    ).toThrow(/mont, foo/);
+    ).toThrow(new Error("未対応のクエリパラメータです: mont, foo"));
   });
 
   it("許可キーが空のときは、どのキーも 400", () => {

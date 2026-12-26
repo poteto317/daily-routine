@@ -1,4 +1,4 @@
-import { ApiError } from "./errors";
+import { invalidQuery } from "./validation/queryError";
 
 /**
  * Express のクエリを文字列の辞書にする。
@@ -11,10 +11,6 @@ export const toStringQuery = (
   Object.fromEntries(
     Object.entries(query).map(([key, value]) => {
       if (value === undefined || typeof value === "string") return [key, value];
-      throw new ApiError(
-        400,
-        "invalid_query",
-        `${key} は 1 つの文字列で指定してください`,
-      );
+      throw invalidQuery(`${key} は 1 つの文字列で指定してください`);
     }),
   );
