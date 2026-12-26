@@ -122,21 +122,21 @@
 - **2-1 ルーティン新規作成** — あり: E2Eで作成後に一覧表示を確認し、フォーム送信内容も単体で検証している。
   - `e2e/routine-creation.spec.ts:6`（E2E） 匿名ログイン後にルーティンを作成すると一覧に表示される
   - `src/features/routine/__tests__/RoutineForm.test.tsx:50` 追加ボタンで入力したタイトルと選択曜日を送信する
-  - `src/features/routine/__tests__/useRoutines.initial-and-mutations.test.ts:122` add/update/delete/toggleが反映される
+  - `src/features/routine/__tests__/useRoutines.initial-and-mutations.test.ts:121` add/update/delete/toggleが反映される
 - **2-2 ルーティン編集** — あり: 編集フォームへの既存値表示と、更新が対象IDだけに反映されることを検証。
-  - `src/features/routine/__tests__/useRoutines.initial-and-mutations.test.ts:122` add/update/delete/toggleが反映される
-  - `src/features/routine/hooks/__tests__/routineCrudActions.test.ts:116` 単体更新で一致IDだけ buildUpdatedRoutine を適用する
+  - `src/features/routine/__tests__/useRoutines.initial-and-mutations.test.ts:121` add/update/delete/toggleが反映される
+  - `src/features/routine/hooks/__tests__/routineCrudActions.test.ts:92` 単体更新で一致IDだけ buildUpdatedRoutine を適用する
   - `src/features/routine/__tests__/RoutineForm.test.tsx:88` 編集モードでは既存データが表示される
 - **2-3 ルーティン削除** — あり: 確認OKで削除・NGで削除しないこと、削除後に一覧から消えることを検証。
   - `src/features/routine/hooks/__tests__/useRoutineCrud.delete.test.tsx:16` 確認OKかつグループありならdeleteRoutineGroup
   - `src/features/routine/hooks/__tests__/useRoutineCrud.delete.test.tsx:28` 確認NGなら削除しない
-  - `src/features/routine/__tests__/useRoutines.initial-and-mutations.test.ts:122` add/update/delete/toggleが反映される
+  - `src/features/routine/__tests__/useRoutines.initial-and-mutations.test.ts:121` add/update/delete/toggleが反映される
 - **2-4 グループルーティン（複数曜日一括登録）** — あり: 複数曜日を曜日ごとに分け、同じgroupIdで作ることを検証。
   - `src/features/routine/hooks/__tests__/routineStateModel.mutations.test.ts:111` createRoutinesForSingleInputは曜日ごと作成
-  - `src/features/routine/hooks/__tests__/useRoutineCrudMutationActions.test.ts:94` 一括追加を同期処理へ渡し、既存と曜日ごとの新規ルーティンを返す
+  - `src/features/routine/hooks/__tests__/routineStateModel.mutations.test.ts:67` 一括の作成は、入力ごとにグループIDを作り、並び順を入力をまたいで続ける
 - **2-5 グループ単位の更新・削除** — 一部・優先度 高: グループ削除と週間目標の伝播は検証。他項目はグループ一括更新の実装も試験も無い。
-  - `src/features/routine/hooks/__tests__/routineCrudActions.test.ts:229` 単体削除とグループ削除を行える
-  - `src/features/routine/hooks/__tests__/routineCrudActions.test.ts:133` 週間目標だけを同一グループの全メンバーへ伝播する
+  - `src/features/routine/hooks/__tests__/routineCrudActions.test.ts:205` 単体削除とグループ削除を行える
+  - `src/features/routine/hooks/__tests__/routineCrudActions.test.ts:109` 週間目標だけを同一グループの全メンバーへ伝播する
   - `src/features/routine/hooks/__tests__/deleteConfirm.test.ts:38` グループ削除時は曜日一覧付きメッセージを表示する
 - **2-6 タイトル入力** — 一部・優先度 中: 入力と送信は検証。空タイトルで送れない（required）ことは未検証。
   - `src/features/routine/__tests__/RoutineForm.test.tsx:39` タイトルを入力できる
@@ -325,13 +325,13 @@
 - **6-1 ストップウォッチ計測** — あり: 経過時間が1秒ずつ増え、停止で止まることを確認している
   - `src/features/work-tracker/__tests__/useWorkTrackerTimer.test.tsx:114` 実際の state と組み合わせると経過時間が秒数どおり増える
   - `src/features/work-tracker/__tests__/useWorkTrackerTimer.test.tsx:66` 実行中から停止に切り替えるとタイマーを解除する
-  - `src/features/work-tracker/__tests__/WorkTrackerPage.test.tsx:147` 実行中は停止ボタンを表示する
+  - `src/features/work-tracker/__tests__/WorkTrackerPage.test.tsx:146` 実行中は停止ボタンを表示する
 - **6-2 作業セッション記録** — あり: 作業名・所要時間・開始終了時刻を含めて保存することを確認している
   - `src/features/work-tracker/__tests__/sessionPersistence.test.ts:42` テンプレートを更新して作業セッションを保存する
   - `src/features/work-tracker/__tests__/page.stateActions.test.ts:44` 有効な作業なら保存・再取得・リセットを行う
   - `src/features/work-tracker/__tests__/page.stateActions.test.ts:19` 無効な作業名なら保存せず false を返す
 - **6-3 気分トラッキング（5段階）** — 一部・優先度 低: 気分を1つ選んで保存する流れは確認。5段階すべての選択肢の表示は未検証
-  - `src/features/work-tracker/__tests__/WorkTrackerPage.test.tsx:80` 主要コンポーネントを描画し入力イベントを委譲する
+  - `src/features/work-tracker/__tests__/WorkTrackerPage.test.tsx:79` 主要コンポーネントを描画し入力イベントを委譲する
   - `src/features/work-tracker/__tests__/sessionPersistence.test.ts:42` テンプレートを更新して作業セッションを保存する
   - `src/features/work-tracker/__tests__/page.helpers.test.ts:103` 気分と新記録を判定する
 - **6-4 作業テンプレート自動作成・再利用** — あり: 同名なら再利用、無ければ作成し、最終利用日時を更新することを確認
@@ -339,7 +339,7 @@
   - `src/features/work-tracker/__tests__/storageTemplates.test.ts:87` 存在しない場合は新しく作成して返す
   - `src/features/work-tracker/__tests__/sessionPersistence.test.ts:42` テンプレートを更新して作業セッションを保存する
 - **6-5 テンプレートからのクイック選択** — あり: 候補の絞り込み（最大5件）と候補クリックで選択しドロップダウンを閉じることを確認
-  - `src/features/work-tracker/__tests__/WorkTrackerPage.test.tsx:80` 主要コンポーネントを描画し入力イベントを委譲する
+  - `src/features/work-tracker/__tests__/WorkTrackerPage.test.tsx:79` 主要コンポーネントを描画し入力イベントを委譲する
   - `src/features/work-tracker/__tests__/page.helpers.test.ts:67` テンプレートを検索して最終利用順に最大5件返す
 - **6-6 テンプレート別統計** — あり: テンプレート別の件数・平均・最短の集計と表示を確認している
   - `src/features/work-tracker/__tests__/storageStats.test.ts:9` 記録の所要時間を集計する
@@ -348,11 +348,11 @@
 - **6-7 セッションメモ入力** — あり: メモの入力・前後空白の除去・空メモ時に保存しないことを確認している
   - `src/features/work-tracker/__tests__/sessionPersistence.test.ts:42` テンプレートを更新して作業セッションを保存する
   - `src/features/work-tracker/__tests__/sessionPersistence.test.ts:68` 開始時刻なしと空メモにも対応する
-  - `src/features/work-tracker/__tests__/WorkTrackerPage.test.tsx:80` 主要コンポーネントを描画し入力イベントを委譲する
+  - `src/features/work-tracker/__tests__/WorkTrackerPage.test.tsx:79` 主要コンポーネントを描画し入力イベントを委譲する
 - **6-8 今日のセッション一覧表示** — あり: 今日の分だけを取得し一覧に出すこと、空のときの表示を確認している
   - `src/features/work-tracker/__tests__/storage.sessions-and-stats.test.ts:164` 今日の履歴があれば、今日の記録だけを返す
-  - `src/features/work-tracker/__tests__/WorkTrackerPage.test.tsx:80` 主要コンポーネントを描画し入力イベントを委譲する
-  - `src/features/work-tracker/__tests__/WorkTrackerPage.test.tsx:127` フォーム非表示時は開始ボタンと空履歴を表示する
+  - `src/features/work-tracker/__tests__/WorkTrackerPage.test.tsx:79` 主要コンポーネントを描画し入力イベントを委譲する
+  - `src/features/work-tracker/__tests__/WorkTrackerPage.test.tsx:126` フォーム非表示時は開始ボタンと空履歴を表示する
 - **6-9 セッション削除** — あり: 確認後に削除して一覧を取り直すことを確認している
   - `src/features/work-tracker/__tests__/page.stateActions.test.ts:104` 削除確認に応じて削除と再取得を切り替える
   - `src/features/work-tracker/__tests__/workTrackerSessionMutationActions.test.ts:94` delete handler が確認と削除を束ねる
@@ -406,7 +406,7 @@
 - **8-4 月間ナビゲーション（前月/次月/当月）** — あり: 前月・次月・今月への移動と表示データの切り替えを検証
   - `src/features/budget/__tests__/useBudgetPageState.test.tsx:222` 月移動でスナップショット(支出・デフォルト日付)を同期する
   - `src/features/budget/__tests__/budgetViewStateActions.test.ts:32` 月移動先の日付を作る
-  - `src/features/budget/__tests__/BudgetSummaryPage.test.tsx:61` 月次サマリーの3カードと月ナビゲーションを表示する
+  - `src/features/budget/__tests__/BudgetSummaryPage.test.tsx:60` 月次サマリーの3カードと月ナビゲーションを表示する
 - **8-5 残高表示（予算 − 支出合計）** — あり: 予算−支出合計の残りの計算と表示、マイナス時の表示を検証
   - `src/features/budget/__tests__/budgetMetrics.test.ts:13` 当月の各種メトリクスを正しく組み立てる
   - `src/features/budget/__tests__/BudgetMonthlySummaryCards.test.tsx:25` 使った金額と残りを表示する
@@ -436,7 +436,7 @@
   - `src/features/budget/__tests__/budgetExpenseItemCrudPersistActions.test.ts:211` 分類が変わる場合はpersistする
   - `src/features/budget/__tests__/budgetExpenseItemCrudPersistActions.test.ts:251` 確認でOKされた場合は削除してpersistする
 - **8-12 お小遣い設定（収支シミュレーション）** — あり: 総収入−固定費−変動費の算出と月予算への反映を検証
-  - `src/features/budget/__tests__/monthlyAllowance.test.ts:90` 収入・固定費・変動費すべてある場合、正しく合算・按分する
+  - `src/features/budget/__tests__/monthlyAllowance.test.ts:86` 収入・固定費・変動費すべてある場合、正しく合算・按分する
   - `src/features/budget/__tests__/useBudgetAllowanceState.test.tsx:23` 収入項目・支出項目からmonthlyAllowanceを計算する
   - `src/features/budget/__tests__/useBudgetMonthAndMetricsState.test.tsx:63` monthState.currentDate/expenses と monthlyAllowance.allowance を useBudgetPageMetricsState へ渡す
 - **8-13 ノー出費デー記録（0円支出）** — あり: 0円は過去日のみ記録でき、日割りの残り日数から除くことを検証
@@ -572,7 +572,7 @@
 
 - **12-1 既存ルーティンからプリセット作成** — あり: 選んだ曜日の全ルーティンからプリセットを作り保存することを検証。
   - `src/features/preset/__tests__/usePresetManagerState.test.tsx:78` 選択曜日の全ルーティンからプリセットを作成して状態をリセットする
-  - `src/features/preset/__tests__/presetSourceDayStorageIntegration.test.ts:67` 作成時に有効・不正ルーティンが混在すると有効分だけを保存し再読込後も維持する
+  - `src/features/preset/__tests__/presetSourceDayStorageIntegration.test.ts:68` 作成時に有効・不正ルーティンが混在すると有効分だけを保存し再読込後も維持する
   - `e2e/preset-edit-sort.spec.ts:27`（E2E） 編集画面のルーティンは作成順ではなく開始時刻の昇順で並ぶ
 - **12-2 プリセット一覧表示** — 一部・優先度 中: 保存済み一覧の読み込みとカード単体は検証。一覧画面(複数件・0件文言)は未検証。
   - `src/features/preset/__tests__/usePresetManagerPresetsState.test.tsx:20` initial presets list を保持する
@@ -617,7 +617,7 @@
   - `src/features/settings/__tests__/SettingsPage.features.test.tsx:123` 保存済み設定が初期値として反映される
 - **13-21 表示中の定期リフレッシュ間隔（0〜60分）設定** — あり: 0で無効、既定30分、設定反映、復帰時の即再評価を検証
   - `src/features/routine/hooks/__tests__/useRoutineFallbackTimer.test.ts:39` intervalMs が 0 のとき start を呼んでもタイマーは開始しない
-  - `src/features/routine/hooks/__tests__/useRoutines.test.tsx:175` SETTINGS_UPDATED_EVENT 発火後に backgroundRefreshIntervalMs が更新される
+  - `src/features/routine/hooks/__tests__/useRoutines.test.tsx:135` SETTINGS_UPDATED_EVENT 発火後に backgroundRefreshIntervalMs が更新される
   - `src/features/routine/hooks/__tests__/useRoutineForegroundSync.test.tsx:71` visibilitychange(visible) で refreshRoutineState をスケジュールする
 - **13-5 テーマ切り替え（ライト/ダーク/自動）** — あり: ライト/ダーク/自動の適用と設定画面からの保存を検証
   - `src/features/settings/__tests__/theme.test.ts:39` auto で OS がダークなら dark クラスを付ける
@@ -1099,7 +1099,7 @@
 - **23-6 Cloud Functions（`onBugReportCreated`）連携** — あり: daily-routineのかんばんの受付列に起票し状態を更新することを確認
   - `firebase-functions/src/bugReport/__tests__/createScrumBoardItem.test.ts:127` Todo 列と受付の列がある場合は受付の列に作成する
   - `firebase-functions/src/bugReport/__tests__/config.test.ts:5` 未指定時は daily-routine のスクラムかんばんを使用する
-  - `firebase-functions/src/bugReport/__tests__/processBugReport.test.ts:15` pending 報告を claimProcessing → createIssue → issued の順に処理する
+  - `firebase-functions/src/bugReport/__tests__/processBugReport.test.ts:20` pending 報告を claimProcessing → createIssue → issued の順に処理する
 - **23-7 送信中ローディング表示・送信完了・エラー表示** — あり: 成功時のクリア、失敗時の入力・画像の保持、時間切れ後の送り直しが同じIDになることを確認
   - `src/features/bug-report/__tests__/BugReportPage.test.tsx:258` 画像を選択して外し、残った画像とともに送信すると submitBugReport の第2引数に渡り、成功後にサムネイルが消える
   - `src/features/bug-report/__tests__/useBugReportForm.test.tsx:107` 送信失敗時は対応する案内を表示し、入力と画像選択を保持する
@@ -1122,8 +1122,8 @@
   - `firebase-functions/src/bugReport/__tests__/draftIssueWithClaude.test.ts:114` 画像があるとき buildDraftRequest は先頭に base64 画像ブロック、末尾にテキストブロックを並べる
 - **23-12 添付画像取得失敗時の本文注記** — あり: 取得できなかった枚数を本文に注記して起票することを確認
   - `firebase-functions/src/bugReport/__tests__/buildIssueContent.test.ts:529` skippedCount が 1 以上で画像 0 件の場合は取得失敗の注記のみを含める
-  - `firebase-functions/src/bugReport/__tests__/processBugReport.test.ts:597` resolveImages の skippedCount が本文の注記に反映される
-  - `firebase-functions/src/bugReport/__tests__/processBugReport.test.ts:645` resolveImages が例外を投げた場合でも起票は続行し、参照されていた枚数分の取得失敗注記を出す
+  - `firebase-functions/src/bugReport/__tests__/processBugReport.test.ts:601` resolveImages の skippedCount が本文の注記に反映される
+  - `firebase-functions/src/bugReport/__tests__/processBugReport.test.ts:649` resolveImages が例外を投げた場合でも起票は続行し、参照されていた枚数分の取得失敗注記を出す
 - **23-13 Storage / Firestore ルールによる画像制限検証** — 一部・優先度 高: 今はStorageをクライアント全拒否にし関数側で制限。備考の本人作成/削除は旧仕様
   - `src/features/bug-report/__tests__/rulesConsistency.test.ts:28` Storage はクライアントの画像書き込みを拒否する
   - `firebase-functions/src/bugReport/imageIntake/__tests__/imageReportFunctions.test.ts:168` 匿名サインインなら permission-denied にし、予約・利用枠・報告を作らず、保存もしない
