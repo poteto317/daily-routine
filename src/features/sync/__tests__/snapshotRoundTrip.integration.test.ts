@@ -866,7 +866,10 @@ describe("同期スナップショットの保存→復元の流れ", () => {
           id: "next-api",
           uploadedAt: 600,
           deviceId: "api",
-          data: { routines: [routineA] } as never,
+          data: {
+            routines: [routineA],
+            dailyHistoryMonths: ["2026-12"],
+          } as never,
         },
         AbortSignal.timeout(5_000),
       );
