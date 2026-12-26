@@ -18,20 +18,11 @@ import {
 type DbLike = {
   collection(name: string): {
     doc(id: string): {
-      path?: string;
       get(): Promise<{ exists: boolean; data(): unknown }>;
       // Promise<unknown> にして firebase-admin の Promise<WriteResult> も受け入れる
       update(fields: Record<string, unknown>): Promise<unknown>;
     };
   };
-  runTransaction?<T>(
-    updateFunction: (transaction: {
-      get(ref: {
-        path?: string;
-      }): Promise<{ exists: boolean; data(): unknown }>;
-      update(ref: unknown, fields: Record<string, unknown>): void;
-    }) => Promise<T>,
-  ): Promise<T>;
 };
 
 type HandleBugReportDeps = {
@@ -52,6 +43,7 @@ type HandleBugReportDeps = {
   now?: () => unknown;
   claimProcessing: () => Promise<boolean>;
   checkOwnerAllowed: (uid: string) => Promise<BugReportOwnerAccess>;
+  rejectAnonymousOwner: () => Promise<boolean>;
 };
 
 /**
@@ -116,6 +108,7 @@ export const handleBugReport = async (
     const result = await processBugReport(report, {
       claimProcessing: deps.claimProcessing,
       checkOwnerAllowed: deps.checkOwnerAllowed,
+      rejectAnonymousOwner: deps.rejectAnonymousOwner,
       resolveImages,
       draftIssue: drafter.draftIssue,
       createIssue: (content) =>
@@ -128,20 +121,6 @@ export const handleBugReport = async (
       updateReport: async (fields) => {
         await reportRef.update(fields);
       },
-      rejectAnonymousOwner: db.runTransaction
-        ? async (fields) =>
-            db.runTransaction!(async (transaction) => {
-              const snap = await transaction.get(reportRef);
-              if (!snap.exists) return false;
-              const status = (snap.data() as { status?: string } | undefined)
-                ?.status;
-              if (status !== "pending" && status !== "processing") {
-                return false;
-              }
-              transaction.update(reportRef, fields);
-              return true;
-            })
-        : undefined,
       now: deps.now,
     });
     deps.logger.info(

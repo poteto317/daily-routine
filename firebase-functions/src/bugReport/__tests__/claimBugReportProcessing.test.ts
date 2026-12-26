@@ -53,6 +53,7 @@ describe("claimBugReportProcessing", () => {
       });
       const deps = {
         checkOwnerAllowed: async () => "allowed" as const,
+        rejectAnonymousOwner: jest.fn(),
         claimProcessing: () => claimBugReportProcessing(db, defaults),
         resolveImages: jest.fn(),
         draftIssue: jest.fn(),
@@ -60,9 +61,7 @@ describe("claimBugReportProcessing", () => {
         updateReport: jest.fn(),
       };
 
-      await expect(
-        processBugReport(report, deps),
-      ).resolves.toBe("skipped");
+      await expect(processBugReport(report, deps)).resolves.toBe("skipped");
 
       expect(get(reportPath)).toMatchObject({
         status: "error",

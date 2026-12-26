@@ -9,10 +9,7 @@ import {
   type ResolvedImage,
   type ResolveReportImagesResult,
 } from "./resolveReportImages";
-import {
-  anonymousOwnerRejectionFields,
-  type BugReportOwnerAccess,
-} from "./isAnonymousBugReportOwner";
+import type { BugReportOwnerAccess } from "./isAnonymousBugReportOwner";
 import { shouldSkipProcessing } from "./shouldSkipProcessing";
 import type { ProcessableBugReport } from "./types";
 
@@ -34,10 +31,9 @@ interface ProcessBugReportDeps {
    */
   checkOwnerAllowed: (uid: string) => Promise<BugReportOwnerAccess>;
   /**
-   * 匿名拒否の書き込み（任意）。true なら書いた。false なら既に終端などでスキップ。
-   * 省略時は updateReport をそのまま使う（単体テスト用）。
+   * 匿名拒否を書き込む（必須・注入）。true なら書いた。false なら既に終端などでスキップ。
    */
-  rejectAnonymousOwner?: (fields: Record<string, unknown>) => Promise<boolean>;
+  rejectAnonymousOwner: () => Promise<boolean>;
   /**
    * 添付画像の検証・取得・URL 発行を行う（任意・注入）。
    * 例外を投げても起票は続行し、参照されていた枚数分の取得失敗注記を出す。
@@ -124,7 +120,8 @@ const saveIssuedReport = async (
  *    または issueNumber 既存ならスキップ。"pending" および "processing" は処理対象として
  *    通過し、ロック取得の最終判定は claimProcessing に委ねる。
  * 2. checkOwnerAllowed（必須）: 匿名相当・Auth 確認不可なら枠を消費せず
- *    status=error / errorCode=anonymous_not_allowed で終える。
+ *    rejectAnonymousOwner で status=error / errorCode=anonymous_not_allowed を書いて終える。
+ *    既に終端状態などで書かなかったときはスキップ。
  * 3. claimProcessing で処理枠とロックを取得（pending → processing、または
  *    stale な processing の再取得）。
  *    - true: ロック取得成功。処理続行。
@@ -147,16 +144,9 @@ export const processBugReport = async (
     return "skipped";
   }
 
-  const withTimestamp = (fields: Record<string, unknown>) =>
-    deps.now ? { ...fields, updatedAt: deps.now() } : fields;
-
   const ownerAccess = await deps.checkOwnerAllowed(report.uid);
   if (ownerAccess === "anonymous_not_allowed") {
-    const fields = withTimestamp(anonymousOwnerRejectionFields());
-    const rejected = deps.rejectAnonymousOwner
-      ? await deps.rejectAnonymousOwner(fields)
-      : (await deps.updateReport(fields), true);
-    return rejected ? "error" : "skipped";
+    return (await deps.rejectAnonymousOwner()) ? "error" : "skipped";
   }
 
   // 外部処理へ進む前に、処理枠とロックを確保する。
@@ -169,7 +159,7 @@ export const processBugReport = async (
   const draft = await resolveDraft(report, imageResult.images, deps.draftIssue);
 
   const save = (fields: Record<string, unknown>) =>
-    deps.updateReport(withTimestamp(fields));
+    deps.updateReport(deps.now ? { ...fields, updatedAt: deps.now() } : fields);
 
   let issueResult: IssueResult;
   try {

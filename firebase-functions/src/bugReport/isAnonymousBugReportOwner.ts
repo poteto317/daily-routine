@@ -8,17 +8,6 @@ type AuthUserLookup = {
 
 export type BugReportOwnerAccess = "allowed" | "anonymous_not_allowed";
 
-const ANONYMOUS_OWNER_ERROR_CODE = "anonymous_not_allowed";
-
-/** claim 前に報告へ書く拒否フィールド（updatedAt は呼び出し側で付与） */
-export const anonymousOwnerRejectionFields = (): {
-  status: "error";
-  errorCode: typeof ANONYMOUS_OWNER_ERROR_CODE;
-} => ({
-  status: "error",
-  errorCode: ANONYMOUS_OWNER_ERROR_CODE,
-});
-
 /**
  * 報告の持ち主が匿名相当か、または Auth で確認できないかを判定する。
  * providerData が空かつ email が無い → 匿名。
