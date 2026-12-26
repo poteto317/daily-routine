@@ -5,7 +5,6 @@ describe("useRoutinesResult", () => {
   it("useRoutines の公開 shape を組み立てる", () => {
     const mutations = {
       addRoutine: jest.fn(),
-      addRoutines: jest.fn(),
       updateRoutine: jest.fn(),
       deleteRoutine: jest.fn(),
       deleteRoutineGroup: jest.fn(),
@@ -18,9 +17,6 @@ describe("useRoutinesResult", () => {
       getRoutinesByDayOfWeek: jest.fn(),
       getHolidayRoutines: jest.fn(),
       getIsTodayHoliday: jest.fn(),
-    };
-    const schedules = {
-      updateServiceWorkerSchedules: jest.fn(),
     };
     const routines: Routine[] = [
       {
@@ -41,18 +37,14 @@ describe("useRoutinesResult", () => {
 
     expect(
       createUseRoutinesResult({
-        isLoaded: true,
         mutations,
         queries,
         routines,
-        schedules,
       }),
     ).toEqual({
       routines,
-      isLoaded: true,
       ...mutations,
       ...queries,
-      ...schedules,
     });
   });
 });

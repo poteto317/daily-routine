@@ -1,6 +1,6 @@
 import type { Routine } from "@/types/routine";
 
-export type DailyProgressState = {
+type DailyProgressState = {
   date: string;
   completedRoutineIds: string[];
   lastResetTime: string;

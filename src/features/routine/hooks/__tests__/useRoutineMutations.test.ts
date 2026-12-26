@@ -3,7 +3,6 @@ import { renderHook } from "@testing-library/react";
 jest.mock("../useRoutineCrudMutationActions", () => ({
   useRoutineCrudMutationActions: jest.fn(() => ({
     addRoutine: jest.fn(),
-    addRoutines: jest.fn(),
     updateRoutine: jest.fn(),
     deleteRoutine: jest.fn(),
     deleteRoutineGroup: jest.fn(),

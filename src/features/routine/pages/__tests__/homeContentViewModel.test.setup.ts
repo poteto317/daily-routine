@@ -1,7 +1,7 @@
 import { type Routine } from "@/types/routine";
 import type { HomeContentSource } from "../homeTypes";
 
-export const routineA: Routine = {
+const routineA: Routine = {
   id: "r1",
   title: "A",
   startTime: "08:00",
@@ -14,7 +14,7 @@ export const routineA: Routine = {
   updatedAt: "2026-02-12T00:00:00.000Z",
 };
 
-export const routineB: Routine = {
+const routineB: Routine = {
   ...routineA,
   id: "r2",
   title: "B",

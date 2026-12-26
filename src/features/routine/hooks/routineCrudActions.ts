@@ -18,16 +18,6 @@ export const addRoutineToState = (
   ]);
 };
 
-export const addRoutinesToState = (
-  routines: Routine[],
-  newRoutines: RoutineBatchCreateInput[],
-): Routine[] => {
-  return sortRoutinesByOrder([
-    ...routines,
-    ...createRoutinesForBatchInput(routines, newRoutines),
-  ]);
-};
-
 export const updateRoutineInState = (
   routines: Routine[],
   id: string,

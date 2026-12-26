@@ -23,7 +23,6 @@ type SetRoutines = Dispatch<SetStateAction<Routine[]>>;
  * @param backgroundRefreshIntervalMs フォールバックタイマーの間隔（ミリ秒）。0 の場合は無効。
  */
 export const useRoutineForegroundSync = (
-  isLoaded: boolean,
   setRoutines: SetRoutines,
   routines: Routine[],
   backgroundRefreshIntervalMs: number,
@@ -36,8 +35,6 @@ export const useRoutineForegroundSync = (
     useRoutineFallbackTimer(backgroundRefreshIntervalMs);
 
   useEffect(() => {
-    if (!isLoaded) return;
-
     const clearPendingRefresh = () => {
       if (pendingIdRef.current !== null) {
         clearTimeout(pendingIdRef.current);
@@ -97,7 +94,6 @@ export const useRoutineForegroundSync = (
       window.removeEventListener("focus", resume);
     };
   }, [
-    isLoaded,
     setRoutines,
     backgroundRefreshIntervalMs,
     lastRoutineUpdateAtRef,

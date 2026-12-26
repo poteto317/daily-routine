@@ -123,7 +123,7 @@ const noop = () => {};
 /** ホーム画面と同じ組み合わせ: 復帰を検知するフックと、カード 1 枚。現在時刻の通知は本物を通る */
 const ForegroundSyncWithCard = () => {
   const [routines, setRoutines] = useState<Routine[]>([routine]);
-  useRoutineForegroundSync(true, setRoutines, routines, FALLBACK_INTERVAL_MS);
+  useRoutineForegroundSync(setRoutines, routines, FALLBACK_INTERVAL_MS);
   return (
     <RoutineItem
       routine={routines[0]}

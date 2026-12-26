@@ -39,17 +39,16 @@ export const baseRoutine = {
 export const mockGetFCMToken = firebaseLib.getFCMToken as jest.MockedFunction<
   typeof firebaseLib.getFCMToken
 >;
-export const mockHasNotificationPermission =
+const mockHasNotificationPermission =
   notificationFeature.hasNotificationPermission as jest.MockedFunction<
     typeof notificationFeature.hasNotificationPermission
   >;
 export const mockToJstTime = coreStorage.toJstTime as jest.MockedFunction<
   typeof coreStorage.toJstTime
 >;
-export const mockGetTodayString =
-  coreStorage.getTodayString as jest.MockedFunction<
-    typeof coreStorage.getTodayString
-  >;
+const mockGetTodayString = coreStorage.getTodayString as jest.MockedFunction<
+  typeof coreStorage.getTodayString
+>;
 export const mockToJstDay = coreStorage.toJstDay as jest.MockedFunction<
   typeof coreStorage.toJstDay
 >;

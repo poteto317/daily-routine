@@ -20,7 +20,6 @@ describe("useRoutineCrudMutationActions", () => {
   it("runner を組み立てて CRUD hook に委譲する", () => {
     const crudMutations = {
       addRoutine: jest.fn(),
-      addRoutines: jest.fn(),
       updateRoutine: jest.fn(),
       deleteRoutine: jest.fn(),
       deleteRoutineGroup: jest.fn(),
@@ -90,22 +89,6 @@ describe("useRoutineCrudMutations", () => {
     );
     return { actions: result.current, runAndSync };
   };
-
-  it("一括追加を同期処理へ渡し、既存と曜日ごとの新規ルーティンを返す", () => {
-    const existing = makeRoutine({ id: "existing" });
-    const { actions, runAndSync } = renderMutations();
-
-    actions.addRoutines([addedRoutine]);
-
-    expect(runAndSync).toHaveBeenCalledTimes(1);
-    const updated = runAndSync.mock.calls[0][0]([existing]);
-    expect(updated).toMatchObject([
-      existing,
-      { title: "ストレッチ", daysOfWeek: [2] },
-      { title: "ストレッチ", daysOfWeek: [4] },
-    ]);
-    expect(updated[0]).toBe(existing);
-  });
 
   it("グループ削除を同期処理へ渡し、指定グループの全要素を除く", () => {
     const first = makeRoutine({ id: "r1", groupId: "target" });

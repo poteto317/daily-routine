@@ -6,7 +6,6 @@ import {
 } from "./routineStateModel";
 import {
   addRoutineToState,
-  addRoutinesToState,
   deleteRoutineFromState,
   deleteRoutineGroupFromState,
   replaceRoutinesForDaysInState,
@@ -19,13 +18,6 @@ export const useRoutineCrudMutations = (runAndSync: RunAndSync) => {
   const addRoutine = useCallback(
     (routine: RoutineCreateInput) => {
       runAndSync((prev) => addRoutineToState(prev, routine));
-    },
-    [runAndSync],
-  );
-
-  const addRoutines = useCallback(
-    (routines: RoutineBatchCreateInput[]) => {
-      runAndSync((prev) => addRoutinesToState(prev, routines));
     },
     [runAndSync],
   );
@@ -68,7 +60,6 @@ export const useRoutineCrudMutations = (runAndSync: RunAndSync) => {
 
   return {
     addRoutine,
-    addRoutines,
     updateRoutine,
     deleteRoutine,
     deleteRoutineGroup,

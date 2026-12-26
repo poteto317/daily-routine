@@ -7,7 +7,6 @@ jest.mock("../routineLifecycleState", () => ({
 
 jest.mock("../routinePersistenceSync", () => ({
   saveAndSyncRoutines: jest.fn(),
-  updateNotificationSchedules: jest.fn(),
 }));
 
 jest.mock("../useRoutineStateSync", () => ({
@@ -38,10 +37,7 @@ jest.mock("@/lib/storage/core", () => ({
 }));
 
 import { initializeRoutineStateWithMeta } from "../routineLifecycleState";
-import {
-  saveAndSyncRoutines,
-  updateNotificationSchedules,
-} from "../routinePersistenceSync";
+import { saveAndSyncRoutines } from "../routinePersistenceSync";
 import { createUseRoutinesResult } from "../useRoutinesResult";
 import { useRoutineMutations } from "../useRoutineMutations";
 import { useRoutineQueries } from "../useRoutineQueries";
@@ -76,7 +72,6 @@ describe("useRoutines", () => {
     });
     (useRoutineMutations as jest.Mock).mockReturnValue({
       addRoutine: jest.fn(),
-      addRoutines: jest.fn(),
       updateRoutine: jest.fn(),
       deleteRoutine: jest.fn(),
       deleteRoutineGroup: jest.fn(),
@@ -91,22 +86,18 @@ describe("useRoutines", () => {
       getIsTodayHoliday: jest.fn(),
     });
     (createUseRoutinesResult as jest.Mock).mockImplementation(
-      ({ isLoaded, mutations, queries, routines, schedules }) => ({
+      ({ mutations, queries, routines }) => ({
         routines,
-        isLoaded,
         ...mutations,
         ...queries,
-        ...schedules,
       }),
     );
-    (updateNotificationSchedules as jest.Mock).mockResolvedValue("scheduled");
   });
 
   it("state sync, mutations, queries, result builder を compose する", () => {
     const { result } = renderHook(() => useRoutines());
 
     expect(useRoutineStateSync).toHaveBeenCalledWith(
-      true,
       expect.any(Function),
       mockRoutines,
       1800000,
@@ -118,42 +109,11 @@ describe("useRoutines", () => {
     );
     expect(useRoutineQueries).toHaveBeenCalledWith(mockRoutines);
     expect(createUseRoutinesResult).toHaveBeenCalledWith({
-      isLoaded: true,
       mutations: (useRoutineMutations as jest.Mock).mock.results[0].value,
       queries: (useRoutineQueries as jest.Mock).mock.results[0].value,
       routines: mockRoutines,
-      schedules: {
-        updateServiceWorkerSchedules: expect.any(Function),
-      },
     });
     expect(result.current.routines).toEqual(mockRoutines);
-  });
-
-  it("schedule updater は引数なしなら current routines を使う", async () => {
-    const { result } = renderHook(() => useRoutines());
-
-    await act(async () => {
-      await result.current.updateServiceWorkerSchedules();
-    });
-
-    expect(updateNotificationSchedules).toHaveBeenCalledWith(mockRoutines);
-  });
-
-  it("schedule updater は明示引数を優先する", async () => {
-    const scheduledRoutines: Routine[] = [
-      {
-        ...mockRoutines[0],
-        id: "2",
-        title: "Evening",
-      },
-    ];
-    const { result } = renderHook(() => useRoutines());
-
-    await act(async () => {
-      await result.current.updateServiceWorkerSchedules(scheduledRoutines);
-    });
-
-    expect(updateNotificationSchedules).toHaveBeenCalledWith(scheduledRoutines);
   });
 
   it("mutations に渡す saveAndSync は persistence helper を呼ぶ", () => {
@@ -177,7 +137,6 @@ describe("useRoutines", () => {
 
     // 初期ロード時のコールを確認
     expect(useRoutineStateSync).toHaveBeenLastCalledWith(
-      true,
       expect.any(Function),
       mockRoutines,
       1800000, // 30分 × 60 × 1000
@@ -192,7 +151,6 @@ describe("useRoutines", () => {
     });
 
     expect(useRoutineStateSync).toHaveBeenLastCalledWith(
-      true,
       expect.any(Function),
       mockRoutines,
       900000, // 15分 × 60 × 1000
@@ -208,7 +166,6 @@ describe("useRoutines", () => {
 
     // DEFAULT_SETTINGS.backgroundRefreshIntervalMinutes = 30 → 1800000ms
     expect(useRoutineStateSync).toHaveBeenCalledWith(
-      true,
       expect.any(Function),
       mockRoutines,
       1800000,
@@ -223,7 +180,6 @@ describe("useRoutines", () => {
     renderHook(() => useRoutines());
 
     expect(useRoutineStateSync).toHaveBeenCalledWith(
-      true,
       expect.any(Function),
       mockRoutines,
       3600000, // 60分 × 60 × 1000（上限）

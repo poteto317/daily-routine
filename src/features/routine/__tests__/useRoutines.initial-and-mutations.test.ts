@@ -31,10 +31,9 @@ describe("useRoutines initial and mutations", () => {
     }
   });
 
-  it("初期化時に空配列とisLoaded=trueを返す", () => {
+  it("初期化時に空配列を返す", () => {
     const { result } = renderHook(() => useRoutines());
     expect(result.current.routines).toEqual([]);
-    expect(result.current.isLoaded).toBe(true);
   });
 
   it("日付が変わっていた場合に完了状態をリセットする", () => {

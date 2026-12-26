@@ -1,7 +1,3 @@
-import {
-  createNotificationSchedules,
-  scheduleNotifications,
-} from "@/features/notification";
 import { getCurrentUserId } from "@/lib/storage/core";
 import { saveRoutines } from "@/features/routine/storage";
 import type { Routine } from "@/types/routine";
@@ -36,11 +32,4 @@ export const saveAndSyncRoutines = (
   void syncRoutines(routines, functionsUrl, ownerUid).catch(() => {
     // Sync failed silently
   });
-};
-
-export const updateNotificationSchedules = async (
-  routines: Routine[],
-): Promise<unknown> => {
-  const schedules = createNotificationSchedules(routines);
-  return scheduleNotifications(schedules);
 };

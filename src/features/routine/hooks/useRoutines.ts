@@ -10,46 +10,14 @@ import {
 } from "react";
 import { type Routine } from "@/types/routine";
 import { initializeRoutineStateWithMeta } from "./routineLifecycleState";
-import {
-  saveAndSyncRoutines,
-  updateNotificationSchedules,
-} from "./routinePersistenceSync";
+import { saveAndSyncRoutines } from "./routinePersistenceSync";
+import { useBackgroundRefreshIntervalMs } from "./useBackgroundRefreshIntervalMs";
 import { useRoutineStateSync } from "./useRoutineStateSync";
 import { useRoutineMutations } from "./useRoutineMutations";
 import { useRoutineQueries } from "./useRoutineQueries";
 import type { UseRoutinesResult } from "./routineHookContract";
 import { createUseRoutinesResult } from "./useRoutinesResult";
-import {
-  DEFAULT_SETTINGS,
-  getSettings,
-  SETTINGS_UPDATED_EVENT,
-} from "@/features/settings/storage";
 import { getCurrentUserId, markLocalDataChanged } from "@/lib/storage/core";
-
-const BG_REFRESH_MIN_MS = 0;
-const BG_REFRESH_MAX_MS = 60 * 60 * 1000; // 60分
-const BG_REFRESH_DEFAULT_MS =
-  (DEFAULT_SETTINGS.backgroundRefreshIntervalMinutes ?? 30) * 60 * 1000;
-
-/**
- * localStorage から読んだ値は型崩れ（string/null/NaN）している可能性があるため
- * null/undefined・非有限数・負値を明示的にデフォルトへフォールバックし、
- * 上限をクランプして安全な ms 値に変換する。
- */
-const resolveBackgroundRefreshIntervalMs = (raw: unknown): number => {
-  if (raw == null) return BG_REFRESH_DEFAULT_MS;
-  const minutes = Number(raw);
-  if (!Number.isFinite(minutes) || minutes < 0) {
-    return BG_REFRESH_DEFAULT_MS;
-  }
-  const ms = minutes * 60 * 1000;
-  return Math.min(Math.max(ms, BG_REFRESH_MIN_MS), BG_REFRESH_MAX_MS);
-};
-
-const readBackgroundRefreshIntervalMs = (): number =>
-  resolveBackgroundRefreshIntervalMs(
-    getSettings().backgroundRefreshIntervalMinutes,
-  );
 
 export const useRoutines = (): UseRoutinesResult => {
   // 初期化時に migrate/repair が発生したかを useState で保持（setter は使用しない）
@@ -60,10 +28,8 @@ export const useRoutines = (): UseRoutinesResult => {
   const [routinesState, setRoutinesState] = useState<Routine[]>(
     () => initRoutines,
   );
-  const [isLoaded] = useState(true);
   const [ownerUid] = useState(getCurrentUserId);
-  const [backgroundRefreshIntervalMs, setBackgroundRefreshIntervalMs] =
-    useState(readBackgroundRefreshIntervalMs);
+  const backgroundRefreshIntervalMs = useBackgroundRefreshIntervalMs();
 
   // routinesRef は常に最新の routines を保持する。
   // setRoutines をラッパーにすることで、呼び出し元が誰であれ（sync/mutations/reorder）
@@ -79,18 +45,6 @@ export const useRoutines = (): UseRoutinesResult => {
     [],
   );
 
-  // SETTINGS_UPDATED_EVENT は saveSettings が呼ばれたときのみ発火する。
-  // ルーティン保存など高頻度な操作では発火されないため、不要な getSettings() 呼び出しを防ぐ。
-  useEffect(() => {
-    const handleSettingsChange = () => {
-      setBackgroundRefreshIntervalMs(readBackgroundRefreshIntervalMs());
-    };
-    window.addEventListener(SETTINGS_UPDATED_EVENT, handleSettingsChange);
-    return () => {
-      window.removeEventListener(SETTINGS_UPDATED_EVENT, handleSettingsChange);
-    };
-  }, []);
-
   // migrate/repair が発生した場合、skipLocalDataUpdatedAt: true で保存したため
   // タイムスタンプが未更新のまま。マウント後に1回だけ更新して sync 側に変更を伝える。
   useEffect(() => {
@@ -99,12 +53,7 @@ export const useRoutines = (): UseRoutinesResult => {
     }
   }, [initDidRepairOrMigrate]);
 
-  useRoutineStateSync(
-    isLoaded,
-    setRoutines,
-    routinesState,
-    backgroundRefreshIntervalMs,
-  );
+  useRoutineStateSync(setRoutines, routinesState, backgroundRefreshIntervalMs);
 
   // 通知はService Workerに一元化（クライアント側での直接送信は行わない）
 
@@ -125,21 +74,9 @@ export const useRoutines = (): UseRoutinesResult => {
   const mutations = useRoutineMutations(setRoutines, saveAndSync, routinesRef);
   const queries = useRoutineQueries(routinesState);
 
-  const updateServiceWorkerSchedules = useCallback(
-    async (routinesToSchedule?: Routine[]) => {
-      const targetRoutines = routinesToSchedule || routinesState;
-      return updateNotificationSchedules(targetRoutines);
-    },
-    [routinesState],
-  );
-
   return createUseRoutinesResult({
-    isLoaded,
     mutations,
     queries,
     routines: routinesState,
-    schedules: {
-      updateServiceWorkerSchedules,
-    },
   });
 };
