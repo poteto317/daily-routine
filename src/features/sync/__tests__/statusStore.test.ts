@@ -252,7 +252,7 @@ describe("statusStore", () => {
   describe("refreshSyncStatusFromStorage", () => {
     it("ストアを保存値に合わせ、保存値は変えない", () => {
       setSyncStatus({ lastSyncTime: 1 });
-      const stored = JSON.stringify({ isSyncing: true, lastSyncTime: 50 });
+      const stored = JSON.stringify({ isSyncing: false, lastSyncTime: 50 });
       localStorage.setItem(SYNC_STATUS_KEY, stored);
 
       withSubscriber((listener) => {
@@ -260,11 +260,53 @@ describe("statusStore", () => {
         expect(listener).toHaveBeenCalledTimes(1);
       });
       expect(getSyncStatusSnapshot()).toMatchObject({
-        isSyncing: true,
+        isSyncing: false,
         lastSyncTime: 50,
       });
-      // 同期中の isSyncing: true を戻さない
       expect(localStorage.getItem(SYNC_STATUS_KEY)).toBe(stored);
+    });
+
+    it.each([
+      { name: "別タブが同期中でも、このタブは同期中にしない", own: false },
+      { name: "このタブが同期中なら、同期中のまま保つ", own: true },
+    ])("$name", ({ own }) => {
+      setSyncStatus({ isSyncing: own, lastSyncTime: 1 });
+      localStorage.setItem(
+        SYNC_STATUS_KEY,
+        JSON.stringify({ isSyncing: !own, lastSyncTime: 50 }),
+      );
+
+      refreshSyncStatusFromStorage();
+
+      expect(getSyncStatusSnapshot()).toMatchObject({
+        isSyncing: own,
+        lastSyncTime: 50,
+      });
+    });
+
+    it("保存に失敗している間は、古い保存値でストアを上書きしない", () => {
+      setSyncStatus({ error: null, lastSyncTime: 1 });
+      const spy = jest
+        .spyOn(Storage.prototype, "setItem")
+        .mockImplementation(() => {
+          throw new DOMException("QuotaExceededError");
+        });
+      try {
+        setSyncStatus({ error: "失敗" });
+        refreshSyncStatusFromStorage();
+        expect(getSyncStatusSnapshot().error).toBe("失敗");
+      } finally {
+        spy.mockRestore();
+      }
+
+      // 保存できるようになったら、また保存値に合わせる
+      setSyncStatus({ lastSyncTime: 2 });
+      localStorage.setItem(
+        SYNC_STATUS_KEY,
+        JSON.stringify({ lastSyncTime: 3 }),
+      );
+      refreshSyncStatusFromStorage();
+      expect(getSyncStatusSnapshot().lastSyncTime).toBe(3);
     });
 
     it("保存値とストアが同じなら通知しない", () => {
