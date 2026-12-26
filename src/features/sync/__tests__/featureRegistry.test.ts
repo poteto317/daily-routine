@@ -1,5 +1,8 @@
 import { USER_DATA_KEYS } from "@/lib/storage/userDataKeys";
-import { collectRegisteredSyncData } from "../sync/featureRegistry";
+import {
+  collectRegisteredSyncData,
+  saveRegisteredSyncData,
+} from "../sync/featureRegistry";
 import type { SyncPayload } from "../sync/types";
 import * as budgetStorage from "@/features/budget/storage";
 import * as journalStorage from "@/features/journal/storage";
@@ -114,6 +117,34 @@ describe("featureRegistry のキー集合", () => {
 
     expect(sorted(actual)).toEqual(sorted(Object.keys(SYNC_PAYLOAD_KEYS)));
     expect(new Set(actual).size).toBe(actual.length);
+  });
+
+  it("Todo リスト→カテゴリ、運動の記録→種目の順に、元の位置で保存する", () => {
+    const calls: string[] = [];
+    const recordCall = (storage: object, name: string) => {
+      (storage as Record<string, jest.Mock>)[name].mockImplementation(() => {
+        calls.push(name);
+      });
+    };
+    recordCall(weightTrackerStorage, "saveWeightHistory");
+    recordCall(workoutTrackerStorage, "saveWorkoutRecordHistory");
+    recordCall(workoutTrackerStorage, "saveWorkoutExercises");
+    recordCall(journalStorage, "saveJournalHistory");
+    recordCall(presetStorage, "savePresets");
+    recordCall(todoStorage, "saveTodoLists");
+    recordCall(todoStorage, "saveTodoCategories");
+
+    saveRegisteredSyncData({});
+
+    expect(calls).toEqual([
+      "saveWeightHistory",
+      "saveWorkoutRecordHistory",
+      "saveWorkoutExercises",
+      "saveJournalHistory",
+      "savePresets",
+      "saveTodoLists",
+      "saveTodoCategories",
+    ]);
   });
 
   it("USER_DATA_KEYS から同期用 storageKeys を除くと selected-todo-list-id だけ残る", () => {

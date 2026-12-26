@@ -21,6 +21,9 @@ export const syncFieldEntry = <K extends SyncFieldKey>(options: {
     payloadKeys: [key],
     storageKeys: [storageKey],
     collect: () => ({ [key]: read() }),
+    // リモートに無いフィールドは、その機能を知らない古い端末がアップロードした可能性がある。
+    // 空で埋めるとローカルのデータを消すので、欠損と null はローカルの値を保つ。
+    // 明示された空は、利用者が全部消した結果としてそのまま使う
     normalize: (partial) => ({ [key]: partial[key] ?? read() }),
     save: (normalized) => {
       write(normalized[key] as SyncPayload[K]);

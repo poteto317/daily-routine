@@ -1,5 +1,6 @@
-import { workoutSyncFeature } from "../sync/workoutSyncData";
+import { workoutSyncFeatures } from "../sync/workoutSyncData";
 import type { SyncPayload } from "../sync/types";
+import { combineSyncFeatures } from "./combineSyncFeatures";
 import {
   getWorkoutExercises,
   getWorkoutRecordHistory,
@@ -12,6 +13,7 @@ jest.mock("@/features/workout-tracker/storage", () => ({
   saveWorkoutExercises: jest.fn(),
   saveWorkoutRecordHistory: jest.fn(),
 }));
+const workoutSyncFeature = combineSyncFeatures(workoutSyncFeatures);
 const local = {
   workoutExercises: [
     {
@@ -39,9 +41,9 @@ it.each([
   { workoutExercises: undefined, workoutRecordHistory: undefined },
   { workoutExercises: null, workoutRecordHistory: null },
 ])("欠損とnullはローカルを保持する", (input) => {
-  expect(
-    workoutSyncFeature.normalize(input as Partial<SyncPayload>),
-  ).toEqual(local);
+  expect(workoutSyncFeature.normalize(input as Partial<SyncPayload>)).toEqual(
+    local,
+  );
 });
 it("明示された空はローカルで埋めない", () => {
   expect(
