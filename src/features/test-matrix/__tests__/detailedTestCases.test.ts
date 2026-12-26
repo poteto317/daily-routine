@@ -25,6 +25,7 @@ describe("DETAILED_TEST_CASES", () => {
       "28-3",
       "28-4",
       "28-5",
+      "28-6",
     ]);
     for (const item of items ?? [])
       expect(DETAILED_TEST_CASES[item.id]?.length).toBeGreaterThan(0);
