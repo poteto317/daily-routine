@@ -1,5 +1,5 @@
 import { calculateDailyStats } from "./daily";
-import { calculateRate, formatDate } from "./helpers";
+import { calculateRate } from "./helpers";
 import type { DailyStats, HistoryMap } from "./types";
 
 interface DailyStatsTotals {
@@ -7,20 +7,6 @@ interface DailyStatsTotals {
   totalRoutines: number;
   averageAchievementRate: number;
 }
-
-export const buildDateRange = (startDate: Date, endDate: Date): Date[] => {
-  const dates: Date[] = [];
-
-  for (
-    let date = new Date(startDate);
-    date <= endDate;
-    date.setDate(date.getDate() + 1)
-  ) {
-    dates.push(new Date(date));
-  }
-
-  return dates;
-};
 
 export const buildDailyStatsForDateKeys = (
   dateKeys: string[],
@@ -30,12 +16,6 @@ export const buildDailyStatsForDateKeys = (
     calculateDailyStats(dateKey, historyMap[dateKey] ?? null),
   );
 };
-
-export const buildDailyStatsForDates = (
-  dates: Date[],
-  historyMap: HistoryMap,
-): DailyStats[] =>
-  buildDailyStatsForDateKeys(dates.map(formatDate), historyMap);
 
 export const summarizeDailyStats = (days: DailyStats[]): DailyStatsTotals => {
   const totals = days.reduce(

@@ -1,7 +1,7 @@
-import { STATISTICS_WEEKLY_GOALS_TEXT } from "../helpers";
+import { STATISTICS_WEEKLY_GOALS_TEXT } from "../weeklyGoalsPresentation";
 
-describe("statistics helpers", () => {
-  it("週間目標パネルの文言を集約して公開する", () => {
+describe("weeklyGoalsPresentation", () => {
+  it("週間目標パネルの文言を公開する", () => {
     expect(STATISTICS_WEEKLY_GOALS_TEXT).toEqual({
       title: "週間目標",
       empty: "この週に設定された週間目標はありません",

@@ -6,7 +6,6 @@ describe("statistics index exports", () => {
     expect(statsModule.calculateDailyStats).toBeDefined();
     expect(statsModule.calculateWeeklyStats).toBeDefined();
     expect(statsModule.calculateMonthlyStats).toBeDefined();
-    expect(statsModule.calculatePeriodStats).toBeDefined();
     expect(statsModule.calculateCategoryStats).toBeDefined();
   });
 });
