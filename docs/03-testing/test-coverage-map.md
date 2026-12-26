@@ -2,7 +2,7 @@
 
 [機能テストマトリクス](./test-matrix.md) の各項目について、その動きを確かめている自動テスト（Jest の単体・画面テスト、Playwright の E2E、Firestore ルールのテスト）を対応づけた表です。
 
-> 💡 2026-12-20 時点の `main` を読んで作成し、2026-12-26 時点の `main`（d746d8ca）に合わせて、変わった項目の判定と行番号を更新しました。テスト名だけでなく本文の `expect` を読み、項目の機能名と備考の動きを確かめているかで判定しています。行番号は更新時点のものです。ずれたときはテスト名で検索してください。
+> 💡 2026-12-20 時点の `main` を読んで作成し、2026-12-26 時点の `main`（d746d8ca）に合わせて、変わった項目の判定と行番号を更新しました（日記・テーマ・Todo の「下に追加」に関わる項目は 2026-12-27 の変更に合わせています）。テスト名だけでなく本文の `expect` を読み、項目の機能名と備考の動きを確かめているかで判定しています。行番号は更新時点のものです。ずれたときはテスト名で検索してください。
 
 ## 判定の意味
 
@@ -11,14 +11,14 @@
 - **なし**: 確かめるテストがない
 - 優先度（一部・なしのみ）: **高** = データの消失・金額計算・権限・同期と復元・日付の境目、**中** = ふだん使う操作、**低** = 見た目だけ・実機のみ・BETA
 
-合計 294 項目: あり 235 / 一部 55 / なし 4
+合計 294 項目: あり 236 / 一部 54 / なし 4
 
 ## テストが足りない項目（優先度順）
 
 ### 優先度 高（5 件）
 
 - **2-5 グループ単位の更新・削除**（一部）: グループ削除と週間目標の伝播は検証。他項目はグループ一括更新の実装も試験も無い。
-- **18-8 曜日・時刻がJST基準になる**（一部）: JST の曜日と日付は確認。CI の UTC 実行は家計簿だけで、ルーティンの表示は海外 TZ で未検証
+- **18-8 曜日・時刻がJST基準になる**（一部）: JST の曜日と日付は確認。CI の UTC 実行は家計簿と日記だけで、ルーティンの表示は海外 TZ で未検証
 - **23-5 セキュリティルールによる不正入力拒否**（一部）: ルール文字列の静的確認のみ。文字数超過・他者uid拒否のエミュレータ試験なし
 - **23-13 Storage / Firestore ルールによる画像制限検証**（一部）: 今はStorageをクライアント全拒否にし関数側で制限。備考の本人作成/削除は旧仕様
 - **26-7 オンライン復帰後のクラウド同期**（一部）: ローカル変更のアップロードは確認。切断→復帰の流れを通す試験はない
@@ -36,7 +36,7 @@
 - **23-10 画像つき報告の送信と添付リンクの確認**（一部）: 送信と本文のリンク節は確認。リンクは15分の署名URLで後から開けるかは未確認
 - **26-2 オフライン時の全機能データ操作**（一部）: 各機能のローカル保存は確認。通信を切った状態での操作試験はない
 
-### 優先度 低（44 件）
+### 優先度 低（43 件）
 
 - **1-5 ログインエラーメッセージ表示**（一部）: エラーコード別の文言変換は確認。フォームにエラー文が表示されるかは未確認
 - **1-6 ログイン中のローディング表示**（一部）: 処理中ラベルとloading状態の切替は確認。ボタン無効化の画面表示は未確認
@@ -61,7 +61,6 @@
 - **13-20 通知ログの表示・クリア**（一部）: ログの収集とクリアはフックで検証。画面へのログ表示は未検証
 - **14-4 Service Worker連携**（一部）: MessageChannelのやり取りはモックで検証。実SWとの連携は未検証
 - **todo-lists-10 インデント/アウトデント（0〜3階層）**（一部）: 0〜3の範囲はロジックで検証。画面のボタンは現在常時無効でUIからの操作は未検証
-- **todo-lists-13 任意位置へのアイテム挿入**（一部）: フォームと挿入ロジックは検証。画面ではフォームが常時開かない実装で挿入操作は未検証
 - **todo-lists-18 進捗バー（完了数/全体数・%表示）**（一部）: 件数・%表示は検証。実装は全体0件で非表示、完了0件では表示され備考と食い違う
 - **todo-lists-20 スワイプ操作によるインデント（SP）**（なし）: スワイプでのインデントは現在常時無効で、テストは無効であることのみ確認
 - **todo-lists-21 追加・作成後にソフトウェアキーボードが閉じる**（一部）: 3画面でフォーカスが外れる・空欄で外れないことを検証。実機キーボードは対象外
@@ -248,8 +247,8 @@
   - `src/features/journal/__tests__/journalDeletionCases.ts:24` 削除確認で拒否したときは何もしない
   - `src/features/journal/__tests__/JournalPage.dateEdit.test.tsx:294` カレンダーで選んだ過去の記録を削除すると、保存からも表示からも消える
 - **3-5 日付の日本語フォーマット表示** — あり: 「2026年3月7日(土)」形式の整形と見出しへの表示を確認している
-  - `src/features/journal/__tests__/journalDate.test.ts:117` 年月日と曜日を日本語で整形する
-  - `src/features/journal/__tests__/journalDate.test.ts:121` 月末・年末・うるう日を整形する
+  - `src/features/journal/__tests__/journalDate.test.ts:83` 年月日と曜日を日本語で整形する
+  - `src/features/journal/__tests__/journalDate.test.ts:87` 月末・年末・うるう日を整形する
   - `src/features/journal/__tests__/JournalPage.dateEdit.test.tsx:219` 新規追加で日付欄に過去の日付を選ぶと、見出しがその日付になり、その日付で保存される
 - **3-6 過去エントリの編集・日付の変更（JournalEditCard）** — あり: 履歴の編集ボタン、過去分と今日分の日付変更の保存を確認している
   - `src/features/journal/__tests__/JournalPage.dateEdit.test.tsx:47` 過去のエントリの日付を変えて保存すると、一覧の位置と日付の表示が変わり、旧バケットが消える
@@ -622,7 +621,7 @@
   - `src/features/routine/hooks/__tests__/useRoutines.test.tsx:135` SETTINGS_UPDATED_EVENT 発火後に backgroundRefreshIntervalMs が更新される
   - `src/features/routine/hooks/__tests__/useRoutineForegroundSync.test.tsx:71` visibilitychange(visible) で refreshRoutineState をスケジュールする
 - **13-5 テーマ切り替え（ライト/ダーク/自動）** — あり: ライト/ダーク/自動の適用と設定画面からの保存を検証
-  - `src/features/settings/__tests__/theme.test.ts:39` auto で OS がダークなら dark クラスを付ける
+  - `src/features/settings/__tests__/theme.test.ts:59` auto で OS がダークなら dark クラスを付ける
   - `src/features/settings/__tests__/theme.test.ts:20` dark なら dark クラスを付ける（OS 設定は見ない）
   - `src/features/settings/__tests__/SettingsPage.render-and-save.test.tsx:89` テーマを変更すると即時保存される
 - **13-6 スワイプアクション設定（削除/無効）** — あり: 削除/編集の切替がカードに反映されることを検証。選択肢は無効ではなく編集
@@ -753,7 +752,7 @@
 
 - **todo-lists-1 Todoリストの作成** — あり: 管理画面でのリスト作成と保存、E2EでEnter作成を確認
   - `src/features/todo-lists/__tests__/TodoListManagementPage.test.tsx:67` 新しいリストを追加できる
-  - `e2e/todo-list.spec.ts:89`（E2E） Enterキーでリストを作成できる
+  - `e2e/todo-list.spec.ts:117`（E2E） Enterキーでリストを作成できる
   - `src/features/todo-lists/__tests__/management.test.ts:31` タイトルを trim してリストを追加する
 - **todo-lists-2 Todoリストの削除** — あり: 確認後の削除と、拒否時に削除・保存しないことを検証
   - `src/features/todo-lists/__tests__/TodoListManagementPage.test.tsx:136` 確認後にリストを削除できる
@@ -780,15 +779,15 @@
   - `src/features/todo-lists/__tests__/todoListDeletePersistActions.test.ts:41` 確認キャンセルなら persist を呼ばず null を返す
 - **todo-lists-8 完了/未完了のチェック切り替え** — あり: タイトルクリックで完了/未完了が切り替わり保存されることを検証
   - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:459` タイトルをクリックしてTodoを完了/未完了にできる
-  - `src/features/todo-lists/__tests__/todoListItemMutations.test.ts:174` 指定アイテムの完了状態を切り替える
+  - `src/features/todo-lists/__tests__/todoListItemMutations.test.ts:173` 指定アイテムの完了状態を切り替える
   - `e2e/todo-list.spec.ts:13`（E2E） リストを作成してTodoを追加し、完了にできる
 - **todo-lists-9 完了アイテムの表示/非表示** — あり: 表示切替と、完了0件でボタンを出さないことを検証
   - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:236` 完了済みの表示を切り替えられる
   - `src/features/todo-lists/__tests__/TodoListCompletedVisibilityControls.test.tsx:17` 何も表示しない
   - `src/features/todo-lists/__tests__/useTodoListDetailHideCompleted.test.tsx:31` toggleHideCompleted は現在値(false)を反転させて onUpdateListHideCompleted を呼ぶ
 - **todo-lists-10 インデント/アウトデント（0〜3階層）** — 一部・優先度 低: 0〜3の範囲はロジックで検証。画面のボタンは現在常時無効でUIからの操作は未検証
-  - `src/features/todo-lists/__tests__/todoListItemMutations.test.ts:256` インデントは 0-3 の範囲に収まる
-  - `src/features/todo-lists/__tests__/TodoListSortableItems.test.tsx:266` sortModeActive=true のとき、デスクトップのインデント上げ/下げボタンも disabled になる
+  - `src/features/todo-lists/__tests__/todoListItemMutations.test.ts:255` インデントは 0-3 の範囲に収まる
+  - `src/features/todo-lists/__tests__/TodoListSortableItems.test.tsx:249` sortModeActive=true のとき、デスクトップのインデント上げ/下げボタンも disabled になる
   - `src/features/todo-lists/__tests__/TodoItemIndentButtons.test.tsx:31` currentIndent >= maxIndent のとき「上げる」ボタンが disabled になる
 - **todo-lists-11 複数リストの一覧管理** — あり: 一覧表示・表示切替・遷移・作成・削除を管理画面で検証
   - `src/features/todo-lists/__tests__/TodoListManagementPage.test.tsx:84` 表示切替で非表示状態にできる
@@ -797,15 +796,16 @@
 - **todo-lists-12 アイテムのDnD並び替え** — 一部・優先度 中: ハンドルでの並び替えと保存は検証。備考の「完了非表示中は無効」は実装・テストともに無い
   - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:1163` onDragEnd で異なるアイテム間なら onReorderItemsAction が呼ばれ永続化される
   - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:1222` onDragEnd で完了状態が異なるアイテム間（セクションを跨ぐ）へのドロップでは永続化されない（意図しない再親子付けの防止）
-  - `src/features/todo-lists/__tests__/todoListItemMutations.test.ts:302` 親アイテムの並び替え時は子要素も一緒に移動する
-- **todo-lists-13 任意位置へのアイテム挿入** — 一部・優先度 低: フォームと挿入ロジックは検証。画面ではフォームが常時開かない実装で挿入操作は未検証
-  - `src/features/todo-lists/__tests__/InlineInsertForm.test.tsx:54` Enter キーで onAddAction が呼ばれる
-  - `src/features/todo-lists/__tests__/useTodoListInlineInsert.test.tsx:95` handleInlineAdd は有効なテキストのとき onAddItem を呼んで状態をリセットする
-  - `src/features/todo-lists/__tests__/TodoListSortableItems.test.tsx:204` onOpenInlineInsertAction が no-op のとき insertAfterId は変わらずフォームが開かない
+  - `src/features/todo-lists/__tests__/todoListItemMutations.test.ts:301` 親アイテムの並び替え時は子要素も一緒に移動する
+- **todo-lists-13 任意位置へのアイテム挿入** — あり: 並べ替わる一覧で選んだ項目のすぐ下に出て保存されること、開閉と切り替えを検証
+  - `src/features/todo-lists/__tests__/TodoListDetail.insertBelow.test.tsx:72` カテゴリと完了で並べ替わる一覧でも、選んだ項目のすぐ下に出る
+  - `src/features/todo-lists/__tests__/TodoListDetail.insertBelow.test.tsx:172` もう一度押すと閉じ、別の項目で押すとその下へ移り、✕ で閉じる
+  - `e2e/todo-list.spec.ts:33`（E2E） 「下に追加」で、選んだTodoのすぐ下に追加できる
+  - `src/features/todo-lists/__tests__/todoListItemInsertBelow.test.ts:25` 子孫が見えていなければ、同じ深さで子孫の後ろに入れる（子孫を奪わない）
 - **todo-lists-14 アイテムの背景色設定** — あり: 色選択で背景色が保存されメニューが閉じることを検証
   - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:982` カラーピッカーで色を選択するとbgColorが保存されアクションメニューが閉じる
   - `src/features/todo-lists/__tests__/todoItemBgColorHelpers.test.ts:31` 指定アイテムの bgColor を更新し updatedAt を変える
-  - `src/features/todo-lists/__tests__/TodoItemActionMenu.test.tsx:207` 背景色スウォッチ選択で onUpdateItemBgColorAction と closeItemMenuAction が呼ばれる
+  - `src/features/todo-lists/__tests__/TodoItemActionMenu.test.tsx:208` 背景色スウォッチ選択で onUpdateItemBgColorAction と closeItemMenuAction が呼ばれる
 - **todo-lists-15 一括背景色設定** — あり: 一括ピッカーで全アイテムの色が更新・保存されることを検証
   - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:1030` 一括カラーピッカーで色を選択するとすべてのアイテムのbgColorが更新されピッカーが閉じる
   - `src/features/todo-lists/__tests__/todoItemBgColorHelpers.test.ts:109` リスト内の全アイテムの bgColor を一括更新し、defaultItemBgColor も更新する
@@ -829,7 +829,7 @@
 - **todo-lists-20 スワイプ操作によるインデント（SP）** — なし・優先度 低: スワイプでのインデントは現在常時無効で、テストは無効であることのみ確認
   - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:536` スワイプではインデントできない（表示順が常に固定ソートされ生配列と乖離しうるため常時無効）
 - **todo-lists-21 追加・作成後にソフトウェアキーボードが閉じる** — 一部・優先度 低: 3画面でフォーカスが外れる・空欄で外れないことを検証。実機キーボードは対象外
-  - `e2e/todo-list.spec.ts:33`（E2E） Todo追加後は入力欄からフォーカスが外れる（ソフトウェアキーボードを閉じるため）
+  - `e2e/todo-list.spec.ts:61`（E2E） Todo追加後は入力欄からフォーカスが外れる（ソフトウェアキーボードを閉じるため）
   - `src/features/todo-lists/__tests__/TodoListCreateForm.test.tsx:102` 作成ボタンのクリックで入力欄からフォーカスが外れる（ソフトウェアキーボードを閉じるため）
   - `src/features/todo-lists/__tests__/TodoCategoryCreateForm.test.tsx:150` 空欄でEnterを押しても作成されず、フォーカスも外れない
 - **todo-lists-22 Todoリストの並び替え（Todoリスト管理）** — あり: ドラッグで順が変わりメニュー順として保存されることを検証
@@ -863,7 +863,7 @@
   - `src/components/__tests__/TrainDelayNotification.test.tsx:10` 路線ごとに異なる遅延レベルを表示する
   - `src/components/__tests__/TrainDelayNotification.test.tsx:5` 遅延がなければ何も表示しない
 - **16-6 テーマ適用（ライト/ダーク/自動）** — あり: ライト/ダーク/自動とOS設定変更への追従を確認
-  - `src/features/settings/__tests__/theme.test.ts:39` auto で OS がダークなら dark クラスを付ける
+  - `src/features/settings/__tests__/theme.test.ts:59` auto で OS がダークなら dark クラスを付ける
   - `src/hooks/__tests__/useThemeAutoListenerEffect.test.tsx:23` auto theme のときだけ media query change を反映する
   - `src/features/settings/__tests__/theme.test.ts:20` dark なら dark クラスを付ける（OS 設定は見ない）
 - **16-7 PWAインストール・SW登録** — 一部・優先度 低: SW登録はモックで確認。ホーム画面へのインストールは実機のみで未テスト
@@ -940,10 +940,11 @@
   - `src/features/weight-tracker/__tests__/migrateWeightDateKeys.test.ts:22` 朝に記録された分を正しい日付へ移す
   - `src/lib/__tests__/dateKeyMigration.test.ts:30` 2 度目以降は実行しない
   - `src/hooks/__tests__/authSyncStateActions.test.ts:29` ユーザースコープを確定させてから日付キーを移行する
-- **18-8 曜日・時刻がJST基準になる** — 一部・優先度 高: JST の曜日と日付は確認。CI の UTC 実行は家計簿だけで、ルーティンの表示は海外 TZ で未検証
+- **18-8 曜日・時刻がJST基準になる** — 一部・優先度 高: JST の曜日と日付は確認。CI の UTC 実行は家計簿と日記だけで、ルーティンの表示は海外 TZ で未検証
   - `src/features/routine/__tests__/jstToday.test.ts:20` 日本時間の朝でも当日の曜日で表示を判定する
   - `src/lib/__tests__/storage.jst-date-time.test.ts:34` 実行環境のタイムゾーンに依存しない
   - `src/features/budget/__tests__/jstTodayBoundary.test.ts:61` UTC 深夜付近でローカル日≠JST 日のとき、追加・更新の 0 円とメトリクスが getTodayString と一致する
+  - `src/features/journal/__tests__/jstTodayBoundary.test.tsx:47` 日付を選ばずに保存した記録の日付
 
 ### 20. アカウント管理（Account Admin）✅
 
