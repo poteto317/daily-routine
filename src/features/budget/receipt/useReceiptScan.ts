@@ -2,9 +2,12 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { preparePhoto } from "@/lib/photo/preparePhoto";
 import { UnreadablePhotoError } from "@/lib/photo/unreadablePhotoError";
 import type { BudgetCategory } from "@/types/routine";
-import { getBudgetCategories } from "../storage";
+import {
+  hasSameCategory,
+  readCheckoutCategories,
+} from "../checkout/categories";
 import { scanReceipt } from "./scanReceipt";
-import { hasSameCategory, type ReceiptDraft } from "./receiptDraft";
+import type { ReceiptDraft } from "./receiptDraft";
 
 type ScanError =
   "account" | "notReceipt" | "unavailable" | "limit" | "unreadable" | "failed";
@@ -56,12 +59,12 @@ export const useReceiptScan = (isCurrent: () => boolean) => {
         "jpeg" in photo ? photo.jpeg : await preparePhoto(photo, signal);
       signal.throwIfAborted();
       if (!isCurrent()) return resetAccount();
-      const sent = getBudgetCategories();
+      const sent = readCheckoutCategories();
       const draft = await scanReceipt(image, sent, signal);
       signal.throwIfAborted();
       if (!isCurrent()) return resetAccount();
       if (!draft) return setState({ type: "idle", error: "notReceipt" });
-      const categories = getBudgetCategories();
+      const categories = readCheckoutCategories();
       const categoryId = hasSameCategory(draft.categoryId, sent, categories)
         ? draft.categoryId
         : "";

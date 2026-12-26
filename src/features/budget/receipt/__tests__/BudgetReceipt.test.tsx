@@ -179,6 +179,26 @@ it("カテゴリ削除直後の連打では保存せず、未分類を選び直�
   expect(expenses()[0].categoryId).toBeUndefined();
 });
 
+it("レシートの読み取りと確認には安全に選べるカテゴリだけを使う", async () => {
+  const [lunch, book] = categories;
+  const invalid = [
+    null,
+    { ...book, name: {} },
+    lunch,
+    book,
+  ] as unknown as typeof categories;
+  saveBudgetCategories(invalid);
+  open();
+  choose();
+  await review();
+  expect(scan).toHaveBeenCalledWith("QUJD", [lunch], expect.anything());
+  expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual([
+    "未分類",
+    lunch.name,
+  ]);
+  expect(expenses()).toEqual([]);
+});
+
 it("読み取り中に削除されたカテゴリは選択しない", async () => {
   scan.mockImplementationOnce(async () => {
     saveBudgetCategories([categories[1]]);

@@ -48,17 +48,3 @@ export const toReceiptDraft = (
     categoryId: category?.id ?? "",
   };
 };
-
-export const hasSameCategory = (
-  id: string,
-  original: BudgetCategory[],
-  current: BudgetCategory[],
-) => {
-  const selected = original.find((category) => category.id === id);
-  return (
-    selected !== undefined &&
-    current.some(
-      (category) => category.id === id && category.name === selected.name,
-    )
-  );
-};

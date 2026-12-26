@@ -1,7 +1,7 @@
 import type { BudgetCategory } from "@/types/routine";
 import type { ExpensePayload } from "../budgetPageStateLogic";
 import { addExpense, getBudgetCategories } from "../storage";
-import { hasSameCategory } from "./receiptDraft";
+import { hasSameCategory } from "../checkout/categories";
 
 type SaveResult =
   | { type: "account" | "saveFailed" | "saved" }
