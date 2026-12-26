@@ -71,7 +71,7 @@ export const importSelectedData = (
     groups.forEach((group) => {
       group.restore(data);
     });
-  });
+  }, "restore");
 
   markLocalDataChanged();
 };

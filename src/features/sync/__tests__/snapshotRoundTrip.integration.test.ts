@@ -5,6 +5,10 @@
  * Firestore だけメモリ上のフェイクに置き換えて検証する。
  * ルーティン・Todo の storage、ユーザー別キーへの移行、同期状態の保存は本物を使う。
  */
+import { EMPTY_TRANSFER_OPTIONS } from "@/features/settings/state/constants";
+import { importSelectedData } from "@/features/settings/state/dataTransferHelpers";
+import { regular } from "@/features/shopping/__fixtures__/shopping";
+import { saveShoppingItems } from "@/features/shopping/storage";
 import { waitFor } from "@testing-library/react";
 import { getRoutines, saveRoutines } from "@/features/routine/storage";
 import { getTodoLists, saveTodoLists } from "@/features/todo-lists/storage";
@@ -206,6 +210,74 @@ describe("同期スナップショットの保存→復元の流れ", () => {
   afterEach(() => {
     dateNowSpy.mockRestore();
     setCurrentUserId(null);
+  });
+
+  describe("買い物を含む復元", () => {
+    const incoming = {
+      routines: [routineB],
+      todoLists: [],
+      shoppingItems: [regular],
+      lastModified: 123,
+    };
+    const options = {
+      ...EMPTY_TRANSFER_OPTIONS,
+      shoppingList: true,
+      todoLists: true,
+      routines: true,
+    };
+    const restoreFrom = [
+      ["最新データ", () => downloadFromFirestore({ reload: false })],
+      ["同期履歴", () => applySyncSnapshot("shopping")],
+      ["JSON", async () => importSelectedData(incoming, options)],
+    ] as const;
+    beforeEach(() => {
+      setCurrentUserId("user-1");
+      localStorage.setItem("user:user-1:_migrated", "true");
+      saveRoutines([routineA]);
+      saveTodoLists([todoListFixture]);
+      saveShoppingItems([{ ...regular, name: "もとの品名" }]);
+      mockFirestoreDocs.set(LATEST_PATH, incoming);
+      mockFirestoreDocs.set(LATEST_PATH + "/syncSnapshots/shopping", {
+        uploadedAt: 123,
+        deviceId: "another",
+        data: incoming,
+      });
+    });
+
+    const localValues = () =>
+      Object.fromEntries(
+        Object.entries(localStorage).filter(([key]) =>
+          key.startsWith("user:user-1:"),
+        ),
+      );
+
+    describe.each(["shopping-items", "daily-routines"])(
+      "%s だけ容量不足の場合",
+      (key) => {
+        it.each(restoreFrom)(
+          "%sで他の機能や更新時刻も変えない",
+          async (_, restore) => {
+            const target = "user:user-1:" + key;
+            const before = localValues();
+            const original = Storage.prototype.setItem;
+            const spy = jest
+              .spyOn(Storage.prototype, "setItem")
+              .mockImplementation(function (this: Storage, key, value) {
+                if (key === target)
+                  throw new DOMException("full", "QuotaExceededError");
+                original.call(this, key, value);
+              });
+            try {
+              await expect(restore()).rejects.toThrow();
+              expect(spy).toHaveBeenCalledWith(target, expect.any(String));
+              expect(localValues()).toEqual(before);
+            } finally {
+              spy.mockRestore();
+            }
+          },
+        );
+      },
+    );
   });
 
   it("ログイン前に保存したルーティンをアップロードすると、ユーザー別のキーに移したうえで最新データと履歴の両方に書く", async () => {

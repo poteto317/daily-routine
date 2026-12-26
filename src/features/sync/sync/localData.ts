@@ -39,7 +39,7 @@ export const saveSyncDataToLocal = (
   withSyncBatch(() => {
     saveRegisteredSyncData(data);
     migrateDateKeys();
-  });
+  }, "restore");
 
   if (!options?.skipTimestampUpdate) {
     markLocalDataChanged(data.lastModified ?? Date.now());
