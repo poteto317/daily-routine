@@ -111,6 +111,8 @@ NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=
 NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=
 NEXT_PUBLIC_FIREBASE_APP_ID=
 NEXT_PUBLIC_FIREBASE_VAPID_KEY=
+# App Check の登録方式に対応する公開サイトキーを一方だけ指定
+NEXT_PUBLIC_FIREBASE_APPCHECK_ENTERPRISE_SITE_KEY=
 NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY=
 NEXT_PUBLIC_FUNCTIONS_URL=
 # 不具合報告の画像添付（画像系の Cloud Functions を再開したときだけ true）
@@ -122,7 +124,11 @@ NEXT_PUBLIC_BUG_REPORT_IMAGES_ENABLED=
 - Authentication の匿名認証
 - Firestore Database
 - Cloud Messaging（通知を使う場合）
-- Cloud Functions（通知同期・不具合報告・エージェント API を使う場合）
+- Cloud Functions（通知同期・不具合報告・エージェント API・写真の読み取りを使う場合）
+
+[App Check](./docs/02-development/app-check.md) は reCAPTCHA Enterprise なら `NEXT_PUBLIC_FIREBASE_APPCHECK_ENTERPRISE_SITE_KEY`、v3 なら `NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY` を使います。両方に値がある場合は Enterprise が優先されます。
+
+[レシートの読み取り](./firebase-functions/README.md#レシートの読み取り)には非匿名ログイン、App Check、`scanBudgetReceipt` のデプロイが必要です。Claude 用の `BUDGET_RECEIPT_API_KEY` はサーバーの Secret Manager だけに登録します。
 
 手順のチェックリストは [docs/01-getting-started/SETUP_CHECKLIST.md](./docs/01-getting-started/SETUP_CHECKLIST.md)、同期の詳細は [docs/01-getting-started/SYNC_SETUP.md](./docs/01-getting-started/SYNC_SETUP.md) を参照してください。
 

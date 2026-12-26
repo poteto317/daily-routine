@@ -4,21 +4,37 @@
 
 ## 概要
 
-本ディレクトリの Cloud Functions は Node.js 24 環境で動作します。常にエクスポートするのは次の 6 関数です。画像付き報告用の 3 関数（表の下の 3 行）は、Storage バケットを整備するまで `src/index.ts` からエクスポートしていません。Web の画像添付も `NEXT_PUBLIC_BUG_REPORT_IMAGES_ENABLED` で無効にしています（再開の手順は `docs/02-development/bug-report-secrets-config.md` の「切り替え」）。
+本ディレクトリの Cloud Functions は Node.js 24 環境で動作します。`src/index.ts` は次の表の先頭 6 関数をエクスポートします。`checkNotifications` は停止中です。画像付き報告用の末尾 3 関数は Storage バケットを整備するまでエクスポートせず、Web の画像添付も `NEXT_PUBLIC_BUG_REPORT_IMAGES_ENABLED` で無効にしています。[再開の手順](../docs/02-development/bug-report-secrets-config.md#切り替え)を参照してください。
 
 | 関数名                          | 種別           | トリガー / エンドポイント                            | 主な役割                                          |
 | ------------------------------- | -------------- | ---------------------------------------------------- | ------------------------------------------------- |
 | `agentApi`                      | HTTPS          | （パス詳細は非公開）                                 | AI エージェント・外部ツール向け CRUD REST API     |
 | `onBugReportCreated`            | Firestore      | `bugReports/{reportId}` 作成時                       | 報告・問い合わせをスクラムかんばんに自動起票      |
+| `scanBudgetReceipt`             | Callable       | 非匿名ログインと App Check が必要                   | レシート 1 枚から支出候補を読み取る（Claude）     |
 | `identifyWorkoutExercise`       | Callable       | クライアントから呼び出し（要デプロイ）               | 写真からの運動種目の判定（Claude）                |
 | `syncRoutines`                  | HTTPS          | `/syncRoutines`                                      | クライアントの通知用ルーティンデータ同期受付      |
-| `checkNotifications`            | スケジューラー | 毎分 (`every 1 minutes`)                             | 通知時刻になったルーティンの FCM プッシュ通知配信 |
 | `cleanupNotifications`          | スケジューラー | 毎日 00:00 JST (`0 0 * * *`)                         | 古い通知送信履歴と端末登録のクリーンアップ        |
+| `checkNotifications`            | スケジューラー | 停止中（未エクスポート）                             | 通知時刻になったルーティンの FCM プッシュ通知配信 |
 | `submitBugReportWithImages`     | Callable       | クライアントから呼び出し（今は未エクスポート）       | 画像付き報告の検証・予約・保存・Firestore 登録    |
 | `cleanupExpiredBugReportImages` | スケジューラー | 15 分ごと（今は未エクスポート）                      | 期限切れの画像予約を最大 100 件回収               |
 | `cleanupLateBugReportImage`     | Storage        | オブジェクト確定時（同バケット。今は未エクスポート） | 回収開始後に確定した画像を世代指定で削除          |
 
 ---
+
+## レシートの読み取り
+
+[Firebase App Check](../docs/02-development/app-check.md) を設定し、[Claude Console](https://platform.claude.com/settings/keys) で用意したレシート専用の API キーを Secret Manager に登録します。実行するディレクトリはリポジトリのルートです。キーはコマンド引数やフロントエンドの環境変数に入れず、対話入力します。
+
+```sh
+firebase functions:secrets:set BUDGET_RECEIPT_API_KEY --project <project-id>
+firebase deploy --only functions:scanBudgetReceipt --project <project-id>
+```
+
+Secret の変更後もこの関数だけを再デプロイします。`none` を登録して再デプロイすると解析を停止できます。不具合報告・運動記録の `ANTHROPIC_API_KEY` とは独立しています。
+
+- リージョンは `asia-northeast1`。入力は 2 MiB 以下の JPEG の Base64 と支出カテゴリ名（100 件、各 100 文字まで）です。写真とカテゴリ名を Claude に送ります。関数は写真・キー・応答本文をログや DB に記録しません。
+- `budgetReceiptUsage` にはハッシュ化した利用者 ID ごとに JST の日付と回数だけを記録します。1 日 20 回までです。解析前に枠を消費し、実行後の失敗や中止でも戻しません。
+- 応答は `date`、`amount`、`categoryIndex` を持つ候補、または対象外のときは `null` です。支出の保存は利用者の確認後にクライアントが行います。公開後の確認には個人情報を含まない架空のレシートを使用してください。
 
 ## ディレクトリ構成
 
@@ -74,6 +90,7 @@ firebase-functions/
     ├── notification-helpers/  # 通知対象の判定と FCM 送信・送信履歴の記録
     ├── cleanup-helpers/       # 削除の閾値日時の計算と送信履歴・古い端末登録の削除
     ├── claude/                # Claude を使う機能で共有する定義（API キー・失敗の分類）
+    ├── budgetReceipt/         # レシートの読み取りと支出候補の検証
     ├── workoutPhoto/          # 写真からの種目判定（入力検証・1 日の回数・Claude 呼び出し）
     ├── sync.ts                # 通知用ルーティン同期エンドポイント
     ├── sync-helpers/          # syncRoutines のリクエスト検証・CORS・保存・応答
@@ -169,18 +186,23 @@ firebase deploy --only functions
 # または特定の関数のみデプロイ
 firebase deploy --only functions:agentApi
 firebase deploy --only functions:onBugReportCreated
+firebase deploy --only functions:scanBudgetReceipt
 ```
 
 デプロイ後、表示された HTTPS URL をルートの `.env.local` の `NEXT_PUBLIC_FUNCTIONS_URL` に設定してください。
 
 ### 4. Secret と起票先の設定
 
+全関数を公開する場合は、次の 3 つの Secret を事前に設定します。個別の公開では、対象の関数が使う Secret だけが必要です。未登録のまま非対話モードで公開すると失敗します。
+
 ```bash
 firebase functions:secrets:set SCRUM_BOARD_CREDENTIALS
 firebase functions:secrets:set ANTHROPIC_API_KEY
+firebase functions:secrets:set BUDGET_RECEIPT_API_KEY
 ```
 
-`ANTHROPIC_API_KEY` は**デプロイ前に必ず登録してください**。`onBugReportCreated` が Secret として宣言しているため、未登録のままデプロイすると、対話モードでは値の入力を求められ、非対話モード（`--non-interactive`）では失敗します。事前に `secrets:set` で登録してください。Claude による整形を使わない場合は、値に `none` を登録します（Claude を呼ばず、従来の内容で起票します）。
+- `ANTHROPIC_API_KEY` は不具合報告の整形と運動記録の写真判定で使います。`none` を設定すると報告は元の内容で起票され、運動記録の写真判定は停止します。
+- `BUDGET_RECEIPT_API_KEY` は [レシートの読み取り](#レシートの読み取り)専用です。読み取りを使わない場合は `none` を設定します。
 
 Claude の月の利用額の上限（例: 100 ドル）は、アプリ側では管理せず、Anthropic Console のワークスペースの利用上限で設定します。上限に達すると API がエラーを返し、従来の内容で起票されます。
 
