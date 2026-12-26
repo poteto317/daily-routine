@@ -1,0 +1,2 @@
+# どの OS でも LF で取り出す（設定ファイルを読むテストと Prettier が LF を前提にしている）
+* text=auto eol=lf
