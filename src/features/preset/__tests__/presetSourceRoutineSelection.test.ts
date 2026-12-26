@@ -1,17 +1,17 @@
 import type { Routine } from "@/types/routine";
 import { selectRoutinesForPresetSourceDay } from "../presetSourceRoutineSelection";
-import { createRoutineFixture } from "./storageTestFixtures";
+import { createRoutine } from "./presetFixtures";
 
 describe("selectRoutinesForPresetSourceDay", () => {
   it("選択曜日に属する全ルーティンを開始時刻順で返す", () => {
     const routines = [
-      createRoutineFixture({ id: "late", startTime: "21:00", daysOfWeek: [1] }),
-      createRoutineFixture({
+      createRoutine({ id: "late", startTime: "21:00", daysOfWeek: [1] }),
+      createRoutine({
         id: "other",
         startTime: "08:00",
         daysOfWeek: [2],
       }),
-      createRoutineFixture({
+      createRoutine({
         id: "early",
         startTime: "07:30",
         daysOfWeek: [1, 3],
@@ -24,7 +24,7 @@ describe("selectRoutinesForPresetSourceDay", () => {
   });
 
   it("壊れた daysOfWeek を持つルーティンを無視する", () => {
-    const brokenRoutine = createRoutineFixture({
+    const brokenRoutine = createRoutine({
       id: "broken",
       daysOfWeek: [],
     }) as Routine;
@@ -35,17 +35,14 @@ describe("selectRoutinesForPresetSourceDay", () => {
 
   it("空曜日では空配列を返す", () => {
     expect(
-      selectRoutinesForPresetSourceDay(
-        [createRoutineFixture({ daysOfWeek: [1] })],
-        2,
-      ),
+      selectRoutinesForPresetSourceDay([createRoutine({ daysOfWeek: [1] })], 2),
     ).toEqual([]);
   });
 
   it("日曜の0と祝日の7を有効な元曜日として扱う", () => {
     const routines = [
-      createRoutineFixture({ id: "sunday", daysOfWeek: [0] }),
-      createRoutineFixture({ id: "holiday", daysOfWeek: [7] }),
+      createRoutine({ id: "sunday", daysOfWeek: [0] }),
+      createRoutine({ id: "holiday", daysOfWeek: [7] }),
     ];
 
     expect(selectRoutinesForPresetSourceDay(routines, 0)).toEqual([
@@ -59,7 +56,7 @@ describe("selectRoutinesForPresetSourceDay", () => {
   it.each([8, -1, 1.5, Number.NaN])(
     "範囲外または非整数の元曜日 %s は対象があっても拒否する",
     (sourceDay) => {
-      const brokenRoutine = createRoutineFixture({
+      const brokenRoutine = createRoutine({
         id: "broken-day",
         daysOfWeek: [sourceDay],
       });
@@ -71,7 +68,7 @@ describe("selectRoutinesForPresetSourceDay", () => {
   );
 
   it("保存できない startTime のルーティンを除外し、有効なルーティンだけを返す", () => {
-    const brokenRoutine = createRoutineFixture({
+    const brokenRoutine = createRoutine({
       id: "broken-time",
       startTime: "09:00",
       daysOfWeek: [1],
@@ -81,13 +78,13 @@ describe("selectRoutinesForPresetSourceDay", () => {
     expect(
       selectRoutinesForPresetSourceDay(
         [
-          createRoutineFixture({
+          createRoutine({
             id: "valid",
             startTime: "08:00",
             daysOfWeek: [1],
           }),
           brokenRoutine,
-          createRoutineFixture({
+          createRoutine({
             id: "late",
             startTime: "10:00",
             daysOfWeek: [1],
