@@ -131,7 +131,9 @@ export const ClickAddExpense: Story = {
     saveBudgetData(emptyBudgetData);
     saveBudgetIncomeItems([]);
     saveBudgetExpenseItems([]);
-    return () => saveBudgetData(emptyBudgetData);
+    return () => {
+      saveBudgetData(emptyBudgetData);
+    };
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

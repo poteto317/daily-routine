@@ -7,6 +7,5 @@ export const getBudgetData = (): BudgetData => {
   return getStorageItem<BudgetData>(STORAGE_KEY_BUDGET, DEFAULT_BUDGET_DATA);
 };
 
-export const saveBudgetData = (data: BudgetData): void => {
+export const saveBudgetData = (data: BudgetData): boolean =>
   setStorageItem(STORAGE_KEY_BUDGET, data);
-};

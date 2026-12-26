@@ -12,7 +12,7 @@ export const addExpense = (
   date: string,
   amount: number,
   categoryId?: string,
-): void => {
+): boolean => {
   const data = getBudgetData();
   const month = date.substring(0, 7);
 
@@ -24,8 +24,9 @@ export const addExpense = (
   // 同じ瞬間を指すため同一のnowから算出する。
   const now = new Date();
 
+  const id = generateId("expense");
   data.expenses[month].push({
-    id: generateId("expense"),
+    id,
     date,
     amount,
     categoryId,
@@ -33,7 +34,11 @@ export const addExpense = (
     usedTime: formatTimeOfDay(now),
   });
 
-  saveBudgetData(data);
+  // 更新通知で失敗しても本体が保存済みなら再試行で重複させない。
+  return (
+    saveBudgetData(data) ||
+    getMonthlyExpenses(month).some((expense) => expense.id === id)
+  );
 };
 
 export const updateExpense = (
