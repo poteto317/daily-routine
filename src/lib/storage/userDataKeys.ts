@@ -14,6 +14,7 @@ import {
   STORAGE_KEY_PROGRESS,
   STORAGE_KEY_ROUTINES,
 } from "@/features/routine/storageKeys";
+import { STORAGE_KEY_SHOPPING } from "@/features/shopping/storageKeys";
 import { STORAGE_KEY_SETTINGS } from "@/features/settings/storageKeys";
 import {
   STORAGE_KEY_SELECTED_TODO_LIST_ID,
@@ -43,6 +44,7 @@ export const USER_DATA_KEYS = [
   STORAGE_KEY_JOURNAL,
   STORAGE_KEY_WEIGHT,
   STORAGE_KEY_PRESETS,
+  STORAGE_KEY_SHOPPING,
   STORAGE_KEY_TODO_LISTS,
   STORAGE_KEY_TODO_CATEGORIES,
   STORAGE_KEY_BUDGET_CATEGORIES,

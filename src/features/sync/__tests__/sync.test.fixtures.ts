@@ -84,6 +84,7 @@ export const createSyncPayloadFixture = (
   presets: [],
   todoLists: [],
   todoCategories: [],
+  shoppingItems: [],
   ...overrides,
 });
 

@@ -50,6 +50,7 @@ const SYNC_PAYLOAD_KEYS = {
   presets: true,
   todoLists: true,
   todoCategories: true,
+  shoppingItems: true,
 } as const satisfies Record<keyof SyncPayload, true>;
 
 const SYNC_STORAGE_KEYS = [
@@ -73,6 +74,7 @@ const SYNC_STORAGE_KEYS = [
   "routine-presets",
   "todo-lists",
   "todo-categories",
+  "shopping-items",
 ] as const;
 
 const sorted = (keys: readonly string[]): string[] => [...keys].sort();

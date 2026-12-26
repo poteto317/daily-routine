@@ -18,6 +18,7 @@ import type {
   WorkSessionHistory,
   WorkTemplate,
 } from "@/types/routine";
+import type { ShoppingItem } from "@/features/shopping/types";
 import type { TodoCategory, TodoList } from "@/features/todo-lists/types";
 
 export interface SyncPayload {
@@ -41,6 +42,7 @@ export interface SyncPayload {
   presets: RoutinePreset[];
   todoLists: TodoList[];
   todoCategories: TodoCategory[];
+  shoppingItems: ShoppingItem[];
 }
 
 export type SyncData = SyncPayload & {

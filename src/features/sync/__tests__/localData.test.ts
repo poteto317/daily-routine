@@ -62,6 +62,10 @@ jest.mock("@/features/preset/storage", () => ({
   getPresets: jest.fn(() => []),
   savePresets: jest.fn(),
 }));
+jest.mock("@/features/shopping/storage", () => ({
+  readShoppingItems: jest.fn(() => []),
+  saveShoppingItems: jest.fn(),
+}));
 jest.mock("@/features/todo-lists/storage", () => ({
   getTodoLists: jest.fn(() => []),
   saveTodoLists: jest.fn(),

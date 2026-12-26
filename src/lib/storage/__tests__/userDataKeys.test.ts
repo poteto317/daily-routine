@@ -13,6 +13,7 @@ const EXPECTED = [
   "journal-history",
   "weight-history",
   "routine-presets",
+  "shopping-items",
   "todo-lists",
   "todo-categories",
   "budget-categories",
@@ -25,7 +26,7 @@ const EXPECTED = [
 ] as const;
 
 describe("USER_DATA_KEYS", () => {
-  it("設計の21キーと順序・内容が完全一致", () => {
+  it("設計の22キーと順序・内容が完全一致", () => {
     expect([...USER_DATA_KEYS]).toEqual([...EXPECTED]);
   });
 });
