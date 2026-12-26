@@ -1,8 +1,11 @@
-/**
- * Header sync feedback messages
- */
+/** ヘッダーの同期ボタンの確認文と、結果のメッセージ */
 
 import type { HeaderSyncResult } from "./useHeaderSync";
+
+export const HEADER_SYNC_CONFIRM_MESSAGES = {
+  upload: "ローカルデータをクラウドにアップロードしますか？",
+  download: "クラウドデータをダウンロードしてローカルデータを上書きしますか？",
+} as const;
 
 const HEADER_SYNC_MESSAGES = {
   uploaded: "現在のローカルデータをクラウドへアップロードしました。",
