@@ -274,9 +274,9 @@
 - **4-4 前回比の増減表示** — あり: 前回比の計算と「+0.5 kg」表示、前回なしで非表示を確認している
   - `src/features/weight-tracker/page/components/__tests__/WeightTrackerHistoryItem.test.tsx:39` 当日の記録の場合、今日バッジを表示し、前回差分を計算して表示する
   - `src/features/weight-tracker/page/components/__tests__/WeightTrackerHistoryItem.test.tsx:48` 前回の記録がない場合は差分を表示しない
-  - `src/features/weight-tracker/page/__tests__/weightRecordQueries.test.ts:24` 現在の体重と前回の体重の差分を計算する
+  - `src/features/weight-tracker/page/__tests__/weightRecordQueries.test.ts:14` 現在の体重と前回の体重の差分を計算する
 - **4-5 直近30件の履歴表示** — 一部・優先度 低: 降順と件数指定での切り詰めは確認済み。既定の30件は検証していない
-  - `src/features/weight-tracker/page/__tests__/weightRecordQueries.test.ts:32` 履歴オブジェクトを日付降順で配列に変換し制限件数で切り詰める
+  - `src/features/weight-tracker/page/__tests__/weightRecordQueries.test.ts:22` 履歴オブジェクトを日付降順で配列に変換し制限件数で切り詰める
   - `src/features/weight-tracker/page/components/__tests__/WeightTrackerHistoryList.test.tsx:41` 履歴がある場合はリストアイテムを表示する
 - **4-6 記録の削除** — あり: 確認で同意したときだけ削除することを確認している
   - `src/features/weight-tracker/__tests__/pageStateActions.test.ts:146` 削除確認が通ったときだけ削除して再読込する
@@ -363,7 +363,7 @@
 - **7-1 食事種類選択（朝食/昼食/夕食/間食）** — あり: 4種類の選択肢がそろうことと、選択変更が届くことを確認している
   - `src/features/meal/__tests__/helpers.test.ts:41` MEAL_TYPE_OPTIONS の value は MealType の全値と過不足なく一致する
   - `src/features/meal/components/__tests__/MealInputForm.test.tsx:42` 値の変更時に各コールバックが呼ばれる
-  - `src/features/meal/utils/__tests__/mealFormat.test.ts:28` 各食事種別のラベルを返す
+  - `src/features/meal/utils/__tests__/mealFormat.test.ts:18` 各食事種別のラベルを返す
 - **7-2 食事記録（時間・説明）** — あり: 時間と説明で保存し、説明が空なら保存しないことを確認している
   - `src/features/meal/__tests__/pageStateActions.test.ts:114` 説明があれば追加して再読込しフォームを閉じる
   - `src/features/meal/__tests__/pageStateActions.test.ts:91` 説明が空なら追加せず alert する
@@ -396,16 +396,16 @@
   - `src/features/budget/__tests__/useBudgetMonthAndMetricsState.test.tsx:63` monthState.currentDate/expenses と monthlyAllowance.allowance を useBudgetPageMetricsState へ渡す
   - `src/features/budget/__tests__/BudgetMonthlySummaryCards.test.tsx:8` 「月に使える金額」をmonthlyAllowance.allowanceから導出して表示する
 - **8-2 支出記録（金額/日付/説明/カテゴリ）** — あり: 金額・日付・カテゴリでの追加を検証。説明欄は現在の実装に存在しない
-  - `src/features/budget/__tests__/useBudgetPageState.test.tsx:128` 有効な支出を追加してフォームをリセットする
+  - `src/features/budget/__tests__/useBudgetPageState.test.tsx:126` 有効な支出を追加してフォームをリセットする
   - `src/features/budget/__tests__/storageExpenses.test.ts:41` addExpenseはcategoryIdを保持しdescriptionを持たない支出を追加する
   - `src/features/budget/__tests__/budgetPageStateLogic.test.ts:6` 有効な支出入力からpayloadを作る
 - **8-3 支出削除** — あり: 確認ダイアログでOK時のみ削除し、一覧が更新されることを検証
   - `src/features/budget/__tests__/BudgetPage.test.tsx:189` 削除確認の結果に応じて削除する
-  - `src/features/budget/__tests__/useBudgetPageState.test.tsx:209` 支出削除後に一覧を再取得する
+  - `src/features/budget/__tests__/useBudgetPageState.test.tsx:207` 支出削除後に一覧を再取得する
   - `src/features/budget/__tests__/storageExpenses.test.ts:148` deleteExpenseは指定したidの支出だけを取り除く
 - **8-4 月間ナビゲーション（前月/次月/当月）** — あり: 前月・次月・今月への移動と表示データの切り替えを検証
-  - `src/features/budget/__tests__/useBudgetPageState.test.tsx:224` 月移動でスナップショット(支出・デフォルト日付)を同期する
-  - `src/features/budget/__tests__/budgetViewStateActions.test.ts:33` 月移動先の日付を作る
+  - `src/features/budget/__tests__/useBudgetPageState.test.tsx:222` 月移動でスナップショット(支出・デフォルト日付)を同期する
+  - `src/features/budget/__tests__/budgetViewStateActions.test.ts:32` 月移動先の日付を作る
   - `src/features/budget/__tests__/BudgetSummaryPage.test.tsx:61` 月次サマリーの3カードと月ナビゲーションを表示する
 - **8-5 残高表示（予算 − 支出合計）** — あり: 予算−支出合計の残りの計算と表示、マイナス時の表示を検証
   - `src/features/budget/__tests__/budgetMetrics.test.ts:13` 当月の各種メトリクスを正しく組み立てる
@@ -440,8 +440,8 @@
   - `src/features/budget/__tests__/useBudgetAllowanceState.test.tsx:23` 収入項目・支出項目からmonthlyAllowanceを計算する
   - `src/features/budget/__tests__/useBudgetMonthAndMetricsState.test.tsx:63` monthState.currentDate/expenses と monthlyAllowance.allowance を useBudgetPageMetricsState へ渡す
 - **8-13 ノー出費デー記録（0円支出）** — あり: 0円は過去日のみ記録でき、日割りの残り日数から除くことを検証
-  - `src/features/budget/__tests__/useBudgetPageState.test.tsx:171` 今日より前の日付なら、0 円の支出（支出が無かった日）を追加できる
-  - `src/features/budget/__tests__/useBudgetPageState.test.tsx:190` 今日の日付では、0 円の支出を追加せず、フォームを開いたままにする
+  - `src/features/budget/__tests__/useBudgetPageState.test.tsx:169` 今日より前の日付なら、0 円の支出（支出が無かった日）を追加できる
+  - `src/features/budget/__tests__/useBudgetPageState.test.tsx:188` 今日の日付では、0 円の支出を追加せず、フォームを開いたままにする
   - `src/features/budget/__tests__/budgetMetrics.test.ts:196` 今日より前の 0 円の入力は、残り日数に含めず、1日あたり使える金額が増える
 - **8-14 収入・固定費・変動費のエクスポート／インポート** — あり: JSON書き出し・確認付き置き換え読み込み・往復一致を検証
   - `src/features/budget/__tests__/useBudgetAllowanceTransfer.test.tsx:166` 件数つきで確認し、保存して onImported を呼び、成功のメッセージを出す
@@ -453,11 +453,11 @@
   - `src/features/budget/__tests__/BudgetPage.test.tsx:293` state の未入力の日を「➕」より前の欄に出し、日付を押すと startAddExpenseOnDate をその日付で呼ぶ
 - **8-16 0 時をまたいだ後の「今日の支出」「1日あたり使える金額」** — あり: 日をまたいだ再描画で今日の支出と残り日数を再計算することを検証
   - `src/features/budget/__tests__/useBudgetPageMetricsState.test.tsx:104` 同じ入力のまま日をまたいだ後の再描画で、今日の支出と未入力の日数を新しい今日で計算し直す
-  - `src/features/budget/__tests__/jstTodayBoundary.test.ts:63` UTC 深夜付近でローカル日≠JST 日のとき、追加・更新の 0 円とメトリクスが getTodayString と一致する
+  - `src/features/budget/__tests__/jstTodayBoundary.test.ts:61` UTC 深夜付近でローカル日≠JST 日のとき、追加・更新の 0 円とメトリクスが getTodayString と一致する
 - **8-17 0 時をまたいだ後の支出フォームの 0 円の通知** — あり: 追加・編集フォームで日またぎ後のカテゴリ再選択時に0円通知を再判定
   - `src/features/budget/__tests__/BudgetExpenseForm.test.tsx:228` 今日の日付で 0 円の通知が出たまま 0 時をまたぐと、再描画で通知が消える（またいだ後は「昨日」の 0 円は記録できる）
   - `src/features/budget/__tests__/BudgetExpenseEditForm.test.tsx:150` 今日の日付の支出を 0 円にして通知が出たまま 0 時をまたぐと、再描画で通知が消える
-  - `src/features/budget/__tests__/useBudgetPageState.test.tsx:410` 今日の日付で 0 円を入れたまま、再描画せずに 0 時をまたいで追加すると、またいだ後の今日で判定して追加する
+  - `src/features/budget/__tests__/useBudgetPageState.test.tsx:408` 今日の日付で 0 円を入れたまま、再描画せずに 0 時をまたいで追加すると、またいだ後の今日で判定して追加する
 - **8-18 表示月の支出エクスポート（JSON）** — あり: 表示月の保存済み支出のJSON出力と空月のボタン無効化を検証
   - `src/features/budget/__tests__/BudgetPage.test.tsx:409` 表示月の保存済み支出と参照カテゴリを実部品から書き出し、未保存の値は含めない
   - `src/features/budget/__tests__/BudgetMonthlyExport.test.tsx:22` 空月は理由を表示してボタンを実際に無効化する
@@ -705,15 +705,14 @@
   - `src/service-worker/custom-sw/__tests__/checkAndSendNotifications.test.js:100` 平日にisHolidayが設定されているスケジュールはスキップする
   - `src/lib/__tests__/holidays.test.ts:75` 振替休日（祝日が日曜日の場合の翌月曜日）を祝日として認識
 - **14-4 Service Worker連携** — 一部・優先度 低: MessageChannelのやり取りはモックで検証。実SWとの連携は未検証
-  - `src/features/notification/__tests__/notification-messaging.test.ts:42` 成功応答を受け取るとtrueを返し、正しいpayloadを送る
-  - `src/features/notification/__tests__/notification-messaging.test.ts:83` 応答がないままタイムアウトするとfalseを返す
+  - `src/features/notification/__tests__/notification-messaging.test.ts:39` 成功応答を受け取るとtrueを返し、正しいpayloadを送る
+  - `src/features/notification/__tests__/notification-messaging.test.ts:80` 応答がないままタイムアウトするとfalseを返す
   - `src/service-worker/custom-sw/__tests__/schedulerControl.test.js:37` SCHEDULE_NOTIFICATIONS でスケジュール登録とチェックを開始する
-- **14-5 スケジュールクリア** — あり: クリア指示の送信とSW側の消去・停止を検証
-  - `src/features/notification/__tests__/notification-messaging.test.ts:117` 成功応答を受け取るとtrueを返し、CLEAR_SCHEDULESを送る
+- **14-5 スケジュールクリア** — あり: SW側の消去・停止を検証（指示は更新前のタブから届き得る）
   - `src/service-worker/custom-sw/__tests__/schedulerControl.test.js:79` CLEAR_SCHEDULES でスケジュールを消去しインターバルを停止する
 - **14-6 通知権限チェック** — あり: 権限の確認・要求と、未許可時に予定を登録しないことを検証
-  - `src/features/notification/__tests__/notification-permission.test.ts:30` permissionがdefaultの場合はrequestPermissionを呼びその結果を返す
-  - `src/features/notification/__tests__/notification-permission.test.ts:105` permissionがgrantedの場合はtrueを返す
+  - `src/features/notification/__tests__/notification-permission.test.ts:7` 未選択なら渡されたAPIで許可を要求する
+  - `src/features/notification/__tests__/notification-permission.test.ts:53` permissionがgrantedの場合はtrueを返す
   - `src/hooks/__tests__/routineNotificationScheduling.test.ts:23` 許可が無ければ何もしない
 
 ### 15. クラウド同期（Sync）✅
@@ -832,12 +831,12 @@
   - `src/features/todo-lists/__tests__/TodoCategoryCreateForm.test.tsx:150` 空欄でEnterを押しても作成されず、フォーカスも外れない
 - **todo-lists-22 Todoリストの並び替え（Todoリスト管理）** — あり: ドラッグで順が変わりメニュー順として保存されることを検証
   - `src/features/todo-lists/__tests__/TodoListManagementPage.reorder.test.tsx:111` 末尾のリストを先頭のリストへドラッグすると、行の順が変わり、menuOrder だけを保存する（非表示のリストも残る）
-  - `src/features/todo-lists/__tests__/useTodoDndSensors.test.ts:7` Pointer・Touch・Keyboard の順にセンサーを返す
+  - `src/hooks/__tests__/useSortableListSensors.test.ts:7` Pointer・Touch・Keyboard の順にセンサーを返す
   - `src/features/todo-lists/__tests__/todoListManagementReorder.test.ts:64` menuOrder が空: 末尾のリストを先頭へ移すと、リストの枠だけが入れ替わり他のメニュー項目の順は変わらない
 - **todo-lists-23 Todoカテゴリの並び替え（カテゴリ管理）** — 一部・優先度 低: 並び替えと移動量の制限は検証。実ブラウザでページが伸びないことは未確認
   - `src/features/todo-lists/__tests__/useTodoCategoryDragAndDrop.test.ts:61` handleDragEnd で onReorderCategories が正しい引数で呼ばれる
   - `src/features/todo-lists/__tests__/TodoCategorySortableList.test.tsx:146` DndContext に、行の中心を一覧の枠の中に制限する modifier を渡す（下端までのドラッグでページが伸び続けるのを防ぐ）
-  - `src/features/todo-lists/__tests__/restrictToSortableListBounds.test.ts:47` 下へはみ出す移動量は、一覧の下端に行の中心が届く値に丸める
+  - `src/lib/__tests__/restrictToSortableListBounds.test.ts:47` 下へはみ出す移動量は、一覧の下端に行の中心が届く値に丸める
 
 ### 17. 共通UI・レイアウト
 
@@ -901,7 +900,7 @@
   - `tools/__tests__/verify-sw-precache.test.mjs:53` evaluatePrecache は充足時に合格
 - **17-3 通知スケジューラ（1分間隔チェック）** — 一部・優先度 低: 1分ごとの再チェックと登録送信はモックで確認。実SW下の到達は未確認
   - `src/service-worker/custom-sw/__tests__/schedulerControl.test.js:37` SCHEDULE_NOTIFICATIONS でスケジュール登録とチェックを開始する
-  - `src/features/notification/__tests__/notification-messaging.test.ts:42` 成功応答を受け取るとtrueを返し、正しいpayloadを送る
+  - `src/features/notification/__tests__/notification-messaging.test.ts:39` 成功応答を受け取るとtrueを返し、正しいpayloadを送る
 - **17-4 テスト通知** — あり: SWのshowNotificationでテスト通知を出すことを確認
   - `src/features/settings/__tests__/useNotificationTestAction.test.tsx:95` 通知成功なら success 後に idle へ戻り debugMessage を消す
   - `src/features/settings/__tests__/useNotificationTestAction.test.tsx:69` 通知権限がdefaultなら明示的に許可を要求してから通知する
@@ -927,10 +926,9 @@
 - **18-4 localStorage汎用操作** — あり: ユーザー別キーでの読み書き・削除を確認
   - `src/lib/storage/__tests__/core.user-storage.test.ts:52` getStorageItem/setStorageItemはユーザースコープ付きキーで読み書きする
   - `src/lib/storage/__tests__/core.user-storage.test.ts:100` removeStorageItemはユーザースコープ付きキーを削除する
-- **18-5 時間ユーティリティ** — あり: 時刻の変換・表示形式・経過判定を確認
-  - `src/lib/__tests__/storage.time-utils.test.ts:18` timeToMinutes/minutesToTimeを相互変換できる
+- **18-5 時間ユーティリティ** — あり: 時刻の変換・表示形式を確認
+  - `src/lib/__tests__/storage.time-utils.test.ts:17` timeToMinutes/minutesToTimeを相互変換できる
   - `src/lib/storage/__tests__/core.utils.test.ts:22` formatDuration/formatTimer/formatTimerLongが表示形式を返す
-  - `src/lib/__tests__/storage.time-utils.test.ts:25` isTimePassedはminutesAfterを考慮して判定する
 - **18-6 日付キーがJST基準になる** — あり: 日本時間の朝の体重・食事が当日キーで保存されることを確認
   - `src/features/weight-tracker/__tests__/todayDateKey.test.ts:21` 夜に記録した前日分を翌朝の記録が上書きしない
   - `src/features/meal/__tests__/todayDateKey.test.ts:17` 朝食が前日の記録として保存されない
@@ -942,7 +940,7 @@
 - **18-8 曜日・時刻がJST基準になる** — 一部・優先度 高: JST の曜日と日付は確認。CI の UTC 実行は家計簿だけで、ルーティンの表示は海外 TZ で未検証
   - `src/features/routine/__tests__/jstToday.test.ts:20` 日本時間の朝でも当日の曜日で表示を判定する
   - `src/lib/__tests__/storage.jst-date-time.test.ts:34` 実行環境のタイムゾーンに依存しない
-  - `src/features/budget/__tests__/jstTodayBoundary.test.ts:63` UTC 深夜付近でローカル日≠JST 日のとき、追加・更新の 0 円とメトリクスが getTodayString と一致する
+  - `src/features/budget/__tests__/jstTodayBoundary.test.ts:61` UTC 深夜付近でローカル日≠JST 日のとき、追加・更新の 0 円とメトリクスが getTodayString と一致する
 
 ### 20. アカウント管理（Account Admin）✅
 
