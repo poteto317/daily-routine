@@ -1,8 +1,11 @@
 import Image from "next/image";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { readPurchaseNames } from "@/features/shopping/storage";
 import type { BudgetCategory } from "@/types/routine";
 import texts from "../locales/ja.json";
 import { isReceiptDate, parseYen, type ReceiptDraft } from "./receiptDraft";
+import { ExpenseMatches } from "../checkout/ExpenseMatches";
+import { useExpenseMatch } from "../checkout/useExpenseMatch";
 import { saveReceiptExpense } from "./saveReceiptExpense";
 
 const t = texts.receipt;
@@ -16,7 +19,7 @@ type Props = {
   isCurrent: () => boolean;
   onAccountChange: () => void;
   onCancel: () => void;
-  onSaved: (date: string) => void;
+  onSaved: (date: string, merged: boolean) => void;
 };
 
 export const ReceiptConfirmation = ({
@@ -38,7 +41,15 @@ export const ReceiptConfirmation = ({
   const saving = useRef(false);
   const panel = useRef<HTMLDivElement>(null);
   const amount = parseYen(amountText);
-  const valid = isReceiptDate(date) && amount !== null && categoryId !== null;
+  const match = useExpenseMatch("receipt", date, amount);
+  const names = useMemo(() => readPurchaseNames(match.day ?? []), [match.day]);
+  const [recheck, setRecheck] = useState(false);
+  const valid =
+    isReceiptDate(date) &&
+    amount !== null &&
+    categoryId !== null &&
+    !recheck &&
+    match.review !== null;
 
   useEffect(() => {
     panel.current?.focus({ preventScroll: true });
@@ -46,19 +57,23 @@ export const ReceiptConfirmation = ({
   }, []);
 
   const save = () => {
-    if (saving.current || !valid) return;
+    if (saving.current || !valid || !match.review) return;
     saving.current = true;
     const result = saveReceiptExpense(
       { date, amount, categoryId },
       categories,
       isCurrent,
+      match.review,
     );
-    if (result.type === "saved") return onSaved(date);
+    if (result.type === "saved")
+      return onSaved(date, match.review.ids.length > 0);
     saving.current = false;
     if (result.type === "account") return onAccountChange();
+    if (result.type === "changed") setRecheck(true);
     if (result.type === "categoryChanged") {
       setCategoryId(null);
       setCategories(result.categories);
+      match.refresh();
     }
     setError(t[result.type]);
   };
@@ -124,7 +139,7 @@ export const ReceiptConfirmation = ({
           value={categoryId ?? reselectValue}
           onChange={(event) => {
             setCategoryId(event.target.value);
-            setError(null);
+            if (!recheck) setError(null);
           }}
         >
           {categoryId === null && (
@@ -140,6 +155,22 @@ export const ReceiptConfirmation = ({
           ))}
         </select>
       </label>
+      {recheck ? (
+        <button
+          type="button"
+          className="min-h-11 font-bold text-emerald-900 underline"
+          onClick={() => {
+            if (!isCurrent()) return onAccountChange();
+            match.refresh();
+            setRecheck(false);
+            setError(null);
+          }}
+        >
+          {t.checkAgain}
+        </button>
+      ) : (
+        <ExpenseMatches match={match} categories={categories} names={names} />
+      )}
       {error && (
         <p role="alert" className="text-red-800">
           {error}

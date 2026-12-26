@@ -13,7 +13,10 @@ type Props = { onSaved: (date: string) => void };
 const ReceiptSession = ({
   isCurrent,
   onSaved,
-}: Props & { isCurrent: () => boolean }) => {
+}: {
+  onSaved: (date: string, merged: boolean) => void;
+  isCurrent: () => boolean;
+}) => {
   const { state, scan, cancel, resetAccount } = useReceiptScan(isCurrent);
   if (state.type === "review")
     return (
@@ -24,9 +27,9 @@ const ReceiptSession = ({
         isCurrent={isCurrent}
         onAccountChange={resetAccount}
         onCancel={cancel}
-        onSaved={(date) => {
+        onSaved={(date, merged) => {
           cancel();
-          onSaved(date);
+          onSaved(date, merged);
         }}
       />
     );
@@ -69,7 +72,10 @@ export const BudgetReceipt = ({
   month,
   onSaved,
 }: Props & { month: string }) => {
-  const [registered, setRegistered] = useState<string | null>(null);
+  const [registered, setRegistered] = useState<{
+    month: string;
+    merged: boolean;
+  } | null>(null);
   useEffect(() => {
     if (!registered) return;
     const timer = setTimeout(() => setRegistered(null), 5000);
@@ -84,9 +90,9 @@ export const BudgetReceipt = ({
 
   return (
     <div className="mb-4 text-sm text-slate-700 dark:text-slate-900">
-      {registered === month && (
+      {registered?.month === month && (
         <p className="mb-2 font-bold text-emerald-800" role="status">
-          {t.success}
+          {registered.merged ? t.merged : t.success}
         </p>
       )}
       {status !== "signed-in" || !uid ? (
@@ -97,8 +103,8 @@ export const BudgetReceipt = ({
         <ReceiptSession
           key={month + "-" + generation}
           isCurrent={isCurrent}
-          onSaved={(date) => {
-            setRegistered(date.slice(0, 7));
+          onSaved={(date, merged) => {
+            setRegistered({ month: date.slice(0, 7), merged });
             onSaved(date);
           }}
         />

@@ -10,7 +10,8 @@ import { isAppCheckReady } from "@/lib/firebase";
 import { setCurrentUserId } from "@/lib/storage/core";
 import { preparePhoto } from "@/lib/photo/preparePhoto";
 import { getMonthlyExpenses, saveBudgetCategories } from "../../storage";
-import * as storage from "../../storageExpenses";
+import * as storage from "../../storageData";
+import { row } from "../../checkout/__fixtures__/expenses";
 import { createExpenseCategories } from "../../__tests__/budgetFixtures";
 import { BudgetPage } from "../../BudgetPage";
 import { BudgetReceipt } from "../BudgetReceipt";
@@ -130,7 +131,7 @@ it("未判読の必須項目を補って未分類で登録できる", async () =
 });
 
 it("保存できなければ修正内容を残して再試行できる", async () => {
-  jest.spyOn(storage, "addExpense").mockReturnValueOnce(false);
+  jest.spyOn(storage, "saveBudgetData").mockReturnValueOnce(false);
   open();
   choose();
   await review();
@@ -310,3 +311,122 @@ it("App Check 未設定・匿名時には写真を送らない", () => {
   expect(screen.queryByLabelText("レシートを撮る")).not.toBeInTheDocument();
   expect(scan).not.toHaveBeenCalled();
 });
+
+const same = {
+  ...row("only", 1570, "shopping", draft.date),
+  categoryId: "cat-book",
+};
+it("購入済みの同日同額1件をそのまま確定しても支出は増えず、レシートのカテゴリを採用する", async () => {
+  storage.saveBudgetData({ expenses: { "2024-02": [same] } });
+  render(<BudgetPage />);
+  choose();
+  await review();
+  expect(screen.getByLabelText(/買い物リスト/)).toBeChecked();
+  const button = confirm();
+  fireEvent.click(button);
+  fireEvent.click(button);
+  expect(expenses()).toEqual([
+    { ...same, categoryId: "cat-lunch", origin: "receipt" },
+  ]);
+  expect(
+    screen.getByText("レシートにまとめました。支出は1件です。"),
+  ).toBeVisible();
+  expect(screen.getByText("レシート · 買い物1件")).toBeVisible();
+});
+it("同額が2件なら選択するまで登録できず、別会計も選べる", async () => {
+  const another = row("other", 1570, "shopping", draft.date);
+  storage.saveBudgetData({ expenses: { "2024-02": [same, another] } });
+  open();
+  choose();
+  await review();
+  expect(confirm()).toBeDisabled();
+  fireEvent.click(screen.getByLabelText("別の会計として登録"));
+  fireEvent.click(confirm());
+  expect(expenses()).toEqual([
+    same,
+    another,
+    expect.objectContaining({ origin: "receipt", amount: 1570 }),
+  ]);
+});
+it("登録したレシートをもう一度撮影し、選び忘れた購入だけを追加できる", async () => {
+  open();
+  choose();
+  await review();
+  fireEvent.click(confirm());
+  const [old] = expenses();
+  const extra = row("tea", 320, "shopping", draft.date);
+  storage.saveBudgetData({ expenses: { "2024-02": [old, extra] } });
+  choose();
+  await review();
+  expect(screen.getByRole("checkbox", { name: /レシート/ })).toBeChecked();
+  fireEvent.click(screen.getByLabelText(/買い物リスト/));
+  fireEvent.click(confirm());
+  expect(expenses()).toEqual([{ ...old, purchaseLinks: extra.purchaseLinks }]);
+});
+it("確定直前の同額支出の入れ替わりを検知し、連打では登録せず、再確認して保存できる", async () => {
+  storage.saveBudgetData({ expenses: { "2024-02": [same] } });
+  open();
+  choose();
+  await review();
+  const replacement = { ...same, id: "replacement" };
+  storage.saveBudgetData({ expenses: { "2024-02": [replacement] } });
+  fireEvent.click(confirm());
+  fireEvent.click(confirm());
+  expect(expenses()).toEqual([replacement]);
+  expect(screen.getByRole("alert")).toHaveTextContent("支出が変わりました");
+  expect(confirm()).toBeDisabled();
+  fireEvent.click(screen.getByRole("button", { name: "最新の支出を確認" }));
+  fireEvent.click(confirm());
+  expect(expenses()).toEqual([
+    { ...replacement, categoryId: "cat-lunch", origin: "receipt" },
+  ]);
+});
+it("合算の書き込み失敗で元の支出と選択を維持し、再試行しても1件だけ保存する", async () => {
+  storage.saveBudgetData({ expenses: { "2024-02": [same] } });
+  open();
+  choose();
+  await review();
+  jest.spyOn(storage, "saveBudgetData").mockReturnValueOnce(false);
+  fireEvent.click(confirm());
+  expect(expenses()).toEqual([same]);
+  expect(saved).not.toHaveBeenCalled();
+  fireEvent.click(confirm());
+  expect(expenses()).toHaveLength(1);
+  expect(expenses()[0].origin).toBe("receipt");
+  expect(saved).toHaveBeenCalledTimes(1);
+});
+
+it.each(["改名", "削除", "復元"])(
+  "既存会計のカテゴリが%sされたら再撮影時も未分類を含めて再確認する",
+  async (change) => {
+    const [lunch, book] = categories;
+    const existing = {
+      ...row("known", 1570, "receipt", draft.date),
+      categoryId: book.id,
+    };
+    storage.saveBudgetData({ expenses: { "2024-02": [existing] } });
+    if (change === "復元") saveBudgetCategories([lunch]);
+    open();
+    choose();
+    await review();
+    const select = screen.getByLabelText("カテゴリ（任意）");
+    if (change === "削除") fireEvent.change(select, { target: { value: "" } });
+    const latest =
+      change === "削除" ? [lunch] : [lunch, { ...book, name: "読書" }];
+    saveBudgetCategories(latest);
+    fireEvent.click(confirm());
+    expect(expenses()).toEqual([existing]);
+    expect(confirm()).toBeDisabled();
+    expect(screen.getByRole("alert")).toHaveTextContent("カテゴリ");
+    expect(
+      screen.getByRole("checkbox", {
+        name: change === "削除" ? /未分類/ : /読書/,
+      }),
+    ).toBeChecked();
+    fireEvent.change(select, { target: { value: "cat-lunch" } });
+    fireEvent.click(confirm());
+    expect(expenses()).toEqual([
+      { ...existing, categoryId: "cat-lunch", purchaseLinks: [] },
+    ]);
+  },
+);
