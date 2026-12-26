@@ -74,7 +74,6 @@ describe("useJournalPageActions", () => {
       handleDeleteEntry: deleteAction,
       handleSaveEntry: saveAction,
       handleUpdateEntry: updateAction,
-      loadData: loadAction,
     });
     expect(result.current).toBe(resultShape);
   });

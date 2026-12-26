@@ -38,6 +38,5 @@ export const useJournalPageActions = ({
     handleDeleteEntry,
     handleSaveEntry,
     handleUpdateEntry,
-    loadData,
   });
 };
