@@ -115,4 +115,10 @@ describe("account-admin helpers", () => {
       ACCOUNT_ADMIN_MESSAGES.confirmDeleteAccount("a@example.com"),
     ).toContain('"a@example.com"');
   });
+
+  it("置換の特殊な文字を含むメールアドレスも確認文にそのまま入る", () => {
+    expect(
+      ACCOUNT_ADMIN_MESSAGES.confirmDeleteAccount("a$&b$'c@example.com"),
+    ).toContain('"a$&b$\'c@example.com"');
+  });
 });

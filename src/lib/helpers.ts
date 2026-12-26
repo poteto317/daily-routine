@@ -23,6 +23,6 @@ export const getTokenRetrievalFailedMessage = (
 ): string => {
   return texts.firebaseMessaging.tokenRetrievalFailedTemplate.replace(
     "{errorMessage}",
-    errorMessage,
+    () => errorMessage,
   );
 };

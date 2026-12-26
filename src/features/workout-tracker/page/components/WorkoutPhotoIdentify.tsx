@@ -97,7 +97,7 @@ export const WorkoutPhotoIdentify = ({
           {view.type === "busy" && texts.photo.busy}
           {view.type === "cancelled" && texts.photo.cancelled}
           {selected &&
-            texts.photo.selectedTemplate.replace("{name}", selected.name)}
+            texts.photo.selectedTemplate.replace("{name}", () => selected.name)}
           {candidates.length > 0 && texts.photo.candidates}
           {isEmpty && texts.photo.empty}
         </div>

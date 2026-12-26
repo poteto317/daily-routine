@@ -17,7 +17,7 @@ export const WorkoutExerciseEditor = ({
       <input
         aria-label={texts.exercises.renameLabel.replace(
           "{name}",
-          exercise.name,
+          () => exercise.name,
         )}
         value={name}
         onChange={(e) => setName(e.target.value)}

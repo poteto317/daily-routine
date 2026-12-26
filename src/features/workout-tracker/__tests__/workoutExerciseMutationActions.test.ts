@@ -83,3 +83,10 @@ it("削除の保存に失敗したら一覧を読み直さない", () => {
   expect(actions.remove(exercise)).toBe(false);
   expect(reload).not.toHaveBeenCalled();
 });
+
+it("置換の特殊な文字を含む種目名も確認文にそのまま入る", () => {
+  const { actions, confirm } = setup();
+  confirm.mockReturnValue(false);
+  actions.remove({ ...exercise, name: "A$&B$'C" });
+  expect(confirm).toHaveBeenCalledWith(expect.stringContaining("A$&B$'C"));
+});

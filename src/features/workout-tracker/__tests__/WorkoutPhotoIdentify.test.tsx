@@ -500,3 +500,10 @@ describe("「中止」が消えるときのフォーカス", () => {
     expect(document.body).toHaveFocus();
   });
 });
+
+it("置換の特殊な文字を含む種目名も、選んだ結果の文面にそのまま入る", async () => {
+  request.mockResolvedValue(["1"]);
+  setup(userA, [exercise("1", "A$&B$'C")]);
+  await select();
+  expect(screen.getByRole("status")).toHaveTextContent("A$&B$'C");
+});

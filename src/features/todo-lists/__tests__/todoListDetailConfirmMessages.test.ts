@@ -8,6 +8,12 @@ describe("todoListDetailConfirmMessages", () => {
       );
     });
 
+    it("置換の特殊な文字を含むタイトルもそのまま入る", () => {
+      expect(createDeleteItemConfirmMessage("A$&B$'C")).toBe(
+        "「A$&B$'C」を削除しますか？",
+      );
+    });
+
     it("空文字のタイトルでもメッセージを組み立てる", () => {
       expect(createDeleteItemConfirmMessage("")).toBe("「」を削除しますか？");
     });

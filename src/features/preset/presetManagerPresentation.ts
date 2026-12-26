@@ -28,6 +28,6 @@ export const PRESET_MANAGER_MESSAGES = {
   alertPresetApplied: (presetName: string) =>
     presetTexts.manager.messages.alertPresetAppliedTemplate.replace(
       "{presetName}",
-      presetName,
+      () => presetName,
     ),
 } as const;
