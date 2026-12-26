@@ -176,6 +176,7 @@ describe("createClaudeIdentifySender", () => {
       apiKey: "sk-ant-test",
       baseURL: "https://api.anthropic.com",
       authToken: null,
+      logLevel: "off",
       fetchOptions: { redirect: "error" },
       timeout: 45_000,
       maxRetries: 0,
