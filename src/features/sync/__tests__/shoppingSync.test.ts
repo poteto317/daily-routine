@@ -1,3 +1,5 @@
+import { getBudgetData, saveBudgetData } from "@/features/budget/storageData";
+import { row } from "@/features/budget/checkout/__fixtures__/expenses";
 import { regular } from "@/features/shopping/__fixtures__/shopping";
 import {
   saveShoppingItems,
@@ -107,4 +109,28 @@ it("端末で読み取れなくてもリモート監視は後続の購読者に�
     hasLocalChanges: true,
     error: expect.any(String),
   });
+});
+
+it("同期後もレシートの合計と購入の関連を維持し、別の支出を作らない", () => {
+  const purchase = { ...regular.purchases[0], budget: "posted" as const };
+  const item = { ...regular, purchases: [purchase] };
+  const expense = {
+    ...row("linked", 500, "receipt"),
+    date: purchase.date,
+    purchaseLinks: [
+      {
+        purchaseId: purchase.id,
+        date: purchase.date,
+        amount: purchase.amount!,
+      },
+    ],
+  };
+  const original = { expenses: { "2025-01": [expense] } };
+  saveBudgetData(original);
+  saveShoppingItems([item]);
+  const data = collectRegisteredSyncData();
+  saveRegisteredSyncData({ shoppingItems: [], budgetData: { expenses: {} } });
+  saveRegisteredSyncData(data);
+  expect(readShoppingItems()).toEqual([item]);
+  expect(getBudgetData()).toEqual(original);
 });
