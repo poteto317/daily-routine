@@ -18,14 +18,13 @@ describe("useRoutineStateSync", () => {
     const setRoutines = jest.fn();
     const routines: Routine[] = [];
 
-    renderHook(() => useRoutineStateSync(true, setRoutines, routines, 1800000));
+    renderHook(() => useRoutineStateSync(setRoutines, routines, 1800000));
 
     expect(useRoutineForegroundSync).toHaveBeenCalledWith(
-      true,
       setRoutines,
       routines,
       1800000,
     );
-    expect(useRoutineSavedSync).toHaveBeenCalledWith(true, setRoutines);
+    expect(useRoutineSavedSync).toHaveBeenCalledWith(setRoutines);
   });
 });

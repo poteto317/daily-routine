@@ -21,14 +21,6 @@ jest.mock("@/lib/holidays", () => ({
   isHoliday: jest.fn(() => false),
 }));
 
-jest.mock("@/features/notification/notification-messaging", () => ({
-  scheduleNotifications: jest.fn().mockResolvedValue(true),
-}));
-
-jest.mock("@/features/notification/notification-permission", () => ({
-  hasNotificationPermission: jest.fn(() => false),
-}));
-
 jest.mock("@/features/routine/helpers", () => ({
   syncRoutinesToFirebase: jest.fn().mockResolvedValue(true),
 }));

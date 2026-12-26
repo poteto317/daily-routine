@@ -71,7 +71,7 @@ describe("useRoutineForegroundSync", () => {
   it("visibilitychange(visible) で refreshRoutineState をスケジュールする", () => {
     const setRoutines = jest.fn();
     renderHook(() =>
-      useRoutineForegroundSync(true, setRoutines, [], FALLBACK_INTERVAL_MS),
+      useRoutineForegroundSync(setRoutines, [], FALLBACK_INTERVAL_MS),
     );
 
     act(() => {
@@ -85,7 +85,7 @@ describe("useRoutineForegroundSync", () => {
   it("pageshow で refreshRoutineState をスケジュールする", () => {
     const setRoutines = jest.fn();
     renderHook(() =>
-      useRoutineForegroundSync(true, setRoutines, [], FALLBACK_INTERVAL_MS),
+      useRoutineForegroundSync(setRoutines, [], FALLBACK_INTERVAL_MS),
     );
 
     act(() => {
@@ -99,7 +99,7 @@ describe("useRoutineForegroundSync", () => {
   it("focus で refreshRoutineState をスケジュールする", () => {
     const setRoutines = jest.fn();
     renderHook(() =>
-      useRoutineForegroundSync(true, setRoutines, [], FALLBACK_INTERVAL_MS),
+      useRoutineForegroundSync(setRoutines, [], FALLBACK_INTERVAL_MS),
     );
 
     act(() => {
@@ -115,7 +115,7 @@ describe("useRoutineForegroundSync", () => {
   it("同一 tick で複数イベントが発火しても refresh は 1 回だけ呼ばれる", () => {
     const setRoutines = jest.fn();
     renderHook(() =>
-      useRoutineForegroundSync(true, setRoutines, [], FALLBACK_INTERVAL_MS),
+      useRoutineForegroundSync(setRoutines, [], FALLBACK_INTERVAL_MS),
     );
 
     act(() => {
@@ -139,7 +139,7 @@ describe("useRoutineForegroundSync", () => {
     });
 
     renderHook(() =>
-      useRoutineForegroundSync(true, setRoutines, [], FALLBACK_INTERVAL_MS),
+      useRoutineForegroundSync(setRoutines, [], FALLBACK_INTERVAL_MS),
     );
 
     act(() => {
@@ -159,7 +159,7 @@ describe("useRoutineForegroundSync", () => {
     });
 
     renderHook(() =>
-      useRoutineForegroundSync(true, jest.fn(), [], FALLBACK_INTERVAL_MS),
+      useRoutineForegroundSync(jest.fn(), [], FALLBACK_INTERVAL_MS),
     );
     mockStop.mockClear();
 
@@ -175,7 +175,7 @@ describe("useRoutineForegroundSync", () => {
 
   it("マウント時に startFallbackTimer を呼ぶ", () => {
     renderHook(() =>
-      useRoutineForegroundSync(true, jest.fn(), [], FALLBACK_INTERVAL_MS),
+      useRoutineForegroundSync(jest.fn(), [], FALLBACK_INTERVAL_MS),
     );
 
     expect(mockStart).toHaveBeenCalledWith(expect.any(Function));
@@ -183,7 +183,7 @@ describe("useRoutineForegroundSync", () => {
 
   it("visibilitychange(visible) 後に startFallbackTimer を呼ぶ", () => {
     renderHook(() =>
-      useRoutineForegroundSync(true, jest.fn(), [], FALLBACK_INTERVAL_MS),
+      useRoutineForegroundSync(jest.fn(), [], FALLBACK_INTERVAL_MS),
     );
     mockStart.mockClear();
 
@@ -196,7 +196,7 @@ describe("useRoutineForegroundSync", () => {
 
   it("pageshow 後に startFallbackTimer を呼ぶ", () => {
     renderHook(() =>
-      useRoutineForegroundSync(true, jest.fn(), [], FALLBACK_INTERVAL_MS),
+      useRoutineForegroundSync(jest.fn(), [], FALLBACK_INTERVAL_MS),
     );
     mockStart.mockClear();
 
@@ -209,7 +209,7 @@ describe("useRoutineForegroundSync", () => {
 
   it("focus 後に startFallbackTimer を呼ぶ", () => {
     renderHook(() =>
-      useRoutineForegroundSync(true, jest.fn(), [], FALLBACK_INTERVAL_MS),
+      useRoutineForegroundSync(jest.fn(), [], FALLBACK_INTERVAL_MS),
     );
     mockStart.mockClear();
 
@@ -228,7 +228,7 @@ describe("useRoutineForegroundSync", () => {
 
     mockLastUpdateRef.current = 0; // 遠い過去
     renderHook(() =>
-      useRoutineForegroundSync(true, setRoutines, [], FALLBACK_INTERVAL_MS),
+      useRoutineForegroundSync(setRoutines, [], FALLBACK_INTERVAL_MS),
     );
 
     act(() => {
@@ -244,7 +244,7 @@ describe("useRoutineForegroundSync", () => {
     activateRealTimer();
 
     renderHook(() =>
-      useRoutineForegroundSync(true, setRoutines, [], FALLBACK_INTERVAL_MS),
+      useRoutineForegroundSync(setRoutines, [], FALLBACK_INTERVAL_MS),
     );
 
     // 間隔の直前にルーティン更新があった状況をシミュレート
@@ -265,7 +265,7 @@ describe("useRoutineForegroundSync", () => {
   it("同一 tick の複数の復帰イベントをまとめた後に、現在時刻を 1 回だけ通知する", () => {
     const setRoutines = jest.fn();
     renderHook(() =>
-      useRoutineForegroundSync(true, setRoutines, [], FALLBACK_INTERVAL_MS),
+      useRoutineForegroundSync(setRoutines, [], FALLBACK_INTERVAL_MS),
     );
 
     act(() => {
@@ -288,7 +288,7 @@ describe("useRoutineForegroundSync", () => {
     });
     const setRoutines = jest.fn();
     renderHook(() =>
-      useRoutineForegroundSync(true, setRoutines, [], FALLBACK_INTERVAL_MS),
+      useRoutineForegroundSync(setRoutines, [], FALLBACK_INTERVAL_MS),
     );
 
     act(() => {
@@ -304,7 +304,7 @@ describe("useRoutineForegroundSync", () => {
     activateRealTimer();
     const setRoutines = jest.fn();
     renderHook(() =>
-      useRoutineForegroundSync(true, setRoutines, [], FALLBACK_INTERVAL_MS),
+      useRoutineForegroundSync(setRoutines, [], FALLBACK_INTERVAL_MS),
     );
 
     act(() => {
@@ -322,27 +322,6 @@ describe("useRoutineForegroundSync", () => {
     expect(refreshRoutineState).not.toHaveBeenCalled();
   });
 
-  // ── isLoaded フラグ ──────────────────────────────────────────
-
-  it("isLoaded=false のとき listener を登録しない", () => {
-    const addSpy = jest.spyOn(window, "addEventListener");
-    const docAddSpy = jest.spyOn(document, "addEventListener");
-
-    renderHook(() =>
-      useRoutineForegroundSync(false, jest.fn(), [], FALLBACK_INTERVAL_MS),
-    );
-
-    expect(addSpy).not.toHaveBeenCalledWith("pageshow", expect.any(Function));
-    expect(addSpy).not.toHaveBeenCalledWith("focus", expect.any(Function));
-    expect(docAddSpy).not.toHaveBeenCalledWith(
-      "visibilitychange",
-      expect.any(Function),
-    );
-
-    addSpy.mockRestore();
-    docAddSpy.mockRestore();
-  });
-
   // ── クリーンアップ ───────────────────────────────────────────
 
   it("アンマウント時に listener を解除する", () => {
@@ -350,7 +329,7 @@ describe("useRoutineForegroundSync", () => {
     const docRemoveSpy = jest.spyOn(document, "removeEventListener");
 
     const { unmount } = renderHook(() =>
-      useRoutineForegroundSync(true, jest.fn(), [], FALLBACK_INTERVAL_MS),
+      useRoutineForegroundSync(jest.fn(), [], FALLBACK_INTERVAL_MS),
     );
     unmount();
 
@@ -369,7 +348,7 @@ describe("useRoutineForegroundSync", () => {
     const clearTimeoutSpy = jest.spyOn(globalThis, "clearTimeout");
 
     const { unmount } = renderHook(() =>
-      useRoutineForegroundSync(true, jest.fn(), [], FALLBACK_INTERVAL_MS),
+      useRoutineForegroundSync(jest.fn(), [], FALLBACK_INTERVAL_MS),
     );
 
     act(() => {
@@ -383,7 +362,7 @@ describe("useRoutineForegroundSync", () => {
 
   it("アンマウント時に stopFallbackTimer を呼ぶ", () => {
     const { unmount } = renderHook(() =>
-      useRoutineForegroundSync(true, jest.fn(), [], FALLBACK_INTERVAL_MS),
+      useRoutineForegroundSync(jest.fn(), [], FALLBACK_INTERVAL_MS),
     );
     mockStop.mockClear();
 

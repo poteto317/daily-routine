@@ -6,16 +6,10 @@ import { useRoutineSavedSync } from "./useRoutineSavedSync";
 type SetRoutines = Dispatch<SetStateAction<Routine[]>>;
 
 export const useRoutineStateSync = (
-  isLoaded: boolean,
   setRoutines: SetRoutines,
   routines: Routine[],
   backgroundRefreshIntervalMs: number,
 ): void => {
-  useRoutineForegroundSync(
-    isLoaded,
-    setRoutines,
-    routines,
-    backgroundRefreshIntervalMs,
-  );
-  useRoutineSavedSync(isLoaded, setRoutines);
+  useRoutineForegroundSync(setRoutines, routines, backgroundRefreshIntervalMs);
+  useRoutineSavedSync(setRoutines);
 };

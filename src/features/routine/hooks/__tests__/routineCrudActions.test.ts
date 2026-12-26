@@ -22,7 +22,6 @@ import {
 } from "../routineStateModel";
 import {
   addRoutineToState,
-  addRoutinesToState,
   deleteRoutineFromState,
   deleteRoutineGroupFromState,
   replaceRoutinesForDaysInState,
@@ -87,29 +86,6 @@ describe("routineCrudActions", () => {
       expect.objectContaining({ title: "Study" }),
     );
     expect(sortRoutinesByOrder).toHaveBeenCalledWith([...routines, ...created]);
-    expect(updated).toEqual([...routines, ...created]);
-  });
-
-  it("複数追加で batch 作成結果を連結して並び替える", () => {
-    const created = [{ ...routines[0], id: "4" }];
-    (createRoutinesForBatchInput as jest.Mock).mockReturnValue(created);
-
-    const updated = addRoutinesToState(routines, [
-      {
-        title: "Batch",
-        startTime: "18:00",
-        duration: 15,
-        category: "work",
-        daysOfWeek: [4],
-        isCompleted: false,
-        notificationMinutes: 5,
-      },
-    ]);
-
-    expect(createRoutinesForBatchInput).toHaveBeenCalledWith(
-      routines,
-      expect.any(Array),
-    );
     expect(updated).toEqual([...routines, ...created]);
   });
 

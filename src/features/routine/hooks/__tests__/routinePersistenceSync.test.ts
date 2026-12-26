@@ -1,24 +1,11 @@
 import type { Routine } from "@/types/routine";
 import { setCurrentUserId } from "@/lib/storage/core";
 import { saveRoutines } from "@/features/routine/storage";
-import {
-  createNotificationSchedules,
-  scheduleNotifications,
-} from "@/features/notification";
 import { syncRoutinesToFirebase } from "../../helpers";
-import {
-  saveAndSyncRoutines,
-  syncRoutines,
-  updateNotificationSchedules,
-} from "../routinePersistenceSync";
+import { saveAndSyncRoutines, syncRoutines } from "../routinePersistenceSync";
 
 jest.mock("@/features/routine/storage", () => ({
   saveRoutines: jest.fn(),
-}));
-
-jest.mock("@/features/notification", () => ({
-  createNotificationSchedules: jest.fn(() => [{ id: "s1" }]),
-  scheduleNotifications: jest.fn().mockResolvedValue(true),
 }));
 
 jest.mock("../../helpers", () => ({
@@ -98,12 +85,5 @@ describe("routinePersistenceSync", () => {
     );
     expect(saveRoutines).not.toHaveBeenCalled();
     expect(syncRoutinesToFirebase).not.toHaveBeenCalled();
-  });
-
-  it("updateNotificationSchedulesは通知スケジュール作成と送信を行う", async () => {
-    await updateNotificationSchedules(routines);
-
-    expect(createNotificationSchedules).toHaveBeenCalledWith(routines);
-    expect(scheduleNotifications).toHaveBeenCalledWith([{ id: "s1" }]);
   });
 });

@@ -5,13 +5,8 @@ import { reloadRoutinesFromStorage } from "./routineStateSync";
 
 type SetRoutines = Dispatch<SetStateAction<Routine[]>>;
 
-export const useRoutineSavedSync = (
-  isLoaded: boolean,
-  setRoutines: SetRoutines,
-): void => {
+export const useRoutineSavedSync = (setRoutines: SetRoutines): void => {
   useEffect(() => {
-    if (!isLoaded) return;
-
     const handleRoutinesSaved = () => {
       reloadRoutinesFromStorage(setRoutines);
     };
@@ -21,5 +16,5 @@ export const useRoutineSavedSync = (
     return () => {
       window.removeEventListener(ROUTINES_SAVED_EVENT, handleRoutinesSaved);
     };
-  }, [isLoaded, setRoutines]);
+  }, [setRoutines]);
 };

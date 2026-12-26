@@ -11,9 +11,7 @@ import { useRoutineSavedSync } from "../useRoutineSavedSync";
 describe("useRoutineSavedSync", () => {
   it("保存イベント時に storage から再読込する", () => {
     const setRoutines = jest.fn();
-    const { unmount } = renderHook(() =>
-      useRoutineSavedSync(true, setRoutines),
-    );
+    const { unmount } = renderHook(() => useRoutineSavedSync(setRoutines));
 
     act(() => {
       window.dispatchEvent(new CustomEvent(ROUTINES_SAVED_EVENT));
