@@ -35,7 +35,7 @@ test("検査のみなら元の内容を保ち、修正時は対象拡張子だ�
   const source = 'className="flex-shrink"';
   for (const path of [file, ignored]) writeFileSync(path, source);
   const scan = (shouldFix) =>
-    scanTailwindShorthand({ rootDir, targetDir: rootDir, shouldFix });
+    scanTailwindShorthand({ targetDir: rootDir, shouldFix });
   const report = scan(false);
   assert.equal(report.issues.length, 1);
   assert.equal(readFileSync(file, "utf8"), source);

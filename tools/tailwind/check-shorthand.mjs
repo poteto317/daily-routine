@@ -8,7 +8,6 @@ const targetDir = join(rootDir, "src");
 const shouldFix = process.argv.includes("--fix");
 
 const { issues } = scanTailwindShorthand({
-  rootDir,
   targetDir,
   shouldFix,
 });

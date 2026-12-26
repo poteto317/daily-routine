@@ -18,7 +18,6 @@ const eslintConfig = defineConfig([
     "public/sw.js",
     "public/**/*.js",
     // Ignore Firebase Functions build output:
-    "functions/lib/**",
     "firebase-functions/lib/**",
     // Ignore test coverage reports:
     "coverage/**",
