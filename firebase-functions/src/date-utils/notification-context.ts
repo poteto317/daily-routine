@@ -2,8 +2,6 @@ import { getDayOfWeek } from "./day-of-week";
 import { isJapaneseHoliday } from "./holiday";
 import type { NotificationContext } from "./types";
 
-export type { NotificationContext };
-
 /**
  * 現在時刻をもとに通知判定に必要なコンテキストを生成する
  */

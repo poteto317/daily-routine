@@ -1,9 +1,7 @@
 /** @jest-environment node */
-import {
-  processBugReport,
-  type ProcessableBugReport,
-} from "../processBugReport";
+import { processBugReport } from "../processBugReport";
 import { shouldSkipProcessing } from "../shouldSkipProcessing";
+import type { ProcessableBugReport } from "../types";
 
 const pendingReport: ProcessableBugReport = {
   uid: "user-1",
@@ -49,7 +47,12 @@ describe("processBugReport", () => {
 
     const result = await processBugReport(
       { ...pendingReport, status: "issued" },
-      { checkOwnerAllowed: allowOwner, claimProcessing, createIssue, updateReport },
+      {
+        checkOwnerAllowed: allowOwner,
+        claimProcessing,
+        createIssue,
+        updateReport,
+      },
     );
 
     expect(result).toBe("skipped");
@@ -65,7 +68,12 @@ describe("processBugReport", () => {
 
     const result = await processBugReport(
       { ...pendingReport, status: "error" },
-      { checkOwnerAllowed: allowOwner, claimProcessing, createIssue, updateReport },
+      {
+        checkOwnerAllowed: allowOwner,
+        claimProcessing,
+        createIssue,
+        updateReport,
+      },
     );
 
     expect(result).toBe("skipped");
@@ -81,7 +89,12 @@ describe("processBugReport", () => {
 
     const result = await processBugReport(
       { ...pendingReport, issueNumber: 1 },
-      { checkOwnerAllowed: allowOwner, claimProcessing, createIssue, updateReport },
+      {
+        checkOwnerAllowed: allowOwner,
+        claimProcessing,
+        createIssue,
+        updateReport,
+      },
     );
 
     expect(result).toBe("skipped");
@@ -89,7 +102,6 @@ describe("processBugReport", () => {
     expect(createIssue).not.toHaveBeenCalled();
     expect(updateReport).not.toHaveBeenCalled();
   });
-
 
   it.each([
     ["匿名相当", "anonymous_not_allowed" as const],
@@ -235,7 +247,12 @@ describe("processBugReport", () => {
 
     const result = await processBugReport(
       { ...pendingReport, status: "processing" },
-      { checkOwnerAllowed: allowOwner, claimProcessing, createIssue, updateReport },
+      {
+        checkOwnerAllowed: allowOwner,
+        claimProcessing,
+        createIssue,
+        updateReport,
+      },
     );
 
     expect(result).toBe("issued");
@@ -251,7 +268,12 @@ describe("processBugReport", () => {
 
     const result = await processBugReport(
       { ...pendingReport, status: "processing" },
-      { checkOwnerAllowed: allowOwner, claimProcessing, createIssue, updateReport },
+      {
+        checkOwnerAllowed: allowOwner,
+        claimProcessing,
+        createIssue,
+        updateReport,
+      },
     );
 
     expect(result).toBe("skipped");
@@ -458,7 +480,10 @@ describe("processBugReport", () => {
 
 describe("processBugReport — Claude による整形（draftIssue）", () => {
   const issueResult = { issueNumber: 1, issueUrl: "u" };
-  const draft = { title: "保存できない", body: "## 報告・問い合わせの内容\n\n要約本文" };
+  const draft = {
+    title: "保存できない",
+    body: "## 報告・問い合わせの内容\n\n要約本文",
+  };
 
   const makeDeps = (draftIssue?: jest.Mock) => ({
     checkOwnerAllowed: allowOwner,

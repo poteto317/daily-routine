@@ -6,9 +6,7 @@ import {
   readPositiveNumber,
 } from "./workoutInput";
 import type { WorkoutExercise } from "./workoutTypes";
-
 import type { WorkoutRecordCreateInput } from "./workoutRecordCommands";
-export type { WorkoutRecordCreateInput } from "./workoutRecordCommands";
 
 export const parseWorkoutRecordCreateInput = (
   body: unknown,
