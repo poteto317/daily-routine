@@ -31,7 +31,7 @@ import texts from "../locales/ja.json";
  */
 const performDownloadOperation = async (
   signal: AbortSignal,
-): Promise<Partial<SyncStatus>> => {
+): Promise<Partial<SyncStatus> | null> => {
   const userId = await getRestoreUserId(signal);
   signal.throwIfAborted();
   assertRestoreUser(userId);
@@ -53,9 +53,15 @@ const performDownloadOperation = async (
   const data = docSnap.data() as SyncData;
   const remoteLastModified = extractTimestamp(data.lastModified);
   // データを保存し、タイムスタンプ更新（イベント発火）は後回しにする
-  saveSyncDataToLocal(data, { skipTimestampUpdate: true });
+  try {
+    saveSyncDataToLocal(data, { skipTimestampUpdate: true });
+  } catch (error) {
+    // 保存通知中の利用者変更で復元が取り消されたら、切り替え先に結果を反映しない。
+    if (getCurrentUserId() !== userId) return null;
+    throw error;
+  }
   // 保存した内容は同期済み。後の変更を含めないよう、保存の直後に記録する
-  if (getCurrentUserId() !== userId) return { isSyncing: false, error: null };
+  if (getCurrentUserId() !== userId) return null;
   saveSyncedChangeGeneration(getLocalChangeGeneration());
   // イベント発火前にハッシュを保存し、再計算時に正しい値が参照されるようにする
   saveSyncedContentHash(collectLocalSyncData());
@@ -88,6 +94,10 @@ export const downloadFromFirestore = async (options?: {
       SYNC_TIMEOUT_MS,
       texts.syncError.timeout,
     );
+    if (!status) {
+      setSyncStatus({ isSyncing: false });
+      return;
+    }
     setSyncStatus(status);
 
     if (shouldReload) {
