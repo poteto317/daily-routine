@@ -60,6 +60,17 @@ type TodayTarget = {
 
 const TODAY_TARGETS: TodayTarget[] = [
   {
+    // 日付の購読で日本時間の0時に買い時の判定と購入日を更新する。
+    file: "src/features/shopping/useShopping.ts",
+    hookCall: "useSyncExternalStore(subscribeDay, getTodayString",
+    dependencies: ["today"],
+  },
+  {
+    file: "src/features/shopping/ShoppingPage.tsx",
+    hookCall: "useShopping(",
+    dependencies: ["today"],
+  },
+  {
     file: "src/features/weight-tracker/page/useWeightTrackerDataState.ts",
     hookCall: "useJstTodayKey(",
     dependencies: ["today"],
