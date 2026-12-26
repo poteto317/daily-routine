@@ -1,4 +1,4 @@
-import { getFcmServiceWorkerRegistration } from "@/hooks/serviceWorkerRegistration";
+import { getFcmServiceWorkerRegistration } from "@/lib/serviceWorkerRegistration";
 import { loadMessaging } from "./messagingLoader";
 import { FirebaseError } from "./error";
 import texts from "../locales/ja.json";

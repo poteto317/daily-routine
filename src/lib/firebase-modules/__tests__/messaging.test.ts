@@ -1,9 +1,9 @@
 import type { Messaging } from "firebase/messaging";
-import { getFcmServiceWorkerRegistration } from "@/hooks/serviceWorkerRegistration";
+import { getFcmServiceWorkerRegistration } from "@/lib/serviceWorkerRegistration";
 import { deleteFCMToken, getFCMToken } from "../messaging";
 import { loadMessaging, type LoadedMessaging } from "../messagingLoader";
 
-jest.mock("@/hooks/serviceWorkerRegistration", () => ({
+jest.mock("@/lib/serviceWorkerRegistration", () => ({
   getFcmServiceWorkerRegistration: jest.fn(),
 }));
 
