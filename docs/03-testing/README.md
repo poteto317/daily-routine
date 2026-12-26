@@ -33,11 +33,14 @@
 
 ### 2. 自動テスト
 
-`npm test` は `TZ=Asia/Tokyo` 環境下でフロントエンド（`src/`）、Cloud Functions（`firebase-functions/src/`）、および補助ツール（`tools/`）のすべてのユニットテストを一括実行します。Cloud Functions のテストは functions 側の依存を import するため、事前に `npm install --prefix firebase-functions`（CI では `npm ci --prefix firebase-functions`）が必要です。
+`npm test` は `TZ=Asia/Tokyo` 環境下でフロントエンド（`src/`）、Cloud Functions（`firebase-functions/src/`）、および補助ツール（`tools/`）の Jest のユニットテストを一括実行します。`tools/__tests__/` の `.test.mjs` は Node.js のテストランナーを使うため、`npm run test:tools` で実行します。Cloud Functions のテストは functions 側の依存を import するため、事前に `npm install --prefix firebase-functions`（CI では `npm ci --prefix firebase-functions`）が必要です。
 
 ```bash
 # ユニットテスト実行 (TZ=Asia/Tokyo)
 npm test
+
+# 補助ツールの Node.js テスト（tools/__tests__/*.test.mjs）
+npm run test:tools
 
 # カバレッジ付きテスト
 npm run test:ci
@@ -172,10 +175,10 @@ npm run tailwind:scan
 # プロダクションビルドテスト
 npm run build
 
-# 高速一括検証（tailwind:scan + lint + typecheck + typecheck:functions + test）
+# 高速一括検証（tailwind:scan + lint + typecheck + typecheck:functions + test + test:budget-jst-boundary + test:tools）
 npm run verify:fast
 
-# フル一括検証（verify:fast + build）
+# フル一括検証（verify:fast + build + verify:csp-nonce + verify:sw-precache）
 npm run verify
 ```
 
