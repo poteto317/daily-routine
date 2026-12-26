@@ -1,5 +1,6 @@
-import { LOCATION_DIFF_THRESHOLD, WEATHER_CACHE_KEY } from "../cache/constants";
+import { WEATHER_CACHE_KEY } from "../cache/constants";
 import { getWeatherAge } from "../cache/age";
+import { isNearLocation } from "../cache/isNearLocation";
 
 type RawWeatherCache = {
   latitude?: unknown;
@@ -34,8 +35,10 @@ export const shouldSkipWeatherPreload = (
     return false;
   }
   if (
-    Math.abs(cacheLat - latitude) > LOCATION_DIFF_THRESHOLD ||
-    Math.abs(cacheLon - longitude) > LOCATION_DIFF_THRESHOLD
+    !isNearLocation(
+      { latitude: cacheLat, longitude: cacheLon },
+      { latitude, longitude },
+    )
   ) {
     return false;
   }
