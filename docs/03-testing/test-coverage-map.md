@@ -11,7 +11,7 @@
 - **なし**: 確かめるテストがない
 - 優先度（一部・なしのみ）: **高** = データの消失・金額計算・権限・同期と復元・日付の境目、**中** = ふだん使う操作、**低** = 見た目だけ・実機のみ・BETA
 
-合計 294 項目: あり 233 / 一部 56 / なし 5
+合計 294 項目: あり 233 / 一部 57 / なし 4
 
 ## テストが足りない項目（優先度順）
 
@@ -82,7 +82,7 @@
 - **26-3 サービスワーカー（`public/sw.js`）登録**（一部）: 登録とWorkbox設定はモックで確認。本番ビルドでの稼働は未確認
 - **26-4 ドキュメント事前キャッシュ（`warmDocumentCache`）**（一部）: 有効化時に「/」をキャッシュすることは確認。オフライン再読込は実機のみ
 - **26-5 Web App Manifest（`manifest.json`）の適用**（一部）: アイコン定義は確認。テーマカラーとstandalone表示は未確認
-- **26-6 ホーム画面へのインストール（PWA追加）**（なし）: ホーム画面への追加を確かめるテストはない（実機確認のみ）
+- **26-6 ホーム画面へのインストール（PWA追加）**（一部）: 前提になるアイコン定義は確認。ホーム画面への追加そのものは実機のみ
 - **26-8 新しい版の知らせと更新**（一部）: 更新の知らせと自動更新の条件は検証。実際のデプロイ後の切り替えは未確認
 
 ## 項目ごとの対応
@@ -723,7 +723,7 @@
   - `src/features/sync/__tests__/sync.upload.test.ts:69` uploadToFirestoreが指定された同期対象をすべてFirestoreへ送信する
   - `src/features/sync/__tests__/sync.upload.test.ts:215` アップロード成功後に isSyncing: false・hasLocalChanges: false のステータスを設定する
   - `src/features/sync/__tests__/snapshotRoundTrip.integration.test.ts:322` ログイン前に保存したルーティンをアップロードすると、ユーザー別のキーに移したうえで最新データと履歴の両方に書く
-- **15-2 Firestoreからダウンロード** — あり: 復元と、時間切れの失敗後に端末のデータを変えないことを確認
+- **15-2 Firestoreからダウンロード** — あり: 復元と、時間切れの失敗後に端末のデータを変えないことを確認。通信を切った状態の試験は無い
   - `src/features/sync/__tests__/sync.download.test.ts:38` downloadFromFirestoreが指定された同期対象をすべてローカルへ復元する
   - `src/features/sync/__tests__/sync.download.test.ts:327` Firebase操作がタイムアウトした場合に isSyncing を false にリセットする
   - `src/features/sync/__tests__/sync.download.test.ts:412` 読み直しが時間切れの後に終わっても、端末のデータを変えない
@@ -1218,7 +1218,9 @@
 - **26-5 Web App Manifest（`manifest.json`）の適用** — 一部・優先度 低: アイコン定義は確認。テーマカラーとstandalone表示は未確認
   - `src/app/__tests__/manifest.test.ts:84` 参照している全アイコンファイルが存在し、実サイズが宣言と一致する
   - `src/app/__tests__/manifest.test.ts:48` スプラッシュ画面用に512x512のpurpose=anyアイコンがある
-- **26-6 ホーム画面へのインストール（PWA追加）** — なし・優先度 低: ホーム画面への追加を確かめるテストはない（実機確認のみ）
+- **26-6 ホーム画面へのインストール（PWA追加）** — 一部・優先度 低: 前提になるアイコン定義は確認。ホーム画面への追加そのものは実機のみ
+  - `src/app/__tests__/manifest.test.ts:84` 参照している全アイコンファイルが存在し、実サイズが宣言と一致する
+  - `src/app/__tests__/manifest.test.ts:48` スプラッシュ画面用に512x512のpurpose=anyアイコンがある
 - **26-7 オンライン復帰後のクラウド同期** — 一部・優先度 高: ローカル変更のアップロードは確認。切断→復帰の流れを通す試験はない
   - `src/features/sync/__tests__/sync.syncLatest.test.ts:84` syncLatestDataはローカルが新しい場合にアップロードを選択する
   - `src/features/sync/__tests__/sync.upload.test.ts:69` uploadToFirestoreが指定された同期対象をすべてFirestoreへ送信する
