@@ -7,7 +7,10 @@
 1. Firebase と同じプロジェクトに [Web 用のスコアベースのキー](https://firebase.google.com/docs/app-check/web/recaptcha-enterprise-provider)を作成し、許可ドメインに本番のホストを指定します。
 2. Firebase コンソールの App Check で対象 Web アプリに reCAPTCHA Enterprise の公開サイトキーを登録します。
 3. Vercel の本番環境に `NEXT_PUBLIC_FIREBASE_APPCHECK_ENTERPRISE_SITE_KEY` を設定し、フロントエンドをビルドし直します。ローカルでは必要な場合だけ `.env.local` に入れ、下記のデバッグトークンを使います。
-4. ブラウザーで申請が成功することを確認します。文書用の CSP は [reCAPTCHA の接続先](https://developers.google.com/recaptcha/docs/faq)を許可しています。レシート関数の App Check は関数単位で必須です。Auth や Firestore 全体の強制設定を変える必要はありません。
+4. 本番の `NEXT_PUBLIC_FIREBASE_API_KEY` に [API の制限](https://firebase.google.com/docs/projects/api-keys)がある場合は、既存の API と参照元を維持したまま Firebase App Check API（`firebaseappcheck.googleapis.com`）を許可します。Firebase が自動作成したキーと配信中のキーが異なる場合があります。
+5. 初回表示と Service Worker が制御する再読み込み後の両方で、ブラウザーのネットワークパネルで `exchangeRecaptchaEnterpriseToken` が HTTP 200 になることを確認します。キャッシュ済みの有効なトークンがあると通信が発生しないため、検証用のブラウザーで新しいトークンの取得時に確認します。トークンやリクエスト本文は記録しません。
+
+文書用の CSP は [reCAPTCHA の接続先](https://developers.google.com/recaptcha/docs/faq)を許可しています。外部のスクリプトやスタイルを Service Worker のキャッシュ対象に含めると、ワーカーの CSP で取得が止まることがあります。レシート関数の App Check は関数単位で必須です。Auth や Firestore 全体の強制設定を変える必要はありません。
 
 ## 既存の reCAPTCHA v3 を使う場合
 
