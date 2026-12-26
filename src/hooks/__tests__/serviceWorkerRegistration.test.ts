@@ -55,7 +55,11 @@ const withNodeEnv = async (value: string, run: () => Promise<void>) => {
   try {
     await run();
   } finally {
-    Reflect.set(process.env, "NODE_ENV", original);
+    if (original === undefined) {
+      Reflect.deleteProperty(process.env, "NODE_ENV");
+    } else {
+      Reflect.set(process.env, "NODE_ENV", original);
+    }
   }
 };
 
