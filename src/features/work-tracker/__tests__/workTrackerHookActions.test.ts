@@ -3,7 +3,6 @@ import {
   createWorkTrackerDeleteSessionHookHandler,
   createWorkTrackerResetFormHandler,
   createWorkTrackerSaveSessionHookHandler,
-  createWorkTrackerStartTimeRefActions,
   createWorkTrackerStartTimerHandler,
   createWorkTrackerStopTimerHandler,
 } from "../page/workTrackerHookActions";
@@ -29,19 +28,6 @@ import {
 describe("workTrackerHookActions", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-  });
-
-  it("startTime ref helper を提供する", () => {
-    const startTimeRef = { current: null as Date | null };
-    const now = new Date("2026-03-09T10:00:00.000Z");
-
-    const actions = createWorkTrackerStartTimeRefActions(startTimeRef);
-
-    actions.setStartTime(now);
-    expect(actions.getStartTime()).toBe(now);
-
-    actions.clearStartTime();
-    expect(actions.getStartTime()).toBeNull();
   });
 
   it("reset/start/stop handler が page action を委譲する", () => {

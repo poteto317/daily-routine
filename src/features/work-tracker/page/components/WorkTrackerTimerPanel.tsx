@@ -1,4 +1,4 @@
-import { formatTimerLong } from "@/lib/storage";
+import { formatTimerLong } from "@/lib/storage/core";
 import {
   getTimerGradientClassName,
   getTimerStatusLabel,

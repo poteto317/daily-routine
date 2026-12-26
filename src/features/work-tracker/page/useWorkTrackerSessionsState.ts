@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { getSessionsByTemplate, getTodayWorkSessions } from "@/lib/storage";
+import { getSessionsByTemplate, getTodayWorkSessions } from "../storage";
 import type { WorkSession } from "@/types/routine";
 import { createWorkTrackerSessionsStateResult } from "./workTrackerSessionsStateResult";
 

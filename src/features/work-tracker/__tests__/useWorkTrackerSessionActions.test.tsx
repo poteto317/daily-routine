@@ -32,7 +32,6 @@ describe("useWorkTrackerSessionActions", () => {
       handleCancelSession: jest.fn(),
       handleDeleteSession: jest.fn(),
       handleSaveSession: jest.fn(),
-      resetForm: jest.fn(),
       composed: true,
     };
     (createWorkTrackerSessionActionsResult as jest.Mock).mockReturnValue(
@@ -62,12 +61,9 @@ describe("useWorkTrackerSessionActions", () => {
       resetForm: (useWorkTrackerSessionResetAction as jest.Mock).mock.results[0]
         .value,
     });
-    expect(createWorkTrackerSessionActionsResult).toHaveBeenCalledWith({
-      ...(useWorkTrackerSessionCommandActions as jest.Mock).mock.results[0]
-        .value,
-      resetForm: (useWorkTrackerSessionResetAction as jest.Mock).mock.results[0]
-        .value,
-    });
+    expect(createWorkTrackerSessionActionsResult).toHaveBeenCalledWith(
+      (useWorkTrackerSessionCommandActions as jest.Mock).mock.results[0].value,
+    );
     expect(result.current).toBe(resultShape);
   });
 });

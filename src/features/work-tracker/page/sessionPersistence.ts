@@ -3,7 +3,7 @@ import {
   addWorkSession,
   getOrCreateWorkTemplate,
   updateWorkTemplateLastUsed,
-} from "@/lib/storage";
+} from "../storage";
 
 export type PersistWorkSessionParams = {
   workName: string;

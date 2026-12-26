@@ -4,7 +4,7 @@ import {
   isTimePassed,
   minutesToTime,
   timeToMinutes,
-} from "../storage";
+} from "../storage/core";
 
 describe("storage time utilities", () => {
   it("getTodayStringはYYYY-MM-DD形式で返す", () => {

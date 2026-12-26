@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 
-jest.mock("@/lib/storage", () => ({
+jest.mock("../storage", () => ({
   getSessionsByTemplate: jest.fn(),
   getTodayWorkSessions: jest.fn(),
 }));
@@ -9,7 +9,7 @@ jest.mock("../page/workTrackerSessionsStateResult", () => ({
   createWorkTrackerSessionsStateResult: jest.fn(),
 }));
 
-import { getSessionsByTemplate, getTodayWorkSessions } from "@/lib/storage";
+import { getSessionsByTemplate, getTodayWorkSessions } from "../storage";
 import { createWorkTrackerSessionsStateResult } from "../page/workTrackerSessionsStateResult";
 import { useWorkTrackerSessionsState } from "../page/useWorkTrackerSessionsState";
 

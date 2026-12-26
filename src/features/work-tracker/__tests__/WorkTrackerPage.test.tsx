@@ -5,8 +5,12 @@ jest.mock("../page/useWorkTrackerPageState", () => ({
   useWorkTrackerPageState: jest.fn(),
 }));
 
-jest.mock("@/lib/storage", () => ({
+jest.mock("@/lib/storage/core", () => ({
+  ...jest.requireActual("@/lib/storage/core"),
   formatTimerLong: (seconds: number) => `${seconds}秒`,
+}));
+
+jest.mock("../storage", () => ({
   calculateTemplateStats: jest.fn(() => ({
     count: 2,
     averageDuration: 350,

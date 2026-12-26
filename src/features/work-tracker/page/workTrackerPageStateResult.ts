@@ -1,6 +1,6 @@
 import { pickFields } from "@/lib/pickFields";
 import type { WorkTrackerSessionFormState } from "./workTrackerSessionFormStateResult";
-import type { WorkSessionsByTemplate } from "@/lib/storage";
+import type { WorkSessionsByTemplate } from "../storage";
 import type { WorkSession, WorkTemplate } from "@/types/routine";
 
 type WorkTrackerPageStateResultArgs = WorkTrackerSessionFormState & {

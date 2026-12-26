@@ -1,5 +1,5 @@
 import { type WorkSession } from "@/types/routine";
-import { formatTimerLong } from "@/lib/storage";
+import { formatTimerLong } from "@/lib/storage/core";
 import { WorkTrackerSessionDeleteButton } from "./WorkTrackerSessionDeleteButton";
 import {
   getSessionHistoryMeta,

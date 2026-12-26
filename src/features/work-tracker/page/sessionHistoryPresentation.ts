@@ -1,4 +1,4 @@
-import { calculateTemplateStats } from "@/lib/storage";
+import { calculateTemplateStats } from "../storage";
 import type { WorkSession } from "@/types/routine";
 import workTrackerTexts from "../locales/ja.json";
 import {

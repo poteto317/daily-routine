@@ -1,4 +1,4 @@
-import type { WorkSessionsByTemplate } from "@/lib/storage";
+import type { WorkSessionsByTemplate } from "../storage";
 import type { WorkSession } from "@/types/routine";
 
 type WorkTrackerSessionsStateResultInput = {

@@ -1,4 +1,4 @@
-import type { WorkSessionsByTemplate } from "@/lib/storage";
+import type { WorkSessionsByTemplate } from "../../storage";
 import { type MoodType, type WorkTemplate } from "@/types/routine";
 import { WorkTrackerMoodSelector } from "./WorkTrackerMoodSelector";
 import { WorkTrackerNotesField } from "./WorkTrackerNotesField";

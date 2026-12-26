@@ -2,7 +2,6 @@ import type {
   ResetFormParams,
   SaveSessionParams,
 } from "./workTrackerSessionParams";
-import type { MutableRefObject } from "react";
 import type { WorkSession } from "@/types/routine";
 import {
   createWorkTrackerCancelSessionHandler,
@@ -14,20 +13,6 @@ import {
 } from "./workTrackerPageStateActions";
 
 type SetValue<T> = (value: T) => void;
-
-export const createWorkTrackerStartTimeRefActions = (
-  startTimeRef: MutableRefObject<Date | null>,
-) => {
-  return {
-    clearStartTime: () => {
-      startTimeRef.current = null;
-    },
-    setStartTime: (date: Date) => {
-      startTimeRef.current = date;
-    },
-    getStartTime: () => startTimeRef.current,
-  };
-};
 
 export const createWorkTrackerResetFormHandler = (params: ResetFormParams) => {
   return () => {

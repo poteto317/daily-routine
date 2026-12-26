@@ -4,7 +4,7 @@ import {
   toJstDateKey,
   toJstDay,
   toJstTime,
-} from "../storage";
+} from "../storage/core";
 
 describe("toJstDateKey", () => {
   it("JST の日付を返す", () => {

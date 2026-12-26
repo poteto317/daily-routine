@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 
-jest.mock("@/lib/storage", () => ({
+jest.mock("../storage", () => ({
   getWorkTemplates: jest.fn(),
 }));
 
@@ -8,7 +8,7 @@ jest.mock("../page/workTrackerTemplatesStateResult", () => ({
   createWorkTrackerTemplatesStateResult: jest.fn(),
 }));
 
-import { getWorkTemplates } from "@/lib/storage";
+import { getWorkTemplates } from "../storage";
 import { createWorkTrackerTemplatesStateResult } from "../page/workTrackerTemplatesStateResult";
 import { useWorkTrackerTemplatesState } from "../page/useWorkTrackerTemplatesState";
 
