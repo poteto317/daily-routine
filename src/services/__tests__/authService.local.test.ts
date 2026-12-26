@@ -51,7 +51,7 @@ describe("authService local fallback", () => {
     expect(user.isAnonymous).toBe(true);
   });
 
-  it("Firebase 未設定時でもテストアカウントログインできる", async () => {
+  it("ローカル擬似認証ではテストアカウントでログインできる", async () => {
     const mod = await import("../authService");
 
     await mod.signInAsTestUser();
@@ -112,7 +112,7 @@ describe("authService local fallback", () => {
     ).rejects.toThrow();
   });
 
-  it("ローカル認証が無効なら、メール系は Firebase 未設定、匿名・テストアカウントはクラウド未設定の文言で失敗する", async () => {
+  it("ローカル認証が無効なら、メール系は Firebase 未設定、匿名はクラウド未設定、テストアカウントはローカル専用の文言で失敗する", async () => {
     process.env.NEXT_PUBLIC_ENABLE_LOCAL_AUTH = "false";
     const mod = await import("../authService");
 
@@ -126,7 +126,17 @@ describe("authService local fallback", () => {
       texts.authService.cloudNotConfigured,
     );
     await expect(mod.signInAsTestUser()).rejects.toThrow(
-      texts.authService.cloudNotConfigured,
+      texts.authService.testAccountLocalOnly,
+    );
+    expect(mod.getLocalAuthUser()).toBeNull();
+  });
+
+  it("Firebase 設定済みなら、ローカル認証のフラグが有効でもテストアカウントのログインは失敗する", async () => {
+    mockIsFirebaseConfigured = true;
+    const mod = await import("../authService");
+
+    await expect(mod.signInAsTestUser()).rejects.toThrow(
+      texts.authService.testAccountLocalOnly,
     );
     expect(mod.getLocalAuthUser()).toBeNull();
   });

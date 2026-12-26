@@ -34,7 +34,6 @@ export interface AppConfig {
   auth: {
     testAccount: {
       email: string;
-      password: string;
     };
   };
 }

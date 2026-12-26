@@ -4,6 +4,7 @@ import {
   signInWithEmailAndPassword,
   signOut as firebaseSignOut,
 } from "firebase/auth";
+import texts from "../locales/ja.json";
 
 jest.mock("firebase/auth", () => ({
   createUserWithEmailAndPassword: jest.fn(),
@@ -92,76 +93,14 @@ describe("authService firebase integration", () => {
     expect(signInAnonymously).toHaveBeenCalled();
   });
 
-  it("テストユーザーでログイン成功する", async () => {
+  it("テストアカウントのログインは Firebase を呼ばずに失敗する", async () => {
     const mod = await import("../authService");
-    (signInWithEmailAndPassword as jest.Mock).mockResolvedValueOnce({});
 
-    await mod.signInAsTestUser();
-    expect(signInWithEmailAndPassword).toHaveBeenCalled();
-  });
-
-  it("テストユーザーが存在しない（auth/user-not-found）場合は自動でサインアップする", async () => {
-    const mod = await import("../authService");
-    (signInWithEmailAndPassword as jest.Mock).mockRejectedValueOnce({
-      code: "auth/user-not-found",
-    });
-    (createUserWithEmailAndPassword as jest.Mock).mockResolvedValueOnce({});
-
-    await mod.signInAsTestUser();
-    expect(createUserWithEmailAndPassword).toHaveBeenCalled();
-  });
-
-  it("テストユーザーの認証情報が無効（auth/invalid-credential）の場合は自動でサインアップする", async () => {
-    const mod = await import("../authService");
-    (signInWithEmailAndPassword as jest.Mock).mockRejectedValueOnce({
-      code: "auth/invalid-credential",
-    });
-    (createUserWithEmailAndPassword as jest.Mock).mockResolvedValueOnce({});
-
-    await mod.signInAsTestUser();
-    expect(createUserWithEmailAndPassword).toHaveBeenCalled();
-  });
-
-  it("テストユーザーログインで予期せぬエラーが起きた場合はそのまま throw する", async () => {
-    const mod = await import("../authService");
-    const unexpectedError = new Error("Network error");
-    (signInWithEmailAndPassword as jest.Mock).mockRejectedValueOnce(
-      unexpectedError,
+    await expect(mod.signInAsTestUser()).rejects.toThrow(
+      texts.authService.testAccountLocalOnly,
     );
-
-    await expect(mod.signInAsTestUser()).rejects.toThrow("Network error");
-  });
-
-  it("code を持たないオブジェクト以外の失敗（文字列など）はサインアップせずそのまま throw する", async () => {
-    const mod = await import("../authService");
-    (signInWithEmailAndPassword as jest.Mock).mockRejectedValueOnce("失敗");
-
-    await expect(mod.signInAsTestUser()).rejects.toBe("失敗");
+    expect(signInWithEmailAndPassword).not.toHaveBeenCalled();
     expect(createUserWithEmailAndPassword).not.toHaveBeenCalled();
-  });
-
-  it("自動サインアップの対象外のエラーコードはサインアップせずそのまま throw する", async () => {
-    const mod = await import("../authService");
-    const wrongPassword = { code: "auth/wrong-password" };
-    (signInWithEmailAndPassword as jest.Mock).mockRejectedValueOnce(
-      wrongPassword,
-    );
-
-    await expect(mod.signInAsTestUser()).rejects.toBe(wrongPassword);
-    expect(createUserWithEmailAndPassword).not.toHaveBeenCalled();
-  });
-
-  it("自動サインアップも失敗したらそのエラーを throw する", async () => {
-    const mod = await import("../authService");
-    const signUpError = new Error("email-already-in-use");
-    (signInWithEmailAndPassword as jest.Mock).mockRejectedValueOnce({
-      code: "auth/user-not-found",
-    });
-    (createUserWithEmailAndPassword as jest.Mock).mockRejectedValueOnce(
-      signUpError,
-    );
-
-    await expect(mod.signInAsTestUser()).rejects.toBe(signUpError);
   });
 
   it("ログアウトは Firebase のサインアウトより先に現在のユーザー ID を解除する", async () => {
