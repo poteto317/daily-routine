@@ -1,5 +1,7 @@
 # Cloud Functions (not needed for Next.js build)
 firebase-functions/
+# This local consistency test imports constants from the excluded Functions tree.
+src/features/bug-report/__tests__/rulesConsistency.test.ts
 
 # Firebase config
 .firebaserc
