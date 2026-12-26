@@ -26,7 +26,7 @@ jest.mock("@/features/statistics/statistics", () => ({
   calculateWeeklyGoalProgress: jest.fn(),
 }));
 
-export const defaultWeeklyStats = {
+const defaultWeeklyStats = {
   weekStart: "2024/6/10",
   weekEnd: "2024/6/16",
   days: [
@@ -52,13 +52,13 @@ export const defaultMonthlyStats = {
   totalRoutines: 10,
 };
 
-export const defaultCategoryStats = [
+const defaultCategoryStats = [
   { category: "health", completed: 10, total: 15, achievementRate: 66.7 },
   { category: "work", completed: 20, total: 25, achievementRate: 80.0 },
   { category: "study", completed: 5, total: 10, achievementRate: 50.0 },
 ];
 
-export const defaultWeeklyGoalProgress = [
+const defaultWeeklyGoalProgress = [
   {
     goalId: "exercise",
     title: "運動",

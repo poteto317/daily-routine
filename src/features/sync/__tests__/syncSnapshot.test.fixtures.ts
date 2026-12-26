@@ -26,7 +26,7 @@ export const createTodoSyncSnapshotFixture = (
     ...overrides,
   });
 
-export const createSyncSnapshotDocFixture = (
+const createSyncSnapshotDocFixture = (
   overrides: Partial<SyncSnapshot> = {},
 ): SyncSnapshotDocFixture => {
   const { id, ...snapshotData } = createSyncSnapshotFixture(overrides);

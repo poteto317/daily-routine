@@ -28,7 +28,7 @@ type PendingWrite =
   | { type: "update"; path: string; updates: FieldUpdate[] }
   | { type: "delete"; path: string };
 
-export type FakeRead = {
+type FakeRead = {
   kind: "get" | "getAll" | "query";
   path: string;
   fieldMask?: string[];
@@ -36,7 +36,7 @@ export type FakeRead = {
   bytes: number;
 };
 
-export type FakeWrite = {
+type FakeWrite = {
   type: "set" | "update" | "delete";
   path: string;
   fieldCount: number;

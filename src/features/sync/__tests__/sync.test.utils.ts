@@ -123,10 +123,8 @@ jest.mock("@/features/preset/storage");
 jest.mock("@/features/shopping/storage");
 jest.mock("@/features/todo-lists/storage");
 
-export const mockDoc = firestore.doc as jest.MockedFunction<
-  typeof firestore.doc
->;
-export const mockCollection = firestore.collection as jest.MockedFunction<
+const mockDoc = firestore.doc as jest.MockedFunction<typeof firestore.doc>;
+const mockCollection = firestore.collection as jest.MockedFunction<
   typeof firestore.collection
 >;
 export const mockGetDoc = firestore.getDoc as jest.MockedFunction<
@@ -148,18 +146,18 @@ export const mockRunTransaction =
 export const mockWriteBatch = firestore.writeBatch as jest.MockedFunction<
   typeof firestore.writeBatch
 >;
-export const mockOrderBy = firestore.orderBy as jest.MockedFunction<
+const mockOrderBy = firestore.orderBy as jest.MockedFunction<
   typeof firestore.orderBy
 >;
-export const mockQuery = firestore.query as jest.MockedFunction<
+const mockQuery = firestore.query as jest.MockedFunction<
   typeof firestore.query
 >;
-export const mockServerTimestamp =
-  firestore.serverTimestamp as jest.MockedFunction<
-    typeof firestore.serverTimestamp
-  >;
-export const mockGetFirestoreInstance =
-  getFirestoreInstance as jest.MockedFunction<typeof getFirestoreInstance>;
+const mockServerTimestamp = firestore.serverTimestamp as jest.MockedFunction<
+  typeof firestore.serverTimestamp
+>;
+const mockGetFirestoreInstance = getFirestoreInstance as jest.MockedFunction<
+  typeof getFirestoreInstance
+>;
 export const mockGetSignedInUser =
   firebaseLib.getSignedInUser as jest.MockedFunction<
     typeof firebaseLib.getSignedInUser
