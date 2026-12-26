@@ -4,7 +4,6 @@ import {
   formatUpdatedAt,
   getJournalDateError,
   getTodayDateString,
-  isValidJournalDate,
   JOURNAL_MIN_DATE,
 } from "../utils/journalDate";
 
@@ -39,27 +38,6 @@ describe("journalDate", () => {
       jest.useFakeTimers().setSystemTime(new Date("2026-03-07T00:30:00+09:00"));
 
       expect(getTodayDateString()).toBe("2026-03-07");
-    });
-  });
-
-  describe("isValidJournalDate", () => {
-    it.each(["2026-03-07", "2028-02-29", "0050-01-01", "2099-12-31"])(
-      "形式どおりで実在する日付（%s）は true（未来の日付も true）",
-      (date) => {
-        expect(isValidJournalDate(date)).toBe(true);
-      },
-    );
-
-    it.each([
-      "",
-      "2026-3-7",
-      "2026/03/07",
-      "123456-01-01",
-      "2026-02-30",
-      "2026-04-31",
-      "2026-02-29",
-    ])("空・形式違い・実在しない日付（%s）は false", (date) => {
-      expect(isValidJournalDate(date)).toBe(false);
     });
   });
 

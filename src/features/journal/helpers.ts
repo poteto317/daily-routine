@@ -1,5 +1,6 @@
 import journalTexts from "./locales/ja.json";
-import { formatJournalDate, isValidJournalDate } from "./utils/journalDate";
+import { isDateKey } from "@/lib/dateKey";
+import { formatJournalDate } from "./utils/journalDate";
 
 export const confirmDeleteEntry = (date: string): string =>
   journalTexts.page.confirmDeleteEntryTemplate.replace("{date}", date);
@@ -18,7 +19,7 @@ export const getJournalTodayCardHeading = (
 ): string => {
   const { titleLabel, dateEntryTitleTemplate } = journalTexts.todayCard;
 
-  if (!isValidJournalDate(date)) return titleLabel;
+  if (!isDateKey(date)) return titleLabel;
   if (date === today) return `${titleLabel} (${formatJournalDate(today)})`;
   return dateEntryTitleTemplate.replace("{date}", formatJournalDate(date));
 };

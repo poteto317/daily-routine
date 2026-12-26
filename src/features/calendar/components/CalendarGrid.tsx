@@ -1,6 +1,7 @@
 import { useJstTodayKey } from "@/hooks/useToday";
+import { getDaysInMonth } from "@/lib/calendarMonth";
 import { getCalendarDay, type CalendarMonthData } from "../utils/calendarDay";
-import { getDaysInMonth, getFirstDayOfMonth } from "../utils/calendarDate";
+import { getFirstDayOfMonth } from "../utils/calendarDate";
 import {
   getCalendarDayButtonClassName,
   getCalendarDayTextClassName,

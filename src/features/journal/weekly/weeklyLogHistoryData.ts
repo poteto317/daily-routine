@@ -1,19 +1,11 @@
 import { isRecord } from "@/lib/isRecord";
+import { isDateKey } from "@/lib/dateKey";
 import { toUtcDate } from "@/lib/dateKeyWeek";
 import { type WeeklyLogEntry, type WeeklyLogHistory } from "@/types/routine";
 
-const WEEK_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-
 /** 実在する日付で、かつ月曜のキーだけを週の開始日として認める */
-const isWeekStartKey = (key: string): boolean => {
-  if (!WEEK_KEY_PATTERN.test(key)) return false;
-  const date = toUtcDate(key);
-  return (
-    !Number.isNaN(date.getTime()) &&
-    date.toISOString().slice(0, 10) === key &&
-    date.getUTCDay() === 1
-  );
-};
+const isWeekStartKey = (key: string): boolean =>
+  isDateKey(key) && toUtcDate(key).getUTCDay() === 1;
 
 /** 壊れた値は null。weekStart は置き場所（キー）を正とする */
 const toWeeklyLogEntry = (
