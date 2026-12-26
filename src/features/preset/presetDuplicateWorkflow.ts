@@ -2,34 +2,13 @@ import type { RoutinePreset } from "@/types/routine";
 import { addPreset, duplicatePreset, getPresets } from "./storage";
 import { findPresetById } from "./presetLookup";
 
-type PresetDuplicateFailureReason =
-  | "preset-not-found"
-  | "storage-failure";
-
+/** 複製して保存し、保存後の一覧を返す。対象が無い、または保存に失敗したら null */
 export const duplicatePresetAndReload = (
   presets: RoutinePreset[],
   presetId: string,
-): {
-  presets: RoutinePreset[];
-  duplicated: boolean;
-  failureReason: PresetDuplicateFailureReason | null;
-} => {
+): RoutinePreset[] | null => {
   const preset = findPresetById(presets, presetId);
-  if (!preset) {
-    return {
-      presets: getPresets(),
-      duplicated: false,
-      failureReason: "preset-not-found",
-    };
-  }
+  if (!preset || !addPreset(duplicatePreset(preset))) return null;
 
-  if (!addPreset(duplicatePreset(preset))) {
-    return {
-      presets: getPresets(),
-      duplicated: false,
-      failureReason: "storage-failure",
-    };
-  }
-
-  return { presets: getPresets(), duplicated: true, failureReason: null };
+  return getPresets();
 };

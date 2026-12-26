@@ -23,8 +23,8 @@ describe("presetDuplicateActions", () => {
 
   it("複製 handler が成功時のみ state を更新する", () => {
     (duplicatePresetAndReload as jest.Mock)
-      .mockReturnValueOnce({ presets: [preset], duplicated: false })
-      .mockReturnValueOnce({ presets: [preset, preset], duplicated: true });
+      .mockReturnValueOnce(null)
+      .mockReturnValueOnce([preset, preset]);
 
     const setPresets = jest.fn();
     const duplicateHandler = createPresetDuplicateHandler({
