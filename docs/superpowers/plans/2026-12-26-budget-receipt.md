@@ -46,5 +46,5 @@
 ### 5. 公開前後の確認
 
 - [x] docs/04-reference/features.md、docs/02-development/app-check.md と docs/03-testing/test-matrix.md を更新。npm run verify、Firebase のビルド、既存 E2E と依存循環検査を行う。
-- [ ] 開発フローのレビュー後に実装とそのテストを責務別にコミットし、1 PR でレビューする。
-- [ ] 認証に使える専用 Secret を確認する。架空のレシートで実 API を少数回検証し、Firebase は --only functions:scanBudgetReceipt と明示して公開、対象・状態と認証の拒否を確認する。App Check の本番設定は別途承認された範囲に限る。
+- [x] 開発フローのレビュー後に実装とそのテストを責務別にコミットし、1 PR でレビューする。
+- [x] 認証に使える専用 Secret を確認する。架空のレシートで実 API を少数回検証し、Firebase は --only functions:scanBudgetReceipt と明示して公開、対象・状態と認証の拒否を確認する。App Check の本番設定は別途承認された範囲に限る。
