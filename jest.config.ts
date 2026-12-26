@@ -48,15 +48,17 @@ const config: Config = {
         tsconfig: "<rootDir>/tsconfig.test.json",
       },
     ],
-    // react-chartjs-2 v6 は ESM のみで配布されるため、CommonJS に変換して読み込む
-    "node_modules/react-chartjs-2/.+\\.js$": [
+    // ESM のみで配布される依存を CommonJS に変換して読み込む
+    "node_modules/(react-chartjs-2|image-dimensions)/.+\\.js$": [
       "ts-jest",
       {
         tsconfig: "<rootDir>/tsconfig.test.json",
       },
     ],
   },
-  transformIgnorePatterns: ["/node_modules/(?!react-chartjs-2/)"],
+  transformIgnorePatterns: [
+    "/node_modules/(?!(react-chartjs-2|image-dimensions)/)",
+  ],
   testMatch: [
     "**/__tests__/**/*.test.[jt]s?(x)",
     "**/?(*.)+(spec|test).[jt]s?(x)",

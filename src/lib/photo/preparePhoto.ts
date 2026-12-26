@@ -1,4 +1,6 @@
+import { checkPhotoDimensions } from "./photoDimensions";
 import { UnreadablePhotoError } from "./unreadablePhotoError";
+
 const MAX_INPUT_BYTES = 20 * 1024 * 1024;
 const MAX_OUTPUT_BYTES = 2 * 1024 * 1024;
 const MAX_EDGE = 1568;
@@ -68,6 +70,9 @@ export const preparePhoto = async (
   if (file.size > MAX_INPUT_BYTES) throw new UnreadablePhotoError();
   let bitmap: ImageBitmap | null = null;
   try {
+    signal.throwIfAborted();
+    await checkPhotoDimensions(file);
+    signal.throwIfAborted();
     bitmap = await loadBitmap(file);
     signal.throwIfAborted();
     return encodeAsJpeg(bitmap);
