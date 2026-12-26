@@ -13,10 +13,15 @@ const getDecodedBytes = (base64: string): number =>
   (base64.length / 4) * 3 - (base64.match(/=*$/)?.[0].length ?? 0);
 
 /** 長辺を MAX_EDGE 以下にして JPEG に描き直す（EXIF は残らない） */
-const encodeAsJpeg = (bitmap: ImageBitmap): string => {
-  const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
-  const width = Math.max(1, Math.round(bitmap.width * scale));
-  const height = Math.max(1, Math.round(bitmap.height * scale));
+const encodeAsJpeg = (
+  source: ImageBitmap | HTMLVideoElement,
+  sourceWidth: number,
+  sourceHeight: number,
+): string => {
+  if (!sourceWidth || !sourceHeight) throw new UnreadablePhotoError();
+  const scale = Math.min(1, MAX_EDGE / Math.max(sourceWidth, sourceHeight));
+  const width = Math.max(1, Math.round(sourceWidth * scale));
+  const height = Math.max(1, Math.round(sourceHeight * scale));
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
@@ -25,7 +30,7 @@ const encodeAsJpeg = (bitmap: ImageBitmap): string => {
   // JPEG は透過を持てないので、白で塗ってから描く
   context.fillStyle = "#ffffff";
   context.fillRect(0, 0, width, height);
-  context.drawImage(bitmap, 0, 0, width, height);
+  context.drawImage(source, 0, 0, width, height);
 
   const dataUrl = canvas.toDataURL("image/jpeg", JPEG_QUALITY);
   if (!dataUrl.startsWith(JPEG_DATA_URL_PREFIX)) {
@@ -37,6 +42,10 @@ const encodeAsJpeg = (bitmap: ImageBitmap): string => {
   }
   return base64;
 };
+
+/** 映像を録画せず、撮影ボタンを押した瞬間だけを送信用に描く。 */
+export const captureFrame = (video: HTMLVideoElement): string =>
+  encodeAsJpeg(video, video.videoWidth, video.videoHeight);
 
 const loadBitmap = (file: File): Promise<ImageBitmap> =>
   new Promise((resolve, reject) => {
@@ -75,7 +84,7 @@ export const preparePhoto = async (
     signal.throwIfAborted();
     bitmap = await loadBitmap(file);
     signal.throwIfAborted();
-    return encodeAsJpeg(bitmap);
+    return encodeAsJpeg(bitmap, bitmap.width, bitmap.height);
   } catch {
     signal.throwIfAborted();
     throw new UnreadablePhotoError();
