@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { createUpdateJournalEntryHandler } from "./journalPageMutationHandlers";
-import { getTodayDateString } from "./utils/journalDate";
+import { getTodayString } from "@/lib/storage/core";
 
 type UseJournalUpdateEntryActionParams = {
   entryId: string;
@@ -26,7 +26,7 @@ export const useJournalUpdateEntryAction = ({
       entryId,
       originalDate,
       dateInput,
-      getToday: getTodayDateString,
+      getToday: getTodayString,
       titleInput,
       contentInput,
       reloadData: loadData,

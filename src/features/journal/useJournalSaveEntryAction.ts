@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import { createSaveJournalEntryHandler } from "./journalPageMutationHandlers";
-import { getTodayDateString } from "./utils/journalDate";
+import { getTodayString } from "@/lib/storage/core";
 
 type UseJournalSaveEntryActionParams = {
   titleInput: string;
@@ -20,7 +20,7 @@ export const useJournalSaveEntryAction = ({
 }: UseJournalSaveEntryActionParams) => {
   return useCallback(() => {
     return createSaveJournalEntryHandler({
-      getToday: getTodayDateString,
+      getToday: getTodayString,
       dateInput,
       titleInput,
       contentInput,
