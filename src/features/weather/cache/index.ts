@@ -13,4 +13,4 @@ export {
   WEATHER_CACHE_KEY,
   WEATHER_PREFERRED_LOCATION_KEY,
 } from "./constants";
-export type { CachedWeatherData, StoredForecast } from "./types";
+export type { StoredForecast } from "./types";
