@@ -1,5 +1,6 @@
 "use client";
 
+import { BudgetReceipt } from "./receipt/BudgetReceipt";
 import { BudgetMonthlyExport } from "./components/BudgetMonthlyExport";
 import { toMonthKey } from "./utils/date";
 import { CardPanel } from "@/components";
@@ -60,6 +61,9 @@ export const BudgetPage = () => {
             isCurrentMonth={view.isCurrentMonth}
             todayExpense={view.todayExpense}
           />
+          {!view.showExpenseForm && !view.editingExpense.id && (
+            <BudgetReceipt month={month} onSaved={actions.onReceiptSaved} />
+          )}
           <BudgetMissingExpenseDays
             dates={view.missingExpenseDates}
             onSelectDate={actions.startAddExpenseOnDate}
