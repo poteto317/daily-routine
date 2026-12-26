@@ -82,7 +82,6 @@ export const ACCOUNT_DISPLAY_LABELS = {
 // Error Messages
 export const ACCOUNT_ADMIN_ERROR_MESSAGES = {
   loadAccountsFailed: texts.errors.loadAccountsFailed,
-  createAccountFailed: texts.errors.createAccountFailed,
   updateAccountFailed: texts.errors.updateAccountFailed,
   deleteAccountFailed: texts.errors.deleteAccountFailed,
   deleteSelfForbidden: texts.errors.deleteSelfForbidden,

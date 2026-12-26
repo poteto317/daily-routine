@@ -1,7 +1,3 @@
 export { AccountAdminPage } from "./AccountAdminPage";
-export {
-  checkIsAdmin,
-  ensureAccountRecord,
-  getAccount,
-} from "./accountService";
+export { checkIsAdmin, ensureAccountRecord } from "./accountService";
 export type { Account, CreateAccountInput, UpdateAccountInput } from "./types";

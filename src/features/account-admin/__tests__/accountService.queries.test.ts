@@ -3,7 +3,7 @@ import {
   mockGetDocs,
   setupAccountServiceMocks,
 } from "./accountService.test.setup";
-import { checkIsAdmin, getAccount, getAccounts } from "../accountService";
+import { checkIsAdmin, getAccounts } from "../accountService";
 
 describe("accountService queries", () => {
   beforeEach(setupAccountServiceMocks);
@@ -35,43 +35,24 @@ describe("accountService queries", () => {
     ]);
   });
 
-  it("getAccountは未存在ならnullを返す", async () => {
-    mockGetDoc.mockResolvedValue({ exists: () => false } as never);
-
-    await expect(getAccount("u1")).resolves.toBeNull();
-  });
-
-  it("単件取得でも旧 UID と旧権限に依存しない", async () => {
-    mockGetDoc
-      .mockResolvedValueOnce({
-        exists: () => true,
-        id: "u1",
-        data: () => ({ uid: "spoofed", isAdmin: true }),
-      } as never)
-      .mockResolvedValueOnce({ exists: () => false } as never);
-
-    await expect(getAccount("u1")).resolves.toMatchObject({
-      uid: "u1",
-      isAdmin: false,
-    });
-  });
-
   it("旧プロフィールの不正な値を表示用データに持ち込まない", async () => {
-    mockGetDoc
+    mockGetDocs
       .mockResolvedValueOnce({
-        exists: () => true,
-        id: "u1",
-        data: () => ({
-          email: { address: "invalid" },
-          displayName: ["invalid"],
-        }),
+        docs: [
+          {
+            id: "u1",
+            data: () => ({
+              email: { address: "invalid" },
+              displayName: ["invalid"],
+            }),
+          },
+        ],
       } as never)
-      .mockResolvedValueOnce({ exists: () => false } as never);
+      .mockResolvedValueOnce({ docs: [] } as never);
 
-    await expect(getAccount("u1")).resolves.toMatchObject({
-      email: "",
-      displayName: "",
-    });
+    await expect(getAccounts()).resolves.toMatchObject([
+      { uid: "u1", email: "", displayName: "" },
+    ]);
   });
 
   it.each([true, false])(

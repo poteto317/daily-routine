@@ -3,7 +3,7 @@ import { createTestAccount } from "./accountFixture";
 export const checkLoadAccounts = ({
   createLoadAccountsAction,
 }: Pick<
-  typeof import("../accountAdminDataActions"),
+  typeof import("../accountAdminLoadActions"),
   "createLoadAccountsAction"
 >) => {
   const account = createTestAccount();
@@ -61,7 +61,7 @@ export const checkLoadAccounts = ({
 export const checkInitAccounts = ({
   createInitAccountAdminDataAction,
 }: Pick<
-  typeof import("../accountAdminDataActions"),
+  typeof import("../accountAdminInitializationActions"),
   "createInitAccountAdminDataAction"
 >) => {
   it("init action が管理者判定に応じて一覧取得または loading 終了を行う", async () => {
@@ -119,7 +119,7 @@ export const checkInitAccounts = ({
 export const checkAccountErrors = ({
   createAccountAdminErrorActions,
 }: Pick<
-  typeof import("../accountAdminDataActions"),
+  typeof import("../accountAdminErrorActions"),
   "createAccountAdminErrorActions"
 >) => {
   it("error action が clear/report を返す", () => {

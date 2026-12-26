@@ -1,5 +1,5 @@
 export { createAuthUser } from "./accountAuthUser";
-export { checkIsAdmin, getAccount, getAccounts } from "./accountServiceQueries";
+export { checkIsAdmin, getAccounts } from "./accountServiceQueries";
 export {
   createAccountRecord,
   deleteAccountRecord,
