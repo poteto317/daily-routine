@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { isAppCheckReady } from "@/lib/firebase";
 import type { WorkoutExercise } from "@/types/routine";
 import { requestWorkoutExerciseIds } from "./identifyWorkoutExerciseApi";
-import { prepareWorkoutPhoto } from "./prepareWorkoutPhoto";
+import { preparePhoto } from "@/lib/photo/preparePhoto";
 import { toWorkoutPhotoError } from "./toWorkoutPhotoError";
 import { usePhotoAuth } from "@/hooks/usePhotoAuth";
 
@@ -82,7 +82,7 @@ export const useWorkoutPhotoIdentification = (
     requestRef.current = request;
     show({ type: "busy" });
     try {
-      const image = await prepareWorkoutPhoto(file, controller.signal);
+      const image = await preparePhoto(file, controller.signal);
       if (isStale()) return;
       const ids = await requestWorkoutExerciseIds(
         image,

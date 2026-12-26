@@ -61,7 +61,7 @@ const loadBitmap = (file: File): Promise<ImageBitmap> =>
  * できない場合は UnreadablePhotoError を、中止されていたら signal.reason を投げる。
  * 画像の読み込みは途中で止められないので、終わった後の描き直しだけをやめる。
  */
-export const prepareWorkoutPhoto = async (
+export const preparePhoto = async (
   file: File,
   signal: AbortSignal,
 ): Promise<string> => {
