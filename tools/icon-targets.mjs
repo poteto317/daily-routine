@@ -8,7 +8,7 @@ import iconPipelineBuildersModule from "./iconPipelineBuilders.js";
 
 const { buildIconPipeline } = iconPipelineBuildersModule;
 
-export const ICON_TARGETS = [
+const ICON_TARGETS = [
   { file: "icon-48.png", size: 48 },
   { file: "icon-72.png", size: 72 },
   { file: "icon-96.png", size: 96 },
@@ -26,7 +26,7 @@ export const ICON_TARGETS = [
 
 export { buildIconPipeline };
 
-export const readIconSvg = (workspaceRoot) => {
+const readIconSvg = (workspaceRoot) => {
   const svgPath = join(workspaceRoot, "public", "icon.svg");
 
   if (!existsSync(svgPath)) {
