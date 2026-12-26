@@ -2,6 +2,7 @@ import type { Dispatch, SetStateAction } from "react";
 import { getTodayPomodoros, incrementTodayPomodoros } from "./storage";
 import type { TimerState } from "./pomodoroDisplay";
 import {
+  applyPomodoroCompletion,
   createResetTimerState,
   createSkipToBreakState,
   createStartTimerState,
@@ -10,7 +11,6 @@ import {
 import {
   applyPomodoroTimerControlState,
   createPausedPomodoroState,
-  runPomodoroCompletion,
 } from "./pomodoroViewStateActions";
 
 type SetBoolean = Dispatch<SetStateAction<boolean>>;
@@ -53,7 +53,7 @@ export const createHandleTimerCompleteAction = (params: {
   } = params;
 
   return () => {
-    runPomodoroCompletion({
+    applyPomodoroCompletion({
       timerState,
       focusMinutes,
       breakMinutes,

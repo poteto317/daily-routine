@@ -6,6 +6,7 @@ import {
   createStartTimerAction,
 } from "../pomodoroTimerHookActions";
 import {
+  applyPomodoroCompletion,
   createResetTimerState,
   createSkipToBreakState,
   createStartTimerState,
@@ -14,10 +15,10 @@ import { getTodayPomodoros, incrementTodayPomodoros } from "../storage";
 import {
   applyPomodoroTimerControlState,
   createPausedPomodoroState,
-  runPomodoroCompletion,
 } from "../pomodoroViewStateActions";
 
 jest.mock("../pomodoroTimerActions", () => ({
+  applyPomodoroCompletion: jest.fn(),
   createResetTimerState: jest.fn(() => ({
     nextIsRunning: false,
     nextTimerState: "idle",
@@ -43,7 +44,6 @@ jest.mock("../storage", () => ({
 jest.mock("../pomodoroViewStateActions", () => ({
   applyPomodoroTimerControlState: jest.fn(),
   createPausedPomodoroState: jest.fn(() => ({ isRunning: false })),
-  runPomodoroCompletion: jest.fn(),
 }));
 
 describe("pomodoroTimerHookActions", () => {
@@ -69,7 +69,7 @@ describe("pomodoroTimerHookActions", () => {
       setTimeLeft,
     })();
 
-    expect(runPomodoroCompletion).toHaveBeenCalledWith({
+    expect(applyPomodoroCompletion).toHaveBeenCalledWith({
       timerState: "focus",
       focusMinutes: 25,
       breakMinutes: 5,

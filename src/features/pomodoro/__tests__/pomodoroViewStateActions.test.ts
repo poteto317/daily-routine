@@ -2,15 +2,8 @@ import {
   applyPomodoroTimerControlState,
   createInitialPomodoroViewState,
   createPausedPomodoroState,
-  runPomodoroCompletion,
   shouldShowSkipToBreak,
 } from "../pomodoroViewStateActions";
-
-jest.mock("../pomodoroTimerActions", () => ({
-  applyPomodoroCompletion: jest.fn(),
-}));
-
-import { applyPomodoroCompletion } from "../pomodoroTimerActions";
 
 describe("pomodoroViewStateActions", () => {
   it("初期 state を作る", () => {
@@ -49,25 +42,6 @@ describe("pomodoroViewStateActions", () => {
     expect(setIsRunning).toHaveBeenCalledWith(true);
     expect(setTimerState).toHaveBeenCalledWith("focus");
     expect(setTimeLeft).toHaveBeenCalledWith(1500);
-  });
-
-  it("completion action を委譲する", () => {
-    const args = {
-      timerState: "focus" as const,
-      focusMinutes: 25,
-      breakMinutes: 5,
-      audio: null,
-      incrementTodayPomodoros: jest.fn(),
-      getTodayPomodoros: jest.fn(() => 2),
-      setIsRunning: jest.fn(),
-      setCompletedToday: jest.fn(),
-      setTimerState: jest.fn(),
-      setTimeLeft: jest.fn(),
-    };
-
-    runPomodoroCompletion(args);
-
-    expect(applyPomodoroCompletion).toHaveBeenCalledWith(args);
   });
 
   it("pause state と skip 表示判定を返す", () => {
