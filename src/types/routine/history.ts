@@ -24,7 +24,7 @@ export interface MonthlyHistory {
   [date: string]: DailyHistory;
 }
 
-export interface PomodoroSession {
+interface PomodoroSession {
   date: string;
   completedPomodoros: number;
 }

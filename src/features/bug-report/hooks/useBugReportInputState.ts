@@ -3,7 +3,7 @@
 import { useState, useCallback } from "react";
 
 /** 不具合報告フォームの入力フィールド状態 */
-export interface BugReportInputState {
+interface BugReportInputState {
   description: string;
   setDescription: (value: string) => void;
   stepsToReproduce: string;

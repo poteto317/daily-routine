@@ -3,9 +3,9 @@
 import { closestCenter, DndContext, type DragEndEvent } from "@dnd-kit/core";
 import { rectSortingStrategy, SortableContext } from "@dnd-kit/sortable";
 import { getTodoLists } from "@/features/todo-lists/storage";
-import { restrictToSortableListBounds } from "@/features/todo-lists/restrictToSortableListBounds";
+import { restrictToSortableListBounds } from "@/lib/restrictToSortableListBounds";
 import { isTodoListVisible } from "@/features/todo-lists/todoListVisibilityPredicate";
-import { useTodoDndSensors } from "@/features/todo-lists/useTodoDndSensors";
+import { useSortableListSensors } from "@/hooks/useSortableListSensors";
 import { toTodoListMenuItemId } from "@/hooks/dynamicTodoMenuItems";
 import { type VisibleFeaturesState } from "../state/featureVisibility";
 import {
@@ -40,7 +40,7 @@ export const FeatureVisibilitySection = ({
   menuOrder,
   setMenuOrderAction,
 }: Props) => {
-  const sensors = useTodoDndSensors();
+  const sensors = useSortableListSensors();
   const todoLists = getTodoLists();
   const toMenuId = (list: { id: string }) => toTodoListMenuItemId(list.id);
   const todoListMenuIds = todoLists.map(toMenuId);

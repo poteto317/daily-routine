@@ -13,14 +13,6 @@ export const resolveNotificationPermission = async (
   return notificationApi.requestPermission();
 };
 
-export const requestNotificationPermission =
-  async (): Promise<NotificationPermission> => {
-    if (typeof window === "undefined") return "denied";
-    if (!("Notification" in window)) return "denied";
-
-    return resolveNotificationPermission(Notification);
-  };
-
 export const hasNotificationPermission = (): boolean => {
   if (typeof window === "undefined") return false;
   if (!("Notification" in window)) return false;

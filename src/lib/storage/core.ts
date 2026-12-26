@@ -51,7 +51,6 @@ export {
   getCurrentTime,
   timeToMinutes,
   minutesToTime,
-  isTimePassed,
 } from "./core-modules/time";
 
 export {

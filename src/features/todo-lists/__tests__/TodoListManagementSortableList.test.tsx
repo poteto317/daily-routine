@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { TodoListManagementSortableList } from "../TodoListManagementSortableList";
-import { restrictToSortableListBounds } from "../restrictToSortableListBounds";
+import { restrictToSortableListBounds } from "@/lib/restrictToSortableListBounds";
 import type { TodoList } from "../types";
 
 type TodoListManagementSortableListProps = ComponentProps<

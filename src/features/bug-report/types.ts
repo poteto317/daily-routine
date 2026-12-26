@@ -1,4 +1,4 @@
-import type { FieldValue, Timestamp } from "firebase/firestore";
+import type { FieldValue } from "firebase/firestore";
 
 /**
  * 不具合報告の処理状態。
@@ -7,7 +7,7 @@ import type { FieldValue, Timestamp } from "firebase/firestore";
  * - issued: かんばんアイテム作成済み
  * - error: Issue 化に失敗
  */
-export type BugReportStatus = "pending" | "processing" | "issued" | "error";
+type BugReportStatus = "pending" | "processing" | "issued" | "error";
 
 /**
  * 報告時に自動収集するメタ情報。個人情報は含めず最小限に留める。
@@ -31,15 +31,6 @@ export interface BugReportInput {
 }
 
 /**
- * Storage へアップロードした添付画像の参照情報。
- */
-export interface BugReportImage {
-  path: string;
-  contentType: string;
-  size: number;
-}
-
-/**
  * クライアントが Firestore へ書き込む本文のみのペイロード。
  * サーバ専用フィールド（issueNumber 等）は含めない。
  * createdAt / updatedAt は serverTimestamp() を渡すため FieldValue を許容する。
@@ -54,25 +45,4 @@ export interface BugReportCreatePayload extends Required<
   status: Extract<BugReportStatus, "pending">;
   createdAt: FieldValue;
   updatedAt: FieldValue;
-}
-
-/**
- * Firestore `bugReports/{reportId}` ドキュメントの完全な型。
- * issueNumber 以降は Cloud Functions が書き戻す（クライアントは書き込まない）。
- */
-export interface BugReport {
-  id: string;
-  uid: string;
-  title: string;
-  description: string;
-  stepsToReproduce?: string;
-  images?: BugReportImage[];
-  meta: BugReportMeta;
-  status: BugReportStatus;
-  issueNumber?: number;
-  issueUrl?: string;
-  aiLabels?: string[];
-  errorMessage?: string;
-  createdAt: Timestamp;
-  updatedAt: Timestamp;
 }

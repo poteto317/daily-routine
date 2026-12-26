@@ -83,5 +83,3 @@ export const removeTrainDelayLine = (
 ): MonitoredLine[] => {
   return removeMonitoredLine(monitoredLines, lineId);
 };
-
-export type { AddTrainDelayLineResult, TrainDelayInitialState };

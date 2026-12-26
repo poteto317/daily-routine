@@ -1,13 +1,8 @@
 import { type User } from "firebase/auth";
-import {
-  syncAdminStatus,
-  type SyncAdminStatusArgs,
-} from "./authSyncAdminActions";
-import {
-  applyAuthenticatedUserState,
-  applySignedOutUserState,
-  type AuthSyncSetters,
-  type AuthenticatedUserSetupActions,
+import type { SyncAdminStatusArgs } from "./authSyncAdminActions";
+import type {
+  AuthSyncSetters,
+  AuthenticatedUserSetupActions,
 } from "./authSyncStateActions";
 import { createAuthenticatedAuthStateHandler } from "./authSyncAuthenticatedHandler";
 import { createSignedOutAuthStateHandler } from "./authSyncSignedOutHandler";
@@ -63,12 +58,3 @@ export const createAuthStateChangedHandler = ({
     handleSignedOutUser();
   };
 };
-
-export {
-  applyAuthenticatedUserState,
-  applySignedOutUserState,
-  createAuthenticatedAuthStateHandler,
-  createSignedOutAuthStateHandler,
-  syncAdminStatus,
-};
-export type { AuthSyncSetters };

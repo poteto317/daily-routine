@@ -1,7 +1,7 @@
 import { getTodoDropIds } from "./todoDropIds";
 import { useCallback } from "react";
 import type { DragEndEvent } from "@dnd-kit/core";
-import { useTodoDndSensors } from "./useTodoDndSensors";
+import { useSortableListSensors } from "@/hooks/useSortableListSensors";
 
 type UseTodoListManagementDragAndDropParams = {
   onReorderLists: (activeListId: string, overListId: string) => void;
@@ -17,7 +17,7 @@ type UseTodoListManagementDragAndDropParams = {
 export const useTodoListManagementDragAndDrop = ({
   onReorderLists,
 }: UseTodoListManagementDragAndDropParams) => {
-  const sensors = useTodoDndSensors();
+  const sensors = useSortableListSensors();
 
   const handleDragEnd = useCallback(
     (event: DragEndEvent) => {

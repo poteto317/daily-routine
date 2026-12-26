@@ -140,5 +140,3 @@ export const persistUpdatedSettings = ({
   applyTheme(updatedSettings.theme);
   return true;
 };
-
-export type { ParsedSettingsNumbers };

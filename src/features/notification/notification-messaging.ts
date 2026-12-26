@@ -50,7 +50,3 @@ export const scheduleNotifications = async (
     schedules,
   });
 };
-
-export const clearNotificationSchedules = async (): Promise<boolean> => {
-  return postMessageToActiveServiceWorker("CLEAR_SCHEDULES", 5000);
-};

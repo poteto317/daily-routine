@@ -18,8 +18,8 @@ const KEYBOARD_SENSOR_OPTIONS = {
   coordinateGetter: sortableKeyboardCoordinates,
 };
 
-/** Todoのアイテム・カテゴリの並び替えで共通のdnd-kitセンサーを返す。 */
-export const useTodoDndSensors = () =>
+/** 一覧の並び替えで共通のdnd-kitセンサーを返す。 */
+export const useSortableListSensors = () =>
   useSensors(
     useSensor(PointerSensor, POINTER_SENSOR_OPTIONS),
     useSensor(TouchSensor, TOUCH_SENSOR_OPTIONS),

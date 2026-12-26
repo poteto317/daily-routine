@@ -1,9 +1,3 @@
-export interface TrainLine {
-  id: string;
-  name: string;
-  company: string;
-}
-
 export interface TrainDelayInfo {
   lineId: string;
   lineName: string;

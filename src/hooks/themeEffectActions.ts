@@ -8,7 +8,7 @@ export const getSafeTheme = (): "light" | "dark" | "auto" => {
   }
 };
 
-export const applyThemeToDocument = (
+const applyThemeToDocument = (
   theme: "light" | "dark" | "auto",
   prefersDark: boolean,
 ) => {

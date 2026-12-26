@@ -16,7 +16,6 @@ export type {
   DailyProgress,
   MonthlyHistory,
   PomodoroHistory,
-  PomodoroSession,
 } from "./history";
 
 export type { AppSettings } from "./settings";
@@ -41,7 +40,7 @@ export type { JournalEntry, JournalHistory } from "./journal";
 export type { WeeklyLogEntry, WeeklyLogHistory } from "./weeklyLog";
 export type { MealHistory, MealRecord, MealType } from "./meal";
 
-export type { TrainDelayInfo, TrainDelaySettings, TrainLine } from "./train";
+export type { TrainDelayInfo, TrainDelaySettings } from "./train";
 
 export type {
   HourlyWeatherForecast,
@@ -55,7 +54,6 @@ export type { WeightHistory, WeightRecord } from "./weight";
 export type {
   WorkoutExercise,
   NewWorkoutRecordInput,
-  RunningWorkoutRecord,
   StrengthWorkoutRecord,
   WorkoutLabel,
   WorkoutRecord,

@@ -58,12 +58,12 @@ const markMigratedDataChanged = (uid: string): void => {
 export const migrateToUserStorage = (uid: string): void => {
   if (typeof window === "undefined") return;
 
-  const migrationKey = `user:${uid}:_migrated`;
+  const migrationKey = getUserScopedKey("_migrated", uid);
   let copied = false;
 
   try {
     for (const key of USER_DATA_KEYS) {
-      const scopedKey = `user:${uid}:${key}`;
+      const scopedKey = getUserScopedKey(key, uid);
       const existingScoped = localStorage.getItem(scopedKey);
       if (existingScoped) continue;
 
@@ -86,7 +86,7 @@ export const migrateToUserStorage = (uid: string): void => {
     } else if (!alreadyMigrated) {
       // 前回: 複写後に時計だけ失敗した可能性がある。スコープに値があれば時計だけ再試行
       const hasScoped = USER_DATA_KEYS.some(
-        (key) => localStorage.getItem(`user:${uid}:${key}`) !== null,
+        (key) => localStorage.getItem(getUserScopedKey(key, uid)) !== null,
       );
       if (hasScoped) {
         markMigratedDataChanged(uid);

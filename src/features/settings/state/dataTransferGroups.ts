@@ -36,7 +36,7 @@ import {
   type TransferGroupKey,
 } from "./transferGroupKeys";
 
-export type { TransferGroupKey, TransferPayload };
+export type { TransferPayload };
 
 export type TransferGroup = {
   key: TransferGroupKey;

@@ -97,5 +97,3 @@ export const runImportTransfer = async ({
     return selectedFileResult("error");
   }
 };
-
-export type { ImportTransferResult };
