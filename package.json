@@ -109,6 +109,12 @@
     "@joshwooding/vite-plugin-react-docgen-typescript": {
       "glob": "14.0.6",
       "minimatch": "^11.0.8"
+    },
+    "jsdom": {
+      "parse5": "^8.1.1"
+    },
+    "@types/jsdom": {
+      "parse5": "^8.1.1"
     }
   }
 }
