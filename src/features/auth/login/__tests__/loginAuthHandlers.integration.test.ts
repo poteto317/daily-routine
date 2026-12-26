@@ -1,11 +1,8 @@
-import { checkLoginRuntime, checkLoginMode } from "./loginCases";
 import {
   createAnonymousLoginHandler,
-  createLoginModeToggleHandler,
   createLoginSubmitHandler,
   createTestLoginHandler,
-  runLoginPageAction,
-} from "../loginPageStateActions";
+} from "../loginAuthHandlers";
 
 jest.mock("../authErrorMessage", () => ({
   AUTH_ERROR_MESSAGES: {
@@ -16,12 +13,10 @@ jest.mock("../authErrorMessage", () => ({
 }));
 import { getAuthErrorMessage } from "../authErrorMessage";
 
-describe("loginPageStateActions", () => {
+describe("loginAuthHandlers と loginRuntimeActions", () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
-
-  checkLoginRuntime({ runLoginPageAction });
 
   it("submit handler が mode に応じて signIn/signUp を呼ぶ", async () => {
     const preventDefault = jest.fn();
@@ -96,6 +91,4 @@ describe("loginPageStateActions", () => {
     expect(setError).toHaveBeenCalledWith("匿名ログインに失敗しました");
     expect(anonymousLogError).toHaveBeenCalled();
   });
-
-  checkLoginMode({ createLoginModeToggleHandler });
 });

@@ -21,7 +21,7 @@ const baseVisibleFeatures = {
   accountAdmin: true,
 };
 
-describe("headerMenuItemHelpers", () => {
+describe("ヘッダーのメニュー項目", () => {
   it("メニュー未展開または Todo 非表示なら動的 Todo 項目を作らない", () => {
     const setSelectedTodoListId = jest.fn();
 

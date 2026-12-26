@@ -16,7 +16,6 @@ import {
 import { DETAILED_TEST_CASES } from "../detailedTestCases";
 import type { StoredDetailData } from "../matrixComputations";
 import type { TestCategory } from "../types";
-import * as legacyStorage from "../storage";
 
 jest.mock("../initialData", () => ({
   buildInitialData: jest.fn(() => [
@@ -35,31 +34,6 @@ jest.mock("../initialData", () => ({
     },
   ]),
 }));
-
-describe("test matrix storage compatibility", () => {
-  it("旧storage moduleから分割後のAPIを再公開する", () => {
-    expect(Object.keys(legacyStorage).sort()).toEqual(
-      [
-        "getStoredTestMatrixCategories",
-        "getStoredTestMatrixDetailData",
-        "hasBrokenVersionDetailData",
-        "mergeStoredDetailData",
-        "mergeStoredTestMatrixCategories",
-        "migrateLegacyCategories",
-        "migrateLegacyDetailData",
-        "saveTestMatrixCategories",
-        "saveTestMatrixDetailData",
-      ].sort(),
-    );
-    expect(legacyStorage.hasBrokenVersionDetailData({})).toBeDefined();
-    expect(legacyStorage.migrateLegacyCategories([])).toBeDefined();
-    expect(legacyStorage.migrateLegacyDetailData({})).toBeDefined();
-    expect(legacyStorage.mergeStoredDetailData({})).toBeDefined();
-    expect(legacyStorage.mergeStoredTestMatrixCategories([], [])).toBeDefined();
-    expect(legacyStorage.getStoredTestMatrixCategories()).toBeDefined();
-    expect(legacyStorage.getStoredTestMatrixDetailData()).toBeDefined();
-  });
-});
 
 describe("test matrix storage", () => {
   const detailItemId = "1-2";
