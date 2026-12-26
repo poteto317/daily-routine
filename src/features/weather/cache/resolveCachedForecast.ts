@@ -1,13 +1,9 @@
 import { toJstDateKey } from "@/lib/storage/core";
 import { type WeatherData } from "../api";
 import { getWeatherAge } from "./age";
-import { LOCATION_DIFF_THRESHOLD } from "./constants";
 import { dropPastDays } from "./dropPastDays";
+import { isNearLocation } from "./isNearLocation";
 import { type CachedWeatherData, type StoredForecast } from "./types";
-
-/** 値が欠けていると差が NaN になるので、「以内」で比べて偽にする */
-const isNear = (saved: number, target: number): boolean =>
-  Math.abs(saved - target) <= LOCATION_DIFF_THRESHOLD;
 
 export const resolveCachedForecast = (
   data: CachedWeatherData,
@@ -20,8 +16,7 @@ export const resolveCachedForecast = (
     age === "expired" ||
     !Array.isArray(data.forecasts) ||
     data.forecasts.length === 0 ||
-    !isNear(data.latitude, latitude) ||
-    !isNear(data.longitude, longitude)
+    !isNearLocation(data, { latitude, longitude })
   ) {
     return null;
   }
