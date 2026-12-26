@@ -98,7 +98,7 @@
       {
         "id": "calendar",
         "label": "達成カレンダー",
-        "icon": "�️",
+        "icon": "🗓️",
         "route": "calendar",
         "badge": {
           "text": "BETA",

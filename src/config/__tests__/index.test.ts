@@ -50,6 +50,18 @@ describe("config exports", () => {
     });
   });
 
+  it("どのメニューのアイコンにも壊れた文字（U+FFFD）が無い", () => {
+    const broken = menuConfig.menuItems.filter((item) =>
+      item.icon.includes("\uFFFD"),
+    );
+    expect(broken).toEqual([]);
+  });
+
+  it("達成カレンダーのメニューに、画面の題名と同じ 🗓️ のアイコンを設定する", () => {
+    const item = menuConfig.menuItems.find((i) => i.id === "calendar");
+    expect(item?.icon).toBe("🗓️");
+  });
+
   it("不具合報告メニューのアイコンに📣を設定する", () => {
     const item = menuConfig.menuItems.find((i) => i.id === "bug-report");
     expect(item).toBeDefined();
