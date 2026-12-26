@@ -192,6 +192,12 @@ describe("変更の世代による同期判定", () => {
       await downloadFromFirestore({ reload: false });
 
       expect(getCurrentUserId()).toBe("user-2");
+      expect(
+        localStorage.getItem("user:user-2:synced-content-hash"),
+      ).toBeNull();
+      expect(
+        localStorage.getItem("user:user-2:local-data-updated-at"),
+      ).toBeNull();
       expect(userKey("user-1")).toBeNull();
       expect(userKey("user-2")).toBeNull();
     });

@@ -1,4 +1,5 @@
 import { FirebaseError, getSignedInUser } from "@/lib/firebase";
+import { assertRestoreUser, getRestoreUserId } from "./restoreUser";
 import { saveSyncDataToLocal } from "./localData";
 import {
   deleteSnapshot,
@@ -61,15 +62,18 @@ export const getSyncSnapshots = (): Promise<SyncSnapshotMeta[]> =>
 /** 履歴の内容をローカルへ復元し、変更ありの表示を解除する */
 export const applySyncSnapshot = (snapshotId: string): Promise<void> =>
   runSnapshotTask(
-    withSnapshotUser(async (userId, signal) => {
+    async (signal) => {
+      const userId = await getRestoreUserId(signal);
+      signal.throwIfAborted();
       const snapshot = await readSnapshot(userId, snapshotId);
       // 時間切れの後に届いた履歴で、端末のデータを上書きしない
       signal.throwIfAborted();
       if (!snapshot) {
         throw new FirebaseError(texts.syncError.noRemoteData, "no-remote-data");
       }
+      assertRestoreUser(userId);
       saveSyncDataToLocal(snapshot.data);
-    }),
+    },
     {
       fallbackMessage: texts.syncError.downloadFailed,
       errorCode: "snapshot-apply-failed",

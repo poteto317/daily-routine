@@ -1,12 +1,12 @@
 import { buildSyncSuccessStatus } from "./successStatus";
 import { doc } from "firebase/firestore";
-import { FirebaseError, getSignedInUser } from "@/lib/firebase";
+import { FirebaseError } from "@/lib/firebase";
+import { assertRestoreUser, getRestoreUserId } from "./restoreUser";
 import { getFirestoreInstance } from "@/lib/firebaseFirestore";
 import {
   getCurrentUserId,
   getLocalChangeGeneration,
   saveSyncedChangeGeneration,
-  setCurrentUserId,
   setLocalDataUpdatedAt,
   migrateToUserStorage,
 } from "@/lib/storage/core";
@@ -32,13 +32,13 @@ import texts from "../locales/ja.json";
 const performDownloadOperation = async (
   signal: AbortSignal,
 ): Promise<Partial<SyncStatus>> => {
-  const user = await getSignedInUser();
+  const userId = await getRestoreUserId(signal);
   signal.throwIfAborted();
-  setCurrentUserId(user.uid);
-  migrateToUserStorage(user.uid);
+  assertRestoreUser(userId);
+  migrateToUserStorage(userId);
   const firestore = getFirestoreInstance();
-  const docRef = doc(firestore, "users", user.uid);
-  const docSnap = await readLatestSyncDoc(docRef, user.uid, signal);
+  const docRef = doc(firestore, "users", userId);
+  const docSnap = await readLatestSyncDoc(docRef, userId, signal);
   // users/{uid} を待ち行列に入る書き込みで変えると、サーバーに無い自分の内容が返る（今はその経路は無く、足したときの備え）。
   // 同期済みと記録すると、ページを閉じたときに編集が失われたことに気付けない
   if (docSnap.metadata.hasPendingWrites) {
@@ -49,14 +49,14 @@ const performDownloadOperation = async (
     throw new FirebaseError(texts.syncError.noRemoteData, "no-remote-data");
   }
 
+  assertRestoreUser(userId);
   const data = docSnap.data() as SyncData;
   const remoteLastModified = extractTimestamp(data.lastModified);
   // データを保存し、タイムスタンプ更新（イベント発火）は後回しにする
   saveSyncDataToLocal(data, { skipTimestampUpdate: true });
   // 保存した内容は同期済み。後の変更を含めないよう、保存の直後に記録する
-  if (getCurrentUserId() === user.uid) {
-    saveSyncedChangeGeneration(getLocalChangeGeneration());
-  }
+  if (getCurrentUserId() !== userId) return { isSyncing: false, error: null };
+  saveSyncedChangeGeneration(getLocalChangeGeneration());
   // イベント発火前にハッシュを保存し、再計算時に正しい値が参照されるようにする
   saveSyncedContentHash(collectLocalSyncData());
   setLocalDataUpdatedAt(remoteLastModified);
