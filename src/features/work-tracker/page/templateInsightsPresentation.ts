@@ -4,7 +4,6 @@ type TemplateStatsSummary = {
   count: number;
   averageDuration: number;
   bestDuration: number;
-  latestDuration: number;
   trend: "improving" | "declining" | "stable" | "first";
 };
 

@@ -194,7 +194,6 @@ describe("work-tracker page helpers", () => {
           count: 2,
           averageDuration: 95.5,
           bestDuration: 80,
-          latestDuration: 100,
           trend: "stable",
         },
         formatDuration,
