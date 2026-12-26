@@ -7,9 +7,7 @@ import {
   readPositiveNumber,
 } from "./workoutInput";
 import type { WorkoutExercise, WorkoutLabel } from "./workoutTypes";
-
 import type { WorkoutRecordPatch } from "./workoutRecordCommands";
-export type { WorkoutRecordPatch } from "./workoutRecordCommands";
 
 export const parseWorkoutRecordPatchInput = (
   input: JsonObject,

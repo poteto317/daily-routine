@@ -3,9 +3,6 @@ import { REPORT_IMAGE_URL_TTL_MINUTES } from "./imageFormats";
 import { sanitizeMention, truncateCodePoints } from "./issueText";
 import { formatIssueTitle } from "./issueTitle";
 
-export { sanitizeMention, ZERO_WIDTH_SPACE } from "./issueText";
-export { stripTitlePrefix } from "./issueTitle";
-
 /**
  * かんばんアイテムの本文整形に必要な不具合報告データ（firebase 非依存の構造型）。
  * Firestore ドキュメントの一部フィールドを構造的に受け取る。

@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 
+/** 1 回の Claude 呼び出しの上限。再試行はしない（呼び出す関数のタイムアウトに収める） */
 export const CLAUDE_TIMEOUT_MS = 45_000;
 
 /** 通常版と beta 版の応答から利用する共通項目。 */

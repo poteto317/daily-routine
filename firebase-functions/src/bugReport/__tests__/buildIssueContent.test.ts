@@ -3,13 +3,12 @@ import {
   buildIssueBody,
   buildIssueContent,
   buildIssueTitle,
-  sanitizeMention,
-  stripTitlePrefix,
-  ZERO_WIDTH_SPACE,
   type BugReportContentSource,
   type IssueDraft,
 } from "../buildIssueContent";
 import { SCRUM_BOARD_TITLE_MAX_LENGTH } from "../constants";
+import { sanitizeMention, ZERO_WIDTH_SPACE } from "../issueText";
+import { stripTitlePrefix } from "../issueTitle";
 
 const baseReport: BugReportContentSource = {
   uid: "user-1",

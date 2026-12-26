@@ -16,8 +16,6 @@ import {
 import { shouldSkipProcessing } from "./shouldSkipProcessing";
 import type { ProcessableBugReport } from "./types";
 
-export type { ProcessableBugReport };
-
 /** 処理結果 */
 export type ProcessBugReportResult = "skipped" | "issued" | "error";
 

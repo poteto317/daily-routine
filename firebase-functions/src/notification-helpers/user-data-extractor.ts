@@ -2,8 +2,6 @@ import * as z from "zod";
 import { notificationRoutine, notificationToken } from "../notification-schema";
 import type { UserNotificationData } from "./types";
 
-export type { UserNotificationData };
-
 const storedRegistration = z.object({
   fcmToken: notificationToken,
   routines: z

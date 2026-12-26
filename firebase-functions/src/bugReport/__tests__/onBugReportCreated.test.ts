@@ -10,7 +10,9 @@ jest.mock("firebase-admin/auth", () => ({
 }));
 
 const mockHandleBugReport = jest.fn().mockResolvedValue(undefined);
-const mockLoadHandler = jest.fn(() => ({ handleBugReport: mockHandleBugReport }));
+const mockLoadHandler = jest.fn(() => ({
+  handleBugReport: mockHandleBugReport,
+}));
 // 静的 import への退行と NodeNext の出力先の両方を監視する。
 jest.mock("../handleBugReport", () => mockLoadHandler());
 jest.mock("../handleBugReport.js", () => mockLoadHandler(), { virtual: true });
@@ -35,7 +37,7 @@ jest.mock("../storageImageStore", () => ({
 import { createFakeFirestore } from "../../agentApi/__tests__/fakeFirestore";
 import { onBugReportCreated } from "../onBugReportCreated";
 import { PROCESSING_LOCK_TIMEOUT_MS } from "../constants";
-import { CLAUDE_TIMEOUT_MS } from "../draftIssueWithClaude";
+import { CLAUDE_TIMEOUT_MS } from "../../claude/claudeClient";
 import { SCRUM_BOARD_MAX_DURATION_MS } from "../createScrumBoardItem";
 import { createStorageImageStore } from "../storageImageStore";
 
