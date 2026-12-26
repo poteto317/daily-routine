@@ -1,6 +1,7 @@
 import { compareMealsByDateTimeDesc } from "./compareMealsByDateTimeDesc";
 import { type MealRecord, type MealType } from "@/types/routine";
 import { getCurrentTime, getTodayString } from "@/lib/storage/core";
+import mealTexts from "../locales/ja.json";
 
 export const getTodayDateString = (): string => getTodayString();
 
@@ -15,25 +16,11 @@ export const formatMealDate = (dateStr: string): string => {
   });
 };
 
-export const getMealTypeLabel = (mealType: MealType): string => {
-  const labels: Record<MealType, string> = {
-    breakfast: "朝食",
-    lunch: "昼食",
-    dinner: "夕食",
-    snack: "間食",
-  };
-  return labels[mealType];
-};
+export const getMealTypeLabel = (mealType: MealType): string =>
+  mealTexts.mealTypes.labels[mealType];
 
-export const getMealTypeIcon = (mealType: MealType): string => {
-  const icons: Record<MealType, string> = {
-    breakfast: "🌅",
-    lunch: "🌞",
-    dinner: "🌙",
-    snack: "🍪",
-  };
-  return icons[mealType];
-};
+export const getMealTypeIcon = (mealType: MealType): string =>
+  mealTexts.mealTypes.icons[mealType];
 
 export const sortMealsByDateTimeDesc = (
   records: MealRecord[],

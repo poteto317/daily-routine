@@ -19,7 +19,7 @@ export const useMealPageFormState = (initialState: MealFormInitialState) => {
     initialDescriptionInput: initialState.descriptionInput,
     initialNotesInput: initialState.notesInput,
   });
-  const { handleCancelForm, openForm, resetForm } = useMealPageFormActions({
+  const { handleCancelForm, openForm } = useMealPageFormActions({
     setShowForm: visibilityState.setShowForm,
     setDescriptionInput: inputState.setDescriptionInput,
     setNotesInput: inputState.setNotesInput,
@@ -30,6 +30,5 @@ export const useMealPageFormState = (initialState: MealFormInitialState) => {
     visibilityState,
     handleCancelForm,
     openForm,
-    resetForm,
   });
 };

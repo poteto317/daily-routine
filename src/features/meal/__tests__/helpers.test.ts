@@ -39,8 +39,7 @@ describe("meal helpers", () => {
   });
 
   it("MEAL_TYPE_OPTIONS の value は MealType の全値と過不足なく一致する", () => {
-    // locales/ja.json の値を as MealType[] で受けているため、
-    // 綴り違いや追加漏れは型では見つからない。ここで実際の値を確かめる。
+    // 選択肢への追加漏れは型では見つからない。ここで実際の値を確かめる。
     const mealTypes: readonly MealType[] = [
       "breakfast",
       "lunch",
@@ -50,5 +49,14 @@ describe("meal helpers", () => {
 
     expect(MEAL_TYPE_OPTIONS.map(({ value }) => value)).toEqual(mealTypes);
     expect(MEAL_TYPE_OPTIONS.every(({ label }) => label.length > 0)).toBe(true);
+  });
+
+  it("MEAL_TYPE_OPTIONS の表示は、絵文字と名前を半角空白でつなぐ", () => {
+    expect(MEAL_TYPE_OPTIONS.map(({ label }) => label)).toEqual([
+      "🌅 朝食",
+      "🌞 昼食",
+      "🌙 夕食",
+      "🍪 間食",
+    ]);
   });
 });

@@ -8,13 +8,6 @@ type MealPageData = {
   recentMeals: MealRecord[];
 };
 
-type MealFormInputs = {
-  mealTypeInput: MealType;
-  timeInput: string;
-  descriptionInput: string;
-  notesInput: string;
-};
-
 type MealFormResetState = {
   descriptionInput: string;
   notesInput: string;
@@ -119,5 +112,3 @@ export const deleteMealAndReload = ({
   reloadMeals();
   return true;
 };
-
-export type { MealFormInputs, MealFormResetState, MealPageData };

@@ -18,14 +18,12 @@ describe("createMealPageFormStateResult", () => {
     };
     const handleCancelForm = jest.fn();
     const openForm = jest.fn();
-    const resetForm = jest.fn();
 
     const result = createMealPageFormStateResult({
       inputState,
       visibilityState,
       handleCancelForm,
       openForm,
-      resetForm,
     });
 
     expect(result).toEqual({
@@ -33,7 +31,6 @@ describe("createMealPageFormStateResult", () => {
       ...visibilityState,
       handleCancelForm,
       openForm,
-      resetForm,
     });
   });
 });

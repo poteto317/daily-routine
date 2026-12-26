@@ -14,7 +14,6 @@ import {
   saveMealHistory,
   getMealRecordsByDate,
   getTodayMealRecords,
-  getMealRecordsByPeriod,
 } from "../storage";
 import { getTodayString } from "@/lib/storage/core";
 
@@ -49,7 +48,7 @@ describe("meal storage data and queries", () => {
     expect(mockSetStorageItem).toHaveBeenCalledWith("meal-history", history);
   });
 
-  it("日付・今日・期間で記録取得できる", () => {
+  it("日付・今日で記録取得できる", () => {
     // 本番と同じ「今日」の求め方を使う。テスト側で別の求め方をすると、
     // 実装のタイムゾーン不整合を検出できない
     const today = getTodayString();
@@ -91,10 +90,5 @@ describe("meal storage data and queries", () => {
 
     expect(getMealRecordsByDate("2026-02-09")).toHaveLength(1);
     expect(getTodayMealRecords()).toHaveLength(1);
-    const records = getMealRecordsByPeriod("2026-02-09", "2026-02-10");
-    expect(records.map((value) => value.date)).toEqual([
-      "2026-02-10",
-      "2026-02-09",
-    ]);
   });
 });

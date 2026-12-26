@@ -4,10 +4,6 @@ jest.mock("../useMealPageMutationActions", () => ({
   useMealPageMutationActions: jest.fn(),
 }));
 
-jest.mock("../useMealPageReloadAction", () => ({
-  useMealPageReloadAction: jest.fn(),
-}));
-
 jest.mock("../mealPageActionsResult", () => ({
   createMealPageActionsResult: jest.fn(),
 }));
@@ -15,21 +11,16 @@ jest.mock("../mealPageActionsResult", () => ({
 import { createMealPageActionsResult } from "../mealPageActionsResult";
 import { useMealPageMutationActions } from "../useMealPageMutationActions";
 import { useMealPageActions } from "../useMealPageActions";
-import { useMealPageReloadAction } from "../useMealPageReloadAction";
 
 describe("useMealPageActions", () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  it("reload hook と mutation hook を compose して委譲する", () => {
-    const reloadAction = jest.fn();
+  it("mutation hook に委譲して結果を組み立てる", () => {
     const addAction = jest.fn();
     const deleteAction = jest.fn();
     const resultShape = { composed: true };
-    (useMealPageReloadAction as jest.Mock).mockReturnValue({
-      reloadMeals: reloadAction,
-    });
     (useMealPageMutationActions as jest.Mock).mockReturnValue({
       handleAddMeal: addAction,
       handleDeleteMeal: deleteAction,
@@ -49,16 +40,14 @@ describe("useMealPageActions", () => {
     };
     const { result } = renderHook(() => useMealPageActions(params));
 
-    expect(useMealPageReloadAction).toHaveBeenCalledWith({
-      setTodayMeals: params.setTodayMeals,
-      setRecentMeals: params.setRecentMeals,
-    });
     expect(useMealPageMutationActions).toHaveBeenCalledWith(
       expect.objectContaining({
         mealTypeInput: "lunch",
         timeInput: "12:00",
         descriptionInput: "ramen",
         notesInput: "spicy",
+        setTodayMeals: params.setTodayMeals,
+        setRecentMeals: params.setRecentMeals,
       }),
     );
     // 保存する日付は保存の時点で決めるので、描画時の today は渡さない
@@ -68,7 +57,6 @@ describe("useMealPageActions", () => {
     expect(createMealPageActionsResult).toHaveBeenCalledWith({
       handleAddMeal: addAction,
       handleDeleteMeal: deleteAction,
-      reloadMeals: reloadAction,
     });
     expect(result.current).toBe(resultShape);
   });

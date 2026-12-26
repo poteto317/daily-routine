@@ -30,7 +30,7 @@ describe("useMealPageFormState", () => {
     expect(result.current.notesInput).toBe("辛口");
   });
 
-  it("フォーム open/cancel/reset を管理する", () => {
+  it("フォーム open/cancel を管理する", () => {
     const { result } = renderHook(() => useMealPageFormState(initialState));
 
     act(() => {
@@ -46,15 +46,6 @@ describe("useMealPageFormState", () => {
     });
 
     expect(result.current.showForm).toBe(false);
-    expect(result.current.descriptionInput).toBe("");
-    expect(result.current.notesInput).toBe("");
-
-    act(() => {
-      result.current.setDescriptionInput("temp");
-      result.current.setNotesInput("memo");
-      result.current.resetForm();
-    });
-
     expect(result.current.descriptionInput).toBe("");
     expect(result.current.notesInput).toBe("");
   });
