@@ -1,9 +1,9 @@
 import type { WorkoutExercise } from "@/types/routine";
+import { isDateKey } from "@/lib/dateKey";
 import type {
   WorkoutRecordFormValues,
   WorkoutRecordFormValidation,
 } from "./workoutRecordFormTypes";
-import { isWorkoutDate } from "./workoutFormValueParsers";
 import { validateStrengthWorkoutForm } from "./validateStrengthWorkoutForm";
 import { validateRunningWorkoutForm } from "./validateRunningWorkoutForm";
 import texts from "./locales/ja.json";
@@ -26,7 +26,7 @@ export const validateWorkoutRecordForm = (
     return { valid: false, error: texts.form.errorExerciseNameRequired };
   }
 
-  if (!isWorkoutDate(values.date)) {
+  if (!isDateKey(values.date)) {
     return { valid: false, error: texts.form.errorDateRequired };
   }
 
