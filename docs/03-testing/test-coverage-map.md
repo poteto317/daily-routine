@@ -204,8 +204,8 @@
   - `src/layouts/__tests__/Header.mode-and-page.test.tsx:39` 表示モードのトグルが動作する
   - `src/features/routine/pages/__tests__/DraggableRoutineList.test.tsx:92` 編集モードで SortableRoutineItem が表示される
 - **2-24 ルーティンカード色分け（完了/超過/未完了）** — あり: 緑/黄/白の色と、復帰時・30分タイマーでの再評価を検証。
-  - `src/features/routine/components/__tests__/routineItemPastColor.wiring.test.tsx:157` %s: 開始時刻を過ぎてから復帰のイベントが来ると、超過の色（黄）になる
-  - `src/features/routine/components/__tests__/routineItemPastColor.wiring.test.tsx:176` 復帰のイベントが無くても、フォールバックのタイマーの回で超過の色（黄）になる
+  - `src/features/routine/components/__tests__/routineItemPastColor.wiring.test.tsx:145` %s: 開始時刻を過ぎてから復帰のイベントが来ると、超過の色（黄）になる
+  - `src/features/routine/components/__tests__/routineItemPastColor.wiring.test.tsx:164` 復帰のイベントが無くても、フォールバックのタイマーの回で超過の色（黄）になる
   - `src/features/routine/__tests__/helpers.presentation.test.ts:52` カテゴリ情報とカードスタイルを返す
 - **2-25 空状態表示（RoutineEmptyState）** — あり: 0件時の表示と、曜日・カテゴリごとの文言切り替えを検証。
   - `src/features/routine/pages/__tests__/RoutineEmptyState.test.tsx:5` 全体0件時は初回追加メッセージとボタンを表示する
@@ -560,8 +560,8 @@
   - `src/features/statistics/__tests__/StatisticsPage.monthly.test.tsx:13` 月次表示で統計・グラフ・文言を表示する
   - `src/features/statistics/__tests__/StatisticsPage.monthly.test.tsx:26` best/worstがない場合はデータなしを表示する
 - **11-8 0 時（月曜）をまたいだ後の週間目標の連続週** — あり: 月曜0時またぎ後の再描画で新しい週の今日を基準に連続週を再計算
-  - `src/features/statistics/__tests__/useWeeklyGoalProgress.test.tsx:75` JST の月曜 0 時をまたいだ後の再描画で、同じ選択日のまま新しい週の今日で計算し直す
-  - `src/features/statistics/__tests__/useWeeklyGoalProgress.useToday.test.tsx:47` 再描画でフックの日付が変わると、同じ選択日のまま計算し直す
+  - `src/features/statistics/__tests__/useWeeklyGoalProgress.test.tsx:73` JST の月曜 0 時をまたいだ後の再描画で、同じ選択日のまま新しい週の今日で計算し直す
+  - `src/features/statistics/__tests__/useWeeklyGoalProgress.useToday.test.tsx:46` 再描画でフックの日付が変わると、同じ選択日のまま計算し直す
   - `src/features/statistics/__tests__/statistics.weekly-goals.test.ts:129` 進行中の未達週は直前までのストリークを切断しない
 - **11-9 日曜日に開いた週次表示の期間** — あり: 日曜日はその日を含む月〜日の週になり、週間目標の週と一致する
   - `src/features/statistics/__tests__/statistics.weekly.test.ts:85` 日曜日に開いても、翌週（11/16〜11/22）にならない
@@ -625,7 +625,7 @@
   - `src/features/settings/__tests__/SettingsPage.render-and-save.test.tsx:89` テーマを変更すると即時保存される
 - **13-6 スワイプアクション設定（削除/無効）** — あり: 削除/編集の切替がカードに反映されることを検証。選択肢は無効ではなく編集
   - `src/features/settings/__tests__/AppearanceSection.test.tsx:5` テーマとスワイプ操作の選択をそれぞれの更新先だけに渡す
-  - `src/features/routine/components/__tests__/routineItemSwipeActionSetting.wiring.test.tsx:74` %s: props を変えずに、同じタブで設定を保存すると、スワイプの背景が編集の色（青）になる
+  - `src/features/routine/components/__tests__/routineItemSwipeActionSetting.wiring.test.tsx:63` %s: props を変えずに、同じタブで設定を保存すると、スワイプの背景が編集の色（青）になる
   - `src/components/__tests__/SwipeableRoutineItem.swipe.test.tsx:19` 左に %i px タッチ移動したとき、100px以上で200ms後に一度だけ実行する
 - **13-7 機能の表示/非表示設定** — あり: トグル操作と、非表示にした項目がメニューから消えることを検証
   - `src/hooks/__tests__/headerMenuItemsBuilder.test.ts:51` feature を false にした項目はメニュー展開時に除外される
