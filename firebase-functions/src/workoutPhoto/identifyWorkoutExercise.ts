@@ -4,7 +4,7 @@ import type { Firestore } from "../adminSdk";
 import { anthropicApiKey } from "../claude/anthropicApiKey";
 import { isAnonymousSignInProvider } from "../bugReport/isAnonymousBugReportOwner";
 import { isClaudeDisabledKey } from "../claude/isClaudeDisabledKey";
-import { consumeIdentifyQuota } from "./consumeIdentifyQuota";
+import { consumePhotoQuota } from "../claude/consumePhotoQuota";
 import { IdentifyError } from "./identifyError";
 import { validateIdentifyRequest } from "./validateIdentifyRequest";
 
@@ -73,7 +73,8 @@ export const identifyWorkoutExercise = (db: Firestore) =>
     (request) =>
       handleIdentify(request, {
         apiKey: anthropicApiKey.value(),
-        consumeQuota: (uid) => consumeIdentifyQuota(db, uid, Date.now()),
+        consumeQuota: (uid) =>
+          consumePhotoQuota(db, "workoutPhotoUsage", uid, Date.now()),
         logger,
       }),
   );
