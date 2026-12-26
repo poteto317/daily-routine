@@ -21,7 +21,7 @@ export const checkLoginMode = ({
 
 export const checkLoginRuntime = ({
   runLoginPageAction,
-}: Pick<typeof import("../loginPageStateActions"), "runLoginPageAction">) => {
+}: Pick<typeof import("../loginRuntimeActions"), "runLoginPageAction">) => {
   it("共通 login action が loading/error lifecycle を管理する", async () => {
     const setError = jest.fn();
     const setLoading = jest.fn();

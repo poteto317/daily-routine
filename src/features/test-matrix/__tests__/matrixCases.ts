@@ -62,7 +62,7 @@ export const checkMatrixUpdates = ({
 export const checkMatrixReset = ({
   createResetTestMatrixState,
 }: Pick<
-  typeof import("../testMatrixPageStateActions"),
+  typeof import("../testMatrixResetState"),
   "createResetTestMatrixState"
 >) => {
   it("reset state を返す", () => {
