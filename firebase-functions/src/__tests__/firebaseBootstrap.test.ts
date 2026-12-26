@@ -8,6 +8,7 @@ const mockSync = jest.fn<symbol, [unknown]>(() => Symbol("sync"));
 const mockCleanup = jest.fn<symbol, [unknown]>(() => Symbol("cleanup"));
 const mockReport = jest.fn<symbol, [unknown]>(() => Symbol("report"));
 const mockApi = jest.fn<symbol, [unknown]>(() => Symbol("api"));
+const mockScan = jest.fn<symbol, [unknown]>(() => Symbol("scan"));
 const mockIdentify = jest.fn<symbol, [unknown]>(() => Symbol("identify"));
 
 jest.mock("firebase-admin/app", () => ({
@@ -29,6 +30,9 @@ jest.mock("../bugReport/onBugReportCreated", () => ({
   onBugReportCreated: mockReport,
 }));
 jest.mock("../agentApi/agentApi", () => ({ agentApi: mockApi }));
+jest.mock("../budgetReceipt/scanBudgetReceipt", () => ({
+  scanBudgetReceipt: mockScan,
+}));
 jest.mock("../workoutPhoto/identifyWorkoutExercise", () => ({
   identifyWorkoutExercise: mockIdentify,
 }));
@@ -66,6 +70,7 @@ describe("Firebase Functions の起動", () => {
         [mockCleanup, entry.cleanupNotifications],
         [mockReport, entry.onBugReportCreated],
         [mockApi, entry.agentApi],
+        [mockScan, entry.scanBudgetReceipt],
         [mockIdentify, entry.identifyWorkoutExercise],
       ] as const) {
         expect(factory).toHaveBeenCalledTimes(1);
