@@ -1,5 +1,6 @@
 {
   "restore": {
+    "userChanged": "ログイン状態が変わったため復元を中止しました。",
     "writeFailed": "端末への保存に失敗したため、復元を中止しました。"
   },
   "firebaseAuth": {

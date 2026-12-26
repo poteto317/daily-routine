@@ -1,4 +1,5 @@
 import texts from "../../locales/ja.json";
+import { getCurrentUserId } from "./userScope";
 import { runStorageWrite } from "./storageWrite";
 
 let syncBatchDepth = 0;
@@ -10,12 +11,32 @@ type RestoreWrite = {
   after: string | null;
 };
 
-let writes: RestoreWrite[] | undefined;
+type RestoreBatch = {
+  uid: string | null;
+  writes: RestoreWrite[];
+  failure?: Error;
+};
+
+let restore: RestoreBatch | undefined;
+
+function abortRestore(batch: RestoreBatch, message: string): never {
+  // 移行処理などが途中の例外を捕捉しても、バッチ全体は成功にしない。
+  batch.failure ??= new Error(message);
+  throw batch.failure;
+}
+
+function assertRestoreActive() {
+  if (!restore) return;
+  if (restore.failure) throw restore.failure;
+  if (getCurrentUserId() !== restore.uid)
+    abortRestore(restore, texts.restore.userChanged);
+}
 
 /** 保存結果を返さない機能でも、復元中の失敗をバッチ全体に伝える。 */
 export function runScopedWrite(key: string, write: () => void): boolean {
+  assertRestoreActive();
   const success = runStorageWrite(key, write);
-  if (!success && writes) throw new Error(texts.restore.writeFailed);
+  if (!success && restore) abortRestore(restore, texts.restore.writeFailed);
   return success;
 }
 
@@ -26,8 +47,8 @@ export function recordRestoreWrite(
   before: string | null,
   after: string | null,
 ) {
-  if (writes && before !== after)
-    writes.push({ key, resolvedKey, before, after });
+  if (restore && before !== after)
+    restore.writes.push({ key, resolvedKey, before, after });
 }
 
 function rollback(changes: RestoreWrite[]) {
@@ -56,10 +77,12 @@ export function withSyncBatch(fn: () => unknown, mode?: "restore"): void {
     throw new Error("withSyncBatch には同期関数のみ渡してください");
   }
 
-  const previous = writes;
-  const changes =
-    mode === "restore" && !previous ? ([] as RestoreWrite[]) : undefined;
-  if (changes) writes = changes;
+  // 入れ子の処理は外側で確定した保存先と復元記録を共有する。
+  const batch: RestoreBatch | undefined =
+    mode === "restore" && !restore
+      ? { uid: getCurrentUserId(), writes: [] }
+      : undefined;
+  if (batch) restore = batch;
   syncBatchDepth++;
   try {
     const result = fn();
@@ -67,12 +90,16 @@ export function withSyncBatch(fn: () => unknown, mode?: "restore"): void {
     if (result instanceof Promise) {
       throw new Error("withSyncBatch には同期関数のみ渡してください");
     }
+    // 最後の保存通知で利用者が切り替わった場合も、更新時刻を進めない。
+    assertRestoreActive();
   } catch (error) {
-    writes = previous;
-    if (changes) rollback(changes);
+    if (batch) {
+      restore = undefined;
+      rollback(batch.writes);
+    }
     throw error;
   } finally {
-    writes = previous;
+    if (batch) restore = undefined;
     syncBatchDepth = Math.max(0, syncBatchDepth - 1);
   }
 }

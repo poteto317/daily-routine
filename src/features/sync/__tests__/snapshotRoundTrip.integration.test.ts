@@ -5,10 +5,14 @@
  * Firestore だけメモリ上のフェイクに置き換えて検証する。
  * ルーティン・Todo の storage、ユーザー別キーへの移行、同期状態の保存は本物を使う。
  */
+import { SETTINGS_UPDATED_EVENT } from "@/features/settings/storage";
 import { EMPTY_TRANSFER_OPTIONS } from "@/features/settings/state/constants";
 import { importSelectedData } from "@/features/settings/state/dataTransferHelpers";
 import { regular } from "@/features/shopping/__fixtures__/shopping";
-import { saveShoppingItems } from "@/features/shopping/storage";
+import {
+  saveShoppingItems,
+  SHOPPING_UPDATED_EVENT,
+} from "@/features/shopping/storage";
 import { waitFor } from "@testing-library/react";
 import { getRoutines, saveRoutines } from "@/features/routine/storage";
 import { getTodoLists, saveTodoLists } from "@/features/todo-lists/storage";
@@ -215,6 +219,7 @@ describe("同期スナップショットの保存→復元の流れ", () => {
   describe("買い物を含む復元", () => {
     const incoming = {
       routines: [routineB],
+      settings: { theme: "dark" },
       todoLists: [],
       shoppingItems: [regular],
       lastModified: 123,
@@ -222,6 +227,7 @@ describe("同期スナップショットの保存→復元の流れ", () => {
     const options = {
       ...EMPTY_TRANSFER_OPTIONS,
       shoppingList: true,
+      settings: true,
       todoLists: true,
       routines: true,
     };
@@ -236,6 +242,7 @@ describe("同期スナップショットの保存→復元の流れ", () => {
       saveRoutines([routineA]);
       saveTodoLists([todoListFixture]);
       saveShoppingItems([{ ...regular, name: "もとの品名" }]);
+      incoming.shoppingItems = [regular];
       mockFirestoreDocs.set(LATEST_PATH, incoming);
       mockFirestoreDocs.set(LATEST_PATH + "/syncSnapshots/shopping", {
         uploadedAt: 123,
@@ -250,6 +257,38 @@ describe("同期スナップショットの保存→復元の流れ", () => {
           key.startsWith("user:user-1:"),
         ),
       );
+
+    describe.each([SETTINGS_UPDATED_EVENT, SHOPPING_UPDATED_EVENT])(
+      "%sで利用者が切り替わる",
+      (event) => {
+        it.each(restoreFrom)(
+          "%sで別利用者や共通キーに書き込まず、変更を戻す",
+          async (name, restore) => {
+            incoming.shoppingItems = [];
+            const existing = JSON.stringify([{ ...regular, name: "利用者B" }]);
+            localStorage.setItem("user:user-2:shopping-items", existing);
+            const userData = () =>
+              Object.fromEntries(
+                Object.entries(localStorage).filter(
+                  ([key]) => key !== "sync-status",
+                ),
+              );
+            const before = userData();
+            const switchUser = () => setCurrentUserId("user-2");
+            window.addEventListener(event, switchUser, { once: true });
+            try {
+              if (name === "最新データ") await restore();
+              else await expect(restore()).rejects.toThrow();
+              expect(getCurrentUserId()).toBe("user-2");
+              expect(userData()).toEqual(before);
+              expect(getSyncStatus().lastSyncTime).toBeNull();
+            } finally {
+              window.removeEventListener(event, switchUser);
+            }
+          },
+        );
+      },
+    );
 
     describe.each(["shopping-items", "daily-routines"])(
       "%s だけ容量不足の場合",

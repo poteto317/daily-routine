@@ -18,6 +18,7 @@ import {
   setCurrentUserId,
   setStorageItem,
 } from "@/lib/storage/core";
+import { reloadAfterDownload } from "@/hooks/headerSyncReload";
 import * as todoListsStorage from "@/features/todo-lists/storage";
 import { downloadFromFirestore, uploadToFirestore } from "../sync";
 import { collectLocalSyncData } from "../sync/localData";
@@ -189,8 +190,10 @@ describe("変更の世代による同期判定", () => {
         setCurrentUserId("user-2"),
       );
 
-      await downloadFromFirestore({ reload: false });
+      await downloadFromFirestore();
 
+      expect(reloadAfterDownload).not.toHaveBeenCalled();
+      expect(getSyncStatus().isSyncing).toBe(false);
       expect(getCurrentUserId()).toBe("user-2");
       expect(
         localStorage.getItem("user:user-2:synced-content-hash"),
