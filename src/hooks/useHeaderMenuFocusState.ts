@@ -29,11 +29,9 @@ export const useHeaderMenuFocusState = (isMenuOpen: boolean) => {
   };
 
   return {
-    clearRestoreFocus,
     markShouldRestoreFocus,
     menuButtonRef,
     menuItemRefs,
     setMenuItemRef,
-    shouldRestoreFocusRef,
   };
 };

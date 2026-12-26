@@ -18,7 +18,7 @@ describe("useHeaderMenuFocusState", () => {
     expect(firstItem.focus).toHaveBeenCalled();
   });
 
-  it("close 時に復元フラグが立っていれば menu button に focus を戻す", () => {
+  it("close 時に復元フラグが立っていれば menu button に focus を戻し、次の close では戻さない", () => {
     const button = { focus: jest.fn() } as unknown as HTMLButtonElement;
     const { result, rerender } = renderHook(
       ({ isMenuOpen }) => useHeaderMenuFocusState(isMenuOpen),
@@ -32,7 +32,11 @@ describe("useHeaderMenuFocusState", () => {
 
     rerender({ isMenuOpen: false });
 
-    expect(button.focus).toHaveBeenCalled();
-    expect(result.current.shouldRestoreFocusRef.current).toBe(false);
+    expect(button.focus).toHaveBeenCalledTimes(1);
+
+    rerender({ isMenuOpen: true });
+    rerender({ isMenuOpen: false });
+
+    expect(button.focus).toHaveBeenCalledTimes(1);
   });
 });
