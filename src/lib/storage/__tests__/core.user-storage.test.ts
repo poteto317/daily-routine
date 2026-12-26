@@ -1,5 +1,6 @@
 import {
   LOCAL_DATA_UPDATED_AT_EVENT,
+  STORAGE_WRITE_FAILED_EVENT,
   getCurrentUserId,
   getRawScopedStorageItem,
   getRawUnscopedStorageItem,
@@ -249,6 +250,47 @@ describe("storage/core user storage", () => {
     expect(() => migrateToUserStorage("uid-1")).not.toThrow();
 
     Storage.prototype.setItem = original;
+  });
+
+  it("migrateToUserStorageは更新時刻の書き込みに失敗したら、移行済みの印を付けず、次回に時刻だけを書き直す", () => {
+    localStorage.setItem("todo-lists", JSON.stringify([{ id: "1" }]));
+    const updated = jest.fn();
+    const writeFailed = jest.fn();
+    window.addEventListener(LOCAL_DATA_UPDATED_AT_EVENT, updated);
+    window.addEventListener(STORAGE_WRITE_FAILED_EVENT, writeFailed);
+    const original = Storage.prototype.setItem;
+    const setItemSpy = jest
+      .spyOn(Storage.prototype, "setItem")
+      .mockImplementation(function (this: Storage, key, value) {
+        if (key === "user:uid-1:local-data-updated-at") {
+          throw new Error("quota");
+        }
+        original.call(this, key, value);
+      });
+
+    try {
+      expect(() => migrateToUserStorage("uid-1")).not.toThrow();
+
+      expect(localStorage.getItem("user:uid-1:todo-lists")).toBe(
+        JSON.stringify([{ id: "1" }]),
+      );
+      expect(localStorage.getItem("user:uid-1:_migrated")).toBeNull();
+      expect(updated).not.toHaveBeenCalled();
+      expect(writeFailed).not.toHaveBeenCalled();
+
+      setItemSpy.mockRestore();
+      migrateToUserStorage("uid-1");
+
+      expect(
+        localStorage.getItem("user:uid-1:local-data-updated-at"),
+      ).not.toBeNull();
+      expect(localStorage.getItem("user:uid-1:_migrated")).toBe("true");
+      expect(updated).toHaveBeenCalledTimes(1);
+    } finally {
+      setItemSpy.mockRestore();
+      window.removeEventListener(LOCAL_DATA_UPDATED_AT_EVENT, updated);
+      window.removeEventListener(STORAGE_WRITE_FAILED_EVENT, writeFailed);
+    }
   });
 
   it("migrateToUserStorageは複写後も未スコープを残し legacy 等値判定を維持する", () => {
