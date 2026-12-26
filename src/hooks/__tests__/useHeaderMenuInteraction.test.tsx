@@ -29,12 +29,10 @@ describe("useHeaderMenuInteraction", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockUseHeaderMenuFocusState.mockReturnValue({
-      clearRestoreFocus: jest.fn(),
       markShouldRestoreFocus: jest.fn(),
       menuButtonRef: { current: null },
       menuItemRefs: { current: [] },
       setMenuItemRef: jest.fn(),
-      shouldRestoreFocusRef: { current: false },
     });
     mockUseHeaderMenuInteractionActions.mockReturnValue({
       closeMenu: jest.fn(),
@@ -51,12 +49,10 @@ describe("useHeaderMenuInteraction", () => {
     const onNavigateAction = jest.fn();
     const onLogoutAction = jest.fn().mockResolvedValue(undefined);
     const focusState = {
-      clearRestoreFocus: jest.fn(),
       markShouldRestoreFocus: jest.fn(),
       menuButtonRef: { current: null },
       menuItemRefs: { current: [] },
       setMenuItemRef: jest.fn(),
-      shouldRestoreFocusRef: { current: false },
     };
     const actions = {
       closeMenu: jest.fn(),
