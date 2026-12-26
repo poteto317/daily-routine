@@ -184,5 +184,26 @@ describe("onBugReportCreated のトリガー設定", () => {
       );
       expect(mockGetUser).toHaveBeenCalledWith("anon-user");
     });
+
+    it("rejectAnonymousOwner はトリガーの報告に匿名の拒否を書く", async () => {
+      process.env.ANTHROPIC_API_KEY = "test-key";
+      process.env.SCRUM_BOARD_CREDENTIALS = "test-credentials";
+      process.env.SCRUM_BOARD_PROJECT_ID = "27";
+      const { db, get } = createFakeFirestore({
+        "bugReports/r1": { status: "pending", uid: "anon-user" },
+      });
+      const fn = onBugReportCreated(db) as unknown as {
+        run(event: unknown): Promise<void>;
+      };
+
+      await fn.run({ data: {}, params: { reportId: "r1" } });
+
+      const [, , deps] = mockHandleBugReport.mock.calls[0];
+      await expect(deps.rejectAnonymousOwner()).resolves.toBe(true);
+      expect(get("bugReports/r1")).toMatchObject({
+        status: "error",
+        errorCode: "anonymous_not_allowed",
+      });
+    });
   });
 });

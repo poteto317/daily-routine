@@ -28,10 +28,7 @@ jest.mock("../resolveReportImages", () => {
 
 const mockUpdate = jest.fn().mockResolvedValue(undefined);
 
-const makeDb = (
-  docData: Record<string, unknown> | null,
-  options?: { withTransaction?: boolean },
-) => {
+const makeDb = (docData: Record<string, unknown> | null) => {
   const mockDocRef = {
     get: jest.fn().mockResolvedValue({
       exists: docData !== null,
@@ -39,26 +36,11 @@ const makeDb = (
     }),
     update: mockUpdate,
   };
-  const db: {
-    collection: jest.Mock;
-    runTransaction?: jest.Mock;
-  } = {
+  return {
     collection: jest.fn().mockReturnValue({
       doc: jest.fn().mockReturnValue(mockDocRef),
     }),
   };
-  if (options?.withTransaction) {
-    db.runTransaction = jest.fn(async (fn) =>
-      fn({
-        get: async () => ({
-          exists: docData !== null,
-          data: () => docData,
-        }),
-        update: jest.fn(),
-      }),
-    );
-  }
-  return db;
 };
 
 const makeDeps = () => ({
@@ -73,6 +55,7 @@ const makeDeps = () => ({
   },
   claimProcessing: jest.fn().mockResolvedValue(true),
   checkOwnerAllowed: jest.fn().mockResolvedValue("allowed"),
+  rejectAnonymousOwner: jest.fn(),
 });
 
 beforeEach(() => {
@@ -87,35 +70,12 @@ describe("handleBugReport", () => {
     expect(processBugReport).not.toHaveBeenCalled();
   });
 
-  it("runTransaction がある DB では rejectAnonymousOwner を渡し、issued なら false・pending なら更新する", async () => {
-    const pendingDb = makeDb(
-      { uid: "u1", description: "x", status: "pending" },
-      { withTransaction: true },
-    );
-    await handleBugReport("report-1", pendingDb, makeDeps());
-    const pendingDeps = (processBugReport as jest.Mock).mock.calls[0][1];
-    expect(typeof pendingDeps.rejectAnonymousOwner).toBe("function");
-    await expect(
-      pendingDeps.rejectAnonymousOwner({
-        status: "error",
-        errorCode: "anonymous_not_allowed",
-      }),
-    ).resolves.toBe(true);
-    expect(pendingDb.runTransaction).toHaveBeenCalled();
-
-    (processBugReport as jest.Mock).mockClear();
-    const issuedDb = makeDb(
-      { uid: "u1", description: "x", status: "issued", issueNumber: 1 },
-      { withTransaction: true },
-    );
-    await handleBugReport("report-2", issuedDb, makeDeps());
-    const issuedDeps = (processBugReport as jest.Mock).mock.calls[0][1];
-    await expect(
-      issuedDeps.rejectAnonymousOwner({
-        status: "error",
-        errorCode: "anonymous_not_allowed",
-      }),
-    ).resolves.toBe(false);
+  it("rejectAnonymousOwner をそのまま processBugReport に渡す", async () => {
+    const db = makeDb({ uid: "u1", description: "x", status: "pending" });
+    const deps = makeDeps();
+    await handleBugReport("report-1", db, deps);
+    const passedDeps = (processBugReport as jest.Mock).mock.calls[0][1];
+    expect(passedDeps.rejectAnonymousOwner).toBe(deps.rejectAnonymousOwner);
   });
 
   it("Firestore から最新ドキュメントを読み直し、その内容を processBugReport に渡す", async () => {

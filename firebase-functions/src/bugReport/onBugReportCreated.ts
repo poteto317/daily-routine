@@ -15,6 +15,7 @@ import {
 } from "./config";
 import { claimBugReportProcessing } from "./claimBugReportProcessing";
 import { resolveBugReportOwnerAccess } from "./isAnonymousBugReportOwner";
+import { rejectAnonymousBugReport } from "./rejectAnonymousBugReport";
 import { createStorageImageStore } from "./storageImageStore";
 
 /**
@@ -56,8 +57,8 @@ export const onBugReportCreated = (db: Firestore) =>
             projectLimit: bugReportProjectDailyLimit.value(),
             nowMs: Date.now(),
           }),
-        checkOwnerAllowed: (uid) =>
-          resolveBugReportOwnerAccess(uid, getAuth()),
+        checkOwnerAllowed: (uid) => resolveBugReportOwnerAccess(uid, getAuth()),
+        rejectAnonymousOwner: () => rejectAnonymousBugReport(db, reportId),
       });
     },
   );
