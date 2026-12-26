@@ -152,3 +152,15 @@
 - Todo の題名の正規化を `normalizeCategoryName` で書くこと: 名前が合わず、共通関数の改名が要る。
 - 設定の範囲の数値を文言に埋め込むこと: 置き換える処理が増え、減る重複に見合わない。
 - テストだけが使う公開のうち、2026-12-12 の設計書の「残してよい」に当たるもの。
+
+## 第 3 回
+
+第 2 回の後の再調査で、採用の基準を満たしたもの。
+
+- H1: `useRoutines` から、本番で誰も使わない処理を消す。一括追加（`addRoutines`）、通知予定の更新（`updateNotificationSchedules` と `schedules`）、常に true の `isLoaded`。
+- H2: `useRoutines` に混ざっている「自動更新間隔の設定の読み取り・変換・監視」を別のフックへ分ける。上限の 60 分は `SETTINGS_NUMBER_RANGES` から計算し、設定画面の上限と食い違わないようにする。壊れた値と負の値を既定値にする扱い、値を読む時点は変えない。
+- H3: プリセットのテスト用ルーティンの同じ生成関数 2 つを 1 つにする。
+- H4: 本番で誰も読まない戻り値 `latestDuration` と `totalExpenseItems` を消す。
+- H5: 誰も使わない中継の公開（`STORAGE_KEY_WEIGHT`、天気の 4 件、`createLoadWeightDataAction`）を外す。
+- H6: 使われないテスト補助と、ファイル内だけで使う公開を外す（テスト補助、`iconPipelineBuilders.js`、`DailyProgressState`）。
+- H7: 匿名の不具合報告を拒否する書き込みから、本番で通らない「トランザクションなし」の経路を消す。`rejectAnonymousOwner` を必須にし、`claimProcessing` と同じく `onBugReportCreated.ts` から注入する。注入を落とすと型エラーになるようにする。
