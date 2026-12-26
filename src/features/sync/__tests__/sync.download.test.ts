@@ -707,8 +707,10 @@ describe("sync download", () => {
           }) as never,
         );
         const promise = downloadFromFirestore({ reload: false });
-        await Promise.resolve();
-        await Promise.resolve();
+        for (let i = 0; i < 6; i += 1) {
+          await Promise.resolve();
+        }
+        expect(mockGetDocs).toHaveBeenCalledTimes(1);
         jest.advanceTimersByTime(SYNC_TIMEOUT_MS + 100);
         resolveDocs({
           docs: [{ id: "2026-10", data: () => ({ entries: {} }) }],
@@ -720,6 +722,26 @@ describe("sync download", () => {
       } finally {
         jest.useRealTimers();
       }
+    });
+
+    it("月別ドキュメント取得中にユーザーが切り替わった場合は保存せず失敗する", async () => {
+      mockExistingSyncDocument({
+        ...createSyncDataFixture({ lastModified: 200 }),
+        dailyHistory: undefined,
+        dailyHistoryMonths: ["2026-10"],
+      });
+      mockGetDocs.mockImplementationOnce(
+        (async () => {
+          storageCore.setCurrentUserId("user-2");
+          return {
+            docs: [{ id: "2026-10", data: () => ({ entries: {} }) }],
+          };
+        }) as never,
+      );
+      await expect(
+        downloadFromFirestore({ reload: false }),
+      ).rejects.toMatchObject({ code: "download-failed" });
+      expect(routineStorage.saveMonthlyHistory).not.toHaveBeenCalled();
     });
   });
 });
