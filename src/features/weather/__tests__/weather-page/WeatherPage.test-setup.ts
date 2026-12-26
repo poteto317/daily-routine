@@ -26,7 +26,7 @@ export const mockFetchWeatherDataInStages =
   weatherApi.fetchWeatherDataInStages as jest.MockedFunction<
     typeof weatherApi.fetchWeatherDataInStages
   >;
-export const mockGetCachedWeatherData =
+const mockGetCachedWeatherData =
   weatherCache.getCachedWeatherData as jest.MockedFunction<
     typeof weatherCache.getCachedWeatherData
   >;
@@ -42,13 +42,9 @@ export const mockSavePreferredWeatherLocation =
   weatherCache.savePreferredWeatherLocation as jest.MockedFunction<
     typeof weatherCache.savePreferredWeatherLocation
   >;
-export const mockClearPreferredWeatherLocation =
-  weatherCache.clearPreferredWeatherLocation as jest.MockedFunction<
-    typeof weatherCache.clearPreferredWeatherLocation
-  >;
 
 /** 3ファイルで同一内容が重複していた天気データのフィクスチャ */
-export const tokyoWeatherData = {
+const tokyoWeatherData = {
   location: "東京",
   lastUpdated: "2026-02-13T00:00:00.000Z",
   forecasts: [

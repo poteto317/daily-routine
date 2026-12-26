@@ -14,10 +14,8 @@ jest.mock("firebase/firestore", () => ({
   runTransaction: jest.fn(),
 }));
 
-export const mockGetFirestoreInstance = jest.mocked(
-  firebaseLib.getFirestoreInstance,
-);
-export const mockDoc = jest.mocked(firestore.doc);
+const mockGetFirestoreInstance = jest.mocked(firebaseLib.getFirestoreInstance);
+const mockDoc = jest.mocked(firestore.doc);
 export const mockGetDocs = jest.mocked(firestore.getDocsFromServer);
 export const mockGetDoc = jest.mocked(firestore.getDocFromServer);
 export const mockWriteBatch = jest.mocked(firestore.writeBatch);
