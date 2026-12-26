@@ -88,19 +88,15 @@ describe("useTodoListInteractionMode", () => {
       expect(result.current.sortModeActive).toBe(true);
     });
 
-    it("openInlineInsert は常に no-op になる", () => {
+    it("openInlineInsert は無効にならず、マウント時に閉じる処理も走らない", () => {
       const { result } = renderHook(() =>
         useTodoListInteractionMode(defaultParams),
       );
       act(() => {
         result.current.inlineInsert.openInlineInsert("item-1");
       });
-      expect(inlineInsertMock.openInlineInsert).not.toHaveBeenCalled();
-    });
-
-    it("マウント時に closeInlineInsert が呼ばれ、インライン挿入フォームは閉じられる", () => {
-      renderHook(() => useTodoListInteractionMode(defaultParams));
-      expect(closeInlineInsert).toHaveBeenCalled();
+      expect(inlineInsertMock.openInlineInsert).toHaveBeenCalledWith("item-1");
+      expect(closeInlineInsert).not.toHaveBeenCalled();
     });
   });
 

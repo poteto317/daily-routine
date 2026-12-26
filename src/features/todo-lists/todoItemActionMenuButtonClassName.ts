@@ -7,5 +7,5 @@ const ACTION_MENU_BUTTON_BASE_CLASS =
 
 export const ACTION_MENU_BUTTON_CLASS = `${ACTION_MENU_BUTTON_BASE_CLASS} flex items-center gap-2`;
 
-/** disabled状態を持つボタン項目（インデント上げ下げ）用のclassName */
+/** disabled状態を持つボタン項目（下に追加・インデント上げ下げ）用のclassName */
 export const ACTION_MENU_DISABLED_BUTTON_CLASS = `${ACTION_MENU_BUTTON_BASE_CLASS} disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2`;

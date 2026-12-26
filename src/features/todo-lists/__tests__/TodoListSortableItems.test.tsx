@@ -200,23 +200,6 @@ describe("TodoListSortableItems", () => {
       fireEvent.click(buttons[0]);
       expect(onOpenInlineInsertAction).toHaveBeenCalledWith("item-1");
     });
-
-    it("onOpenInlineInsertAction が no-op のとき insertAfterId は変わらずフォームが開かない", () => {
-      render(
-        <TodoListSortableItems
-          {...defaultProps}
-          itemMenuItemId="item-1"
-          onOpenInlineInsertAction={() => {}}
-          insertAfterId={null}
-        />,
-      );
-      const buttons = screen.getAllByRole("button", { name: /下に追加/ });
-      fireEvent.click(buttons[0]);
-      // insertAfterId は外部制御のため、no-op の場合はフォームが開かない
-      expect(
-        screen.queryByRole("button", { name: "追加" }),
-      ).not.toBeInTheDocument();
-    });
   });
 
   describe("sortModeActive中のスワイプインデント無効化", () => {

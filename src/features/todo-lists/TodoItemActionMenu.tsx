@@ -30,6 +30,8 @@ type TodoItemActionMenuProps = TodoItemActions & {
   toggleItemMenuAction: (id: string) => void;
   closeItemMenuAction: () => void;
   startEditItemAction: (id: string, title: string) => void;
+  /** false なら「下に追加」を押せない */
+  canInsertBelow: boolean;
   onInsertAfterAction: () => void;
 };
 
@@ -78,6 +80,7 @@ export const TodoItemActionMenuDropdown = ({
   itemMenuItemId,
   closeItemMenuAction,
   startEditItemAction,
+  canInsertBelow,
   onInsertAfterAction,
   onOutdentItemAction,
   onIndentItemAction,
@@ -101,6 +104,7 @@ export const TodoItemActionMenuDropdown = ({
         }}
       />
       <TodoItemActionMenuInsertButton
+        disabled={!canInsertBelow}
         onClick={() => {
           onInsertAfterAction();
           closeItemMenuAction();

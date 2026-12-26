@@ -39,6 +39,7 @@ export type SortableTodoListItemProps = TodoItemActions & {
   isCollapsed: boolean;
   toggleCollapseItemAction: (id: string) => void;
   onToggleItemAction: (listId: string, itemId: string) => void;
+  canInsertBelow: boolean;
   onInsertAfterAction: () => void;
   itemMenuItemId: string | null;
   toggleItemMenuAction: (id: string) => void;
@@ -75,6 +76,7 @@ export const SortableTodoListItem = ({
   onDeleteItemAction,
   onIndentItemAction,
   onOutdentItemAction,
+  canInsertBelow,
   onInsertAfterAction,
   itemMenuItemId,
   toggleItemMenuAction,
@@ -192,6 +194,7 @@ export const SortableTodoListItem = ({
         itemMenuItemId={itemMenuItemId}
         closeItemMenuAction={closeItemMenuAction}
         startEditItemAction={startEditItemAction}
+        canInsertBelow={canInsertBelow}
         onInsertAfterAction={onInsertAfterAction}
         onOutdentItemAction={onOutdentItemAction}
         onIndentItemAction={onIndentItemAction}

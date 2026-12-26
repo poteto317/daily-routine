@@ -70,7 +70,10 @@ describe("useTodoListInlineInsert", () => {
     );
 
     act(() => {
-      result.current.handleInlineAdd(0);
+      result.current.openInlineInsert("item-1");
+    });
+    act(() => {
+      result.current.handleInlineAdd(false);
     });
 
     expect(onAddItem).not.toHaveBeenCalled();
@@ -83,10 +86,11 @@ describe("useTodoListInlineInsert", () => {
     );
 
     act(() => {
+      result.current.openInlineInsert("item-1");
       result.current.setInlineInputText("   ");
     });
     act(() => {
-      result.current.handleInlineAdd(2);
+      result.current.handleInlineAdd(false);
     });
 
     expect(onAddItem).not.toHaveBeenCalled();
@@ -103,10 +107,13 @@ describe("useTodoListInlineInsert", () => {
       result.current.setInlineInputText("  新しいTodo  ");
     });
     act(() => {
-      result.current.handleInlineAdd(3);
+      result.current.handleInlineAdd(true);
     });
 
-    expect(onAddItem).toHaveBeenCalledWith("list-1", "新しいTodo", 3);
+    expect(onAddItem).toHaveBeenCalledWith("list-1", "新しいTodo", {
+      itemId: "item-5",
+      asFirstChild: true,
+    });
     expect(result.current.insertAfterId).toBeNull();
     expect(result.current.inlineInputText).toBe("");
   });

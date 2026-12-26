@@ -58,38 +58,34 @@ describe("todo-lists のリストと項目の変更", () => {
     expect(result[0].updatedAt).toBe("2026-03-07T12:00:00.000Z");
   });
 
-  it("insertAfterIndex を指定すると指定位置の直後に挿入される", () => {
+  it("insertBelow を指定すると対象の下に挿入される", () => {
     const itemA = createItem({ id: "a", title: "A" });
     const itemB = createItem({ id: "b", title: "B" });
     const newItem = createItem({ id: "new", title: "New" });
     const list = createList({ items: [itemA, itemB] });
 
-    const result = addItemToList([list], "list-1", newItem, 0);
+    const result = addItemToList([list], "list-1", newItem, {
+      itemId: "a",
+      asFirstChild: false,
+    });
 
     expect(result[0].items.map((i) => i.id)).toEqual(["a", "new", "b"]);
   });
 
-  it("insertAfterIndex が範囲外の場合は末尾に追加される", () => {
+  it("insertBelow の対象が無い場合は、指定なしと同じ末尾に追加される", () => {
     const itemA = createItem({ id: "a" });
     const newItem = createItem({ id: "new", title: "New" });
     const list = createList({ items: [itemA] });
 
-    const result = addItemToList([list], "list-1", newItem, 99);
+    const result = addItemToList([list], "list-1", newItem, {
+      itemId: "missing",
+      asFirstChild: false,
+    });
 
     expect(result[0].items.map((i) => i.id)).toEqual(["a", "new"]);
   });
 
-  it("insertAfterIndex が負の値の場合は末尾に追加される", () => {
-    const itemA = createItem({ id: "a" });
-    const newItem = createItem({ id: "new", title: "New" });
-    const list = createList({ items: [itemA] });
-
-    const result = addItemToList([list], "list-1", newItem, -1);
-
-    expect(result[0].items.map((i) => i.id)).toEqual(["a", "new"]);
-  });
-
-  it("addItemPosition が 'first' のとき insertAfterIndex なしで先頭に追加される", () => {
+  it("addItemPosition が 'first' のとき insertBelow なしで先頭に追加される", () => {
     const itemA = createItem({ id: "a" });
     const newItem = createItem({ id: "new", title: "New" });
     const list = createList({ items: [itemA], addItemPosition: "first" });
@@ -99,7 +95,7 @@ describe("todo-lists のリストと項目の変更", () => {
     expect(result[0].items.map((i) => i.id)).toEqual(["new", "a"]);
   });
 
-  it("addItemPosition が 'first' でも insertAfterIndex が有効なら指定位置に挿入される", () => {
+  it("addItemPosition が 'first' でも insertBelow の対象があればその下に挿入される", () => {
     const itemA = createItem({ id: "a" });
     const itemB = createItem({ id: "b" });
     const newItem = createItem({ id: "new" });
@@ -108,7 +104,10 @@ describe("todo-lists のリストと項目の変更", () => {
       addItemPosition: "first",
     });
 
-    const result = addItemToList([list], "list-1", newItem, 0);
+    const result = addItemToList([list], "list-1", newItem, {
+      itemId: "a",
+      asFirstChild: false,
+    });
 
     expect(result[0].items.map((i) => i.id)).toEqual(["a", "new", "b"]);
   });

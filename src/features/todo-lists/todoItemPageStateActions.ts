@@ -16,7 +16,7 @@ export const addTodoItemAndPersist = ({
   lists,
   listId,
   title,
-  insertAfterIndex,
+  insertBelow,
   persist,
 }: WithTodoPersistence<Parameters<typeof addTodoItemToLists>[0]>) =>
   persistTodoChange(
@@ -24,7 +24,7 @@ export const addTodoItemAndPersist = ({
       lists,
       listId,
       title,
-      insertAfterIndex,
+      insertBelow,
     }),
     persist,
   );
