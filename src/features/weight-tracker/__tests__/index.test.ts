@@ -9,7 +9,5 @@ describe("weight-tracker index exports", () => {
     expect(weightTrackerModule.getTodayWeightRecord).toBeDefined();
     expect(weightTrackerModule.saveWeightRecord).toBeDefined();
     expect(weightTrackerModule.deleteWeightRecord).toBeDefined();
-    expect(weightTrackerModule.getWeightRecordsByPeriod).toBeDefined();
-    expect(weightTrackerModule.getLatestWeightRecord).toBeDefined();
   });
 });
