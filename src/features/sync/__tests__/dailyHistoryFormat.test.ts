@@ -1,4 +1,5 @@
 import {
+  getRemovableMonths,
   mergeDailyHistoryDocs,
   monthKeyOfDate,
   parseStoredMonthKeys,
@@ -89,6 +90,22 @@ describe("dailyHistoryFormat", () => {
     ])("不正値 %j では invalid を返す", (raw) => {
       expect(parseStoredMonthKeys(raw)).toEqual({ kind: "invalid" });
     });
+  });
+
+  describe("getRemovableMonths", () => {
+    it("読めた月一覧はそのまま返す", () => {
+      expect(
+        getRemovableMonths({ kind: "valid", months: ["2026-01", "other"] }),
+      ).toEqual(["2026-01", "other"]);
+    });
+
+    // 例外にすると、月一覧の壊れた利用者がアップロードも履歴の削除もできなくなる
+    it.each([undefined, null, ["2026/01"]])(
+      "旧形式や壊れた月一覧 %j は、止めずに空にする",
+      (raw) => {
+        expect(getRemovableMonths(parseStoredMonthKeys(raw))).toEqual([]);
+      },
+    );
   });
 
   describe("mergeDailyHistoryDocs", () => {
