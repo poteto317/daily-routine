@@ -15,9 +15,19 @@ const TRANSIENT_ERROR_MESSAGES: Record<string, string> = {
   cancelled: texts.syncError.uploadFailed,
 };
 
-/** 一時的な失敗なら、画面に出す文言のエラーに変える。ほかはそのまま返す */
+const DOCUMENT_TOO_LARGE_MESSAGE_PATTERN = /maximum size|1,?048,?576/i;
+
+/** 一時的な失敗やサイズ超過なら、画面に出す文言のエラーに変える。ほかはそのまま返す */
 export const toUploadError = (error: unknown): unknown => {
-  const code = (error as { code?: unknown } | null)?.code;
+  const err = error as { code?: unknown; message?: unknown } | null;
+  const code = err?.code;
+  if (
+    code === "invalid-argument" &&
+    typeof err?.message === "string" &&
+    DOCUMENT_TOO_LARGE_MESSAGE_PATTERN.test(err.message)
+  ) {
+    return new Error(texts.syncError.documentTooLarge, { cause: error });
+  }
   const message =
     typeof code === "string" ? TRANSIENT_ERROR_MESSAGES[code] : undefined;
   return message ? new Error(message, { cause: error }) : error;

@@ -1,4 +1,5 @@
 import { SYNC_UPLOAD_WARN_BYTES } from "./constants";
+import { splitDailyHistoryFromPayload } from "./dailyHistoryFormat";
 import type { SyncData } from "./types";
 import texts from "../locales/ja.json";
 
@@ -26,8 +27,20 @@ const utf8ByteLength = (text: string): number => {
 };
 
 const measureSyncUploadBytes = (syncData: SyncData): number => {
-  const json = JSON.stringify(syncData);
-  return utf8ByteLength(json);
+  if (syncData.dailyHistory === undefined) {
+    return utf8ByteLength(JSON.stringify(syncData));
+  }
+  const { basePayload, monthEntries, months } =
+    splitDailyHistoryFromPayload(syncData);
+  const baseDoc = { ...basePayload, dailyHistoryMonths: months };
+  let maxBytes = utf8ByteLength(JSON.stringify(baseDoc));
+  for (const entries of monthEntries.values()) {
+    const monthBytes = utf8ByteLength(JSON.stringify({ entries }));
+    if (monthBytes > maxBytes) {
+      maxBytes = monthBytes;
+    }
+  }
+  return maxBytes;
 };
 
 const shouldWarnLargeSyncUpload = (byteLength: number): boolean =>
