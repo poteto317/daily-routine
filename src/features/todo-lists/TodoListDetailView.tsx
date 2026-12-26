@@ -1,5 +1,6 @@
 "use client";
 
+import type { InsertBelowTarget } from "./todoListItemInsertBelow";
 import type { TodoItemActions } from "./todoItemActions";
 import { CardPanel } from "@/components";
 import type { ReactNode } from "react";
@@ -22,7 +23,7 @@ export type TodoListDetailViewProps = TodoItemActions & {
   onAddItemAction: (
     listId: string,
     title: string,
-    insertAfterIndex?: number,
+    insertBelow?: InsertBelowTarget,
   ) => void;
   onToggleItemAction: (listId: string, itemId: string) => void;
   onReorderItemsAction: (

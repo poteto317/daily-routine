@@ -1,5 +1,6 @@
-import { useCallback, useEffect } from "react";
+import { useCallback } from "react";
 import type { TodoCategory, TodoListItem } from "./types";
+import type { InsertBelowTarget } from "./todoListItemInsertBelow";
 import { reorderTodoItemsIfSameSection } from "./todoListItemReorderAction";
 import { useTodoListInlineInsert } from "./useTodoListInlineInsert";
 import { useTodoListDragAndDrop } from "./useTodoListDragAndDrop";
@@ -8,7 +9,11 @@ type UseTodoListInteractionModeParams = {
   listId: string;
   items: TodoListItem[];
   categoryLookup: Map<string, TodoCategory>;
-  onAddItem: (listId: string, title: string, insertAfterIndex?: number) => void;
+  onAddItem: (
+    listId: string,
+    title: string,
+    insertBelow?: InsertBelowTarget,
+  ) => void;
   onReorderItems: (listId: string, fromIndex: number, toIndex: number) => void;
 };
 
@@ -20,20 +25,13 @@ export const useTodoListInteractionMode = ({
   onReorderItems,
 }: UseTodoListInteractionModeParams) => {
   // 表示は常に「未完了→完了済み、カテゴリ別」でソートされ生配列の順序と
-  // 乖離するため、インライン挿入は挿入位置を特定できず常時無効。
+  // 乖離するため、生配列の隣接関係に頼るインデント操作は常時無効。
+  // インライン挿入は、画面で対象のすぐ下に出る位置を todoListItemInsertBelow.ts で
+  // 決めるので使える。
   const sortModeActive = true;
 
   const inlineInsert = useTodoListInlineInsert({ listId, onAddItem });
   const { closeInlineInsert } = inlineInsert;
-
-  useEffect(() => {
-    if (sortModeActive) closeInlineInsert();
-  }, [sortModeActive, closeInlineInsert]);
-
-  const openInlineInsert = (itemId: string) => {
-    if (sortModeActive) return;
-    inlineInsert.openInlineInsert(itemId);
-  };
 
   // useTodoListDragAndDropはdnd-kitの汎用ラッパーであり、Todoのカテゴリ・完了状態
   // といったドメイン知識を持たない。「どの並び替えを実際に許可するか」という
@@ -71,14 +69,7 @@ export const useTodoListInteractionMode = ({
 
   return {
     sortModeActive,
-    inlineInsert: {
-      insertAfterId: inlineInsert.insertAfterId,
-      inlineInputText: inlineInsert.inlineInputText,
-      setInlineInputText: inlineInsert.setInlineInputText,
-      openInlineInsert,
-      closeInlineInsert,
-      handleInlineAdd: inlineInsert.handleInlineAdd,
-    },
+    inlineInsert,
     dnd,
     activeItem,
   };

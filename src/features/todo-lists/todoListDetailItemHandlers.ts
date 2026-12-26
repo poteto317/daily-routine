@@ -1,4 +1,5 @@
 import { normalizeTitle } from "./todoListTitleNormalization";
+import type { InsertBelowTarget } from "./todoListItemInsertBelow";
 import type { PersistTodoLists, TodoList, TodoListItem } from "./types";
 import {
   cutTodoItemsAndPersist,
@@ -23,12 +24,12 @@ export const createAddTodoItemHandler = ({
   lists,
   persist,
 }: TodoListsHandlerArgs) => {
-  return (listId: string, title: string, insertAfterIndex?: number) => {
+  return (listId: string, title: string, insertBelow?: InsertBelowTarget) => {
     addTodoItemAndPersist({
       lists,
       listId,
       title,
-      ...(insertAfterIndex !== undefined && { insertAfterIndex }),
+      ...(insertBelow !== undefined && { insertBelow }),
       persist,
     });
   };

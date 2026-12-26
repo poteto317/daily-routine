@@ -9,6 +9,7 @@ import {
   outdentItemInList,
   reorderItemsInList,
 } from "./todoListItemStructureMutations";
+import type { InsertBelowTarget } from "./todoListItemInsertBelow";
 import { createTodoListItem } from "./todoListFactory";
 import type { TodoList } from "./types";
 
@@ -16,17 +17,17 @@ export const addTodoItemToLists = ({
   lists,
   listId,
   title,
-  insertAfterIndex,
+  insertBelow,
 }: TodoListTarget & {
   title: string;
-  insertAfterIndex?: number;
+  insertBelow?: InsertBelowTarget;
 }): TodoList[] => {
   const list = lists.find((l) => l.id === listId);
   return addItemToList(
     lists,
     listId,
     createTodoListItem(title, list?.defaultItemBgColor),
-    insertAfterIndex,
+    insertBelow,
   );
 };
 

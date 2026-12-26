@@ -30,6 +30,34 @@ test.describe("Todoリスト", () => {
     await expect(page.getByText("1/1 完了")).toBeVisible();
   });
 
+  test("「下に追加」で、選んだTodoのすぐ下に追加できる", async ({ page }) => {
+    await loginAnonymously(page);
+    await createListAndOpen(page, "挿入検証リスト");
+
+    const addInput = page.getByPlaceholder("Todoを追加...");
+    for (const title of ["会議", "資料作成"]) {
+      await addInput.fill(title);
+      await addInput.press("Enter");
+      await expect(page.getByText(title, { exact: true })).toBeVisible();
+    }
+
+    await page
+      .getByRole("listitem")
+      .filter({ hasText: "会議" })
+      .getByRole("button", { name: "アクションメニュー" })
+      .click();
+    await page.getByRole("button", { name: /下に追加/ }).click();
+
+    const insertForm = page.getByRole("form", { name: "アイテムを挿入" });
+    await insertForm.getByRole("textbox").fill("議事録");
+    await insertForm.getByRole("textbox").press("Enter");
+
+    await expect(insertForm).toBeHidden();
+    await expect(
+      page.getByRole("listitem").filter({ hasText: /会議|議事録|資料作成/ }),
+    ).toHaveText([/会議/, /議事録/, /資料作成/]);
+  });
+
   test("Todo追加後は入力欄からフォーカスが外れる（ソフトウェアキーボードを閉じるため）", async ({
     page,
   }) => {

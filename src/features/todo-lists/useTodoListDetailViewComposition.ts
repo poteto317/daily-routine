@@ -4,6 +4,7 @@ import type {
   TodoList,
   TodoListItem,
 } from "./types";
+import type { InsertBelowTarget } from "./todoListItemInsertBelow";
 import { createToolbarState } from "./todoListDetailToolbarState";
 import { useTodoListDetailSelection } from "./useTodoListDetailSelection";
 import { useTodoListDetailViewState } from "./useTodoListDetailViewState";
@@ -14,7 +15,11 @@ export type UseTodoListDetailViewCompositionParams = {
   list: TodoList;
   categories: TodoCategory[];
   clipboardItems: TodoListItem[];
-  onAddItem: (listId: string, title: string, insertAfterIndex?: number) => void;
+  onAddItem: (
+    listId: string,
+    title: string,
+    insertBelow?: InsertBelowTarget,
+  ) => void;
   onUpdateItemTitle: (listId: string, itemId: string, title: string) => void;
   onUpdateListTitle: (listId: string, title: string) => void;
   onCutItems: (listId: string, itemIds: ReadonlySet<string>) => TodoListItem[];

@@ -28,14 +28,14 @@ describe("todoItemPageStateActions", () => {
     expect(persist).toHaveBeenCalledWith(nextLists);
   });
 
-  it("insertAfterIndex を指定すると指定位置に挿入して永続化する", () => {
+  it("insertBelow を指定すると対象の下に挿入して永続化する", () => {
     const persist = jest.fn();
 
     const nextLists = addTodoItemAndPersist({
       lists: [baseList],
       listId: "list-1",
       title: "After Task",
-      insertAfterIndex: 0,
+      insertBelow: { itemId: baseList.items[0].id, asFirstChild: false },
       persist,
     });
 

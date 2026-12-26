@@ -103,6 +103,7 @@ describe("TodoItemActionMenuDropdown", () => {
     itemMenuItemId: "item-1",
     closeItemMenuAction: jest.fn(),
     startEditItemAction: jest.fn(),
+    canInsertBelow: true,
     onInsertAfterAction: jest.fn(),
     onOutdentItemAction: jest.fn(),
     onIndentItemAction: jest.fn(),

@@ -1,9 +1,14 @@
 import { useCallback, useState } from "react";
+import type { InsertBelowTarget } from "./todoListItemInsertBelow";
 import { normalizeTitle } from "./todoListTitleNormalization";
 
 type UseTodoListInlineInsertParams = {
   listId: string;
-  onAddItem: (listId: string, title: string, insertAfterIndex?: number) => void;
+  onAddItem: (
+    listId: string,
+    title: string,
+    insertBelow?: InsertBelowTarget,
+  ) => void;
 };
 
 /**
@@ -30,14 +35,14 @@ export const useTodoListInlineInsert = ({
   }, []);
 
   const handleInlineAdd = useCallback(
-    (insertAfterOrigIndex: number) => {
+    (asFirstChild: boolean) => {
       const normalized = normalizeTitle(inlineInputText);
-      if (!normalized) return;
-      onAddItem(listId, normalized, insertAfterOrigIndex);
+      if (!normalized || insertAfterId === null) return;
+      onAddItem(listId, normalized, { itemId: insertAfterId, asFirstChild });
       setInsertAfterId(null);
       setInlineInputText("");
     },
-    [inlineInputText, listId, onAddItem],
+    [inlineInputText, insertAfterId, listId, onAddItem],
   );
 
   return {

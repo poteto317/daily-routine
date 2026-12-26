@@ -1,40 +1,34 @@
 import { updateTodoList } from "./updateTodoList";
 import { updateTodoItem } from "./updateTodoItem";
+import {
+  insertItemBelow,
+  type InsertBelowTarget,
+} from "./todoListItemInsertBelow";
 import type { TodoList, TodoListItem } from "./types";
 
 /**
- * `insertAfterIndex` は「この位置の次に挿入する」対象の既存アイテム位置を表す。
- * 配列インデックスは 0 ベースのため、有効な既存インデックスは `0` 以上 `length - 1` 以下。
- * そのため、末尾の直後に追加したい場合でも指定できるのは最後の要素の index であり、
- * `length` 自体は有効な既存インデックスではないので `index <= length` ではなく `index < length` を使う。
- */
-const isValidInsertIndex = (index: number, length: number): boolean =>
-  index >= 0 && index < length;
-
-/**
  * リストにアイテムを追加する。
- * `insertAfterIndex` が有効なインデックスの場合はその直後に挿入し、
- * 指定がない場合は `addItemPosition`（"first" / "last"）に従って先頭または末尾に追加する。
+ * `insertBelow` を指定すると、画面で対象のすぐ下に出る位置へ入れる。
+ * 指定が無い、または対象が見つからない場合は、`addItemPosition`（"first" / "last"）に
+ * 従って先頭または末尾に追加する。
  */
 export const addItemToList = (
   lists: TodoList[],
   listId: string,
   item: TodoListItem,
-  insertAfterIndex?: number,
+  insertBelow?: InsertBelowTarget,
 ): TodoList[] =>
   updateTodoList(lists, listId, (list) => {
-    const newItems =
-      insertAfterIndex !== undefined &&
-      isValidInsertIndex(insertAfterIndex, list.items.length)
-        ? [
-            ...list.items.slice(0, insertAfterIndex + 1),
-            item,
-            ...list.items.slice(insertAfterIndex + 1),
-          ]
-        : list.addItemPosition === "first"
+    const inserted =
+      insertBelow && insertItemBelow(list.items, item, insertBelow);
+    if (inserted) return { items: inserted };
+
+    return {
+      items:
+        list.addItemPosition === "first"
           ? [item, ...list.items]
-          : [...list.items, item];
-    return { items: newItems };
+          : [...list.items, item],
+    };
   });
 
 /**

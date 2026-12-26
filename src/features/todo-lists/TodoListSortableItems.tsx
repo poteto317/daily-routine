@@ -20,6 +20,10 @@ import { resolveTodoItemDisplayBgColor } from "./todoCategoryLookup";
 import { filterIncompleteItems } from "./todoListIncompleteItemsFilter";
 import { hasChildren } from "./todoListItemHasChildren";
 import { getBlockAnchorIndices } from "./todoListItemBlocks";
+import {
+  canInsertItemBelow,
+  hasVisibleDescendant,
+} from "./todoListItemInsertBelow";
 import { InlineInsertForm } from "./InlineInsertForm";
 import { SortableTodoListItem } from "./SortableTodoListItem";
 import type { SortableTodoListItemProps } from "./SortableTodoListItem";
@@ -38,6 +42,7 @@ type ItemHandlers = Omit<
   | "isSelected"
   | "isParent"
   | "isCollapsed"
+  | "canInsertBelow"
   | "onInsertAfterAction"
 >;
 
@@ -58,7 +63,7 @@ export type TodoListSortableItemsProps = {
   onDragEndAction: (event: DragEndEvent) => void;
   onDragCancelAction: () => void;
   onSetInlineInputTextAction: (text: string) => void;
-  onHandleInlineAddAction: (origIndex: number) => void;
+  onHandleInlineAddAction: (asFirstChild: boolean) => void;
   onCloseInlineInsertAction: () => void;
   onOpenInlineInsertAction: (itemId: string) => void;
 } & ItemHandlers;
@@ -99,6 +104,7 @@ export const TodoListSortableItems = ({
   const parentDetectionIndexById = new Map(
     itemsForParentDetection.map((item, index) => [item.id, index]),
   );
+  const visibleItemIds = new Set(visibleItems.map((item) => item.id));
   const blockAnchorIndices = getBlockAnchorIndices(list.items);
 
   if (visibleItems.length === 0) {
@@ -128,6 +134,8 @@ export const TodoListSortableItems = ({
               hasChildren(itemsForParentDetection, parentDetectionIndex);
             const isCollapsed = collapsedItemIds.has(item.id);
             const isSelected = selectedItemIds.has(item.id);
+            const isBlockAnchor = blockAnchorIndices.has(origIndex);
+            const canInsertBelow = canInsertItemBelow(item, isBlockAnchor);
 
             return (
               <Fragment key={item.id}>
@@ -136,20 +144,31 @@ export const TodoListSortableItems = ({
                   item={item}
                   list={list}
                   origIndex={origIndex}
-                  isBlockAnchor={blockAnchorIndices.has(origIndex)}
+                  isBlockAnchor={isBlockAnchor}
                   categoryLookup={categoryLookup}
                   sortModeActive={sortModeActive}
                   isDragActive={activeId !== null}
                   isSelected={isSelected}
                   isParent={isParent}
                   isCollapsed={isCollapsed}
+                  canInsertBelow={canInsertBelow}
                   onInsertAfterAction={() => onOpenInlineInsertAction(item.id)}
                 />
-                {insertAfterId === item.id && (
+                {insertAfterId === item.id && canInsertBelow && (
                   <InlineInsertForm
                     inputText={inlineInputText}
                     onChangeTextAction={onSetInlineInputTextAction}
-                    onAddAction={() => onHandleInlineAddAction(origIndex)}
+                    onAddAction={() =>
+                      // isParent は完了を隠した並びでの判定で、隠れた項目の子も
+                      // 数えることがあるため使わない
+                      onHandleInlineAddAction(
+                        hasVisibleDescendant(
+                          list.items,
+                          origIndex,
+                          visibleItemIds,
+                        ),
+                      )
+                    }
                     onCancelAction={onCloseInlineInsertAction}
                   />
                 )}
