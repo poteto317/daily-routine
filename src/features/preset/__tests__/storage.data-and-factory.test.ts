@@ -223,6 +223,15 @@ describe("preset storage data/factory", () => {
     expect(preset.routineTemplates[0]).not.toHaveProperty("daysOfWeek");
   });
 
+  it("作成と複製の id を preset-{時刻}-{乱数} の形で発行する", () => {
+    const pattern = /^preset-\d+-[a-z0-9]+$/;
+
+    expect(createPresetFromRoutines("モーニング", sampleRoutines).id).toMatch(
+      pattern,
+    );
+    expect(duplicatePreset(createPreset()).id).toMatch(pattern);
+  });
+
   it("作成時にプリセット名と説明の前後空白を正規化する", () => {
     const preset = createPresetFromRoutines(
       "  モーニング  ",

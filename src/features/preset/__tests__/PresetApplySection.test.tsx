@@ -89,6 +89,23 @@ describe("PresetApplySection", () => {
     expect(onParentClick).not.toHaveBeenCalled();
   });
 
+  it("祝日のボタンだけを祝日用の配色で表示する", () => {
+    render(
+      <PresetApplySection
+        preset={preset}
+        selectedDays={new Set()}
+        onToggleDay={jest.fn()}
+        onApply={jest.fn()}
+      />,
+    );
+
+    const holidayLabels = screen
+      .getAllByRole("button")
+      .filter((button) => button.className.includes("bg-red-100"))
+      .map((button) => button.textContent);
+    expect(holidayLabels).toEqual(["祝"]);
+  });
+
   it("曜日が選択されていないとき適用ボタンは disabled", () => {
     render(
       <PresetApplySection
