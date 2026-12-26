@@ -17,8 +17,8 @@
 1. **表示。** `LoginPage` の `isLocalMode` を、処理側と同じ `shouldUseLocalAuth()`（Firebase 未設定で、ローカル認証が有効）で決め、真のときだけ、ボタンと `testAccountHint` を出す。偽なら `onTestLogin` に `null` を渡す（`LoginAlternativeActions` は対応済み）。設定が無くログインできない環境でも出さない。
 2. **処理。** `signInAsTestUser` は、`shouldUseLocalAuth()` が真ならローカルのテスト利用者を作り、偽なら `src/services/locales/ja.json` の `authService.testAccountLocalOnly`（「テストアカウントはローカル擬似認証でだけ使えます。」）のエラーを投げる。この文言は呼び出し元とログ向けで、画面が出す `testLoginFailed` は変えない。Firebase の関数は呼ばない。自動作成と、そのためのエラーコードの判定は削除する。
 3. **パスワードの削除。** ローカル擬似認証はパスワードを見ないので、`appConfig.auth.testAccount.password` と、注記・文書のパスワードを消す。メールアドレスは、ローカルの利用者の表示と uid に使うので残す。
-4. **変えないもの。** ローカルのテスト利用者の uid（`local-test-test-example-com`）、メール・匿名のログイン、`AuthContext` の公開する関数の名前と型。テストマトリクスの項目の ID と件数（保存した結果が ID に結び付くため）。
-5. **文書。** `architecture.md` と `features.md` を新しい動作に合わせる。テストマトリクスは `src/features/test-matrix/detailed-test-cases/group-01-04.ts` の 1-4-1〜1-4-4 の `scenario` と `expected` を直す（自動作成とクラウド同期の説明をやめ、ローカルの保存だけを書く）。保存済みの文言が優先される `initialData.ts` の `label` は変えない。`docs/03-testing/test-matrix.md` の 1-4 は備考に「ローカル擬似認証のときだけ表示」と足す。`README.md` と `ONBOARDING.md` の手順は、Firebase 未設定の開発環境の説明なので変えない。
+4. **変えないもの。** ローカルのテスト利用者の uid（`local-test-test-example-com`）、メール・匿名のログイン、`AuthContext` の公開する関数の名前と型。テストマトリクスの項目 ID（1-4）と、詳細ケースの件数。
+5. **文書。** `architecture.md` と `features.md` を新しい動作に合わせる。テストマトリクスは `src/features/test-matrix/detailed-test-cases/group-01-04.ts` の 1-4 のケースを直す（自動作成とクラウド同期の説明をやめ、ローカルの保存だけを書く）。保存した結果はケースの ID に結び付くので、内容が変わる 1-4-1〜1-4-3 は 1-4-5〜1-4-7 に替え、以前の結果とメモを引き継がない。内容が同じ 1-4-4 は引き継ぐ。保存済みの文言が優先される `initialData.ts` の `label` は変えない。`docs/03-testing/test-matrix.md` の 1-4 は備考に「ローカル擬似認証のときだけ表示」と足す。`README.md` と `ONBOARDING.md` の手順は、Firebase 未設定の開発環境の説明なので変えない。
 
 ## 受け入れ条件
 

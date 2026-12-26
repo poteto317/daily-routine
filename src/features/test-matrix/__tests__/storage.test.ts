@@ -112,6 +112,26 @@ describe("test matrix storage", () => {
     );
   });
 
+  it("確認の内容を変えたテストアカウントのケースは、以前の結果を引き継がない", () => {
+    const recorded = { pc: "ok" as const, sp: "ok" as const, note: "以前" };
+    const merged = mergeStoredDetailData({
+      "1-4": ["1-4-1", "1-4-2", "1-4-3", "1-4-4"].map((id) => ({
+        id,
+        ...recorded,
+      })),
+    });
+
+    const fresh = { pc: "unchecked", sp: "unchecked", note: "" };
+    expect(
+      merged["1-4"].map(({ id, pc, sp, note }) => ({ id, pc, sp, note })),
+    ).toEqual([
+      { id: "1-4-5", ...fresh },
+      { id: "1-4-6", ...fresh },
+      { id: "1-4-7", ...fresh },
+      { id: "1-4-4", ...recorded },
+    ]);
+  });
+
   it("storage からカテゴリと詳細を読み書きする", () => {
     localStorage.setItem(
       "test-matrix-data",
