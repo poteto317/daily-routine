@@ -93,6 +93,18 @@ describe("useBudgetPageState", () => {
     jest.useRealTimers();
   });
 
+  it("レシートの保存先の月に移動し、同月でも一覧を読み直す", () => {
+    const { result } = renderHook(() =>
+      useBudgetPageState({ navigate: mockNavigate }),
+    );
+    act(() => result.current.actions.onReceiptSaved("2026-04-15"));
+    expect(result.current.view.currentDate).toEqual(new Date(2026, 3, 1));
+    expect(result.current.view.expenses[0].id).toBe("e-apr");
+    mockGetMonthStateSnapshot.mockClear();
+    act(() => result.current.actions.onReceiptSaved("2026-04-16"));
+    expect(mockGetMonthStateSnapshot).toHaveBeenCalled();
+  });
+
   it("初期状態とフォーム開閉を扱える", () => {
     const { result } = renderHook(() =>
       useBudgetPageState({ navigate: mockNavigate }),
@@ -269,7 +281,9 @@ describe("useBudgetPageState", () => {
     act(() => {
       result.current.actions.handleEditExpenseDateChange("2026-03-10");
       result.current.actions.handleEditExpenseAmountChange("2000");
-      result.current.actions.handleEditExpenseCategoryIdChange("category-books");
+      result.current.actions.handleEditExpenseCategoryIdChange(
+        "category-books",
+      );
     });
 
     act(() => {
@@ -620,7 +634,9 @@ describe("useBudgetPageState", () => {
 
       expect(result.current.view.expenseDate).toBe("2026-03-05");
       expect(result.current.view.expenseDraft.amount).toBe("800");
-      expect(result.current.view.expenseDraft.categoryId).toBe("category-lunch");
+      expect(result.current.view.expenseDraft.categoryId).toBe(
+        "category-lunch",
+      );
       expect(result.current.view.showExpenseForm).toBe(true);
     });
 
