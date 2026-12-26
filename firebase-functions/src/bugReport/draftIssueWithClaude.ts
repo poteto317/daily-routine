@@ -23,7 +23,7 @@ export const CLAUDE_MODEL = "claude-opus-5-5";
 export const CLAUDE_MAX_TOKENS = 8000;
 
 /** Claude に返させる構造化出力の形 */
-export const IssueDraftSchema = z.object({
+const IssueDraftSchema = z.object({
   title: z.string(),
   body: z.string(),
 });
@@ -32,7 +32,7 @@ export const IssueDraftSchema = z.object({
 const DRAFT_OUTPUT_FORMAT = zodOutputFormat(IssueDraftSchema);
 
 /** 整形結果を採用しなかった理由（API 呼び出し自体の失敗は含まない） */
-export type IssueDraftFailureReason =
+type IssueDraftFailureReason =
   | "refusal"
   | "max_tokens"
   | "no_text_output"

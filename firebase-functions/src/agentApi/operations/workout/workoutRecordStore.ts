@@ -2,6 +2,7 @@ import {
   findGroupedItem,
   appendGroupedItem,
   replaceGroupedItem,
+  removeGroupedItem,
 } from "../groupedItems";
 import type { SyncDocData } from "../../syncDoc";
 import { readObject } from "../dataAccess";
@@ -26,13 +27,7 @@ export const removeFromHistory = (
   history: WorkoutHistory,
   key: string,
   id: string,
-): WorkoutHistory => {
-  const next = { ...history };
-  const remaining = history[key].filter((record) => record.id !== id);
-  if (remaining.length) next[key] = remaining;
-  else delete next[key];
-  return next;
-};
+): WorkoutHistory => removeGroupedItem(history, key, id);
 
 export const appendWorkoutRecord = (
   history: WorkoutHistory,

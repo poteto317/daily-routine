@@ -10,7 +10,7 @@ import {
   reportImageDir,
 } from "./imageFormats";
 
-export interface WarnLogger {
+interface WarnLogger {
   warn(message: string): void;
 }
 
@@ -31,7 +31,7 @@ export interface ImageStore {
   getDownloadUrl(path: string): Promise<string>;
 }
 
-export interface ResolveReportImagesParams {
+interface ResolveReportImagesParams {
   readonly uid: string;
   readonly reportId: string;
   readonly images: unknown;

@@ -57,7 +57,7 @@ const readItemFields = (input: JsonObject): ItemFields =>
 const readListId = (input: JsonObject): string =>
   required("listId", readString(input, "listId", ID_OPTIONS));
 
-export type CreateItemInput = {
+type CreateItemInput = {
   listId: string;
   fields: ItemFields & { title: string };
   insertAfterIndex?: number;
@@ -73,7 +73,7 @@ export const parseCreateItemInput = (input: JsonObject): CreateItemInput => ({
   insertAfterIndex: readInteger(input, "insertAfterIndex", INDEX_RANGE),
 });
 
-export type ItemPatchInput = {
+type ItemPatchInput = {
   listId: string;
   fields: ItemFields;
   moveToIndex?: number;

@@ -12,7 +12,7 @@ import {
 } from "./scrumBoardSession";
 
 /** ログイン・列取得・作成応答の読み込みまでに使う共通の上限 */
-export const SCRUM_BOARD_TIMEOUT_MS = 30_000;
+const SCRUM_BOARD_TIMEOUT_MS = 30_000;
 
 /** ログイン〜起票〜ログアウトを合わせた最大所要時間（関数のタイムアウト予算用） */
 export const SCRUM_BOARD_MAX_DURATION_MS =

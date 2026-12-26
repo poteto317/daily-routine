@@ -3,7 +3,7 @@ export const MAX_SUBSCRIPTIONS_PER_OWNER = 10;
 /** 1 回の登録で削除する件数の上限。大量にある利用者は登録のたびに減っていく */
 export const MAX_EVICTIONS_PER_REQUEST = 100;
 
-export type SubscriptionAge<T> = { ref: T; updatedAt: unknown };
+type SubscriptionAge<T> = { ref: T; updatedAt: unknown };
 
 const millisOf = (value: unknown): number => {
   const toMillis = (value as { toMillis?: unknown } | null | undefined)

@@ -7,7 +7,7 @@ import type { BugReportContentSource } from "./buildIssueContent";
  * - issued: かんばんアイテム作成済み
  * - error: 処理上限に達した、または Issue 化に失敗
  */
-export type BugReportStatus = "pending" | "processing" | "issued" | "error";
+type BugReportStatus = "pending" | "processing" | "issued" | "error";
 
 /**
  * Firestore `bugReports/{reportId}` ドキュメントの `images` 要素の型（サーバ側）。

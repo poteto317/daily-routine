@@ -17,7 +17,7 @@ export type ResolvedApiKey = {
   keyHash: string;
 };
 
-export type ResolveApiKeyOptions = {
+type ResolveApiKeyOptions = {
   /** 現在時刻（ms）。テスト差し替え用。省略時は Date.now() */
   nowMs?: number;
 };

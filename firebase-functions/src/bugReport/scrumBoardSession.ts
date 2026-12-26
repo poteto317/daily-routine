@@ -3,14 +3,15 @@ export const SCRUM_BOARD_LOGOUT_TIMEOUT_MS = 5_000;
 
 const SESSION_COOKIE_NAME = "sb_session";
 // RFC 6265 cookie-octet 相当（Base64 値のため `=` は許可し、制御文字・空白・`"`・`,`・`;`・`\` を除外）
-const SESSION_COOKIE_VALUE_PATTERN = /^[!\x23-\x2b\x2d-\x3a\x3c-\x5b\x5d-\x7e]+$/;
+const SESSION_COOKIE_VALUE_PATTERN =
+  /^[!\x23-\x2b\x2d-\x3a\x3c-\x5b\x5d-\x7e]+$/;
 
-export interface ScrumBoardCredentials {
+interface ScrumBoardCredentials {
   loginName: string;
   password: string;
 }
 
-export interface ScrumBoardSession {
+interface ScrumBoardSession {
   cookie: string;
   /** ベストエフォートでログアウトする。複数回呼んでも送信は 1 回のみ */
   close: () => Promise<void>;
@@ -47,7 +48,7 @@ export const parseScrumBoardCredentials = (
   return { loginName, password };
 };
 
-export interface SetCookieHeadersLike {
+interface SetCookieHeadersLike {
   get: (name: string) => string | null;
   getSetCookie?: () => string[];
 }
