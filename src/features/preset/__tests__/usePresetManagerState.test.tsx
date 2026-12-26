@@ -163,6 +163,25 @@ describe("usePresetManagerState", () => {
     expect(result.current.selectedDays.size).toBe(0);
   });
 
+  it("置き換えの確認を取り消すと、適用も通知もせず選択を残す", () => {
+    confirmSpy.mockReturnValue(false);
+    const { result } = renderHook(() =>
+      usePresetManagerState({ currentRoutines, onApplyPreset }),
+    );
+
+    act(() => {
+      result.current.setSelectedPresetId(preset.id);
+      result.current.toggleDaySelection(1);
+    });
+    act(() => result.current.handleApplyPreset());
+
+    expect(window.confirm).toHaveBeenCalledTimes(1);
+    expect(onApplyPreset).not.toHaveBeenCalled();
+    expect(window.alert).not.toHaveBeenCalled();
+    expect(result.current.selectedPresetId).toBe(preset.id);
+    expect([...result.current.selectedDays]).toEqual([1]);
+  });
+
   it("作成元曜日は単一の曜日に置き換わる", () => {
     const { result } = renderHook(() =>
       usePresetManagerState({ currentRoutines, onApplyPreset }),
