@@ -164,3 +164,15 @@
 - H5: 誰も使わない中継の公開（`STORAGE_KEY_WEIGHT`、天気の 4 件、`createLoadWeightDataAction`）を外す。
 - H6: 使われないテスト補助と、ファイル内だけで使う公開を外す（テスト補助、`iconPipelineBuilders.js`、`DailyProgressState`）。
 - H7: 匿名の不具合報告を拒否する書き込みから、本番で通らない「トランザクションなし」の経路を消す。`rejectAnonymousOwner` を必須にし、`claimProcessing` と同じく `onBugReportCreated.ts` から注入する。注入を落とすと型エラーになるようにする。
+
+## 第 4 回
+
+第 3 回までに本文を読んでいなかった範囲（カレンダー、天気、統計、プリセット、Service Worker、`src/app`、`src/layouts`、部品類など）を全部読み、採用の基準を満たしたもの。`weather` と `src/service-worker` を「候補が無かった」とした第 1 回の判定は、この回で改めた。
+
+- I1: `SortableRoutineItem` から、本番で通らない表示モードの分岐と `shouldUseSwipeOnlyRoutineItem` を消し、編集モード専用にする。
+- I2: テストマトリクスの OK・NG・未確認の数え方（3 か所）を 1 つの関数にする。
+- I3: 天気の「保存した場所と近い」の判定（2 か所）を 1 つにする。
+- I4: `useWeeklyGoalProgress` の、本番で渡されない `now` を消す。
+- I5: 月間集計の日ごとの計算を、週間集計と同じ `buildDailyStatsForDateKeys` で書く。
+- I6: 本番で読まれない戻り値を消す（プリセットの複製の `failureReason`、メニューのフォーカスの `clearRestoreFocus` と `shouldRestoreFocusRef`）。
+- I7: Service Worker の、送り手が無く何もしない `TEST` メッセージの分岐を消す。
