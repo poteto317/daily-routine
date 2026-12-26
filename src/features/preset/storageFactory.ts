@@ -1,9 +1,7 @@
+import { generateId } from "@/lib/storage/core";
 import { type Routine, type RoutinePreset } from "@/types/routine";
 import { buildRoutineTemplatesFromRoutines } from "./presetTemplateConverter";
 import { normalizePresetMetadata } from "./presetMetadataNormalization";
-
-const createPresetId = () =>
-  `preset-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 
 export const createPresetFromRoutines = (
   name: string,
@@ -13,7 +11,7 @@ export const createPresetFromRoutines = (
   const now = new Date().toISOString();
   const metadata = normalizePresetMetadata(name, description);
   return {
-    id: createPresetId(),
+    id: generateId("preset"),
     ...metadata,
     routineTemplates: buildRoutineTemplatesFromRoutines(routines),
     createdAt: now,
@@ -41,7 +39,7 @@ export const duplicatePreset = (preset: RoutinePreset): RoutinePreset => {
   const now = new Date().toISOString();
   const metadata = normalizePresetMetadata(preset.name, preset.description);
   return {
-    id: createPresetId(),
+    id: generateId("preset"),
     name: `${metadata.name}のコピー`,
     description: metadata.description,
     routineTemplates: preset.routineTemplates.map((template) => ({

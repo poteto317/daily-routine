@@ -1,4 +1,4 @@
-import type { RoutinePreset } from "@/types/routine";
+import { HOLIDAY_DAY_VALUE, type RoutinePreset } from "@/types/routine";
 import { getCategoryInfo } from "@/features/routine";
 import { DAY_LABELS } from "@/features/preset/presetConstants";
 import {
@@ -47,7 +47,10 @@ export const PresetApplySection = ({
             event.stopPropagation();
             onToggleDay(day);
           }}
-          className={getDayButtonClassName(selectedDays.has(day), day === 7)}
+          className={getDayButtonClassName(
+            selectedDays.has(day),
+            day === HOLIDAY_DAY_VALUE,
+          )}
         >
           {label}
         </button>

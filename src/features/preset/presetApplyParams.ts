@@ -1,5 +1,5 @@
 import type { Routine, RoutinePreset } from "@/types/routine";
-export type ApplyPreset = (
+type ApplyPreset = (
   routines: Omit<Routine, "id" | "sortOrder" | "createdAt" | "updatedAt">[],
   targetDays: number[],
 ) => void;

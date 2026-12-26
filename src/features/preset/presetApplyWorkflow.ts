@@ -8,7 +8,7 @@ type PresetApplyFailureReason =
   "invalid-selection" | "preset-not-found" | "empty-preset" | "cancelled";
 
 /** 適用すると既存のルーティンが消えるときに、確認する内容 */
-export type PresetReplaceSummary = {
+type PresetReplaceSummary = {
   presetName: string;
   /** 適用先のうち、ルーティンがある曜日（昇順） */
   days: number[];
