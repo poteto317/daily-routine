@@ -1,4 +1,4 @@
-import { getTodayDateString } from "./utils/journalDate";
+import { useJstTodayKey } from "@/hooks/useToday";
 import { createJournalPageActionBindings } from "./journalPageActionBindings";
 import { createJournalPageStateResult } from "./journalPageStateResult";
 import { useJournalPageActions } from "./useJournalPageActions";
@@ -6,8 +6,9 @@ import { useJournalPageDataState } from "./useJournalPageDataState";
 import { useJournalPageFormState } from "./useJournalPageFormState";
 
 export const useJournalPageState = () => {
-  // 描画のたびに取り直す（開いたまま日をまたいでも、入力のたびに max と見出しが追いつく）
-  const today = getTodayDateString();
+  // useJstTodayKey は描画のたびに今日を取り直す（React Compiler で固定されない）。
+  // 開いたまま日をまたいでも、入力のたびに max と見出しが追いつく
+  const today = useJstTodayKey();
   const {
     initialState,
     sortedEntries,

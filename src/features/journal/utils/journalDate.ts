@@ -1,4 +1,3 @@
-import { buildDateString } from "@/lib/calendarMonth";
 import { isDateKey, isDateKeyFormat, isRealDate } from "@/lib/dateKey";
 import { formatDateWithWeekday } from "@/lib/formatDateWithWeekday";
 
@@ -12,16 +11,6 @@ export const JOURNAL_MIN_DATE = "1900-01-01";
 /** 日付の検証で保存を拒否する理由。空は invalid-format に含める。too-old は JOURNAL_MIN_DATE より前 */
 export type JournalDateError =
   "invalid-format" | "not-real" | "too-old" | "future";
-
-/** 端末のローカルの年月日で、今日の日付キーを返す */
-export const getTodayDateString = (): string => {
-  const today = new Date();
-  return buildDateString(
-    today.getFullYear(),
-    today.getMonth() + 1,
-    today.getDate(),
-  );
-};
 
 /**
  * 保存・更新で日付を拒否する理由を返す。問題が無ければ null。

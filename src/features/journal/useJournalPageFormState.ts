@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { JournalEntry } from "@/types/routine";
 import type { JournalViewState } from "./journalViewStateActions";
-import { getTodayDateString } from "./utils/journalDate";
+import { getTodayString } from "@/lib/storage/core";
 import { createJournalInputChangeHandlers } from "./journalInputChangeHandlers";
 import { useJournalPageFormVisibilityState } from "./useJournalPageFormVisibilityState";
 import { useJournalPageFormActions } from "./useJournalPageFormActions";
@@ -31,7 +31,7 @@ export const useJournalPageFormState = (
   const { handleTitleChange, handleContentChange, handleDateChange } =
     createJournalInputChangeHandlers({
       editingEntry,
-      getToday: getTodayDateString,
+      getToday: getTodayString,
       setTitleInput: inputState.setTitleInput,
       setContentInput: inputState.setContentInput,
       setDateInput: inputState.setDateInput,

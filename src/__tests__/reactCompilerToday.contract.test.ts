@@ -132,6 +132,11 @@ const TODAY_TARGETS: TodayTarget[] = [
     // 今日から求めた今週の開始日が、戻り値のメモ化の依存に入る
     dependencies: ["currentWeekStart"],
   },
+  {
+    file: "src/features/journal/useJournalPageState.ts",
+    hookCall: "useJstTodayKey(",
+    dependencies: ["today"],
+  },
   // ルーティンのカード: 現在時刻（分）が、カードのクラス（超過の色）の計算の依存に入る。
   // 依存から外れると、開始時間を過ぎても、バックグラウンドから戻っても色が変わらない（#9）
   {

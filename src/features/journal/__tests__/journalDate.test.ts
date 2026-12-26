@@ -3,44 +3,10 @@ import {
   formatJournalDate,
   formatUpdatedAt,
   getJournalDateError,
-  getTodayDateString,
   JOURNAL_MIN_DATE,
 } from "../utils/journalDate";
 
 describe("journalDate", () => {
-  afterEach(() => {
-    jest.useRealTimers();
-  });
-
-  describe("getTodayDateString", () => {
-    it("月日を 2 桁に埋めた YYYY-MM-DD を返す", () => {
-      jest.useFakeTimers().setSystemTime(new Date("2026-03-07T03:00:00+09:00"));
-
-      expect(getTodayDateString()).toBe("2026-03-07");
-    });
-
-    it("月末と年末の境界をそのまま返す", () => {
-      jest.useFakeTimers().setSystemTime(new Date("2026-12-31T23:59:59+09:00"));
-      expect(getTodayDateString()).toBe("2026-12-31");
-
-      jest.setSystemTime(new Date("2027-01-01T00:00:00+09:00"));
-      expect(getTodayDateString()).toBe("2027-01-01");
-    });
-
-    it("うるう日を返す", () => {
-      jest.useFakeTimers().setSystemTime(new Date("2028-02-29T12:00:00+09:00"));
-
-      expect(getTodayDateString()).toBe("2028-02-29");
-    });
-
-    it("日本時間の 0 時台はローカル（Asia/Tokyo）の日付になる", () => {
-      // ローカル時刻基準。UTC では前日の 2026-03-06 になる時刻
-      jest.useFakeTimers().setSystemTime(new Date("2026-03-07T00:30:00+09:00"));
-
-      expect(getTodayDateString()).toBe("2026-03-07");
-    });
-  });
-
   describe("getJournalDateError", () => {
     const today = "2026-03-07";
 

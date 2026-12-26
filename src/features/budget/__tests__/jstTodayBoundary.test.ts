@@ -1,5 +1,5 @@
 /**
- * TZ=UTC で実行すること（`npm run test:budget-jst-boundary`）。
+ * TZ=UTC で実行すること（`npm run test:jst-boundary`）。
  * `npm test` は package.json で TZ=Asia/Tokyo を上書きするため使わない。
  * Asia/Tokyo ではローカル日と JST 日が一致し、旧実装も緑になる。
  */
@@ -53,7 +53,7 @@ describe("予算の今日判定は TZ=UTC でも JST（getTodayString）に揃�
   beforeAll(() => {
     if (!isUtc) {
       console.warn(
-        "jstTodayBoundary: skip assertions under non-UTC (use npm run test:budget-jst-boundary)",
+        "jstTodayBoundary: skip assertions under non-UTC (use npm run test:jst-boundary)",
       );
     }
   });

@@ -6,7 +6,7 @@ jest.mock("../journalPageMutationHandlers", () => ({
 
 import { createSaveJournalEntryHandler } from "../journalPageMutationHandlers";
 import { useJournalSaveEntryAction } from "../useJournalSaveEntryAction";
-import { getTodayDateString } from "../utils/journalDate";
+import { getTodayString } from "@/lib/storage/core";
 
 describe("useJournalSaveEntryAction", () => {
   it("日付の入力と今日の取得関数を渡して save handler を組み立て、委譲する", () => {
@@ -30,7 +30,7 @@ describe("useJournalSaveEntryAction", () => {
     });
 
     expect(createSaveJournalEntryHandler).toHaveBeenCalledWith({
-      getToday: getTodayDateString,
+      getToday: getTodayString,
       dateInput: "2026-03-10",
       titleInput: "タイトル",
       contentInput: "本文",

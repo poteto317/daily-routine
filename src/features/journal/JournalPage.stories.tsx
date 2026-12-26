@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { JournalPage } from "./JournalPage";
 import { saveJournalHistory } from "./storage";
-import { getTodayDateString } from "./utils/journalDate";
+import { getTodayString } from "@/lib/storage/core";
 import { addDays } from "./weekly/weeklyLogWeek";
 import type { JournalHistory } from "@/types/routine";
 
@@ -20,7 +20,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 // 今週の一覧と過去のカレンダーの両方に出るように、今日と 1 週間前の記録を作る
-const today = getTodayDateString();
+const today = getTodayString();
 const lastWeek = addDays(today, -7);
 
 const sampleEntry = (

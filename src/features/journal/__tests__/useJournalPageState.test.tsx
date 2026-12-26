@@ -20,13 +20,13 @@ jest.mock("../useJournalPageFormState", () => ({
   useJournalPageFormState: jest.fn(),
 }));
 
-jest.mock("../utils/journalDate", () => ({
-  getTodayDateString: jest.fn(() => "2024-01-12"),
+jest.mock("@/hooks/useToday", () => ({
+  useJstTodayKey: jest.fn(() => "2024-01-12"),
 }));
 
 import { createJournalPageActionBindings } from "../journalPageActionBindings";
 import { createJournalPageStateResult } from "../journalPageStateResult";
-import { getTodayDateString } from "../utils/journalDate";
+import { useJstTodayKey } from "@/hooks/useToday";
 import { useJournalPageActions } from "../useJournalPageActions";
 import { useJournalPageDataState } from "../useJournalPageDataState";
 import { useJournalPageFormState } from "../useJournalPageFormState";
@@ -85,7 +85,7 @@ describe("useJournalPageState", () => {
   it("today/data/form/actions/result を compose する", () => {
     const { result } = renderHook(() => useJournalPageState());
 
-    expect(getTodayDateString).toHaveBeenCalled();
+    expect(useJstTodayKey).toHaveBeenCalled();
     expect(useJournalPageFormState).toHaveBeenCalledWith(
       dataState.initialState,
     );

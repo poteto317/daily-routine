@@ -1,7 +1,6 @@
 import { type JournalEntry } from "@/types/routine";
-import { generateId } from "@/lib/storage/core";
+import { generateId, getTodayString } from "@/lib/storage/core";
 import { getJournalHistory, saveJournalHistory } from "./storageData";
-import { getTodayDateString } from "./utils/journalDate";
 import { applyJournalEntryUpdate } from "./journalHistoryUpdate";
 
 const sortEntriesByLatest = (entries: JournalEntry[]): JournalEntry[] => {
@@ -20,7 +19,7 @@ export const getJournalEntry = (date: string): JournalEntry | null => {
 };
 
 export const getTodayJournalEntry = (): JournalEntry | null => {
-  const today = getTodayDateString();
+  const today = getTodayString();
   return getJournalEntry(today);
 };
 
