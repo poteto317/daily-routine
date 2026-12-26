@@ -40,7 +40,9 @@ export const InlineInsertForm = ({
           value={inputText}
           onChange={(e) => onChangeTextAction(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && !isImeComposingKeyDown(e)) {
+            // 変換の確定・取り消しに使うキーでは、追加も終了もしない
+            if (isImeComposingKeyDown(e)) return;
+            if (e.key === "Enter") {
               handleAdd();
             }
             if (e.key === "Escape") {
