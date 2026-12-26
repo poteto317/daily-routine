@@ -10,7 +10,7 @@ const mockMatchMedia = (matches: boolean) => {
 
 describe("applyTheme", () => {
   beforeEach(() => {
-    document.documentElement.classList.remove("dark");
+    document.documentElement.classList.remove("light", "dark");
   });
 
   afterEach(() => {
@@ -35,6 +35,26 @@ describe("applyTheme", () => {
     expect(document.documentElement.classList.contains("dark")).toBe(false);
     expect(matchMedia).not.toHaveBeenCalled();
   });
+
+  it("light なら light クラスを付ける（OS がダークのとき、背景の指定がこのクラスで外れる）", () => {
+    mockMatchMedia(true);
+
+    applyTheme("light");
+
+    expect(document.documentElement).toHaveClass("light", { exact: true });
+  });
+
+  it.each(["dark", "auto"] as const)(
+    "light から %s に替えると light クラスが外れる",
+    (theme) => {
+      mockMatchMedia(true);
+      document.documentElement.classList.add("light");
+
+      applyTheme(theme);
+
+      expect(document.documentElement).toHaveClass("dark", { exact: true });
+    },
+  );
 
   it("auto で OS がダークなら dark クラスを付ける", () => {
     const matchMedia = mockMatchMedia(true);

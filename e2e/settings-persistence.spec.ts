@@ -28,3 +28,32 @@ test.describe("設定の永続化", () => {
     await expect(focusInput).toHaveValue("40");
   });
 });
+
+test.describe("OS がダークの端末でのテーマ", () => {
+  test.use({ colorScheme: "dark" });
+
+  test("ダークで開いた後にライトへ替えると、すぐに背景が明るくなる", async ({
+    page,
+  }) => {
+    await loginAnonymously(page);
+    await navigateViaMenu(page, "設定");
+
+    const readBackground = () =>
+      page
+        .locator("html")
+        .evaluate((html) =>
+          getComputedStyle(html).getPropertyValue("--background").trim(),
+        );
+    const light = await readBackground();
+
+    await page.getByText("ダークモード", { exact: true }).click();
+    await expect.poll(readBackground).not.toBe(light);
+    // ダークで開き直した状態から替える（ライトで開いた画面では不具合が出ない）
+    await page.reload();
+    await expect(page.getByText("ライトモード", { exact: true })).toBeVisible();
+    expect(await readBackground()).not.toBe(light);
+
+    await page.getByText("ライトモード", { exact: true }).click();
+    await expect.poll(readBackground).toBe(light);
+  });
+});
