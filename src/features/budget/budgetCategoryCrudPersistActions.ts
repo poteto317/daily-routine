@@ -13,7 +13,6 @@ import {
 } from "@/lib/categoryPersistence";
 
 type PersistBudgetCategories = (categories: BudgetCategory[]) => void;
-export type { ConfirmDelete } from "@/lib/categoryPersistence";
 
 export const createBudgetCategoryAndPersist = (params: {
   categories: BudgetCategory[];

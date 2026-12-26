@@ -13,8 +13,6 @@ import {
   deleteItemAndPersist,
 } from "./budgetItemPersistence";
 
-export type { ConfirmDelete } from "./budgetItemPersistence";
-
 export const createBudgetIncomeItemAndPersist = (
   params: CreateItemParams<BudgetIncomeItem>,
 ): BudgetIncomeItem[] | null => {
