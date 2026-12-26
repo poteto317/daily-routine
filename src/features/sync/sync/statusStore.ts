@@ -56,6 +56,9 @@ export const getSyncStatusSnapshot = (): SyncStatus =>
 export const subscribeSyncStatus = (listener: () => void): (() => void) =>
   getSyncStatusStore().subscribe(() => listener());
 
+/** 直近の保存に失敗したか。失敗している間は、保存値よりストアの方が新しい */
+let isStorageOutdated = false;
+
 /**
  * localStorage にのみ保存する（ストアは更新しない）。
  * SSR 環境では localStorage へのアクセスを行わず、計算後の値を返す。
@@ -66,7 +69,9 @@ const setSyncStatusToStorage = (status: Partial<SyncStatus>): SyncStatus => {
   if (typeof window === "undefined") return updated;
   try {
     localStorage.setItem(SYNC_STATUS_KEY, JSON.stringify(updated));
+    isStorageOutdated = false;
   } catch {
+    isStorageOutdated = true;
     // SecurityError 等（プライベートブラウジング等）は無視
   }
   return updated;
@@ -123,9 +128,13 @@ export const resetStaleSyncingState = (): void => {
 /**
  * ストアを localStorage の保存値に合わせる（保存値は変えない）。
  * 画面を開いたときに呼び、別タブなどで保存値が変わっていた場合も拾う。
- * resetStaleSyncingState と違い isSyncing を戻さないので、同期中に開いても状態を壊さない。
+ *
+ * isSyncing はこのタブの値を保つ。別タブの同期中の値を入れると、その同期が終わっても
+ * このタブには伝わらず、ヘッダーの同期ボタンが無効のまま残るため。
+ * 保存に失敗しているときは、古い保存値で上書きしないよう何もしない。
  */
 export const refreshSyncStatusFromStorage = (): void => {
-  if (typeof window === "undefined") return;
-  publishSyncStatus(getSyncStatus());
+  if (typeof window === "undefined" || isStorageOutdated) return;
+  const { isSyncing } = getSyncStatusSnapshot();
+  publishSyncStatus({ ...getSyncStatus(), isSyncing });
 };
