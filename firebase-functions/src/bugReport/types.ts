@@ -1,4 +1,3 @@
-import type { FieldValue, Timestamp } from "firebase-admin/firestore";
 import type { BugReportContentSource } from "./buildIssueContent";
 
 /**
@@ -11,51 +10,12 @@ import type { BugReportContentSource } from "./buildIssueContent";
 export type BugReportStatus = "pending" | "processing" | "issued" | "error";
 
 /**
- * 報告時にクライアントが収集するメタ情報。
- */
-export interface BugReportMeta {
-  appVersion: string;
-  userAgent: string;
-  url: string;
-  locale: string;
-  timezone: string;
-  createdAtClient: string;
-}
-
-/**
  * Firestore `bugReports/{reportId}` ドキュメントの `images` 要素の型（サーバ側）。
  */
 export interface BugReportImageRef {
   path: string;
   contentType: string;
   size: number;
-}
-
-/**
- * Firestore `bugReports/{reportId}` ドキュメントの型（サーバ側）。
- * issueNumber 以降は Cloud Functions が書き戻すフィールド。
- * createdAt / updatedAt / processingAt は読み取り時 Timestamp、書き込み時 FieldValue。
- */
-export interface BugReport {
-  uid: string;
-  title: string;
-  description: string;
-  stepsToReproduce?: string;
-  images?: BugReportImageRef[];
-  meta: BugReportMeta;
-  status: BugReportStatus;
-  issueNumber?: number;
-  issueUrl?: string;
-  aiLabels?: string[];
-  errorCode?: "quota_exceeded";
-  errorMessage?: string;
-  createdAt: Timestamp | FieldValue;
-  updatedAt: Timestamp | FieldValue;
-  /**
-   * processing ロックを取得した時刻。期限付きロックの判定に使用する。
-   * 参照する場合は呼び出し側で Timestamp → ms epoch への変換責任を持つこと。
-   */
-  processingAt?: Timestamp | FieldValue;
 }
 
 /**
