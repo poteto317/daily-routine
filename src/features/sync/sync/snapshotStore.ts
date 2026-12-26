@@ -404,10 +404,13 @@ const promoteLatestSnapshot = (args: {
   } else if (latestData.dailyHistory !== undefined) {
     preservedHistory = { dailyHistory: latestData.dailyHistory };
   }
+  const { dailyHistoryMonths: ignoredMonths, ...nextDataWithoutMonths } =
+    next.data as Record<string, unknown>;
+  void ignoredMonths;
   transaction.set(
     latestRef,
     toLatestSyncDoc(
-      { ...next.data, ...preservedHistory },
+      { ...nextDataWithoutMonths, ...preservedHistory },
       next.uploadedAt,
       next.deviceId,
     ),
