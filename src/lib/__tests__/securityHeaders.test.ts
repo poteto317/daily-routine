@@ -49,7 +49,7 @@ const EXPECTED_HEADERS: { key: string; value: string }[] = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   {
     key: "Permissions-Policy",
-    value: "geolocation=(self), camera=(), microphone=(), payment=()",
+    value: "geolocation=(self), camera=(self), microphone=(), payment=()",
   },
 ];
 

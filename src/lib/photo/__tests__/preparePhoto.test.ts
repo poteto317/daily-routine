@@ -1,5 +1,5 @@
 import { UnreadablePhotoError } from "@/lib/photo/unreadablePhotoError";
-import { preparePhoto } from "@/lib/photo/preparePhoto";
+import { preparePhoto, captureFrame } from "@/lib/photo/preparePhoto";
 
 const context = { fillStyle: "", fillRect: jest.fn(), drawImage: jest.fn() };
 const close = jest.fn();
@@ -40,6 +40,17 @@ beforeEach(() => {
 });
 
 afterEach(() => jest.restoreAllMocks());
+
+it("カメラの静止画は映像本来の寸法で縮小し、フレーム未取得時は送らない", () => {
+  const video = document.createElement("video");
+  expect(() => captureFrame(video)).toThrow(UnreadablePhotoError);
+  Object.defineProperties(video, {
+    videoWidth: { value: 1920 },
+    videoHeight: { value: 1080 },
+  });
+  expect(captureFrame(video)).toBe("QUJD");
+  expect(drawnSize()).toEqual([0, 0, 1568, 882]);
+});
 
 it("長辺を1568pxに縮小した品質0.85のJPEGのbase64を返し、bitmapを閉じる", async () => {
   await expect(preparePhoto(photo(), signal)).resolves.toBe("QUJD");
