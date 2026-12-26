@@ -1,6 +1,9 @@
 import { setupSyncTestEnvironment } from "./sync.test.utils";
-import { setSyncStatusFromComparison } from "../sync/remoteStatus";
-import { getSyncStatus } from "../sync/statusStore";
+import {
+  setSyncStatusFromComparison,
+  refreshSyncStatusFromStoredRemote,
+} from "../sync/remoteStatus";
+import { getSyncStatus, setSyncStatus } from "../sync/statusStore";
 import { saveSyncedContentHash } from "../sync/syncedContentHash";
 import { setCurrentUserId } from "@/lib/storage/core";
 import * as localData from "../sync/localData";
@@ -23,7 +26,101 @@ describe("remoteStatus / setSyncStatusFromComparison", () => {
     setupSyncTestEnvironment();
     setCurrentUserId(null);
     jest.clearAllMocks();
+    mockCollectLocalSyncData.mockReset();
+    mockGetLocalLastModified.mockReset();
     localStorage.clear();
+  });
+
+  it("比較中に読み取れないデータがあれば未同期を維持し、内容を出さずにエラーを表示する", () => {
+    setCurrentUserId("user-1");
+    mockGetLocalLastModified.mockReturnValue(T_LOCAL_NEWER);
+    saveSyncedContentHash({ routines: [] });
+    mockCollectLocalSyncData.mockImplementationOnce(() => {
+      throw new Error("private");
+    });
+    setSyncStatusFromComparison(T_REMOTE);
+    const status = getSyncStatus();
+    expect(status.hasLocalChanges).toBe(true);
+    expect(status.error).toBeTruthy();
+    expect(status.error).not.toContain("private");
+  });
+  it("端末側の再判定で読み取れないデータも未同期として通知する", () => {
+    mockGetLocalLastModified.mockImplementationOnce(() => {
+      throw new Error("private");
+    });
+    refreshSyncStatusFromStoredRemote();
+    expect(getSyncStatus()).toMatchObject({
+      hasLocalChanges: true,
+      error: expect.any(String),
+    });
+  });
+
+  it("端末が読めない間のクラウド時刻を保持して端末側の再判定に使う", () => {
+    mockGetLocalLastModified
+      .mockImplementationOnce(() => {
+        throw new Error("invalid");
+      })
+      .mockReturnValue(100);
+    mockCollectLocalSyncData.mockReturnValue({ routines: [] });
+    setSyncStatusFromComparison(200);
+    expect(getSyncStatus()).toMatchObject({
+      remoteLastModified: 200,
+      hasLocalChanges: true,
+      error: expect.any(String),
+    });
+    refreshSyncStatusFromStoredRemote();
+    expect(getSyncStatus()).toMatchObject({
+      remoteLastModified: 200,
+      localLastModified: 100,
+      hasRemoteChanges: true,
+      hasLocalChanges: false,
+      error: null,
+    });
+  });
+
+  it("再比較で全データを読めたら読み取りエラーだけ解除する", () => {
+    setCurrentUserId("user-1");
+    const saved = { routines: [] };
+    mockGetLocalLastModified.mockReturnValue(T_LOCAL_NEWER);
+    saveSyncedContentHash(saved);
+    mockCollectLocalSyncData
+      .mockImplementationOnce(() => {
+        throw new Error("unreadable");
+      })
+      .mockReturnValue(saved);
+    setSyncStatusFromComparison(T_REMOTE);
+    expect(getSyncStatus().error).toBeTruthy();
+    setSyncStatusFromComparison(T_REMOTE);
+    expect(getSyncStatus()).toMatchObject({
+      error: null,
+      hasLocalChanges: false,
+    });
+    expect(mockCollectLocalSyncData).toHaveBeenCalledTimes(2);
+    setSyncStatus({ error: "network" });
+    setSyncStatusFromComparison(T_REMOTE);
+    expect(getSyncStatus().error).toBe("network");
+  });
+
+  it("時刻だけ読めてもエラーを消さず、端末データの再読込に成功してから解除する", () => {
+    mockGetLocalLastModified
+      .mockImplementationOnce(() => {
+        throw new Error("invalid");
+      })
+      .mockReturnValue(T_LOCAL_NEWER);
+    mockCollectLocalSyncData
+      .mockImplementationOnce(() => {
+        throw new Error("still invalid");
+      })
+      .mockReturnValue({ routines: [] });
+    refreshSyncStatusFromStoredRemote();
+    const error = getSyncStatus().error;
+    expect(error).toBeTruthy();
+    refreshSyncStatusFromStoredRemote();
+    expect(getSyncStatus()).toMatchObject({ error, hasLocalChanges: true });
+    refreshSyncStatusFromStoredRemote();
+    expect(getSyncStatus().error).toBeNull();
+    refreshSyncStatusFromStoredRemote();
+    expect(mockCollectLocalSyncData).toHaveBeenCalledTimes(2);
   });
 
   it("localLastModified > remoteLastModified のとき hasLocalChanges = true", () => {
