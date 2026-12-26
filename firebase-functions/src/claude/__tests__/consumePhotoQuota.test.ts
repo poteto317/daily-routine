@@ -14,10 +14,7 @@ jest.mock("firebase-functions/v2/https", () => ({
 import { createHash } from "node:crypto";
 import type { Firestore } from "../../adminSdk";
 import { createFakeFirestore } from "../../agentApi/__tests__/fakeFirestore";
-import {
-  consumeIdentifyQuota,
-  IDENTIFY_DAILY_LIMIT,
-} from "../consumeIdentifyQuota";
+import { consumePhotoQuota, PHOTO_DAILY_LIMIT } from "../consumePhotoQuota";
 
 const path = (uid: string) =>
   `workoutPhotoUsage/${createHash("sha256").update(uid).digest("hex")}`;
@@ -28,11 +25,11 @@ const setup = (docs: Record<string, Record<string, unknown>> = {}) => {
   const fake = createFakeFirestore(docs);
   const db = fake.db as unknown as Firestore;
   const consume = (uid = "u1", nowMs = NOW) =>
-    consumeIdentifyQuota(db, uid, nowMs);
+    consumePhotoQuota(db, "workoutPhotoUsage", uid, nowMs);
   return { fake, consume };
 };
 
-describe("consumeIdentifyQuota", () => {
+describe("consumePhotoQuota", () => {
   it("初回は JST の日付と回数 1 を書く", async () => {
     const { fake, consume } = setup();
     await consume();
@@ -40,7 +37,7 @@ describe("consumeIdentifyQuota", () => {
   });
 
   it("20 回目は通り、21 回目は書かずに resource-exhausted にする", async () => {
-    expect(IDENTIFY_DAILY_LIMIT).toBe(20);
+    expect(PHOTO_DAILY_LIMIT).toBe(20);
     const { fake, consume } = setup({
       [path("u1")]: { date: "2026-12-23", count: 19 },
     });
