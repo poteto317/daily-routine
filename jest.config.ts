@@ -42,14 +42,15 @@ const config: Config = {
         tsconfig: "<rootDir>/tsconfig.test.json",
       },
     ],
-    "(src/service-worker|tools)/.+\\.js$": [
+    // transform のキーは OS の区切り文字のままのパスと照合されるので、「/」と「\」の両方に一致させる
+    "(src[/\\\\]service-worker|tools)[/\\\\].+\\.js$": [
       "ts-jest",
       {
         tsconfig: "<rootDir>/tsconfig.test.json",
       },
     ],
     // ESM のみで配布される依存を CommonJS に変換して読み込む
-    "node_modules/(react-chartjs-2|image-dimensions)/.+\\.js$": [
+    "node_modules[/\\\\](react-chartjs-2|image-dimensions)[/\\\\].+\\.js$": [
       "ts-jest",
       {
         tsconfig: "<rootDir>/tsconfig.test.json",
