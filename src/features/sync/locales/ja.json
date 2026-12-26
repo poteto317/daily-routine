@@ -9,6 +9,7 @@
     "noRemoteData": "リモートデータが見つかりません",
     "downloadFailed": "ダウンロードに失敗しました",
     "uploadFailed": "アップロードに失敗しました",
+    "documentTooLarge": "同期データのサイズが上限を超えているためアップロードできません",
     "syncLatestFailed": "同期に失敗しました",
     "watchFailed": "同期監視に失敗しました",
     "timeout": "同期がタイムアウトしました",

@@ -76,6 +76,52 @@ describe("uploadSize", () => {
     expect(confirm).toHaveBeenCalled();
     confirm.mockRestore();
   });
+
+  it("dailyHistory が 850 KB 超でも月別分割後の各文書が 786432 未満なら警告しない", () => {
+    const dailyHistory: Record<string, unknown> = {};
+    for (let month = 1; month <= 10; month += 1) {
+      const mm = String(month).padStart(2, "0");
+      dailyHistory[`2026-${mm}-01`] = {
+        date: `2026-${mm}-01`,
+        completedRoutineIds: [],
+        routineSnapshots: [{ id: "r1", title: "x".repeat(90_000) }],
+      };
+    }
+    const bigButSplit = {
+      ...baseSyncData,
+      dailyHistory,
+    } as unknown as SyncData;
+    expect(Buffer.byteLength(JSON.stringify(bigButSplit), "utf8")).toBeGreaterThan(
+      850_000,
+    );
+    const confirm = jest.spyOn(window, "confirm").mockReturnValue(false);
+    expect(() => confirmLargeSyncUploadOrThrow(bigButSplit)).not.toThrow();
+    expect(confirm).not.toHaveBeenCalled();
+    confirm.mockRestore();
+  });
+
+  it("baseDoc が最大のケースと特定月が最大のケースで閾値以上を検出する", () => {
+    const confirm = jest.spyOn(window, "confirm").mockReturnValue(false);
+    const largeBase = {
+      ...baseSyncData,
+      dailyHistory: { "2026-01-01": { date: "2026-01-01" } },
+      pad: "x".repeat(SYNC_UPLOAD_WARN_BYTES),
+    } as unknown as SyncData;
+    expect(() => confirmLargeSyncUploadOrThrow(largeBase)).toThrow();
+
+    const largeMonth = {
+      ...baseSyncData,
+      dailyHistory: {
+        "2026-01-01": {
+          date: "2026-01-01",
+          pad: "x".repeat(SYNC_UPLOAD_WARN_BYTES),
+        },
+      },
+    } as unknown as SyncData;
+    expect(() => confirmLargeSyncUploadOrThrow(largeMonth)).toThrow();
+    expect(confirm).toHaveBeenCalledTimes(2);
+    confirm.mockRestore();
+  });
 });
 
 it("TextEncoder がない環境でも日本語の UTF-8 バイト数で判定する", () => {
