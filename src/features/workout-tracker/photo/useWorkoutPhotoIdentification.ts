@@ -4,7 +4,7 @@ import type { WorkoutExercise } from "@/types/routine";
 import { requestWorkoutExerciseIds } from "./identifyWorkoutExerciseApi";
 import { prepareWorkoutPhoto } from "./prepareWorkoutPhoto";
 import { toWorkoutPhotoError } from "./toWorkoutPhotoError";
-import { useWorkoutPhotoAuth } from "./useWorkoutPhotoAuth";
+import { usePhotoAuth } from "@/hooks/usePhotoAuth";
 
 import {
   type WorkoutPhotoIdentification,
@@ -24,7 +24,7 @@ export const useWorkoutPhotoIdentification = (
   exercises: WorkoutExercise[],
   onSelectAction: (exerciseId: string) => void,
 ) => {
-  const { status, generation, generationRef } = useWorkoutPhotoAuth();
+  const { status, generation, generationRef } = usePhotoAuth();
   const [result, setResult] = useState<{
     generation: number;
     view: WorkoutPhotoIdentification;
