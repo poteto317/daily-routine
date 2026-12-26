@@ -29,65 +29,65 @@
 
 触る範囲: `firebase-functions/`、`tools/`、ルートの設定ファイル、`package.json`、`README.md`、`docs/03-testing/README.md`（`verify:fast` の内訳）、`docs/02-development/review-lessons.md` のパス。型だけのファイルを増減したら `jest.config.ts` の一覧も直す。
 
-- [ ] A1 共有する純粋関数を `date-utils/`・`images/`・`auth/` へ移す
-- [ ] A2 スナップショット本文の参照を 1 関数にする
-- [ ] A3 `test:tools` を足し、`verify:fast` から呼ぶ
-- [ ] A4 使われない `BugReport` 型を消す
-- [ ] A5 400 エラーの生成を揃える（文言と `code` をテストで固定する）
-- [ ] A6 `replaceExpense` の月またぎを組み合わせにする
-- [ ] A7 画像のフォルダと base64 の検査をまとめる
-- [ ] A8 使われない再公開を消す
-- [ ] A9 残骸を消す
+- [x] A1 共有する純粋関数を `date-utils/`・`images/`・`auth/` へ移す
+- [x] A2 スナップショット本文の参照を 1 関数にする
+- [x] A3 `test:tools` を足し、`verify:fast` から呼ぶ
+- [x] A4 使われない `BugReport` 型を消す
+- [x] A5 400 エラーの生成を揃える（文言と `code` をテストで固定する）
+- [x] A6 `replaceExpense` の月またぎを組み合わせにする
+- [x] A7 画像のフォルダと base64 の検査をまとめる
+- [x] A8 使われない再公開を消す
+- [x] A9 残骸を消す
 
 ## 作業 2: 同期・設定・共通層
 
 触る範囲: `src/features/{sync,settings,auth,account-admin,test-matrix}`、`src/{config,hooks,layouts,types}`、`src/lib/firebase-modules`、`src/lib/storage/core-modules`、`src/lib/serviceWorkerRegistration.ts` と `src/lib/__tests__/serviceWorkerRegistration.test.ts`（移動）。
 
-- [ ] B1 ローカル更新時刻のキーと処理を 1 モジュールにする
-- [ ] B2 設定の数値範囲を 1 つの表にする（全項目の下限・上限とその外側をテストで固定する）
-- [ ] B3 使われない config を消す
-- [ ] B4 同期の確認文を `hooks` へ移す
-- [ ] B5 `serviceWorkerRegistration` を `lib` へ移す
-- [ ] B6 Firestore の参照を 1 ファイルにまとめる
-- [ ] B7 月別履歴の保存形・読み込み・消す月をまとめる
-- [ ] B8 Todo と運動記録の同期を `syncFieldEntry` で書く（保存の順序をテストで固定する）
-- [ ] B9 共通関数への置き換えと `PageType`
-- [ ] B10 account-admin の未使用を消す
-- [ ] E この範囲の使われない入口を消す
+- [x] B1 ローカル更新時刻のキーと処理を 1 モジュールにする
+- [x] B2 設定の数値範囲を 1 つの表にする（全項目の下限・上限とその外側をテストで固定する）
+- [x] B3 使われない config を消す
+- [x] B4 同期の確認文を `hooks` へ移す
+- [x] B5 `serviceWorkerRegistration` を `lib` へ移す
+- [x] B6 Firestore の参照を 1 ファイルにまとめる
+- [x] B7 月別履歴の保存形・読み込み・消す月をまとめる
+- [x] B8 Todo と運動記録の同期を `syncFieldEntry` で書く（保存の順序をテストで固定する）
+- [x] B9 共通関数への置き換えと `PageType`
+- [x] B10 account-admin の未使用を消す
+- [x] E この範囲の使われない入口を消す
 
 ## 作業 3: 記録・統計系の機能
 
 触る範囲: `src/features/{routine,journal,calendar,statistics,weight-tracker,work-tracker,workout-tracker,pomodoro}`、`src/lib/storage/index.ts`、`src/lib/storage/exports/`、`src/lib/storage/__tests__/exports.test.ts`、`src/lib/__tests__/storage.*`、`src/lib/dateKey.ts`・`src/lib/calendarMonth.ts` とそのテスト（新規）。`dateKeyWeek.ts` の `toUtcDate` と `addDaysToDateKey` は変えない。Functions 側の同じ判定は `date-utils/dateFormats.ts` にある（コメントで参照する場合）。`@/lib/storage` は、範囲の外で使う `getRoutines`・`getSettings`・`formatDuration` を残す。
 
-- [ ] C1 履歴の対象を `shouldShowRoutineForDate` で選ぶ
-- [ ] C2 日付キーの実在判定を `src/lib` に置く（0〜99 年、うるう日、形式違いをテストで固定する）
-- [ ] C3 暦月の計算を `src/lib` に置く
-- [ ] C4 曜日ごとの展開を 1 関数にする
-- [ ] C5 フォームの空の状態と入力の反映をまとめる
-- [ ] C6 使われない保存・集計・通知の関数を消す
-- [ ] C7 受け取り手の無い戻り値と層を消す
-- [ ] C8 使われない関数と型の公開を消す
-- [ ] C9 小さい重複を直す
-- [ ] C10 `@/lib/storage` の再公開を絞る
-- [ ] E この範囲の使われない入口を消す
+- [x] C1 履歴の対象を `shouldShowRoutineForDate` で選ぶ
+- [x] C2 日付キーの実在判定を `src/lib` に置く（0〜99 年、うるう日、形式違いをテストで固定する）
+- [x] C3 暦月の計算を `src/lib` に置く
+- [x] C4 曜日ごとの展開を 1 関数にする
+- [x] C5 フォームの空の状態と入力の反映をまとめる
+- [x] C6 使われない保存・集計・通知の関数を消す
+- [x] C7 受け取り手の無い戻り値と層を消す
+- [x] C8 使われない関数と型の公開を消す
+- [x] C9 小さい重複を直す
+- [x] C10 `@/lib/storage` の再公開を絞る
+- [x] E この範囲の使われない入口を消す
 
 ## 作業 4: 買い物・家計簿・Todo・食事・プリセット
 
 触る範囲: `src/features/{shopping,budget,todo-lists,meal,preset}`、`src/lib/isDay.ts` と `src/lib/__tests__/isDay.test.ts`（新規）。インデントの上限の定数は、Functions のコメントが指す `todoListItemStructureMutations.ts` に置く。
 
-- [ ] D1 Todo リスト管理のフォームと名前の編集を共通フックに替える
-- [ ] D2 `isDay` を `src/lib` へ移す
-- [ ] D3 食事の未使用の経路を消す
-- [ ] D4 インデントの上限と未設定の扱いを揃える
-- [ ] D5 共通関数に替える
-- [ ] D6 食事の種類の表記を辞書にまとめる
-- [ ] D7 参照の無い型の公開を消す
-- [ ] E この範囲の使われない入口を消す
+- [x] D1 Todo リスト管理のフォームと名前の編集を共通フックに替える
+- [x] D2 `isDay` を `src/lib` へ移す
+- [x] D3 食事の未使用の経路を消す
+- [x] D4 インデントの上限と未設定の扱いを揃える
+- [x] D5 共通関数に替える
+- [x] D6 食事の種類の表記を辞書にまとめる
+- [x] D7 参照の無い型の公開を消す
+- [x] E この範囲の使われない入口を消す
 
 ## 仕上げ
 
-- [ ] 4 つを合わせて、全テスト、lint、型チェック（`typecheck` と `typecheck:functions`）、Prettier、`npm run test:tools`、日付境界テスト、ビルド、CSP とプリキャッシュの検査を実行する
-- [ ] 消したテストの検証が、残るテストにあるかを、各作業の対応表で確かめる
-- [ ] `architecture.md` を B1・B5・B6・B7・C2・C3・C10・D2 に合わせて直し、`test-coverage-map.md` の消した・移したテストのパスを直す。`docs/02-development/`・`docs/03-testing/`・`docs/04-reference/` に、消した名前が残っていないかを検索する
-- [ ] 本番から参照の無い公開を、機械的な走査で調べ直す
-- [ ] 全領域を調べ直し、基準を満たす候補が 0 件になるまで、設計書への追記・修正・検証を繰り返す
+- [x] 4 つを合わせて、全テスト、lint、型チェック（`typecheck` と `typecheck:functions`）、Prettier、`npm run test:tools`、日付境界テスト、ビルド、CSP とプリキャッシュの検査を実行する
+- [x] 消したテストの検証が、残るテストにあるかを、各作業の対応表で確かめる
+- [x] `architecture.md` を B1・B5・B6・B7・C2・C3・C10・D2 に合わせて直し、`test-coverage-map.md` の消した・移したテストのパスを直す。`docs/02-development/`・`docs/03-testing/`・`docs/04-reference/` に、消した名前が残っていないかを検索する
+- [x] 本番から参照の無い公開を、機械的な走査で調べ直す
+- [x] 全領域を調べ直し、基準を満たす候補が 0 件になるまで、設計書への追記・修正・検証を繰り返す
