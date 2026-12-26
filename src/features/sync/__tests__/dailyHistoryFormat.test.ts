@@ -82,6 +82,9 @@ describe("dailyHistoryFormat", () => {
       [123],
       [""],
       ["2026/01"],
+      ["."],
+      [".."],
+      ["__name__"],
       ["2026-01", null],
     ])("不正値 %j では invalid を返す", (raw) => {
       expect(parseStoredMonthKeys(raw)).toEqual({ kind: "invalid" });
