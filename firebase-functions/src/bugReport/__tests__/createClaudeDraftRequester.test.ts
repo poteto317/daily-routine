@@ -33,6 +33,9 @@ describe("createClaudeDraftRequester", () => {
     expect(MockedAnthropic).toHaveBeenCalledTimes(1);
     expect(MockedAnthropic).toHaveBeenCalledWith({
       apiKey: "sk-ant-test-key",
+      baseURL: "https://api.anthropic.com",
+      authToken: null,
+      fetchOptions: { redirect: "error" },
       timeout: 45_000,
       maxRetries: 0,
     });
