@@ -7,9 +7,20 @@ const createImageBitmapMock = jest.fn();
 let getContext: jest.SpyInstance;
 let toDataURL: jest.SpyInstance;
 
-const photo = (size = 10) => {
+const photo = (size = 10, valid = true) => {
   const file = new File(["x"], "photo.png", { type: "image/png" });
   Object.defineProperty(file, "size", { value: size });
+  const header = Buffer.from(
+    valid
+      ? "89504e470d0a1a0a0000000d494844520000001000000010080600000000000000"
+      : "",
+    "hex",
+  );
+  Object.defineProperty(file, "slice", {
+    value: () => ({
+      arrayBuffer: async () => new Uint8Array(header).buffer,
+    }),
+  });
   return file;
 };
 const { signal } = new AbortController();
@@ -50,13 +61,20 @@ it("小さい画像は拡大しない", async () => {
 });
 
 it("20MBちょうどは受け付け、超えると読み込まずに失敗する", async () => {
-  await expect(
-    preparePhoto(photo(20 * 1024 * 1024), signal),
-  ).resolves.toBe("QUJD");
+  await expect(preparePhoto(photo(20 * 1024 * 1024), signal)).resolves.toBe(
+    "QUJD",
+  );
   createImageBitmapMock.mockClear();
   await expect(
     preparePhoto(photo(20 * 1024 * 1024 + 1), signal),
   ).rejects.toBeInstanceOf(UnreadablePhotoError);
+  expect(createImageBitmapMock).not.toHaveBeenCalled();
+});
+
+it("寸法の分からない写真は展開しない", async () => {
+  await expect(preparePhoto(photo(5, false), signal)).rejects.toBeInstanceOf(
+    UnreadablePhotoError,
+  );
   expect(createImageBitmapMock).not.toHaveBeenCalled();
 });
 
@@ -103,9 +121,9 @@ it("読み込みが終わらなければ30秒で失敗し、後から届いたbi
         finish = resolve;
       }),
     );
-    const result = expect(
-      preparePhoto(photo(), signal),
-    ).rejects.toBeInstanceOf(UnreadablePhotoError);
+    const result = expect(preparePhoto(photo(), signal)).rejects.toBeInstanceOf(
+      UnreadablePhotoError,
+    );
     await jest.advanceTimersByTimeAsync(30_000);
     await result;
     finish(bitmap(10, 10));
@@ -125,6 +143,7 @@ it("読み込みの間に中止されたら、描き直さずに bitmap を閉�
     }),
   );
   const result = preparePhoto(photo(), controller.signal);
+  await new Promise((resolve) => setTimeout(resolve, 0));
   controller.abort();
   finish(bitmap(10, 10));
 
