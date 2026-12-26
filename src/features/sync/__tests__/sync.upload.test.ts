@@ -22,16 +22,26 @@ const uploadStorageData = createUploadSyncPayloadFixture();
 // 展開することで新しいフィールドが追加された際も自動的に検証対象へ含まれる
 // （手書きのフィールド列挙は、今回todoCategoriesが同期対象から漏れていた原因と
 // 同じ形の見落としを再発させるため避ける）。
+const { dailyHistory: uploadDailyHistory, ...uploadBasePayload } =
+  uploadStorageData;
+
 const expectLatestUserDocumentUploaded = (): void => {
   expect(mockSetDoc).toHaveBeenNthCalledWith(
     1,
     expect.objectContaining({ path: "users/user-1", id: "user-1" }),
     expect.objectContaining({
-      ...uploadStorageData,
+      ...uploadBasePayload,
+      dailyHistoryMonths: ["2026-02"],
       deviceId: expect.any(String),
       lastModified: expect.any(Number),
       updatedAt: "server-timestamp",
     }),
+  );
+  expect(mockSetDoc).toHaveBeenCalledWith(
+    expect.objectContaining({
+      path: "users/user-1/dailyHistory/2026-02",
+    }),
+    { entries: uploadDailyHistory },
   );
 };
 
@@ -46,8 +56,9 @@ const expectSnapshotDocumentUploaded = (): void => {
       uploadedAt: expect.any(Number),
       deviceId: expect.any(String),
       data: expect.objectContaining({
-        ...uploadStorageData,
+        ...uploadBasePayload,
       }),
+      dailyHistoryMonths: ["2026-02"],
       updatedAt: "server-timestamp",
     }),
   );
@@ -57,9 +68,16 @@ const expectSnapshotDocumentUploaded = (): void => {
     }),
     expect.objectContaining({
       data: expect.objectContaining({
-        ...uploadStorageData,
+        ...uploadBasePayload,
       }),
+      dailyHistoryMonths: ["2026-02"],
     }),
+  );
+  expect(mockSetDoc).toHaveBeenCalledWith(
+    expect.objectContaining({
+      path: "users/user-1/syncSnapshots/generated-snapshot-id/dailyHistory/2026-02",
+    }),
+    { entries: uploadDailyHistory },
   );
 };
 
@@ -71,7 +89,7 @@ describe("sync upload", () => {
 
     await uploadToFirestore();
 
-    expect(mockSetDoc).toHaveBeenCalledTimes(3);
+    expect(mockSetDoc).toHaveBeenCalledTimes(5);
     expectLatestUserDocumentUploaded();
     expectSnapshotDocumentUploaded();
 
@@ -88,13 +106,15 @@ describe("sync upload", () => {
     });
   });
 
-  it("最新の同期データと履歴の 3 文書を、待ち行列に入らない 1 回の書き込みで確定する", async () => {
+  it("最新の同期データと履歴・月別 dailyHistory の 5 文書を、待ち行列に入らない 1 回の書き込みで確定する", async () => {
     await uploadToFirestore();
 
     expect(mockSetDoc.mock.calls.map(([ref]) => ref.path)).toEqual([
       "users/user-1",
+      "users/user-1/dailyHistory/2026-02",
       "users/user-1/syncSnapshots/generated-snapshot-id",
       "users/user-1/syncSnapshots/generated-snapshot-id/payload/main",
+      "users/user-1/syncSnapshots/generated-snapshot-id/dailyHistory/2026-02",
     ]);
     expect(mockRunTransaction).toHaveBeenCalledTimes(1);
     expect(mockRunTransaction).toHaveBeenCalledWith(

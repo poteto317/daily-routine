@@ -55,11 +55,14 @@ export interface SyncSnapshotMeta {
   id: string;
   uploadedAt: number;
   deviceId: string;
+  dailyHistoryMonths?: string[];
 }
 
-/** 本文付き履歴（復元・昇格用） */
+/** 本文付き履歴（復元・昇格用。agentApi 由来などでは dailyHistory が欠落しうる） */
 export interface SyncSnapshot extends SyncSnapshotMeta {
-  data: SyncPayload;
+  data: Omit<SyncPayload, "dailyHistory"> & {
+    dailyHistory?: SyncPayload["dailyHistory"];
+  };
 }
 
 export interface SyncStatus {

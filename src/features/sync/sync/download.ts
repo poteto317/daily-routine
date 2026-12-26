@@ -11,6 +11,11 @@ import {
   migrateToUserStorage,
 } from "@/lib/storage/core";
 import { reloadAfterDownload } from "@/hooks/headerSyncReload";
+import {
+  getLatestDailyHistoryCollectionRef,
+  readMergedDailyHistory,
+  readStoredMonthsOrThrow,
+} from "./dailyHistoryRefs";
 import { readLatestSyncDoc } from "./readLatestSyncDoc";
 import { recordSyncFailure } from "./syncFailure";
 import { saveSyncDataToLocal, collectLocalSyncData } from "./localData";
@@ -21,6 +26,21 @@ import { withTimeout } from "@/lib/withTimeout";
 import { saveSyncedContentHash } from "./syncedContentHash";
 import type { SyncData, SyncStatus } from "./types";
 import texts from "../locales/ja.json";
+
+const hydrateLatestDailyHistory = async (
+  userId: string,
+  raw: Partial<SyncData> & { dailyHistoryMonths?: unknown },
+  signal: AbortSignal,
+): Promise<Partial<SyncData>> => {
+  const parsedMonths = readStoredMonthsOrThrow(raw.dailyHistoryMonths);
+  if (parsedMonths.kind !== "valid") return raw;
+  const dailyHistory = await readMergedDailyHistory(
+    getLatestDailyHistoryCollectionRef(userId),
+    parsedMonths.months,
+    { signal },
+  );
+  return { ...raw, dailyHistory };
+};
 
 /**
  * Firestore からのダウンロード操作を実行する。
@@ -50,7 +70,12 @@ const performDownloadOperation = async (
   }
 
   assertRestoreUser(userId);
-  const data = docSnap.data() as SyncData;
+  const raw = docSnap.data() as Partial<SyncData> & {
+    dailyHistoryMonths?: unknown;
+  };
+  const data = await hydrateLatestDailyHistory(userId, raw, signal);
+  assertRestoreUser(userId);
+
   const remoteLastModified = extractTimestamp(data.lastModified);
   // データを保存し、タイムスタンプ更新（イベント発火）は後回しにする
   try {

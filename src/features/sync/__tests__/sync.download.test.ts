@@ -5,6 +5,7 @@ jest.mock("@/hooks/headerSyncReload", () => ({
 import {
   mockExistingSyncDocument,
   mockGetDoc,
+  mockGetDocs,
   mockGetSignedInUser,
   mockMissingSyncDocument,
   mockRunTransaction,
@@ -571,6 +572,151 @@ describe("sync download", () => {
           code: "download-failed",
         });
         expect(mockReload).toHaveBeenCalledTimes(0);
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+  });
+
+  describe("dailyHistory 月別サブコレクション復元（#147）", () => {
+    it("dailyHistoryMonths が有効な配列なら月別ドキュメントを取得して復元する", async () => {
+      mockExistingSyncDocument({
+        ...createSyncDataFixture({ lastModified: 200 }),
+        dailyHistory: undefined,
+        dailyHistoryMonths: ["2026-10", "2026-12"],
+      });
+      mockGetDocs.mockResolvedValueOnce({
+        docs: [
+          {
+            id: "2026-10",
+            data: () => ({
+              entries: {
+                "2026-10-01": {
+                  date: "2026-10-01",
+                  completedRoutineIds: ["r1"],
+                  routineSnapshots: [],
+                },
+              },
+            }),
+          },
+          {
+            id: "2026-12",
+            data: () => ({
+              entries: {
+                "2026-12-01": {
+                  date: "2026-12-01",
+                  completedRoutineIds: ["r2"],
+                  routineSnapshots: [],
+                },
+              },
+            }),
+          },
+        ],
+      } as never);
+
+      await downloadFromFirestore({ reload: false });
+      expect(routineStorage.saveMonthlyHistory).toHaveBeenCalledWith({
+        "2026-10-01": {
+          date: "2026-10-01",
+          completedRoutineIds: ["r1"],
+          routineSnapshots: [],
+        },
+        "2026-12-01": {
+          date: "2026-12-01",
+          completedRoutineIds: ["r2"],
+          routineSnapshots: [],
+        },
+      });
+    });
+
+    it("dailyHistoryMonths が空配列なら getDocs を呼ばず {} で復元する", async () => {
+      mockExistingSyncDocument({
+        ...createSyncDataFixture({ lastModified: 200 }),
+        dailyHistory: undefined,
+        dailyHistoryMonths: [],
+      });
+      await downloadFromFirestore({ reload: false });
+      expect(mockGetDocs).not.toHaveBeenCalled();
+      expect(routineStorage.saveMonthlyHistory).toHaveBeenCalledWith({});
+    });
+
+    it("dailyHistoryMonths が不正値なら保存せず失敗する", async () => {
+      mockExistingSyncDocument({
+        ...createSyncDataFixture({ lastModified: 200 }),
+        dailyHistoryMonths: "broken",
+      });
+      await expect(
+        downloadFromFirestore({ reload: false }),
+      ).rejects.toMatchObject({ code: "download-failed" });
+      expect(routineStorage.saveMonthlyHistory).not.toHaveBeenCalled();
+    });
+
+    it("月別ドキュメントが一部欠損していれば保存せず失敗する", async () => {
+      mockExistingSyncDocument({
+        ...createSyncDataFixture({ lastModified: 200 }),
+        dailyHistory: undefined,
+        dailyHistoryMonths: ["2026-10", "2026-12"],
+      });
+      mockGetDocs.mockResolvedValueOnce({
+        docs: [
+          {
+            id: "2026-10",
+            data: () => ({ entries: {} }),
+          },
+        ],
+      } as never);
+      await expect(
+        downloadFromFirestore({ reload: false }),
+      ).rejects.toMatchObject({ code: "download-failed" });
+      expect(routineStorage.saveMonthlyHistory).not.toHaveBeenCalled();
+    });
+
+    it("月別ドキュメントに hasPendingWrites があれば保存せず失敗する", async () => {
+      mockExistingSyncDocument({
+        ...createSyncDataFixture({ lastModified: 200 }),
+        dailyHistory: undefined,
+        dailyHistoryMonths: ["2026-10"],
+      });
+      mockGetDocs.mockResolvedValueOnce({
+        docs: [
+          {
+            id: "2026-10",
+            metadata: { hasPendingWrites: true },
+            data: () => ({ entries: {} }),
+          },
+        ],
+      } as never);
+      await expect(
+        downloadFromFirestore({ reload: false }),
+      ).rejects.toMatchObject({ code: "download-failed" });
+      expect(routineStorage.saveMonthlyHistory).not.toHaveBeenCalled();
+    });
+
+    it("月別ドキュメント取得中にタイムアウトした場合は保存せず失敗する", async () => {
+      jest.useFakeTimers();
+      try {
+        mockExistingSyncDocument({
+          ...createSyncDataFixture({ lastModified: 200 }),
+          dailyHistory: undefined,
+          dailyHistoryMonths: ["2026-10"],
+        });
+        let resolveDocs!: (v: unknown) => void;
+        mockGetDocs.mockReturnValueOnce(
+          new Promise((resolve) => {
+            resolveDocs = resolve;
+          }) as never,
+        );
+        const promise = downloadFromFirestore({ reload: false });
+        await Promise.resolve();
+        await Promise.resolve();
+        jest.advanceTimersByTime(SYNC_TIMEOUT_MS + 100);
+        resolveDocs({
+          docs: [{ id: "2026-10", data: () => ({ entries: {} }) }],
+        });
+        await expect(promise).rejects.toMatchObject({
+          code: "download-failed",
+        });
+        expect(routineStorage.saveMonthlyHistory).not.toHaveBeenCalled();
       } finally {
         jest.useRealTimers();
       }

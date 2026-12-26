@@ -14,7 +14,12 @@ import {
   SHOPPING_UPDATED_EVENT,
 } from "@/features/shopping/storage";
 import { waitFor } from "@testing-library/react";
-import { getRoutines, saveRoutines } from "@/features/routine/storage";
+import {
+  getMonthlyHistory,
+  getRoutines,
+  saveMonthlyHistory,
+  saveRoutines,
+} from "@/features/routine/storage";
 import { getTodoLists, saveTodoLists } from "@/features/todo-lists/storage";
 import {
   getCurrentUserId,
@@ -30,7 +35,12 @@ import {
   uploadToFirestore,
 } from "../sync";
 import { resetUploadEchoForTests } from "../sync/pendingUploadEcho";
-import { saveUploadWithSnapshot } from "../sync/snapshotStore";
+import {
+  deleteSnapshot,
+  deleteSnapshotAndPromoteNext,
+  readSnapshot,
+  saveUploadWithSnapshot,
+} from "../sync/snapshotStore";
 import { setSyncStatus } from "../sync/statusStore";
 import { routineFixture, todoListFixture } from "./sync.test.fixtures";
 
@@ -110,7 +120,14 @@ jest.mock("firebase/firestore", () => {
     ): OrderedQuery => ({ collectionRef, order, max }),
     limit: (count: number) => ({ count }),
     getDocFromServer,
-    getDocsFromServer: async ({ collectionRef, order, max }: OrderedQuery) => {
+    getDocsFromServer: async (target: OrderedQuery | CollectionRef) => {
+      if (!("collectionRef" in target)) {
+        const docs = [...mockFirestoreDocs.keys()]
+          .filter((path) => isDirectChild(target.path, path))
+          .map(toSnapshot);
+        return { docs, empty: docs.length === 0 };
+      }
+      const { collectionRef, order, max } = target;
       const sign = order.direction === "desc" ? -1 : 1;
       const docs = [...mockFirestoreDocs.keys()]
         .filter((path) => isDirectChild(collectionRef.path, path))
@@ -121,7 +138,8 @@ jest.mock("firebase/firestore", () => {
             (Number(left.data()![order.field]) -
               Number(right.data()![order.field])),
         );
-      return { docs: docs.slice(0, max?.count) };
+      const sliced = docs.slice(0, max?.count);
+      return { docs: sliced, empty: sliced.length === 0 };
     },
     // 本物と同じく、読んだ文書が変わっていたら失敗し、書き込みは最後にまとめて反映する
     runTransaction: async (
@@ -337,6 +355,7 @@ describe("同期スナップショットの保存→復元の流れ", () => {
       id: expect.any(String),
       uploadedAt: latest!.lastModified,
       deviceId: latest!.deviceId,
+      dailyHistoryMonths: [],
     });
     const payloadPath = [...mockFirestoreDocs.keys()].find((path) =>
       path.includes("/payload/main"),
@@ -549,5 +568,311 @@ describe("同期スナップショットの保存→復元の流れ", () => {
 
     await deleteSyncSnapshot(latest!.id);
     expect(mockFirestoreDocs.size).toBe(0);
+  });
+
+  describe("dailyHistory 月別サブコレクション（#147）", () => {
+    const historyEntry = (date: string) => ({
+      date,
+      completedRoutineIds: ["r1"],
+      routineSnapshots: [],
+    });
+
+    it("複数月の dailyHistory をアップロード→ダウンロード→履歴適用で欠落なく往復でき、不要な旧月を削除する", async () => {
+      saveRoutines([routineA]);
+      saveMonthlyHistory({
+        "2026-10-01": historyEntry("2026-10-01"),
+        "2026-12-01": historyEntry("2026-12-01"),
+      });
+      await uploadToFirestore();
+
+      const latest = mockFirestoreDocs.get(LATEST_PATH);
+      expect(latest?.dailyHistory).toBeUndefined();
+      expect(latest?.dailyHistoryMonths).toEqual(["2026-10", "2026-12"]);
+      expect(
+        mockFirestoreDocs.get(`${LATEST_PATH}/dailyHistory/2026-10`),
+      ).toEqual({ entries: { "2026-10-01": historyEntry("2026-10-01") } });
+
+      // 2026-10 を外して再アップロードすると users/{uid}/dailyHistory/2026-10 が消える
+      saveMonthlyHistory({
+        "2026-12-01": historyEntry("2026-12-01"),
+      });
+      await uploadToFirestore();
+      expect(mockFirestoreDocs.get(LATEST_PATH)?.dailyHistoryMonths).toEqual([
+        "2026-12",
+      ]);
+      expect(
+        mockFirestoreDocs.has(`${LATEST_PATH}/dailyHistory/2026-10`),
+      ).toBe(false);
+
+      // 空の新端末相当でダウンロードすると 2026-12 が復元される
+      localStorage.clear();
+      setCurrentUserId("user-1");
+      await downloadFromFirestore({ reload: false });
+      expect(getMonthlyHistory()).toEqual({
+        "2026-12-01": historyEntry("2026-12-01"),
+      });
+
+      // 最新履歴を削除して旧履歴（2026-10, 2026-12）を昇格させ、不要な新月があれば消える
+      const [newest, older] = await getSyncSnapshots();
+      await deleteSyncSnapshot(newest!.id);
+      expect(mockFirestoreDocs.get(LATEST_PATH)?.dailyHistoryMonths).toEqual([
+        "2026-10",
+        "2026-12",
+      ]);
+      expect(
+        mockFirestoreDocs.has(`${LATEST_PATH}/syncSnapshots/${newest!.id}/dailyHistory/2026-12`),
+      ).toBe(false);
+
+      // 残った最新履歴も削除すると users/{uid} と月別文書が全削除される
+      await deleteSyncSnapshot(older!.id);
+      expect(mockFirestoreDocs.has(LATEST_PATH)).toBe(false);
+      expect(
+        mockFirestoreDocs.has(`${LATEST_PATH}/dailyHistory/2026-10`),
+      ).toBe(false);
+      expect(
+        mockFirestoreDocs.has(`${LATEST_PATH}/dailyHistory/2026-12`),
+      ).toBe(false);
+    });
+
+    it("readSnapshot は payload/main のトップレベル dailyHistoryMonths を優先し、invalid で親にフォールバックしない", async () => {
+      const snapId = "snap-priority";
+      mockFirestoreDocs.set(`${LATEST_PATH}/syncSnapshots/${snapId}`, {
+        id: snapId,
+        uploadedAt: 100,
+        deviceId: "d1",
+        dailyHistoryMonths: ["2026-12"],
+      });
+      mockFirestoreDocs.set(
+        `${LATEST_PATH}/syncSnapshots/${snapId}/payload/main`,
+        {
+          data: { routines: [routineA] },
+          dailyHistoryMonths: ["2026-10"],
+        },
+      );
+      mockFirestoreDocs.set(
+        `${LATEST_PATH}/syncSnapshots/${snapId}/dailyHistory/2026-10`,
+        { entries: { "2026-10-05": historyEntry("2026-10-05") } },
+      );
+
+      const ok = await readSnapshot("user-1", snapId);
+      expect(ok?.dailyHistoryMonths).toEqual(["2026-10"]);
+      expect(ok?.data.dailyHistory).toEqual({
+        "2026-10-05": historyEntry("2026-10-05"),
+      });
+
+      // payload/main が invalid なら親メタの valid へフォールバックせず例外
+      mockFirestoreDocs.set(
+        `${LATEST_PATH}/syncSnapshots/${snapId}/payload/main`,
+        {
+          data: { routines: [routineA] },
+          dailyHistoryMonths: "broken",
+        },
+      );
+      await expect(readSnapshot("user-1", snapId)).rejects.toMatchObject({
+        code: "daily-history-invalid",
+      });
+    });
+
+    it("readSnapshot は data.dailyHistoryMonths のみにある場合は旧形式扱い、[] は {}、monthSnap.empty は undefined（ローカル保持）、一部欠損はエラー", async () => {
+      // agentApi 由来: トップレベルに無く data 配下だけにある
+      mockFirestoreDocs.set(`${LATEST_PATH}/syncSnapshots/agent-cold`, {
+        id: "agent-cold",
+        uploadedAt: 100,
+        deviceId: "api",
+        data: { routines: [routineA], dailyHistoryMonths: ["2026-12"] },
+      });
+      const agentSnap = await readSnapshot("user-1", "agent-cold");
+      expect(agentSnap?.data.dailyHistory).toBeUndefined();
+
+      // 空配列 [] -> {}
+      mockFirestoreDocs.set(`${LATEST_PATH}/syncSnapshots/empty-months`, {
+        id: "empty-months",
+        uploadedAt: 101,
+        deviceId: "d1",
+        dailyHistoryMonths: [],
+        data: { routines: [routineA] },
+      });
+      expect(
+        (await readSnapshot("user-1", "empty-months"))?.data.dailyHistory,
+      ).toEqual({});
+
+      // monthSnap.empty -> undefined（apply 時にローカルの dailyHistory を消さない）
+      setCurrentUserId("user-1");
+      saveMonthlyHistory({ "2026-11-01": historyEntry("2026-11-01") });
+      mockFirestoreDocs.set(`${LATEST_PATH}/syncSnapshots/missing-all`, {
+        id: "missing-all",
+        uploadedAt: 102,
+        deviceId: "api",
+        dailyHistoryMonths: ["2026-12"],
+        data: { routines: [routineB] },
+      });
+      const missingAll = await readSnapshot("user-1", "missing-all");
+      expect(missingAll?.data.dailyHistory).toBeUndefined();
+      await applySyncSnapshot("missing-all");
+      expect(getMonthlyHistory()).toEqual({
+        "2026-11-01": historyEntry("2026-11-01"),
+      });
+
+      // 一部欠損 -> daily-history-incomplete
+      mockFirestoreDocs.set(`${LATEST_PATH}/syncSnapshots/partial-missing`, {
+        id: "partial-missing",
+        uploadedAt: 103,
+        deviceId: "d1",
+        dailyHistoryMonths: ["2026-10", "2026-12"],
+        data: { routines: [routineA] },
+      });
+      mockFirestoreDocs.set(
+        `${LATEST_PATH}/syncSnapshots/partial-missing/dailyHistory/2026-10`,
+        { entries: { "2026-10-01": historyEntry("2026-10-01") } },
+      );
+      await expect(
+        readSnapshot("user-1", "partial-missing"),
+      ).rejects.toMatchObject({ code: "daily-history-incomplete" });
+    });
+
+    it("deleteSnapshotAndPromoteNext: 日時不一致でも target 月文書を削除し、undefined 昇格では既存 latestMonths を維持する", async () => {
+      mockFirestoreDocs.set(LATEST_PATH, {
+        lastModified: 999,
+        deviceId: "other",
+        dailyHistoryMonths: ["2026-12"],
+      });
+      mockFirestoreDocs.set(`${LATEST_PATH}/dailyHistory/2026-12`, {
+        entries: { "2026-12-01": historyEntry("2026-12-01") },
+      });
+      mockFirestoreDocs.set(`${LATEST_PATH}/syncSnapshots/target-1`, {
+        id: "target-1",
+        uploadedAt: 100,
+        deviceId: "d1",
+        dailyHistoryMonths: ["2026-10"],
+      });
+      mockFirestoreDocs.set(
+        `${LATEST_PATH}/syncSnapshots/target-1/dailyHistory/2026-10`,
+        { entries: { "2026-10-01": historyEntry("2026-10-01") } },
+      );
+
+      await deleteSnapshotAndPromoteNext(
+        "user-1",
+        {
+          id: "target-1",
+          uploadedAt: 100,
+          deviceId: "d1",
+          dailyHistoryMonths: ["2026-10"],
+        },
+        null,
+        AbortSignal.timeout(5_000),
+      );
+      // 日時不一致なので users/{uid} は残るが target 本体と target 月文書は削除される
+      expect(mockFirestoreDocs.get(LATEST_PATH)?.lastModified).toBe(999);
+      expect(
+        mockFirestoreDocs.has(`${LATEST_PATH}/syncSnapshots/target-1`),
+      ).toBe(false);
+      expect(
+        mockFirestoreDocs.has(
+          `${LATEST_PATH}/syncSnapshots/target-1/dailyHistory/2026-10`,
+        ),
+      ).toBe(false);
+
+      // next.data.dailyHistory === undefined の昇格では既存 latestMonths と月文書を維持
+      mockFirestoreDocs.set(`${LATEST_PATH}/syncSnapshots/target-2`, {
+        id: "target-2",
+        uploadedAt: 999,
+        deviceId: "d1",
+      });
+      await deleteSnapshotAndPromoteNext(
+        "user-1",
+        { id: "target-2", uploadedAt: 999, deviceId: "d1" },
+        {
+          id: "next-1",
+          uploadedAt: 500,
+          deviceId: "api",
+          data: { routines: [routineA] } as never,
+        },
+        AbortSignal.timeout(5_000),
+      );
+      expect(mockFirestoreDocs.get(LATEST_PATH)?.dailyHistoryMonths).toEqual([
+        "2026-12",
+      ]);
+      expect(
+        mockFirestoreDocs.has(`${LATEST_PATH}/dailyHistory/2026-12`),
+      ).toBe(true);
+
+      // 旧形式削除（dailyHistoryMonths undefined）でも例外にならない
+      mockFirestoreDocs.set(`${LATEST_PATH}/syncSnapshots/legacy`, {
+        id: "legacy",
+        uploadedAt: 1,
+        deviceId: "d1",
+      });
+      await expect(
+        deleteSnapshot("user-1", "legacy"),
+      ).resolves.toBeUndefined();
+      expect(mockFirestoreDocs.has(`${LATEST_PATH}/syncSnapshots/legacy`)).toBe(
+        false,
+      );
+    });
+
+    it("最新以外の deleteSyncSnapshot と pruneSyncSnapshots が対象スナップショットの月別 dailyHistory も削除する", async () => {
+      saveRoutines([routineA]);
+      saveMonthlyHistory({ "2026-10-01": historyEntry("2026-10-01") });
+      await uploadToFirestore();
+      await uploadToFirestore();
+      const [, older] = await getSyncSnapshots();
+      expect(
+        mockFirestoreDocs.has(
+          `${LATEST_PATH}/syncSnapshots/${older!.id}/dailyHistory/2026-10`,
+        ),
+      ).toBe(true);
+
+      await deleteSyncSnapshot(older!.id);
+      expect(
+        mockFirestoreDocs.has(`${LATEST_PATH}/syncSnapshots/${older!.id}`),
+      ).toBe(false);
+      expect(
+        mockFirestoreDocs.has(
+          `${LATEST_PATH}/syncSnapshots/${older!.id}/dailyHistory/2026-10`,
+        ),
+      ).toBe(false);
+
+      // 最大 5 件を超えるまで積んで pruneSyncSnapshots が古い月別文書を消すことを確認
+      for (let i = 0; i < 6; i += 1) {
+        await uploadToFirestore();
+      }
+      const remaining = await getSyncSnapshots();
+      await waitFor(() => {
+        const monthDocs = [...mockFirestoreDocs.keys()].filter((p) =>
+          /\/syncSnapshots\/[^/]+\/dailyHistory\//.test(p),
+        );
+        expect(monthDocs.length).toBeLessThanOrEqual(5);
+      });
+      expect(remaining.length).toBeLessThanOrEqual(5);
+    });
+
+    it("旧形式 users/{uid} へ undefined 昇格しても dailyHistoryMonths: [] で親の dailyHistory を消さない", async () => {
+      const legacyHistory = { "2026-09-01": historyEntry("2026-09-01") };
+      mockFirestoreDocs.set(LATEST_PATH, {
+        lastModified: 777,
+        deviceId: "legacy-dev",
+        dailyHistory: legacyHistory,
+      });
+      mockFirestoreDocs.set(`${LATEST_PATH}/syncSnapshots/top`, {
+        id: "top",
+        uploadedAt: 777,
+        deviceId: "legacy-dev",
+      });
+
+      await deleteSnapshotAndPromoteNext(
+        "user-1",
+        { id: "top", uploadedAt: 777, deviceId: "legacy-dev" },
+        {
+          id: "next-api",
+          uploadedAt: 600,
+          deviceId: "api",
+          data: { routines: [routineA] } as never,
+        },
+        AbortSignal.timeout(5_000),
+      );
+      const updated = mockFirestoreDocs.get(LATEST_PATH);
+      expect(updated?.dailyHistoryMonths).toBeUndefined();
+      expect(updated?.dailyHistory).toEqual(legacyHistory);
+    });
   });
 });
