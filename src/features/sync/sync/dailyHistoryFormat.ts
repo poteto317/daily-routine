@@ -52,6 +52,16 @@ export const splitDailyHistoryFromPayload = <
   return { basePayload, monthEntries, months };
 };
 
+const RESERVED_MONTH_DOC_ID_PATTERN = /^__.*__$/;
+
+const isValidMonthDocId = (value: unknown): value is string =>
+  typeof value === "string" &&
+  value.length > 0 &&
+  !value.includes("/") &&
+  value !== "." &&
+  value !== ".." &&
+  !RESERVED_MONTH_DOC_ID_PATTERN.test(value);
+
 /**
  * Firestore に保存された dailyHistoryMonths を検証して分類する（L-002）。
  * キー未定義のみ missing（旧形式）、非配列や不正要素は invalid として区別する。
@@ -61,7 +71,7 @@ export const parseStoredMonthKeys = (raw: unknown): StoredMonthKeysResult => {
   if (!Array.isArray(raw)) return { kind: "invalid" };
   const months: string[] = [];
   for (const item of raw) {
-    if (typeof item !== "string" || item.length === 0 || item.includes("/")) {
+    if (!isValidMonthDocId(item)) {
       return { kind: "invalid" };
     }
     months.push(item);
