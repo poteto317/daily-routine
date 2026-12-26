@@ -78,13 +78,6 @@ export const assertWorkerCsp = (cspHeaders) => {
   if (scriptSrc !== "'self' https://www.gstatic.com") {
     return `ワーカーの script-src が期待と違う: ${scriptSrc}`;
   }
-  if (
-    scriptSrc.includes("unsafe-inline") ||
-    scriptSrc.includes("unsafe-eval") ||
-    scriptSrc.includes("nonce-")
-  ) {
-    return "ワーカーの script-src に unsafe または nonce がある";
-  }
   return null;
 };
 

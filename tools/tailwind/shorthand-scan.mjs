@@ -51,7 +51,7 @@ export const rewriteShorthand = (source, filePath) => {
   return { nextSource, issues };
 };
 
-export const scanTailwindShorthand = ({ rootDir, targetDir, shouldFix }) => {
+export const scanTailwindShorthand = ({ targetDir, shouldFix }) => {
   const files = [];
   const issues = [];
 
@@ -69,5 +69,5 @@ export const scanTailwindShorthand = ({ rootDir, targetDir, shouldFix }) => {
     }
   }
 
-  return { issues, rootDir };
+  return { issues };
 };

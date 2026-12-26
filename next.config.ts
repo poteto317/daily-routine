@@ -24,7 +24,7 @@ const nextConfig: NextConfig = {
   // 新しい版の検知（/api/version）に使う。既定の ID は deploymentId があると固定値になる
   generateBuildId: () => randomUUID(),
   typescript: {
-    // ビルド時のTypeScriptエラーを警告に変更
+    // TypeScript のエラーがあればビルドを失敗させる
     ignoreBuildErrors: false,
   },
   async headers() {
