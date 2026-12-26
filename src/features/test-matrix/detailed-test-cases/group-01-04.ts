@@ -105,7 +105,7 @@ export const DETAILED_TEST_CASES_GROUP_01_04: DetailTestCaseMap = {
   ],
   "1-4": [
     {
-      id: "1-4-1",
+      id: "1-4-5",
       scenario: "ローカル擬似認証でテストアカウントボタンを押下",
       expected: "ローカルのテスト利用者でログインし、ホーム画面に遷移",
       pc: "unchecked",
@@ -113,7 +113,7 @@ export const DETAILED_TEST_CASES_GROUP_01_04: DetailTestCaseMap = {
       note: "",
     },
     {
-      id: "1-4-2",
+      id: "1-4-6",
       scenario: "Firebase 設定時にログイン画面を表示",
       expected: "テストアカウントのボタンも注記も表示されない",
       pc: "unchecked",
@@ -121,7 +121,7 @@ export const DETAILED_TEST_CASES_GROUP_01_04: DetailTestCaseMap = {
       note: "",
     },
     {
-      id: "1-4-3",
+      id: "1-4-7",
       scenario: "テストアカウントでデータを作成",
       expected: "ブラウザに保存され、クラウドには同期されない",
       pc: "unchecked",
