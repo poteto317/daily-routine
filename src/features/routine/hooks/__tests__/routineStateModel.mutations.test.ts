@@ -8,6 +8,106 @@ import {
 const baseRoutine = createCompletedRoutine();
 
 describe("routineStateModel mutations", () => {
+  afterEach(() => {
+    jest.useRealTimers();
+    jest.restoreAllMocks();
+  });
+
+  const setupGeneratedValues = () => {
+    let uuidCounter = 0;
+    jest
+      .spyOn(crypto, "randomUUID")
+      .mockImplementation(
+        () => `uuid-${++uuidCounter}` as ReturnType<typeof crypto.randomUUID>,
+      );
+    jest.useFakeTimers().setSystemTime(new Date("2026-03-07T00:00:00.000Z"));
+  };
+
+  const generatedFields = {
+    isCompleted: false,
+    createdAt: "2026-03-07T00:00:00.000Z",
+    updatedAt: "2026-03-07T00:00:00.000Z",
+  };
+
+  const createInput = (daysOfWeek: number[]) => ({
+    title: "新規",
+    startTime: "09:00",
+    duration: 20,
+    category: "work" as const,
+    daysOfWeek,
+    isCompleted: true,
+  });
+
+  it("単体の作成は、グループIDを先に作り、曜日の順に続きの並び順を付ける", () => {
+    setupGeneratedValues();
+    const input = { ...createInput([3, 1]), sortOrder: 99 };
+
+    expect(
+      createRoutinesForSingleInput([{ ...baseRoutine, sortOrder: 4 }], input),
+    ).toEqual([
+      {
+        ...input,
+        ...generatedFields,
+        id: "uuid-2",
+        groupId: "uuid-1",
+        daysOfWeek: [3],
+        sortOrder: 5,
+      },
+      {
+        ...input,
+        ...generatedFields,
+        id: "uuid-3",
+        groupId: "uuid-1",
+        daysOfWeek: [1],
+        sortOrder: 6,
+      },
+    ]);
+  });
+
+  it("一括の作成は、入力ごとにグループIDを作り、並び順を入力をまたいで続ける", () => {
+    setupGeneratedValues();
+    const first = createInput([3, 1]);
+    const second = createInput([7]);
+
+    expect(
+      createRoutinesForBatchInput(
+        [{ ...baseRoutine, sortOrder: 4 }],
+        [first, second],
+      ),
+    ).toEqual([
+      {
+        ...first,
+        ...generatedFields,
+        id: "uuid-2",
+        groupId: "uuid-1",
+        daysOfWeek: [3],
+        sortOrder: 5,
+      },
+      {
+        ...first,
+        ...generatedFields,
+        id: "uuid-3",
+        groupId: "uuid-1",
+        daysOfWeek: [1],
+        sortOrder: 6,
+      },
+      {
+        ...second,
+        ...generatedFields,
+        id: "uuid-5",
+        groupId: "uuid-4",
+        daysOfWeek: [7],
+        sortOrder: 7,
+      },
+    ]);
+  });
+
+  it("単体の作成は、曜日が空なら 1 件も作らない", () => {
+    expect(
+      createRoutinesForSingleInput([], { ...createInput([]), sortOrder: 0 }),
+    ).toEqual([]);
+  });
+
   it("createRoutinesForSingleInputは曜日ごと作成", () => {
     const created = createRoutinesForSingleInput([], {
       title: "新規",

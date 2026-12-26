@@ -12,24 +12,42 @@ export type RoutineBatchCreateInput = Omit<
   "id" | "sortOrder" | "createdAt" | "updatedAt"
 >;
 
-export const createRoutinesForSingleInput = (
-  previousRoutines: Routine[],
-  routine: RoutineCreateInput,
-): Routine[] => {
-  const maxSortOrder = getMaxSortOrder(previousRoutines);
-  const now = new Date().toISOString();
+/** 曜日ごとに 1 件へ展開する。グループIDは、各ルーティンのIDより先に作る */
+const expandRoutineByDay = ({
+  routine,
+  days,
+  firstSortOrder,
+  now,
+}: {
+  routine: RoutineBatchCreateInput;
+  days: number[];
+  firstSortOrder: number;
+  now: string;
+}): Routine[] => {
   const groupId = crypto.randomUUID();
 
-  return routine.daysOfWeek.map((day, index) => ({
+  return days.map((day, index) => ({
     ...routine,
     id: crypto.randomUUID(),
     groupId,
     daysOfWeek: [day],
-    sortOrder: maxSortOrder + 1 + index,
+    sortOrder: firstSortOrder + index,
     isCompleted: false,
     createdAt: now,
     updatedAt: now,
   }));
+};
+
+export const createRoutinesForSingleInput = (
+  previousRoutines: Routine[],
+  routine: RoutineCreateInput,
+): Routine[] => {
+  return expandRoutineByDay({
+    routine,
+    days: routine.daysOfWeek,
+    firstSortOrder: getMaxSortOrder(previousRoutines) + 1,
+    now: new Date().toISOString(),
+  });
 };
 
 export const createRoutinesForBatchInput = (
@@ -40,19 +58,13 @@ export const createRoutinesForBatchInput = (
   const now = new Date().toISOString();
 
   return routines.flatMap((routine) => {
-    const daysToCreate =
-      routine.daysOfWeek.length > 0 ? routine.daysOfWeek : [1, 2, 3, 4, 5];
-    const groupId = crypto.randomUUID();
-    const created = daysToCreate.map((day, index) => ({
-      ...routine,
-      id: crypto.randomUUID(),
-      groupId,
-      daysOfWeek: [day],
-      sortOrder: sortOrder + index,
-      isCompleted: false,
-      createdAt: now,
-      updatedAt: now,
-    }));
+    const created = expandRoutineByDay({
+      routine,
+      days:
+        routine.daysOfWeek.length > 0 ? routine.daysOfWeek : [1, 2, 3, 4, 5],
+      firstSortOrder: sortOrder,
+      now,
+    });
     sortOrder += created.length;
     return created;
   });
