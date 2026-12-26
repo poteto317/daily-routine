@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { addDaysToDateKey } from "@/lib/dateKeyWeek";
+import { isDay } from "@/lib/isDay";
 import type { ItemDraft, ItemKind, ShoppingItem } from "./types";
-import { isDay, validDays } from "./validation";
+import { validDays } from "./validation";
 import { Field, Notes, ShoppingForm, type FormActions } from "./formFields";
 import { muted } from "./controls";
 import texts from "./locales/ja.json";

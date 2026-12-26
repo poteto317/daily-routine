@@ -1,5 +1,5 @@
 import { getCurrentUserId, getTodayString } from "@/lib/storage/core";
-import { toUtcDate } from "@/lib/dateKeyWeek";
+import { isDay } from "@/lib/isDay";
 import { isRecord } from "@/lib/isRecord";
 import { MAX_DAYS } from "./schedule";
 import type { ShoppingItem } from "./types";
@@ -29,19 +29,6 @@ export function productLink(raw: string): string | null {
   } catch {
     return null;
   }
-}
-
-export function isDay(value: unknown): value is string {
-  if (
-    typeof value !== "string" ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
-    value.startsWith("0000")
-  )
-    return false;
-  const date = toUtcDate(value);
-  return (
-    Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
-  );
 }
 
 export const validDays = (days: number) =>
