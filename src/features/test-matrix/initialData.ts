@@ -1728,6 +1728,13 @@ export const buildInitialData = (): TestCategory[] => [
         sp: "unchecked",
         note: "",
       },
+      {
+        id: "28-6",
+        label: "家計簿への反映とレシートの照合",
+        pc: "unchecked",
+        sp: "unchecked",
+        note: "",
+      },
     ],
   },
 ];
