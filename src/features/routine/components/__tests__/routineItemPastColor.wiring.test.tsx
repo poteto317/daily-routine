@@ -7,7 +7,6 @@ import { useRoutineForegroundSync } from "../../hooks/useRoutineForegroundSync";
 import { RoutineDragOverlay } from "../RoutineDragOverlay";
 import { RoutineItem } from "../RoutineItem";
 import { SortableRoutineEditModeItem } from "../SortableRoutineEditModeItem";
-import { SortableRoutineItem } from "../SortableRoutineItem";
 import { SortableRoutineNormalDragItem } from "../SortableRoutineNormalDragItem";
 
 // このテストは「コンポーネントが useCurrentMinute を購読し、その値をカードの色の計算へ渡している」
@@ -46,17 +45,6 @@ const CASES: Array<[string, ReactElement]> = [
       onToggle={jest.fn()}
       onEdit={jest.fn()}
       onDelete={jest.fn()}
-    />,
-  ],
-  [
-    "SortableRoutineItem（表示モード）",
-    <SortableRoutineItem
-      key="SortableRoutineItem"
-      routine={routine}
-      onToggle={jest.fn()}
-      onEdit={jest.fn()}
-      onDelete={jest.fn()}
-      isEditMode={false}
     />,
   ],
   [

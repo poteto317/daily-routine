@@ -43,20 +43,9 @@ const CASES: Array<[string, ReactElement]> = [
     />,
   ],
   [
-    "SortableRoutineItem（表示モード）",
+    "SortableRoutineItem",
     <SortableRoutineItem
-      key="SortableRoutineItem-view"
-      routine={routine}
-      onToggle={jest.fn()}
-      onEdit={jest.fn()}
-      onDelete={jest.fn()}
-      isEditMode={false}
-    />,
-  ],
-  [
-    "SortableRoutineItem（編集モード）",
-    <SortableRoutineItem
-      key="SortableRoutineItem-edit"
+      key="SortableRoutineItem"
       routine={routine}
       onToggle={jest.fn()}
       onEdit={jest.fn()}

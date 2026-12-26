@@ -7,8 +7,7 @@ import { fn } from "storybook/test";
 import { setupSwipeEdit, checkEditButton } from "./routineStoryActions";
 import { SortableRoutineItem } from "./SortableRoutineItem";
 
-// isEditMode=true のとき内部で SortableRoutineEditModeItem → useSortable が使われるため
-// DnD コンテキストが必要。isEditMode=false のときは不要だが decorator は無害。
+// 内部で SortableRoutineEditModeItem → useSortable が使われるため、DnD コンテキストが必要。
 
 const meta = {
   title: "Features/Routine/SortableRoutineItem",
@@ -27,29 +26,21 @@ type Story = StoryObj<typeof meta>;
 
 const routine = createStoryRoutine();
 
-export const ViewMode: Story = {
-  args: { routine, isEditMode: false },
+export const Default: Story = {
+  args: { routine },
 };
 
-export const EditMode: Story = {
-  args: { routine, isEditMode: true },
-};
-
-export const CompletedViewMode: Story = {
-  args: { routine: { ...routine, isCompleted: true }, isEditMode: false },
-};
-
-export const CompletedEditMode: Story = {
-  args: { routine: { ...routine, isCompleted: true }, isEditMode: true },
+export const Completed: Story = {
+  args: { routine: { ...routine, isCompleted: true } },
 };
 
 export const SwipeActionEdit: Story = {
-  args: { routine, isEditMode: false },
+  args: { routine },
   beforeEach: setupSwipeEdit,
 };
 
 export const ClickEditButton: Story = {
-  args: { routine, isEditMode: true },
+  args: { routine },
   play: ({ canvasElement, args }) =>
     checkEditButton(canvasElement, args.onEdit),
 };

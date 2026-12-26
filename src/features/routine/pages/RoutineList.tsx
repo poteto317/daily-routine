@@ -31,7 +31,7 @@ export const RoutineList = ({
   }
 
   // 通常モード・編集モードともに DraggableRoutineList を使用する。
-  // 通常モードではロングプレス（300ms）でドラッグ並び替えが開始される。
+  // どちらのモードでも、カード左端のドラッグハンドルを動かすと並び替えが始まる（長押しは不要）。
   return (
     <DraggableRoutineList
       routines={sortedRoutines}
