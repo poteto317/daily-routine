@@ -17,7 +17,7 @@ interface RoutineCardContentProps {
 
 /**
  * ルーティンカードの内容表示コンポーネント
- * RoutineItemとSortableRoutineItemで共通利用される表示部分
+ * 通常・並べ替え・ドラッグ中のカードで共通に使う表示部分
  * 時刻、カテゴリバッジ、タイトル、所要時間を表示
  * @param {Object} props - コンポーネントのprops
  * @param {Routine} props.routine - 表示するルーティン
