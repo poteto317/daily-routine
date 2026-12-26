@@ -2,6 +2,10 @@ export interface Expense {
   id: string;
   date: string;
   amount: number;
+  /** 旧版・外部からの登録では登録元が分からない。 */
+  origin?: "manual" | "shopping" | "receipt";
+  /** 支払合計に含めた購入。購入日と金額は割当の確認用で、支出には加算しない。 */
+  purchaseLinks?: { purchaseId: string; date: string; amount: number }[];
   /** BudgetCategory.id への参照（未選択の場合は undefined） */
   categoryId?: string;
   createdAt: string;

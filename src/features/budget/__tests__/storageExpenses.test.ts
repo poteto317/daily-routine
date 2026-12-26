@@ -48,6 +48,7 @@ describe("budget storageExpenses", () => {
         "2026-05": [
           {
             id: "expense-1",
+            origin: "manual",
             date: "2026-05-10",
             amount: 1500,
             categoryId: "cat-1",
@@ -58,6 +59,56 @@ describe("budget storageExpenses", () => {
       },
     });
   });
+
+  const links = [{ purchaseId: "p", date: "2026-05-11", amount: 200 }];
+  const linked = {
+    id: "e",
+    date: "2026-05-11",
+    createdAt: "2026-05-11T03:00:00Z",
+    amount: 200,
+    purchaseLinks: links,
+  };
+
+  it.each([{ amount: 300 }, { date: "2026-06-01" }])(
+    "単独支出を直接編集したら買い物から切り離す %j",
+    (change) => {
+      mockGetBudgetData.mockReturnValue({
+        expenses: { "2026-05": [{ ...linked, origin: "shopping" }] },
+      });
+      updateExpense("2026-05", "e", change);
+      const changed = Object.values(
+        mockSaveBudgetData.mock.calls[0][0].expenses,
+      ).flat()[0];
+      expect(changed.origin).toBe("manual");
+      expect(changed.purchaseLinks).toBeUndefined();
+      expect(changed).toMatchObject(change);
+    },
+  );
+  it.each(["receipt", "shopping", undefined] as const)(
+    "カテゴリだけの変更は購入への関連を保つ %s",
+    (origin) => {
+      mockGetBudgetData.mockReturnValue({
+        expenses: { "2026-05": [{ ...linked, origin }] },
+      });
+      updateExpense("2026-05", "e", { categoryId: "food" });
+      expect(
+        mockSaveBudgetData.mock.calls[0][0].expenses["2026-05"][0],
+      ).toMatchObject({ origin, purchaseLinks: links, categoryId: "food" });
+    },
+  );
+  it.each(["receipt", undefined] as const)(
+    "レシートや旧支出では合計訂正時に関連を保ち、日付を変えたら外す %s",
+    (origin) => {
+      const data = { expenses: { "2026-05": [{ ...linked, origin }] } };
+      mockGetBudgetData.mockReturnValue(data);
+      updateExpense("2026-05", "e", { amount: 500 });
+      expect(data.expenses["2026-05"][0].purchaseLinks).toEqual(links);
+      updateExpense("2026-05", "e", { date: "2026-05-12" });
+      const changed = data.expenses["2026-05"][0];
+      expect(changed.purchaseLinks).toBeUndefined();
+      expect(changed.origin).toBe(origin);
+    },
+  );
 
   it("保存できなければ false を返す", () => {
     mockGetBudgetData.mockImplementation(() => ({ expenses: {} }));

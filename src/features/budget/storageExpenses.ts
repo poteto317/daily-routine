@@ -1,11 +1,30 @@
 import { generateId } from "@/lib/storage/core";
 import type { Expense } from "@/types/routine";
+import type { ExpensePayload } from "./budgetPageStateLogic";
 import { getBudgetData, saveBudgetData } from "./storageData";
+import { reconcileExpenseLinks } from "./expenseLinks";
 import { formatTimeOfDay } from "./utils/date";
 
 export const getMonthlyExpenses = (month: string): Expense[] => {
   const data = getBudgetData();
-  return data.expenses[month] || [];
+  return (data.expenses[month] ?? []).map(reconcileExpenseLinks);
+};
+
+export const createExpense = (
+  { date, amount, categoryId }: ExpensePayload,
+  origin: NonNullable<Expense["origin"]>,
+): Expense => {
+  // 作成時刻と一覧で使う時刻は、同じ瞬間から求める。
+  const now = new Date();
+  return {
+    id: generateId("expense"),
+    date,
+    amount,
+    categoryId,
+    origin,
+    createdAt: now.toISOString(),
+    usedTime: formatTimeOfDay(now),
+  };
 };
 
 export const addExpense = (
@@ -20,24 +39,13 @@ export const addExpense = (
     data.expenses[month] = [];
   }
 
-  // createdAt（記録時刻）とusedTime（追加時刻）は、追加時点では
-  // 同じ瞬間を指すため同一のnowから算出する。
-  const now = new Date();
-
-  const id = generateId("expense");
-  data.expenses[month].push({
-    id,
-    date,
-    amount,
-    categoryId,
-    createdAt: now.toISOString(),
-    usedTime: formatTimeOfDay(now),
-  });
+  const expense = createExpense({ date, amount, categoryId }, "manual");
+  data.expenses[month].push(expense);
 
   // 更新通知で失敗しても本体が保存済みなら再試行で重複させない。
   return (
     saveBudgetData(data) ||
-    getMonthlyExpenses(month).some((expense) => expense.id === id)
+    getMonthlyExpenses(month).some((saved) => saved.id === expense.id)
   );
 };
 
@@ -60,7 +68,11 @@ export const updateExpense = (
   // updates に含まれないキーは既存の値を保持する（例えば categoryId を
   // 省略した場合はカテゴリを変更しない。undefined を明示的に渡した場合は
   // カテゴリを未設定にクリアする）
-  const updated: Expense = { ...existing, ...updates };
+  // 先に外部からの訂正を反映し、値を元に戻しても古い関連を復活させない。
+  const updated = reconcileExpenseLinks({
+    ...reconcileExpenseLinks(existing),
+    ...updates,
+  });
   const nextMonth = updated.date.substring(0, 7);
 
   if (nextMonth === month) {
