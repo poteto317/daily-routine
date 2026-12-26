@@ -63,6 +63,15 @@ describe("InlineInsertForm", () => {
     expect(defaultProps.onCancelAction).toHaveBeenCalledTimes(1);
   });
 
+  it("IME変換中のEscapeでは閉じない（変換の取り消しで入力が消えるのを防ぐ）", () => {
+    render(<InlineInsertForm {...defaultProps} inputText="Todo" />);
+    fireEvent.keyDown(screen.getByRole("textbox"), {
+      key: "Escape",
+      isComposing: true,
+    });
+    expect(defaultProps.onCancelAction).not.toHaveBeenCalled();
+  });
+
   it("キャンセルボタンクリックで onCancelAction が呼ばれる", () => {
     render(<InlineInsertForm {...defaultProps} />);
     fireEvent.click(screen.getByRole("button", { name: "キャンセル" }));
