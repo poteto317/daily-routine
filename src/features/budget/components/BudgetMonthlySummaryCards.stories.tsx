@@ -6,7 +6,6 @@ const allowanceWithMonthBudget = (allowance: number) => ({
   totalIncome: 300000,
   totalFixed: 150000,
   totalVariable: 50000,
-  totalExpenseItems: 200000,
   allowance,
 });
 
@@ -60,7 +59,6 @@ export const NoAllowanceSet: Story = {
       totalIncome: 0,
       totalFixed: 0,
       totalVariable: 0,
-      totalExpenseItems: 0,
       allowance: 0,
     },
     totalExpense: 32000,

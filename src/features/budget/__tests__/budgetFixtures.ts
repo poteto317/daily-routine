@@ -2,7 +2,6 @@ export const createMonthlyAllowance = () => ({
   totalIncome: 300000,
   totalFixed: 80000,
   totalVariable: 30000,
-  totalExpenseItems: 110000,
   allowance: 190000,
 });
 

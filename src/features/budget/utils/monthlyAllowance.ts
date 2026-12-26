@@ -4,7 +4,6 @@ export type MonthlyAllowance = {
   totalIncome: number;
   totalFixed: number;
   totalVariable: number;
-  totalExpenseItems: number;
   allowance: number;
 };
 
@@ -32,7 +31,6 @@ export const calculateMonthlyAllowance = (
     totalIncome,
     totalFixed,
     totalVariable,
-    totalExpenseItems,
     allowance: totalIncome - totalExpenseItems,
   };
 };

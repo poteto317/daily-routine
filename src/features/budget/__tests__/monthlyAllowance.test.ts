@@ -28,7 +28,6 @@ describe("calculateMonthlyAllowance", () => {
       totalIncome: 0,
       totalFixed: 0,
       totalVariable: 0,
-      totalExpenseItems: 0,
       allowance: 0,
     });
   });
@@ -46,7 +45,6 @@ describe("calculateMonthlyAllowance", () => {
       totalIncome: 350000,
       totalFixed: 0,
       totalVariable: 0,
-      totalExpenseItems: 0,
       allowance: 350000,
     });
   });
@@ -64,7 +62,6 @@ describe("calculateMonthlyAllowance", () => {
       totalIncome: 300000,
       totalFixed: 81000,
       totalVariable: 0,
-      totalExpenseItems: 81000,
       allowance: 219000,
     });
   });
@@ -82,7 +79,6 @@ describe("calculateMonthlyAllowance", () => {
       totalIncome: 300000,
       totalFixed: 0,
       totalVariable: 40000,
-      totalExpenseItems: 40000,
       allowance: 260000,
     });
   });
@@ -104,7 +100,6 @@ describe("calculateMonthlyAllowance", () => {
       totalIncome: 350000,
       totalFixed: 81000,
       totalVariable: 30000,
-      totalExpenseItems: 111000,
       allowance: 239000,
     });
   });
@@ -124,7 +119,6 @@ describe("calculateMonthlyAllowance", () => {
       totalIncome: 300000,
       totalFixed: 81000,
       totalVariable: 40000,
-      totalExpenseItems: 121000,
       allowance: 179000,
     });
   });

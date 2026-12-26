@@ -52,7 +52,6 @@ describe("useBudgetAllowanceState", () => {
       totalIncome: 300000,
       totalFixed: 80000,
       totalVariable: 30000,
-      totalExpenseItems: 110000,
       allowance: 190000,
     });
   });
@@ -67,7 +66,6 @@ describe("useBudgetAllowanceState", () => {
       totalIncome: 0,
       totalFixed: 0,
       totalVariable: 0,
-      totalExpenseItems: 0,
       allowance: 0,
     });
   });
