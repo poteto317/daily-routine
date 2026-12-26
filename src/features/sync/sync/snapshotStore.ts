@@ -1,5 +1,4 @@
 import {
-  collection,
   doc,
   getDocFromServer,
   getDocsFromServer,
@@ -14,19 +13,26 @@ import {
 import { getFirestoreInstance } from "@/lib/firebaseFirestore";
 import { writeDirectly } from "@/lib/firestoreDirectWrite";
 import {
+  getRemovableMonths,
   parseStoredMonthKeys,
   splitDailyHistoryFromPayload,
+  toMonthDoc,
+  toMonthlyBaseDoc,
+  type DailyHistorySplit,
   type StoredMonthKeysResult,
 } from "./dailyHistoryFormat";
-import {
-  getLatestDailyHistoryMonthRef,
-  getSnapshotDailyHistoryCollectionRef,
-  getSnapshotDailyHistoryMonthRef,
-  readMergedDailyHistory,
-  readStoredMonthsOrThrow,
-} from "./dailyHistoryRefs";
+import { hydrateDailyHistory } from "./dailyHistoryRead";
 import { resolveSnapshotPayload } from "./resolveSnapshotPayload";
 import { createSyncPayload } from "./syncPayload";
+import {
+  getLatestDailyHistoryMonthRef,
+  getLatestSyncDataRef,
+  getSnapshotDailyHistoryCollectionRef,
+  getSnapshotDailyHistoryMonthRef,
+  getSnapshotPayloadRef,
+  getSnapshotRef,
+  getSyncSnapshotsCollectionRef,
+} from "./syncRefs";
 import { extractTimestamp } from "./timestamp";
 import type {
   SyncData,
@@ -60,20 +66,6 @@ type SnapshotPayloadFields = {
   dailyHistoryMonths?: unknown;
 };
 
-const getSyncSnapshotsCollectionRef = (userId: string) => {
-  return collection(getFirestoreInstance(), "users", userId, "syncSnapshots");
-};
-
-const getSnapshotRef = (userId: string, snapshotId: string) =>
-  doc(getSyncSnapshotsCollectionRef(userId), snapshotId);
-
-const getSnapshotPayloadRef = (userId: string, snapshotId: string) =>
-  doc(getSnapshotRef(userId, snapshotId), "payload", "main");
-
-const getLatestSyncDataRef = (userId: string) => {
-  return doc(getFirestoreInstance(), "users", userId);
-};
-
 /** 最新の同期データ（users/{uid}）の保存形 */
 const toLatestSyncDoc = (
   data: Record<string, unknown>,
@@ -101,9 +93,7 @@ const writeLatestWithDailyHistoryDiff = (args: {
   transaction: Transaction;
   userId: string;
   latestRef: ReturnType<typeof getLatestSyncDataRef>;
-  basePayload: Record<string, unknown>;
-  monthEntries: Map<string, Record<string, unknown>>;
-  months: string[];
+  split: DailyHistorySplit;
   previousMonths: readonly string[];
   uploadedAt: number;
   deviceId: string;
@@ -112,26 +102,21 @@ const writeLatestWithDailyHistoryDiff = (args: {
     transaction,
     userId,
     latestRef,
-    basePayload,
-    monthEntries,
-    months,
+    split,
     previousMonths,
     uploadedAt,
     deviceId,
   } = args;
-  const newMonthSet = new Set(months);
+  const newMonthSet = new Set(split.months);
   transaction.set(
     latestRef,
-    toLatestSyncDoc(
-      { ...basePayload, dailyHistoryMonths: months },
-      uploadedAt,
-      deviceId,
-    ),
+    toLatestSyncDoc(toMonthlyBaseDoc(split), uploadedAt, deviceId),
   );
-  for (const [monthKey, entries] of monthEntries) {
-    transaction.set(getLatestDailyHistoryMonthRef(userId, monthKey), {
-      entries,
-    });
+  for (const [monthKey, entries] of split.monthEntries) {
+    transaction.set(
+      getLatestDailyHistoryMonthRef(userId, monthKey),
+      toMonthDoc(entries),
+    );
   }
   for (const oldMonth of previousMonths) {
     if (!newMonthSet.has(oldMonth)) {
@@ -157,20 +142,14 @@ const readSnapshotDailyHistory = async (args: {
     payloadFields && payloadFields.dailyHistoryMonths !== undefined
       ? payloadFields.dailyHistoryMonths
       : meta.dailyHistoryMonths;
-  const parsedMonths = readStoredMonthsOrThrow(rawMonths);
-
-  if (parsedMonths.kind !== "valid") {
-    return { data: payloadData };
-  }
-  const dailyHistory = await readMergedDailyHistory(
-    getSnapshotDailyHistoryCollectionRef(userId, snapshotId),
-    parsedMonths.months,
-    { allowEmpty: true },
-  );
-  return {
-    data: { ...payloadData, dailyHistory },
-    dailyHistoryMonths: parsedMonths.months,
-  };
+  const { data, months } = await hydrateDailyHistory<SyncSnapshot["data"]>({
+    data: payloadData,
+    rawMonths,
+    getCollectionRef: () =>
+      getSnapshotDailyHistoryCollectionRef(userId, snapshotId),
+    allowEmpty: true,
+  });
+  return { data, dailyHistoryMonths: months };
 };
 
 /**
@@ -263,22 +242,17 @@ export const saveUploadWithSnapshot = async (
   const latestRef = getLatestSyncDataRef(userId);
   const { lastModified, deviceId } = syncData;
   const payload = createSyncPayload(syncData);
-  const { basePayload, monthEntries, months } =
-    splitDailyHistoryFromPayload(payload);
+  const split = splitDailyHistoryFromPayload(payload);
+  const { basePayload, monthEntries, months } = split;
 
   await writeDirectly(async (transaction) => {
     const latestSnap = await transaction.get(latestRef);
-    const parsedPrev = parseLatestMonths(latestSnap);
-    const previousMonths =
-      parsedPrev.kind === "valid" ? parsedPrev.months : [];
     writeLatestWithDailyHistoryDiff({
       transaction,
       userId,
       latestRef,
-      basePayload,
-      monthEntries,
-      months,
-      previousMonths,
+      split,
+      previousMonths: getRemovableMonths(parseLatestMonths(latestSnap)),
       uploadedAt: lastModified,
       deviceId,
     });
@@ -299,7 +273,7 @@ export const saveUploadWithSnapshot = async (
     for (const [monthKey, entries] of monthEntries) {
       transaction.set(
         getSnapshotDailyHistoryMonthRef(userId, snapshotRef.id, monthKey),
-        { entries },
+        toMonthDoc(entries),
       );
     }
   }, signal);
@@ -345,12 +319,7 @@ export const deleteSnapshotDirectly = (
     deleteSnapshotIn(transaction, userId, snapshotId, dailyHistoryMonths),
   );
 
-/**
- * 最新の履歴（target）の削除と、最新の同期データ（users/{uid}）の差し替えを、まとめて行う。
- * next があればその内容にし、無ければ最新の同期データと既存の月別 dailyHistory も消す。
- * 日時が target と違うときは、別の端末や API が新しい内容を書いた後なので、同期データに触らない。
- * （target 本体と target 側の月別 dailyHistory は日時不一致でも削除する）
- */
+/** 最新の同期データを next の内容に差し替える。next が無ければ、月別 dailyHistory ごと消す */
 const promoteLatestSnapshot = (args: {
   transaction: Transaction;
   userId: string;
@@ -367,9 +336,7 @@ const promoteLatestSnapshot = (args: {
     parsedLatestMonths,
     next,
   } = args;
-  // 削除経路では破損メタで親削除が止まらないようにする
-  const latestMonths =
-    parsedLatestMonths.kind === "valid" ? parsedLatestMonths.months : [];
+  const latestMonths = getRemovableMonths(parsedLatestMonths);
 
   if (!next) {
     for (const oldMonth of latestMonths) {
@@ -380,16 +347,11 @@ const promoteLatestSnapshot = (args: {
   }
 
   if (next.data.dailyHistory !== undefined) {
-    const { basePayload, monthEntries, months } = splitDailyHistoryFromPayload(
-      next.data,
-    );
     writeLatestWithDailyHistoryDiff({
       transaction,
       userId,
       latestRef,
-      basePayload,
-      monthEntries,
-      months,
+      split: splitDailyHistoryFromPayload(next.data),
       previousMonths: latestMonths,
       uploadedAt: next.uploadedAt,
       deviceId: next.deviceId,
@@ -417,6 +379,12 @@ const promoteLatestSnapshot = (args: {
   );
 };
 
+/**
+ * 最新の履歴（target）の削除と、最新の同期データ（users/{uid}）の差し替えを、まとめて行う。
+ * next があればその内容にし、無ければ最新の同期データと既存の月別 dailyHistory も消す。
+ * 日時が target と違うときは、別の端末や API が新しい内容を書いた後なので、同期データに触らない。
+ * （target 本体と target 側の月別 dailyHistory は日時不一致でも削除する）
+ */
 export const deleteSnapshotAndPromoteNext = (
   userId: string,
   target: SyncSnapshotMeta,

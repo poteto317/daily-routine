@@ -1,5 +1,9 @@
 import { SYNC_UPLOAD_WARN_BYTES } from "./constants";
-import { splitDailyHistoryFromPayload } from "./dailyHistoryFormat";
+import {
+  splitDailyHistoryFromPayload,
+  toMonthDoc,
+  toMonthlyBaseDoc,
+} from "./dailyHistoryFormat";
 import type { SyncData } from "./types";
 import texts from "../locales/ja.json";
 
@@ -30,12 +34,10 @@ const measureSyncUploadBytes = (syncData: SyncData): number => {
   if (syncData.dailyHistory === undefined) {
     return utf8ByteLength(JSON.stringify(syncData));
   }
-  const { basePayload, monthEntries, months } =
-    splitDailyHistoryFromPayload(syncData);
-  const baseDoc = { ...basePayload, dailyHistoryMonths: months };
-  let maxBytes = utf8ByteLength(JSON.stringify(baseDoc));
-  for (const entries of monthEntries.values()) {
-    const monthBytes = utf8ByteLength(JSON.stringify({ entries }));
+  const split = splitDailyHistoryFromPayload(syncData);
+  let maxBytes = utf8ByteLength(JSON.stringify(toMonthlyBaseDoc(split)));
+  for (const entries of split.monthEntries.values()) {
+    const monthBytes = utf8ByteLength(JSON.stringify(toMonthDoc(entries)));
     if (monthBytes > maxBytes) {
       maxBytes = monthBytes;
     }
@@ -54,7 +56,10 @@ export const confirmLargeSyncUploadOrThrow = (syncData: SyncData): void => {
   const bytes = measureSyncUploadBytes(syncData);
   if (!shouldWarnLargeSyncUpload(bytes)) return;
   // confirm できない環境では書き込まずキャンセル扱い（黙って超過送信しない）
-  if (typeof window === "undefined" || !window.confirm(texts.syncError.uploadSizeWarn)) {
+  if (
+    typeof window === "undefined" ||
+    !window.confirm(texts.syncError.uploadSizeWarn)
+  ) {
     throw new SyncUploadCancelledError();
   }
 };

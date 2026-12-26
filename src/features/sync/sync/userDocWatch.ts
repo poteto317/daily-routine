@@ -1,12 +1,11 @@
 import {
-  doc,
   onSnapshot,
   type DocumentSnapshot,
   type FirestoreError,
   type Unsubscribe,
 } from "firebase/firestore";
 import { getSignedInUser } from "@/lib/firebase";
-import { getFirestoreInstance } from "@/lib/firebaseFirestore";
+import { getLatestSyncDataRef } from "./syncRefs";
 
 type UserDocListener = {
   onData: (snapshot: DocumentSnapshot) => void;
@@ -19,10 +18,8 @@ let ensurePromise: Promise<void> | null = null;
 
 const attachFirestoreListen = (uid: string): void => {
   if (firestoreUnsub || listeners.size === 0) return;
-  const firestore = getFirestoreInstance();
-  const docRef = doc(firestore, "users", uid);
   firestoreUnsub = onSnapshot(
-    docRef,
+    getLatestSyncDataRef(uid),
     (snapshot) => {
       for (const listener of listeners.values()) {
         listener.onData(snapshot);

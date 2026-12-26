@@ -1,12 +1,12 @@
-import { doc, getDoc } from "firebase/firestore";
+import { getDoc } from "firebase/firestore";
 import { getSignedInUser } from "@/lib/firebase";
-import { getFirestoreInstance } from "@/lib/firebaseFirestore";
 import { recordSyncFailure } from "./syncFailure";
 import { downloadFromFirestore } from "./download";
 import { getLocalLastModified, hasLocalData } from "./localData";
 import { setSyncStatusFromComparison } from "./remoteStatus";
 import { resolveSyncLatestPlan } from "./syncLatestDecision";
 import { setSyncStatus } from "./statusStore";
+import { getLatestSyncDataRef } from "./syncRefs";
 import { extractTimestamp } from "./timestamp";
 import type { SyncData, SyncLatestAction } from "./types";
 import { uploadToFirestore } from "./upload";
@@ -17,9 +17,7 @@ export const syncLatestData = async (): Promise<SyncLatestAction> => {
     setSyncStatus({ isSyncing: true, error: null });
 
     const user = await getSignedInUser();
-    const firestore = getFirestoreInstance();
-    const docRef = doc(firestore, "users", user.uid);
-    const docSnap = await getDoc(docRef);
+    const docSnap = await getDoc(getLatestSyncDataRef(user.uid));
     const localLastModified = getLocalLastModified();
     const remoteExists = docSnap.exists();
 
