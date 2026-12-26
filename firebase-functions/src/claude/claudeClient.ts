@@ -14,6 +14,8 @@ export const createClaudeClient = (apiKey: string) =>
     // 環境変数やリダイレクトで写真・キーの送信先を変えない。
     baseURL: "https://api.anthropic.com",
     authToken: null,
+    // ANTHROPIC_LOG=debug の環境でも画像や本文を SDK のログに出さない。
+    logLevel: "off",
     fetchOptions: { redirect: "error" },
     timeout: CLAUDE_TIMEOUT_MS,
     maxRetries: 0,

@@ -35,6 +35,7 @@ describe("createClaudeDraftRequester", () => {
       apiKey: "sk-ant-test-key",
       baseURL: "https://api.anthropic.com",
       authToken: null,
+      logLevel: "off",
       fetchOptions: { redirect: "error" },
       timeout: 45_000,
       maxRetries: 0,
