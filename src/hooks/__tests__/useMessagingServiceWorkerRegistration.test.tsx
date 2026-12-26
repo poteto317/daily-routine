@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 
-jest.mock("../serviceWorkerRegistration", () => ({
+jest.mock("@/lib/serviceWorkerRegistration", () => ({
   registerAppServiceWorkers: jest.fn(),
   isServiceWorkerSupported: jest.fn(() => true),
 }));
@@ -8,7 +8,7 @@ jest.mock("../serviceWorkerRegistration", () => ({
 import {
   isServiceWorkerSupported,
   registerAppServiceWorkers,
-} from "../serviceWorkerRegistration";
+} from "@/lib/serviceWorkerRegistration";
 import { useMessagingServiceWorkerRegistration } from "../useMessagingServiceWorkerRegistration";
 
 describe("useMessagingServiceWorkerRegistration", () => {

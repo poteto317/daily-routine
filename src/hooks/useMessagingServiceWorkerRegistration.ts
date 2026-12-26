@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
-import { ERROR_MESSAGES } from "./constants";
 import {
   isServiceWorkerSupported,
   registerAppServiceWorkers,
-} from "./serviceWorkerRegistration";
+} from "@/lib/serviceWorkerRegistration";
+import { ERROR_MESSAGES } from "./constants";
 
 export const useMessagingServiceWorkerRegistration = (
   onRegistered: () => Promise<void>,
