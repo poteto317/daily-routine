@@ -1,7 +1,6 @@
 import {
   getStoredFilterCategory,
   getStoredIsEditMode,
-  getStoredViewMode,
   saveFilterCategory,
   saveIsEditMode,
   saveViewMode,
@@ -16,18 +15,6 @@ describe("homeViewPersistence", () => {
     localStorage.setItem("filterCategory", "invalid");
 
     expect(getStoredFilterCategory()).toBe("all");
-  });
-
-  it("祝日の日は保存値に関わらずholidayを返す", () => {
-    localStorage.setItem("viewMode", "3");
-
-    expect(getStoredViewMode(true, 5)).toBe("holiday");
-  });
-
-  it("viewModeに不正な値が保存されていた場合は当日曜日を返す", () => {
-    localStorage.setItem("viewMode", "99");
-
-    expect(getStoredViewMode(false, 2)).toBe(2);
   });
 
   it("保存ヘルパーは対応するキーへ書き込む", () => {

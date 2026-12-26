@@ -1,7 +1,6 @@
 import {
   getStoredFilterCategory,
   getStoredIsEditMode,
-  getStoredViewMode,
   saveFilterCategory,
   saveIsEditMode,
   saveViewMode,
@@ -39,55 +38,6 @@ describe("homeViewPersistence の分岐", () => {
     });
   });
 
-  describe("getStoredViewMode", () => {
-    it("未保存なら当日曜日", () => {
-      expect(getStoredViewMode(false, 4)).toBe(4);
-    });
-
-    it("0〜6 の保存値はその曜日", () => {
-      localStorage.setItem("viewMode", "0");
-      expect(getStoredViewMode(false, 4)).toBe(0);
-
-      localStorage.setItem("viewMode", "6");
-      expect(getStoredViewMode(false, 4)).toBe(6);
-    });
-
-    it("範囲外（-1・7）は当日曜日", () => {
-      localStorage.setItem("viewMode", "-1");
-      expect(getStoredViewMode(false, 4)).toBe(4);
-
-      localStorage.setItem("viewMode", "7");
-      expect(getStoredViewMode(false, 4)).toBe(4);
-    });
-
-    it("数値でない壊れた値は当日曜日", () => {
-      localStorage.setItem("viewMode", "abc");
-      expect(getStoredViewMode(false, 4)).toBe(4);
-
-      localStorage.setItem("viewMode", "");
-      expect(getStoredViewMode(false, 4)).toBe(4);
-    });
-
-    it("holiday が保存されていて祝日でない日は当日曜日", () => {
-      localStorage.setItem("viewMode", "holiday");
-
-      expect(getStoredViewMode(false, 2)).toBe(2);
-    });
-
-    it("祝日の日は未保存でも holiday", () => {
-      expect(getStoredViewMode(true, 2)).toBe("holiday");
-    });
-
-    it("数字で始まる壊れた値は先頭の数字として読む", () => {
-      // 現状: parseInt の仕様で "3abc" → 3, "1.5" → 1 になる（厳密な検証はしていない）
-      localStorage.setItem("viewMode", "3abc");
-      expect(getStoredViewMode(false, 4)).toBe(3);
-
-      localStorage.setItem("viewMode", "1.5");
-      expect(getStoredViewMode(false, 4)).toBe(1);
-    });
-  });
-
   describe("getStoredIsEditMode", () => {
     it("true・壊れた値は編集モード（false だけが非編集）", () => {
       localStorage.setItem("isEditMode", "true");
@@ -113,10 +63,8 @@ describe("homeViewPersistence の分岐", () => {
 
     it("保存した値を読み戻せる", () => {
       saveFilterCategory("health");
-      saveViewMode(5);
 
       expect(getStoredFilterCategory()).toBe("health");
-      expect(getStoredViewMode(false, 0)).toBe(5);
     });
   });
 
@@ -129,16 +77,7 @@ describe("homeViewPersistence の分岐", () => {
       });
 
       expect(() => getStoredFilterCategory()).toThrow("denied");
-      expect(() => getStoredViewMode(false, 1)).toThrow("denied");
       expect(() => getStoredIsEditMode()).toThrow("denied");
-    });
-
-    it("祝日の日は読み取りに触れないので例外でも holiday", () => {
-      jest.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
-        throw new Error("denied");
-      });
-
-      expect(getStoredViewMode(true, 1)).toBe("holiday");
     });
 
     it("書き込みの例外はそのまま投げる", () => {

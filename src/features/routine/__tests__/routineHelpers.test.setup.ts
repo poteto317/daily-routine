@@ -26,7 +26,6 @@ export const baseRoutine: Routine = {
 
 export const setupRoutineHelpersDefaults = () => {
   jest.clearAllMocks();
-  sessionStorage.clear();
   setCurrentUserId("routine-owner");
   mockAuth.currentUser = makeAuthUser("routine-owner");
   mockAuth.authStateReady.mockResolvedValue();

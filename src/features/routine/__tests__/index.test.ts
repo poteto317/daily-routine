@@ -27,8 +27,6 @@ describe("routine index exports", () => {
     expect(routineModule.getRoutineCardStyle).toBeDefined();
     expect(routineModule.createSwipeHandler).toBeDefined();
     expect(routineModule.syncRoutinesToFirebase).toBeDefined();
-    expect(routineModule.getRoutinesNeedingNotification).toBeDefined();
-    expect(routineModule.sendBrowserNotification).toBeDefined();
   });
 
   it("ストレージ関数がエクスポートされている", () => {

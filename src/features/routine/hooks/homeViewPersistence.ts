@@ -31,27 +31,6 @@ export const getStoredFilterCategory = (): RoutineCategory | "all" => {
   return isRoutineCategory(value) ? value : "all";
 };
 
-export const getStoredViewMode = (
-  isTodayHoliday: boolean,
-  currentDayOfWeek: number,
-): HomeViewMode => {
-  if (!canUseStorage()) return currentDayOfWeek;
-
-  if (isTodayHoliday) return "holiday";
-
-  const saved = localStorage.getItem(VIEW_MODE_STORAGE_KEY);
-  if (saved === "holiday") return currentDayOfWeek;
-
-  if (saved !== null) {
-    const parsed = Number.parseInt(saved, 10);
-    if (Number.isInteger(parsed) && parsed >= 0 && parsed <= 6) {
-      return parsed;
-    }
-  }
-
-  return currentDayOfWeek;
-};
-
 export const getStoredIsEditMode = (): boolean => {
   if (!canUseStorage()) {
     return true;

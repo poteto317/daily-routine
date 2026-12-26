@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { RoutineForm } from "../RoutineForm";
-import { getRoutineFormHeaderTitle } from "../helpers";
+import { getRoutineFormHeaderTitle } from "../routineFormHeaderPresentation";
 
 describe("RoutineForm アクセシビリティ", () => {
   const defaultProps = {
