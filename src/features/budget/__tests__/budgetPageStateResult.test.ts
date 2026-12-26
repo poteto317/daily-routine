@@ -19,6 +19,7 @@ describe("budgetPageStateResult", () => {
       },
     ];
     const closeExpenseForm = jest.fn();
+    const onReceiptSaved = jest.fn();
     const goToCurrentMonth = jest.fn();
     const goToNextMonth = jest.fn();
     const goToPreviousMonth = jest.fn();
@@ -55,6 +56,7 @@ describe("budgetPageStateResult", () => {
       expenseDraft,
       expenseDate: "2026-03-05",
       expenses,
+      onReceiptSaved,
       goToCurrentMonth,
       goToNextMonth,
       goToPreviousMonth,
@@ -96,6 +98,7 @@ describe("budgetPageStateResult", () => {
     };
     const actions = {
       closeExpenseForm,
+      onReceiptSaved,
       goToCurrentMonth,
       goToNextMonth,
       goToPreviousMonth,

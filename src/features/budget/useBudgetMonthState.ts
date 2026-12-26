@@ -1,6 +1,10 @@
 import { useState } from "react";
 import type { BudgetViewState } from "./budgetViewStateActions";
-import { toMonthKey } from "./utils/date";
+import {
+  getMonthKeyFromDateValue,
+  monthKeyToDate,
+  toMonthKey,
+} from "./utils/date";
 import {
   createBudgetMonthNavigationHandler,
   createBudgetMonthSyncAction,
@@ -32,6 +36,11 @@ export const useBudgetMonthState = ({
     currentMonth: toMonthKey(currentDate),
     expenseDate,
     expenses,
+    showExpenseMonth: (date: string) => {
+      const target = monthKeyToDate(getMonthKeyFromDateValue(date));
+      setCurrentDate(target);
+      syncMonthData(target);
+    },
     goToCurrentMonth: createBudgetMonthNavigationHandler({
       direction: "current",
       currentDate,

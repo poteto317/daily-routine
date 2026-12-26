@@ -20,6 +20,7 @@ type BudgetPageViewState = {
 
 type BudgetPageActions = {
   closeExpenseForm: () => void;
+  onReceiptSaved: (date: string) => void;
   goToCurrentMonth: () => void;
   goToNextMonth: () => void;
   goToPreviousMonth: () => void;
@@ -64,6 +65,7 @@ const createBudgetPageActions = (
   source: BudgetPageActions,
 ): BudgetPageActions => ({
   closeExpenseForm: source.closeExpenseForm,
+  onReceiptSaved: source.onReceiptSaved,
   goToCurrentMonth: source.goToCurrentMonth,
   goToNextMonth: source.goToNextMonth,
   goToPreviousMonth: source.goToPreviousMonth,

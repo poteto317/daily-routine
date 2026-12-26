@@ -16,7 +16,7 @@ type UseBudgetPageStateParams = {
 };
 
 export const useBudgetPageState = ({ navigate }: UseBudgetPageStateParams) => {
-  const { categories } = useBudgetCategoriesState();
+  const { categories, refreshCategories } = useBudgetCategoriesState();
   const { initialState, monthState, metrics } = useBudgetMonthAndMetricsState();
   const {
     closeExpenseForm,
@@ -85,6 +85,10 @@ export const useBudgetPageState = ({ navigate }: UseBudgetPageStateParams) => {
     expenseDate: monthState.expenseDate,
     expenses: monthState.expenses,
     formOpenRequest,
+    onReceiptSaved: (date) => {
+      refreshCategories();
+      monthState.showExpenseMonth(date);
+    },
     goToCurrentMonth: monthState.goToCurrentMonth,
     goToNextMonth: monthState.goToNextMonth,
     goToPreviousMonth: monthState.goToPreviousMonth,
