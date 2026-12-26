@@ -14,6 +14,11 @@ export const toSnapshotPayload = (data: SyncDocData): SyncDocData =>
     Object.entries(data).filter(([key]) => !META_KEYS.includes(key)),
   );
 
+/** スナップショットの本文（payload/main）の参照 */
+export const snapshotPayloadRef = (
+  snapshotRef: DocumentReference,
+): DocumentReference => snapshotRef.collection("payload").doc("main");
+
 type SaveSnapshotArgs = {
   transaction: Transaction;
   snapshotsRef: CollectionReference;
@@ -55,7 +60,7 @@ const writeSnapshotMetaAndPayload = (
     data: payload,
     updatedAt: args.serverTimestamp,
   });
-  transaction.set(snapshotRef.collection("payload").doc("main"), {
+  transaction.set(snapshotPayloadRef(snapshotRef), {
     data: payload,
   });
 };
@@ -65,7 +70,7 @@ const deleteSnapshotWithPayload = (
   transaction: Transaction,
   snapshotRef: DocumentReference,
 ): void => {
-  transaction.delete(snapshotRef.collection("payload").doc("main"));
+  transaction.delete(snapshotPayloadRef(snapshotRef));
   transaction.delete(snapshotRef);
 };
 
@@ -100,11 +105,7 @@ const overwriteHotFields = (args: SaveSnapshotArgs): void => {
     ["updatedAt", args.serverTimestamp],
     ...dataEntries,
   ]);
-  updateFields(
-    args.transaction,
-    latest.ref.collection("payload").doc("main"),
-    dataEntries,
-  );
+  updateFields(args.transaction, snapshotPayloadRef(latest.ref), dataEntries);
 };
 
 /** payload 欠落時は渡し済みの全文基点（users の current）で二重 set へ戻す */
