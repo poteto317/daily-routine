@@ -5,6 +5,7 @@ jest.mock("../pomodoroTimerActionsResult", () => ({
 }));
 
 jest.mock("../pomodoroTimerActions", () => ({
+  applyPomodoroCompletion: jest.fn(),
   createResetTimerState: jest.fn(() => ({
     nextIsRunning: false,
     nextTimerState: "idle",
@@ -33,18 +34,17 @@ jest.mock("../pomodoroViewStateActions", () => ({
   ...jest.requireActual("../pomodoroViewStateActions"),
   applyPomodoroTimerControlState: jest.fn(),
   createPausedPomodoroState: jest.fn(() => ({ isRunning: false })),
-  runPomodoroCompletion: jest.fn(),
   shouldShowSkipToBreak: jest.fn(
     (timerState: string) => timerState === "focus",
   ),
 }));
 
-import { createStartTimerState } from "../pomodoroTimerActions";
-import { createPomodoroTimerActionsResult } from "../pomodoroTimerActionsResult";
 import {
-  runPomodoroCompletion,
-  shouldShowSkipToBreak,
-} from "../pomodoroViewStateActions";
+  applyPomodoroCompletion,
+  createStartTimerState,
+} from "../pomodoroTimerActions";
+import { createPomodoroTimerActionsResult } from "../pomodoroTimerActionsResult";
+import { shouldShowSkipToBreak } from "../pomodoroViewStateActions";
 import { usePomodoroTimerActions } from "../usePomodoroTimerActions";
 
 describe("usePomodoroTimerActions", () => {
@@ -71,7 +71,7 @@ describe("usePomodoroTimerActions", () => {
 
     expect(shouldShowSkipToBreak).toHaveBeenCalledWith("idle");
     expect(createStartTimerState).toHaveBeenCalledWith("idle", 25, 1500);
-    expect(runPomodoroCompletion).toHaveBeenCalled();
+    expect(applyPomodoroCompletion).toHaveBeenCalled();
     expect(createPomodoroTimerActionsResult).toHaveBeenCalledWith({
       completedToday: 2,
       handleTimerComplete: expect.any(Function),

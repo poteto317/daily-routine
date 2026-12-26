@@ -8,7 +8,7 @@ type SetBoolean = Dispatch<SetStateAction<boolean>>;
 type SetNumber = Dispatch<SetStateAction<number>>;
 type SetTimerState = Dispatch<SetStateAction<TimerState>>;
 
-export type PomodoroCompletionArgs = {
+type PomodoroCompletionArgs = {
   timerState: TimerState;
   focusMinutes: number;
   breakMinutes: number;

@@ -19,14 +19,6 @@ export const getCompletionTransition = (
     };
   }
 
-  if (timerState === "break") {
-    return {
-      nextState: "focus",
-      nextTimeLeft: focusMinutes * 60,
-      shouldIncrementPomodoros: false,
-    };
-  }
-
   return {
     nextState: "focus",
     nextTimeLeft: focusMinutes * 60,

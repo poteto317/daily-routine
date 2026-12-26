@@ -1,10 +1,6 @@
 import type { Dispatch, SetStateAction } from "react";
 import type { TimerState } from "./pomodoroDisplay";
-import {
-  applyPomodoroCompletion,
-  type TimerControlState,
-  type PomodoroCompletionArgs,
-} from "./pomodoroTimerActions";
+import type { TimerControlState } from "./pomodoroTimerActions";
 
 type SetBoolean = Dispatch<SetStateAction<boolean>>;
 type SetNumber = Dispatch<SetStateAction<number>>;
@@ -60,10 +56,6 @@ export const applyPomodoroTimerControlState = ({
   setIsRunning(nextState.nextIsRunning);
   setTimerState(nextState.nextTimerState);
   setTimeLeft(nextState.nextTimeLeft);
-};
-
-export const runPomodoroCompletion = (args: PomodoroCompletionArgs): void => {
-  applyPomodoroCompletion(args);
 };
 
 export const createPausedPomodoroState = () => {
