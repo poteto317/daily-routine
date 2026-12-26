@@ -121,4 +121,22 @@ describe("useTodoListManagementActionHandlers", () => {
     expect(setSelectedTodoListId).toHaveBeenCalledWith("list-1");
     expect(navigate).toHaveBeenCalledWith("todo-lists");
   });
+
+  it("置換の特殊な文字を含むリスト名も、削除の確認文にそのまま入る", () => {
+    renderHook(() =>
+      useTodoListManagementActionHandlers({
+        lists: [baseList],
+        titleInput: "",
+        setLists: jest.fn(),
+        closeForm: jest.fn(),
+        navigate: jest.fn(),
+      }),
+    );
+
+    const { buildDeleteMessage } = (createTodoListDeleteHandler as jest.Mock)
+      .mock.calls[0][0];
+    expect(buildDeleteMessage({ ...baseList, title: "A$&B$'C" })).toContain(
+      "A$&B$'C",
+    );
+  });
 });

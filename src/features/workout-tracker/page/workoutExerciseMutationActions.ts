@@ -43,7 +43,9 @@ export const createWorkoutExerciseMutationActions = ({
     });
   const remove = (exercise: WorkoutExercise) => {
     if (
-      !confirm(texts.exercises.confirmDelete.replace("{name}", exercise.name))
+      !confirm(
+        texts.exercises.confirmDelete.replace("{name}", () => exercise.name),
+      )
     )
       return false;
     return run(() => deleteWorkoutExercise(exercise.id));

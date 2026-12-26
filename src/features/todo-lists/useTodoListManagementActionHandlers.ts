@@ -43,7 +43,7 @@ export const useTodoListManagementActionHandlers = ({
     lists,
     persist,
     buildDeleteMessage: (list) =>
-      texts.management.deleteConfirm.replace("{title}", list.title),
+      texts.management.deleteConfirm.replace("{title}", () => list.title),
   });
 
   const handleRename = createTodoListRenameHandler({ lists, persist });

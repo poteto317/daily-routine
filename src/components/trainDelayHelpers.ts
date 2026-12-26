@@ -58,5 +58,5 @@ export const getDelayMinutesText = (delayMinutes: number): string => {
  * 遅延理由テキストを取得
  */
 export const getDelayReasonText = (reason: string): string => {
-  return texts.trainDelay.delayReasonTemplate.replace("{reason}", reason);
+  return texts.trainDelay.delayReasonTemplate.replace("{reason}", () => reason);
 };

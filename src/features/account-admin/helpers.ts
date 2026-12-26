@@ -35,7 +35,7 @@ export const ACCOUNT_ADMIN_LEGEND_TEXT = {
 // Messages
 export const ACCOUNT_ADMIN_MESSAGES = {
   confirmDeleteAccount: (email: string) =>
-    texts.messages.confirmDeleteAccountTemplate.replace("{email}", email),
+    texts.messages.confirmDeleteAccountTemplate.replace("{email}", () => email),
 } as const;
 
 // Create Form

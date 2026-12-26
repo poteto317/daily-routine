@@ -28,4 +28,8 @@ describe("trainDelayHelpers", () => {
     expect(getDelayMinutesText(12)).toContain("12");
     expect(getDelayReasonText("車両点検")).toContain("車両点検");
   });
+
+  it("置換の特殊な文字を含む遅延理由もそのまま入る", () => {
+    expect(getDelayReasonText("A$&B$'C")).toContain("A$&B$'C");
+  });
 });

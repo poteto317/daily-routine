@@ -29,3 +29,24 @@ it("編集中の名前を改名操作へ渡し、削除には元の種目を渡�
   fireEvent.click(screen.getByRole("button", { name: texts.exercises.delete }));
   expect(actions.remove).toHaveBeenCalledWith(exercise);
 });
+
+it("置換の特殊な文字を含む種目名もラベルにそのまま入る", () => {
+  const exercise = {
+    id: "s",
+    name: "A$&B$'C",
+    label: "strength" as const,
+    createdAt: "",
+    updatedAt: "",
+  };
+  render(
+    <ul>
+      <WorkoutExerciseEditor
+        exercise={exercise}
+        actions={{ rename: jest.fn(), remove: jest.fn() }}
+      />
+    </ul>,
+  );
+  expect(
+    screen.getByLabelText((label) => label.includes(exercise.name)),
+  ).toBeInTheDocument();
+});
