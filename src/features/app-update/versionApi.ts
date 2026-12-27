@@ -13,7 +13,9 @@ export const fetchLatestVersion = async (): Promise<string | null> => {
         if (!response.ok) return null;
         const body = (await response.json()) as { version?: unknown } | null;
         const version = body?.version;
-        return typeof version === "string" && version !== "" ? version : null;
+        return typeof version === "string" && version.trim() !== ""
+          ? version
+          : null;
       },
       APP_UPDATE_TIMEOUT_MS,
       "Version check timed out",

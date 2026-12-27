@@ -5,7 +5,7 @@ import {
   scheduleNotifications,
 } from "@/features/notification";
 import { getRoutines } from "@/lib/storage";
-import { AppUpdateNotifier } from "@/features/app-update";
+import { useAppVersion } from "@/features/app-update";
 import { ClientProviders } from "@/components/ClientProviders";
 
 jest.mock("@/features/notification", () => ({
@@ -22,16 +22,25 @@ jest.mock("@/components/ClientProviders", () => ({
   ClientProviders: jest.fn(({ children }) => children),
 }));
 
-jest.mock("@/features/app-update", () => ({
-  AppUpdateNotifier: jest.fn(() => <p>更新の知らせ</p>),
+jest.mock("@/features/app-update/versionApi", () => ({
+  fetchLatestVersion: jest.fn(async () => "v2"),
 }));
 
 import { AppClientProviders } from "../AppClientProviders";
 
+const VersionProbe = () => {
+  const { currentVersion, checkStatus } = useAppVersion();
+  return (
+    <p>
+      {currentVersion} / {checkStatus}
+    </p>
+  );
+};
+
 describe("AppClientProviders", () => {
   it("通知の実関数を ClientProviders へ渡す", () => {
     render(
-      <AppClientProviders appVersion="v1">
+      <AppClientProviders appVersion="">
         <p>child</p>
       </AppClientProviders>,
     );
@@ -44,20 +53,18 @@ describe("AppClientProviders", () => {
     expect(deps.getRoutines).toBe(getRoutines);
   });
 
-  it("版を更新の知らせへ渡し、保存失敗のバナーが手前になるよう先に置く", () => {
+  it("表示中の版と判定を子へ渡し、保存失敗のバナーが手前になるよう更新の知らせを先に置く", async () => {
     render(
       <AppClientProviders appVersion="v1">
-        <p>child</p>
+        <VersionProbe />
       </AppClientProviders>,
     );
 
-    expect((AppUpdateNotifier as jest.Mock).mock.calls[0][0]).toEqual({
-      currentVersion: "v1",
-    });
+    const child = await screen.findByText("v1 / available");
     expect(
       screen
-        .getByText("更新の知らせ")
-        .compareDocumentPosition(screen.getByText("child")),
+        .getByText(/新しいバージョンがあります/)
+        .compareDocumentPosition(child),
     ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 });

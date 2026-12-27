@@ -1,28 +1,31 @@
 import { refreshDocumentCache } from "./documentCache";
 import { claimAutoReload, hasUserInteracted, reloadPage } from "./pageReload";
+import type { VersionCheckResult } from "./types";
 import { fetchLatestVersion } from "./versionApi";
 
-/** 確認中に購読が終了したり、利用者が通知を操作したりしたら結果を捨てる。 */
+/** 設定からの確認では、版が違っても自動で画面を再読み込みしない。 */
 export const checkAppVersion = async (
   currentVersion: string,
+  mode: "automatic" | "manual",
   isStale: () => boolean,
-  setStatus: (status: "idle" | "available") => void,
-): Promise<void> => {
+): Promise<VersionCheckResult | null> => {
   const latestVersion = await fetchLatestVersion();
-  if (isStale() || latestVersion === null) return;
-  if (latestVersion === currentVersion) {
-    setStatus("idle");
-    return;
-  }
+  if (isStale()) return null;
+  if (latestVersion === null) return "error";
+  if (latestVersion === currentVersion) return "latest";
 
-  if (!hasUserInteracted() && claimAutoReload(latestVersion)) {
+  if (
+    mode === "automatic" &&
+    !hasUserInteracted() &&
+    claimAutoReload(latestVersion)
+  ) {
     const isRefreshed = await refreshDocumentCache();
-    if (isStale()) return;
+    if (isStale()) return null;
     // 取り直している間に操作されていれば、入力を消さないよう知らせに切り替える
     if (isRefreshed && !hasUserInteracted()) {
       reloadPage();
-      return;
+      return null;
     }
   }
-  setStatus("available");
+  return "available";
 };

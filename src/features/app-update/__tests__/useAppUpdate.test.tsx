@@ -110,6 +110,27 @@ describe("確認の時点", () => {
     expect(reload).not.toHaveBeenCalled();
   });
 
+  it("非表示中に版が変わったとき、以前の判定や確認中の表示を残さない", async () => {
+    const { result, rerender } = renderHook(
+      (version: string) => useAppUpdate(version),
+      { initialProps: "v1" },
+    );
+    await setVisibility("hidden");
+    expect(result.current.status).toBe("available");
+    const pending = deferred<string | null>();
+    fetchLatest.mockReturnValueOnce(pending.promise);
+    act(() => void result.current.checkForUpdates());
+    rerender("v2");
+    expect(result.current.status).toBe("idle");
+    expect(result.current.checkStatus).toBe("unchecked");
+    await act(async () => pending.resolve("v3"));
+    expect(result.current.checkStatus).toBe("unchecked");
+    await setVisibility("visible");
+    expect(result.current.checkStatus).toBe("latest");
+    rerender("");
+    expect(result.current.checkStatus).toBe("unchecked");
+  });
+
   it("アンマウントの後は確認も再読み込みもしない", async () => {
     interacted.mockReturnValue(false);
     const pending = deferred<boolean>();
@@ -208,6 +229,22 @@ describe("dismiss", () => {
 });
 
 describe("update", () => {
+  it("「更新」の途中で版が変わったら、古い完了で再読み込みせず新しい版を確認する", async () => {
+    const pending = deferred<boolean>();
+    refresh.mockReturnValueOnce(pending.promise);
+    const { result, rerender } = renderHook(
+      (version: string) => useAppUpdate(version),
+      { initialProps: "v1" },
+    );
+    await act(async () => {});
+    act(() => void result.current.update());
+    await act(async () => rerender("v2"));
+    await act(async () => pending.resolve(true));
+    expect(reload).not.toHaveBeenCalled();
+    expect(result.current.status).toBe("idle");
+    expect(result.current.checkStatus).toBe("latest");
+  });
+
   it("二度押しても 1 回だけ取り直し、終わってから再読み込みする", async () => {
     const pending = deferred<boolean>();
     refresh.mockReturnValue(pending.promise);
@@ -248,5 +285,93 @@ describe("update", () => {
     await act(() => result.current.update());
     await act(async () => pendingCheck.resolve("v2"));
     expect(result.current.status).toBe("failed");
+  });
+});
+
+describe("設定からの更新確認", () => {
+  it("手動確認では未操作の判定でも自動更新せず、案内だけを出す", async () => {
+    interacted.mockReturnValue(false);
+    fetchLatest.mockResolvedValueOnce("v1");
+    const { result } = await renderUpdate();
+    expect(result.current.checkStatus).toBe("latest");
+    await act(() => result.current.checkForUpdates());
+    expect(result.current.checkStatus).toBe("available");
+    expect(result.current.status).toBe("available");
+    expect(claim).not.toHaveBeenCalled();
+    expect(refresh).not.toHaveBeenCalled();
+    expect(reload).not.toHaveBeenCalled();
+
+    act(() => result.current.dismiss());
+    expect(result.current.status).toBe("idle");
+    expect(result.current.checkStatus).toBe("available");
+    await act(() => result.current.checkForUpdates());
+    expect(result.current.status).toBe("available");
+    fetchLatest.mockResolvedValueOnce("v1");
+    await act(() => result.current.checkForUpdates());
+    expect(result.current.checkStatus).toBe("latest");
+    expect(result.current.status).toBe("idle");
+  });
+
+  it("確認に失敗したら直前の最新版判定を消し、再試行できる", async () => {
+    fetchLatest.mockResolvedValueOnce("v1").mockResolvedValueOnce(null);
+    const { result } = await renderUpdate();
+    expect(result.current.checkStatus).toBe("latest");
+    await act(() => result.current.checkForUpdates());
+    expect(result.current.checkStatus).toBe("error");
+    await act(() => result.current.checkForUpdates());
+    expect(result.current.checkStatus).toBe("available");
+    fetchLatest.mockResolvedValueOnce(null);
+    await setVisibility("visible");
+    expect(result.current.checkStatus).toBe("error");
+    expect(result.current.status).toBe("available");
+  });
+
+  it("連打と画面復帰が重なっても手動確認を一度だけ行う", async () => {
+    const { result } = await renderUpdate();
+    const pending = deferred<string | null>();
+    fetchLatest.mockReturnValue(pending.promise);
+    act(() => {
+      void result.current.checkForUpdates();
+      void result.current.checkForUpdates();
+    });
+    expect(result.current.checkStatus).toBe("checking");
+    await setVisibility("visible");
+    expect(fetchLatest).toHaveBeenCalledTimes(2);
+    await act(async () => pending.resolve("v1"));
+    expect(result.current.checkStatus).toBe("latest");
+  });
+
+  it("自動確認中は手動で重複取得せず、版が切り替われば古い結果を捨てる", async () => {
+    const pending = deferred<string | null>();
+    fetchLatest.mockReturnValueOnce(pending.promise);
+    const { result, rerender } = renderHook(
+      (version: string) => useAppUpdate(version),
+      { initialProps: "v1" },
+    );
+    act(() => void result.current.checkForUpdates());
+    expect(fetchLatest).toHaveBeenCalledTimes(1);
+    await act(async () => rerender("v2"));
+    expect(result.current.checkStatus).toBe("latest");
+    await act(async () => pending.resolve("v3"));
+    expect(result.current.checkStatus).toBe("latest");
+    expect(result.current.status).toBe("idle");
+  });
+
+  it("「あとで」の直前に始めた確認結果で案内や判定を上書きしない", async () => {
+    const { result } = await renderUpdate();
+    const pending = deferred<string | null>();
+    fetchLatest.mockReturnValueOnce(pending.promise);
+    act(() => void result.current.checkForUpdates());
+    act(() => result.current.dismiss());
+    await act(async () => pending.resolve("v1"));
+    expect(result.current.status).toBe("idle");
+    expect(result.current.checkStatus).toBe("available");
+  });
+
+  it("表示中の ID が空白だけなら自動でも手動でも確認しない", async () => {
+    const { result } = await renderUpdate(" ");
+    await act(() => result.current.checkForUpdates());
+    expect(fetchLatest).not.toHaveBeenCalled();
+    expect(result.current.checkStatus).toBe("unchecked");
   });
 });

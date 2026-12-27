@@ -1,1 +1,1 @@
-export { AppUpdateNotifier } from "./AppUpdateNotifier";
+export { AppUpdateProvider, useAppVersion } from "./AppUpdateProvider";
