@@ -1226,12 +1226,16 @@
   - `src/features/sync/__tests__/sync.upload.test.ts:87` uploadToFirestoreが指定された同期対象をすべてFirestoreへ送信する
   - `src/layouts/__tests__/HeaderSyncButton.test.tsx:5` ローカルに新しい更新があるときアップロードボタンを強調表示する
 - **26-8 新しい版の知らせと更新** — 一部・優先度 低: 更新の知らせと自動更新の条件は検証。実際のデプロイ後の切り替えは未確認
-  - `src/features/app-update/__tests__/useAppUpdate.test.tsx:139` 操作済みなら再読み込みせずに知らせる
-  - `src/features/app-update/__tests__/useAppUpdate.test.tsx:146` 操作前なら HTML を取り直してから自動で再読み込みする
-  - `src/features/app-update/__tests__/AppUpdateNotifier.test.tsx:41` 新しい版があれば、入力とタイマーが消えることを添えて知らせる
+  - `src/features/app-update/__tests__/useAppUpdate.test.tsx:160` 操作済みなら再読み込みせずに知らせる
+  - `src/features/app-update/__tests__/useAppUpdate.test.tsx:167` 操作前なら HTML を取り直してから自動で再読み込みする
+  - `src/features/app-update/__tests__/AppUpdateNotifier.test.tsx:37` 新しい版があれば、入力とタイマーが消えることを添えて知らせる
+  - `src/features/settings/__tests__/SettingsPage.version.test.tsx:35` 設定に移るたびに確認し、公開版が変わっても表示中の ID を保つ
+  - `src/features/app-update/__tests__/useAppUpdate.test.tsx:292` 手動確認では未操作の判定でも自動更新せず、案内だけを出す
+  - `e2e/settings-version.spec.ts:6` スマホ幅の設定で表示中の版を保ったまま、更新の有無を再確認できる
 - **26-9 更新の失敗** — あり: 更新に失敗したら再読み込みせずに知らせ、再試行できることを確認。入力が残る点は再読み込みしないことで確認
-  - `src/features/app-update/__tests__/useAppUpdate.test.tsx:230` 取り直せなければ再読み込みせずに失敗を知らせ、もう一度試せる
-  - `src/features/app-update/__tests__/AppUpdateNotifier.test.tsx:48` 失敗を知らせ、もう一度押せる
+  - `src/features/app-update/__tests__/useAppUpdate.test.tsx:267` 取り直せなければ再読み込みせずに失敗を知らせ、もう一度試せる
+  - `src/features/app-update/__tests__/AppUpdateNotifier.test.tsx:44` 失敗を知らせ、もう一度押せる
+  - `src/features/settings/__tests__/SettingsPage.version.test.tsx:64` 確認中は連打できず、失敗後も入力を保持して再確認できる
   - `src/features/app-update/__tests__/documentCache.test.ts:59` %s は保存せず false にする
 
 ### 27. 業務日誌（Weekly Log）✅

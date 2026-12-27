@@ -824,6 +824,9 @@ Progressive Web App (PWA) 技術と Workbox による Service Worker を活用�
   - HTML ドキュメントは `NetworkFirst` 戦略（7日間保持・最大10件）を採用し、応答が 3 秒以内に始まらない遅い回線では前回の HTML で起動する。Service Worker アクティベート時に事前ウォームアップ（`warmDocumentCache`）を実行することで、リロード時でもオフラインで瞬時に表示
   - スクリプト・スタイルは `StaleWhileRevalidate` 戦略（30日間保持・最大50件）で高速化と最新化を両立
 - **新しい版の検知と更新**
+  - 設定の「現在のバージョン」には、端末で表示中の HTML に含まれるビルド ID を全文表示する。設定を開いたときと「更新を確認」を押したときに、キャッシュを使わずに公開中の ID と比較する
+  - 一致すれば「最新版です」、違えば「新しいバージョンがあります」と表示する。「あとで」で案内を閉じても判定は残る。再確認で違いがあれば案内を再表示する。確認だけでは再読み込みしない
+  - 確認中はボタンを無効にする。通信失敗、10 秒の時間切れ、不正な応答の場合は確認できなかったことを示し、再試行できる。表示中の ID が不明なら比較しない
   - 画面を開いたとき、再び表示されたとき、表示中の 1 時間ごとに `GET /api/version` を調べ、表示中の版と違えば更新する。再インストールは要らない
   - 画面を開いてからまだ操作していなければ、自動で再読み込みする（同じ版に対してタブごとに 1 回だけ）。操作していれば、画面の下に「更新」「あとで」を出し、押すまで再読み込みしない。入力中の内容と計測中のタイマーは、再読み込みで消えるため
   - 更新の前にトップページを取り直してキャッシュを入れ替える。通信できなければ再読み込みせず、画面と入力を残す。「更新」を押したときは失敗を、自動の更新のときは通常の知らせを表示する
@@ -836,7 +839,7 @@ Progressive Web App (PWA) 技術と Workbox による Service Worker を活用�
 
 **技術仕様**
 
-- 新しい版の検知: `src/features/app-update/`, `src/app/api/version/route.ts`, `src/lib/appBuildId.ts`（ID は `next.config.ts` がビルドごとに作る）
+- 新しい版の検知: `src/features/app-update/`, `src/app/api/version/route.ts`, `src/lib/appBuildId.ts`（ID は `next.config.ts` がビルドごとに作る）。設定での確認は #155 で `src/features/settings/components/AppVersionSection.tsx` に追加
 - サービスワーカー: `src/service-worker/`（`custom-sw.js`, `custom-sw/warmDocumentCache.js`, `custom-sw/schedulerControl.js`, `custom-sw/jstDate.js` 等）
 - 生成ツール: `tools/generate-icons.mjs`, `tools/verify-icons-in-sync.mjs`, `tools/generate-firebase-messaging-sw.mjs`
 - マニフェスト: `public/manifest.json`
