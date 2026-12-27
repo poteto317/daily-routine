@@ -23,7 +23,7 @@
     "tailwind:fix": "node tools/tailwind/check-shorthand.mjs --fix",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json",
     "test": "cross-env TZ=Asia/Tokyo jest --forceExit",
-    "test:jst-boundary": "cross-env TZ=UTC jest --forceExit src/features/budget/__tests__/jstTodayBoundary.test.ts src/features/journal/__tests__/jstTodayBoundary.test.tsx",
+    "test:jst-boundary": "cross-env TZ=UTC jest --forceExit src/features/budget/__tests__/jstTodayBoundary.test.ts src/features/journal/__tests__/jstTodayBoundary.test.tsx src/features/routine/__tests__/jstToday.test.ts src/features/routine/hooks/__tests__/jstTodayBoundary.test.tsx",
     "test:tools": "node --test \"tools/__tests__/*.test.mjs\"",
     "test:watch": "cross-env TZ=Asia/Tokyo jest --watch",
     "test:ci": "cross-env TZ=Asia/Tokyo jest --ci --coverage --forceExit",
