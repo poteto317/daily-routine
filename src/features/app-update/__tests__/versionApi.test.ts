@@ -33,6 +33,7 @@ describe("fetchLatestVersion", () => {
   it.each([
     ["失敗の応答", { ok: false, json: async () => ({ version: "v2" }) }],
     ["空の版", { ok: true, json: async () => ({ version: "" }) }],
+    ["空白だけの版", { ok: true, json: async () => ({ version: "  " }) }],
     ["文字列でない版", { ok: true, json: async () => ({ version: 2 }) }],
     ["null の本文", { ok: true, json: async () => null }],
     [
@@ -59,6 +60,17 @@ describe("fetchLatestVersion", () => {
     fetchMock.mockImplementation(hangUntilAborted);
     const result = fetchLatestVersion();
     await jest.advanceTimersByTimeAsync(10_000);
+    await expect(result).resolves.toBeNull();
+    expect(fetchMock.mock.calls[0][1].signal.aborted).toBe(true);
+  });
+
+  it("応答の本文が届かない場合も 10 秒で打ち切る", async () => {
+    jest.useFakeTimers();
+    const json = jest.fn(() => new Promise(() => {}));
+    fetchMock.mockResolvedValue({ ok: true, json });
+    const result = fetchLatestVersion();
+    await jest.advanceTimersByTimeAsync(10_000);
+    expect(json).toHaveBeenCalledTimes(1);
     await expect(result).resolves.toBeNull();
     expect(fetchMock.mock.calls[0][1].signal.aborted).toBe(true);
   });

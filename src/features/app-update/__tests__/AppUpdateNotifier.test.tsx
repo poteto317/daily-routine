@@ -1,9 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { AppUpdateNotifier } from "../AppUpdateNotifier";
 import type { AppUpdateStatus } from "../types";
-import { useAppUpdate } from "../useAppUpdate";
-
-jest.mock("../useAppUpdate");
 
 const update = jest.fn();
 const dismiss = jest.fn();
@@ -14,10 +11,10 @@ const close = jest.fn(function (this: HTMLDialogElement) {
   this.open = false;
 });
 
-const renderStatus = (status: AppUpdateStatus) => {
-  jest.mocked(useAppUpdate).mockReturnValue({ status, update, dismiss });
-  return render(<AppUpdateNotifier currentVersion="v1" />);
-};
+const renderStatus = (status: AppUpdateStatus) =>
+  render(
+    <AppUpdateNotifier status={status} update={update} dismiss={dismiss} />,
+  );
 
 beforeAll(() => {
   // jsdom には dialog を開閉する機能が無い
@@ -32,9 +29,8 @@ afterAll(() => {
 beforeEach(() => jest.clearAllMocks());
 
 describe("AppUpdateNotifier", () => {
-  it("表示中の版を渡し、知らせることが無ければ何も出さない", () => {
+  it("知らせることが無ければ何も出さない", () => {
     const { container } = renderStatus("idle");
-    expect(useAppUpdate).toHaveBeenCalledWith("v1");
     expect(container).toBeEmptyDOMElement();
   });
 
