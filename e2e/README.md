@@ -30,6 +30,7 @@ npm run test:e2e:ui
 | `routine-creation.spec.ts`      | 匿名ログインからルーティン新規作成、バリデーション、一覧表示までのメインフロー                                |
 | `todo-list.spec.ts`             | Todo リスト作成、アイテム追加（選んだ項目の下への追加を含む）、完了と進捗の更新、キーボード確定後のフォーカス |
 | `settings-persistence.spec.ts`  | ポモドーロの集中時間を変更した後のリロードによる LocalStorage 永続化、OS がダークの端末でのライトへの切り替え |
+| `settings-version.spec.ts`      | スマホ幅でのビルド ID の表示、公開版との照合、更新の案内を閉じた後の再確認                                    |
 | `menu-navigation.spec.ts`       | ヘッダーのハンバーガーメニューからの各機能ページへの正常遷移                                                  |
 | `budget-allowance.spec.ts`      | 家計簿における定期収入・固定費・変動費の項目作成、キーボード確定挙動                                          |
 | `data-transfer.spec.ts`         | 設定画面での JSON バックアップエクスポートおよびインポート復元フロー                                          |

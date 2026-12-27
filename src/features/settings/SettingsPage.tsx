@@ -2,6 +2,7 @@
 
 import { CardPanel } from "@/components";
 import { useSettingsPageState } from "./useSettingsPageState";
+import { AppVersionSection } from "./components/AppVersionSection";
 import { DefaultAndPomodoroSection } from "./components/DefaultAndPomodoroSection";
 import { NotificationTestSection } from "./components/NotificationTestSection";
 import { TrainDelaySection } from "./components/TrainDelaySection";
@@ -26,6 +27,7 @@ export const SettingsPage = () => {
             {texts.page.title}
           </h1>
           <div className="space-y-6">
+            <AppVersionSection />
             <DefaultAndPomodoroSection
               durationInput={state.durationInput}
               setDurationInput={state.setDurationInput}

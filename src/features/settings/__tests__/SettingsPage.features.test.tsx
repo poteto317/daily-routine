@@ -46,6 +46,16 @@ describe("SettingsPage features", () => {
     });
   });
 
+  it("表示中の版が不明なときは更新確認を無効にする", () => {
+    render(<SettingsPage />);
+    const section = within(
+      screen.getByRole("region", { name: "現在のバージョン" }),
+    );
+    expect(section.getByText("不明")).toBeVisible();
+    expect(section.getByRole("status")).toHaveTextContent("確認できません");
+    expect(section.getByRole("button", { name: "更新を確認" })).toBeDisabled();
+  });
+
   it("機能表示設定に同期履歴管理・テストマトリクス・アカウント管理が表示される", () => {
     render(<SettingsPage />);
 
