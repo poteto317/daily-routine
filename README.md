@@ -2,9 +2,9 @@
 
 **デモ**: https://daily-routine-murex.vercel.app/
 
-日々のルーティン、ライフログ、作業記録を 1 つの PWA で管理する Next.js アプリです。
+日々のルーティン、ライフログ、作業記録を Web 版（PWA）と [Android 版](android/README.md) で管理できます。
 
-現在の実装は Next.js 16 App Router、TypeScript、Tailwind CSS v4、Firebase を前提にしています。
+Web 版は Next.js 16 App Router、TypeScript、Tailwind CSS v4 を使います。Android 版は Kotlin と Jetpack Compose で実装し、認証と同期には両方で同じ Firebase プロジェクトを使います。
 
 詳細なセットアップや開発ルールは [docs/](./docs/) を参照してください。
 
