@@ -11,7 +11,7 @@
 | `agentApi`                      | HTTPS          | （パス詳細は非公開）                                 | AI エージェント・外部ツール向け CRUD REST API     |
 | `onBugReportCreated`            | Firestore      | `bugReports/{reportId}` 作成時                       | 報告・問い合わせをスクラムかんばんに自動起票      |
 | `scanBudgetReceipt`             | Callable       | 非匿名ログインと App Check が必要                   | レシート 1 枚から支出候補を読み取る（Claude）     |
-| `identifyWorkoutExercise`       | Callable       | クライアントから呼び出し（要デプロイ）               | 写真からの運動種目の判定（Claude）                |
+| `identifyWorkoutExercise`       | Callable       | 非匿名ログインと App Check が必要                   | 写真からの運動種目の判定（Claude）                |
 | `syncRoutines`                  | HTTPS          | `/syncRoutines`                                      | クライアントの通知用ルーティンデータ同期受付      |
 | `cleanupNotifications`          | スケジューラー | 毎日 00:00 JST (`0 0 * * *`)                         | 古い通知送信履歴と端末登録のクリーンアップ        |
 | `checkNotifications`            | スケジューラー | 停止中（未エクスポート）                             | 通知時刻になったルーティンの FCM プッシュ通知配信 |
@@ -191,6 +191,7 @@ firebase deploy --only functions
 firebase deploy --only functions:agentApi
 firebase deploy --only functions:onBugReportCreated
 firebase deploy --only functions:scanBudgetReceipt
+firebase deploy --only functions:identifyWorkoutExercise
 ```
 
 デプロイ後、表示された HTTPS URL をルートの `.env.local` の `NEXT_PUBLIC_FUNCTIONS_URL` に設定してください。
