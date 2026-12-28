@@ -64,32 +64,32 @@ class FirebaseEmulatorTest {
         val confirmedOlder = shown.deletionFor(shown.last())
         remote.delete(shown.deletionFor(shown.first()))
         assertTrue(runCatching { remote.delete(confirmedOlder) }.exceptionOrNull() is RemoteChangedException)
-        assertEquals(first, remote.latest()?.version)
+        assertEquals(first, remote.latest()?.revision)
 
         val third = remote.upload(payload(3), first, "three")
         val updated = remote.snapshots()
         val confirmedLatest = updated.deletionFor(updated.first())
         remote.delete(updated.deletionFor(updated.last()))
         assertTrue(runCatching { remote.delete(confirmedLatest) }.exceptionOrNull() is RemoteChangedException)
-        assertEquals(third, remote.latest()?.version)
+        assertEquals(third, remote.latest()?.revision)
         assertEquals(listOf(updated.first()), remote.snapshots())
     }
 
     @Test fun roundTripWithRetentionStaleUploadAndPromotion() = emulator { remote, db, uid ->
         assertNull(remote.latest())
-        var version: RemoteVersion? = null
-        repeat(6) { i -> version = remote.upload(payload(i), version, "device-$i") }
+        var revision: RemoteRevision? = null
+        repeat(6) { i -> revision = remote.upload(payload(i), revision, "device-$i") }
         val previous = remote.snapshots()
         assertEquals(5, previous.size)
         assertEquals("device-1", previous.last().deviceId)
         val first = previous.first()
         val saved = remote.snapshot(first.id, first)
-        assertEquals(version, saved.version)
+        assertEquals(revision, saved.revision)
         assertEquals(2, saved.data.obj("dailyHistory").length())
         assertEquals(67.4, saved.data.obj("weightHistory").obj("2026-12-01").getDouble("weight"), .001)
         assertTrue(saved.data.obj("settings").getBoolean("futureOption"))
-        assertTrue(runCatching { remote.upload(payload(8), previous.last().version, "stale") }.isFailure)
-        assertEquals(version, remote.latest()?.version)
+        assertTrue(runCatching { remote.upload(payload(8), requireNotNull(revision).copy(version = previous.last().version), "stale") }.isFailure)
+        assertEquals(revision, remote.latest()?.revision)
         remote.delete(previous.deletionFor(first))
         assertEquals(previous[1].version, remote.latest()?.version)
         val root = db.document("users/$uid/syncSnapshots/${first.id}")
@@ -101,6 +101,32 @@ class FirebaseEmulatorTest {
         assertTrue(remote.snapshots().isEmpty())
     }
 
+    @Test fun uploadAfterAnApiPromotionCannotDeleteAnUnseenMonth() = emulator { remote, db, uid ->
+        val user = db.document("users/$uid")
+        val base = payload(1)
+        base.obj("dailyHistory").remove("2027-01-01")
+        val start = remote.upload(base, null, "web")
+        val time = start.version.lastModified + 1L
+        user.update(mapOf("lastModified" to time, "deviceId" to "api")).await()
+        val api = user.get(Source.SERVER).await().data!! - setOf("updatedAt", "deviceId", "lastModified")
+        db.document("users/$uid/syncSnapshots/api").set(mapOf(
+            "uploadedAt" to time, "deviceId" to "api", "id" to "api", "data" to api,
+        )).await()
+        val confirmed = requireNotNull(remote.latest())
+        remote.upload(payload(2), confirmed.revision, "other-phone")
+        val snapshots = remote.snapshots()
+        remote.delete(snapshots.deletionFor(snapshots.first()))
+        val promoted = requireNotNull(remote.latest())
+        assertEquals(confirmed.version, promoted.version)
+        assertNotEquals(confirmed.revision, promoted.revision)
+        assertFalse(confirmed.data.obj("dailyHistory").has("2027-01-01"))
+        assertTrue(promoted.data.obj("dailyHistory").has("2027-01-01"))
+        val result = runCatching { remote.upload(confirmed.data, confirmed.revision, "phone") }
+        assertTrue("確認した月以外を消してはいけない", result.isFailure)
+        assertTrue(requireNotNull(remote.latest()).data.obj("dailyHistory").has("2027-01-01"))
+        assertEquals(2, remote.snapshots().size)
+    }
+
     @Test fun permissionAndMissingMonthsPreventPartialUpdates() = emulator { remote, db, uid ->
         val denied = runCatching { RemoteStore("different-account", db).latest() }.exceptionOrNull()
         assertEquals(FirebaseFirestoreException.Code.PERMISSION_DENIED, (denied as? FirebaseFirestoreException)?.code)
@@ -108,7 +134,7 @@ class FirebaseEmulatorTest {
         db.document("users/$uid/dailyHistory/2026-12").delete().await()
         assertTrue(runCatching { remote.latest() }.isFailure)
         assertTrue(runCatching { remote.upload(payload(2), original, "new") }.isFailure)
-        assertEquals(original, remote.snapshots().single().version)
+        assertEquals(original.version, remote.snapshots().single().version)
         assertEquals("android", db.document("users/$uid").get(Source.SERVER).await().getString("deviceId"))
     }
 }

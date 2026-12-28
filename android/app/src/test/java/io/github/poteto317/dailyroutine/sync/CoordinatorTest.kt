@@ -19,14 +19,14 @@ class CoordinatorTest {
         var onWrite: () -> Unit = {}
         var removed = false
         override suspend fun latest(): RemoteData = latest.also { onRead() }
-        override suspend fun upload(data: JSONObject, expected: RemoteVersion?, deviceId: String, allowLarge: Boolean): RemoteVersion {
-            if (expected != latest.version) throw RemoteChangedException()
+        override suspend fun upload(data: JSONObject, expected: RemoteRevision?, deviceId: String, allowLarge: Boolean): RemoteRevision {
+            if (expected != latest.revision) throw RemoteChangedException()
             if (large && !allowLarge) throw LargeUploadException(800000)
             if (reject) throw IOException()
             writeCount++
             onWrite()
             latest = RemoteData(RemoteVersion(20, deviceId), data)
-            return latest.version
+            return latest.revision
         }
         var historyUnavailable = false
         override suspend fun snapshots(): List<RemoteSnapshot> {
@@ -153,6 +153,48 @@ class CoordinatorTest {
         unchanged.confirm(Direction.DOWNLOAD)
         advanceUntilIdle()
         assertFalse(store.current.dirty)
+    }
+
+    @Test fun sameApiVersionWithAnotherMonthIsNotTheSameRevision() = runTest {
+        val sync = engine()
+        val version = RemoteVersion(99, "api")
+        cloud.latest = RemoteData(version, emptyPayload())
+        sync.observed(version)
+        advanceUntilIdle()
+        val reopened = Profile.decode(store.current.encode())
+        val phone = ProfileStore(reopened) {}
+        val next = SyncCoordinator(this, cloud, { phone.current }, { phone.commit(it) }, { active }, { messages.add(it) })
+        next.request(Mode.SMART)
+        advanceUntilIdle()
+        assertNull(next.state.value.pending)
+        assertFalse(next.state.value.changedSince(phone.current))
+        val changed = cloud.latest.data.copyJson()
+        changed.obj("dailyHistory").put("2026-12-09", json("date" to "2026-12-09", "completedRoutineIds" to listOf("r")))
+        cloud.latest = RemoteData(version, changed)
+        next.request(Mode.SMART)
+        advanceUntilIdle()
+        assertTrue(next.state.value.changedSince(phone.current))
+        assertEquals(Direction.DOWNLOAD, (next.state.value.pending as? Transfer)?.direction)
+        next.cancel()
+        phone.commit { it.edit(120) { data, _ -> data.obj("settings").put("theme", "dark") } }
+        next.request(Mode.SMART)
+        advanceUntilIdle()
+        val conflict = next.state.value.pending as Transfer
+        assertEquals(Direction.ASK, conflict.direction)
+        assertTrue(conflict.bothEdited)
+        assertEquals(0, cloud.writeCount)
+    }
+
+    @Test fun downloadConfirmationDoesNotApplyDifferentDataWithIdenticalMetadata() = runTest {
+        val sync = engine()
+        sync.request(Mode.DOWNLOAD)
+        advanceUntilIdle()
+        val before = store.current
+        cloud.latest = RemoteData(cloud.latest.version, json("settings" to json("theme" to "dark")))
+        sync.confirm(Direction.DOWNLOAD)
+        advanceUntilIdle()
+        assertSame(before, store.current)
+        assertNotNull(sync.state.value.issue)
     }
 
     @Test fun conflictOrFailureNeverDiscardsLocalChanges() = runTest {
@@ -297,6 +339,8 @@ class CoordinatorTest {
         assertEquals(1, cloud.writeCount)
         assertTrue(store.current.dirty)
         assertTrue(store.current.editedAt > 20)
+        assertEquals(cloud.latest.revision.contentTag, store.current.remoteTag)
+        assertNotEquals(store.current.data.toFields().contentTag(), store.current.remoteTag)
     }
 
     @Test fun snapshotActionsAreExplicitAndBoundToTheDisplayedRevision() = runTest {

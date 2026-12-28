@@ -15,6 +15,7 @@ data class Profile(
     val remoteDevice: String? = null,
     val device: String = id(),
     val syncedAt: Long = 0,
+    val remoteTag: String? = null,
 ) {
     val dirty: Boolean get() = generation != syncedGeneration
 
@@ -33,8 +34,8 @@ data class Profile(
         )
     }
 
-    fun direction(time: Long?, source: String?): Direction {
-        val changed = time != remoteTime || source != remoteDevice
+    fun direction(time: Long?, source: String?, tag: String? = remoteTag): Direction {
+        val changed = time != remoteTime || source != remoteDevice || tag != remoteTag
         return when {
             changed && (dirty || time == null) -> Direction.ASK
             changed -> Direction.DOWNLOAD
@@ -43,21 +44,21 @@ data class Profile(
         }
     }
 
-    fun uploaded(sentGeneration: Long, time: Long, source: String): Profile {
+    fun uploaded(sentGeneration: Long, time: Long, source: String, tag: String? = null): Profile {
         check(sentGeneration in syncedGeneration..generation)
         return copy(
             syncedGeneration = sentGeneration, syncedAt = System.currentTimeMillis(),
-            remoteTime = time, remoteDevice = source,
+            remoteTime = time, remoteDevice = source, remoteTag = tag,
             editedAt = if (generation == sentGeneration) time else maxOf(editedAt, time + 1),
         )
     }
 
-    fun downloaded(expected: Long, remote: JSONObject, time: Long, source: String): Profile {
+    fun downloaded(expected: Long, remote: JSONObject, time: Long, source: String, tag: String? = null): Profile {
         check(generation == expected) { "同期中に編集がありました。同期をやり直してください。" }
         return copy(
             data = mergePayload(data, remote),
             generation = generation + 1, syncedGeneration = generation + 1,
-            editedAt = time, remoteTime = time, remoteDevice = source, syncedAt = System.currentTimeMillis(),
+            editedAt = time, remoteTime = time, remoteDevice = source, remoteTag = tag, syncedAt = System.currentTimeMillis(),
         )
     }
 
@@ -65,7 +66,7 @@ data class Profile(
         "format" to 1, "data" to data, "local" to local, "device" to device,
         "generation" to generation, "syncedGeneration" to syncedGeneration,
         "editedAt" to editedAt, "remoteTime" to remoteTime, "remoteDevice" to remoteDevice,
-        "syncedAt" to syncedAt,
+        "syncedAt" to syncedAt, "remoteTag" to remoteTag,
     ).toString()
 
     companion object {
@@ -79,6 +80,7 @@ data class Profile(
                 editedAt = getLong("editedAt"), remoteTime = if (isNull("remoteTime")) null else getLong("remoteTime"),
                 remoteDevice = if (isNull("remoteDevice")) null else getString("remoteDevice"),
                 device = getString("device"), syncedAt = getLong("syncedAt"),
+                remoteTag = if (isNull("remoteTag")) null else getString("remoteTag"),
             ).also {
                 require(it.syncedGeneration in 0..it.generation && it.device.isNotBlank())
                 require((it.remoteTime == null) == (it.remoteDevice == null))

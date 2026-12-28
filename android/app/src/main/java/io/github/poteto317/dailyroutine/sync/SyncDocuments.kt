@@ -122,7 +122,7 @@ internal class SyncDocuments(uid: String, private val serverTime: Any, private v
 
     fun upload(
         data: MonthlyData,
-        expected: RemoteVersion?,
+        expected: RemoteRevision?,
         deviceId: String,
         id: String,
         history: List<RemoteSnapshot>,
@@ -130,11 +130,13 @@ internal class SyncDocuments(uid: String, private val serverTime: Any, private v
     ): Upload {
         require(deviceId.isNotBlank())
         val current = read(user)
-        if (current?.let(::remoteVersion) != expected) throw RemoteChangedException()
-        val previous = current?.monthKeys()
-        if (current != null) hydrate(user, current, previous)
+        if (current?.let(::remoteVersion) != expected?.version) throw RemoteChangedException()
+        if (current != null) {
+            val actual = hydrate(user, current, current.monthKeys())
+            if (actual.contentTag() != expected?.contentTag) throw RemoteChangedException()
+        }
         // 履歴の昇格や端末の時計の巻き戻りがあっても、新しい履歴を先頭にする。
-        val newest = maxOf(expected?.lastModified ?: 0, history.firstOrNull()?.uploadedAt ?: 0)
+        val newest = maxOf(expected?.version?.lastModified ?: 0, history.firstOrNull()?.uploadedAt ?: 0)
         val version = RemoteVersion(maxOf(now, newest + 1), deviceId)
         val root = path(id)
         val main = mapOf("data" to data.base, "dailyHistoryMonths" to data.months.keys.toList())
