@@ -22,7 +22,8 @@ internal data class Day(
     val recorded: Boolean,
 ) {
     val total = entries.size
-    val done = if (total == 0) 0 else completed.size
+    val checked = completed.toSet()
+    val done = entries.count { it.optString("id") in checked }
     val rate = ratio(done, total)
     val holiday = isHoliday(date)
     val weekend = date.dayOfWeek.value >= 6
@@ -41,8 +42,7 @@ internal class Stats(val days: List<Day>) {
     val best = active.maxByOrNull { it.rate }
     val worst = active.minByOrNull { it.rate }
     val categories = days.flatMap { day ->
-        val checked = day.completed.toSet()
-        day.entries.map { entry -> entry.optString("category", "other") to (entry.optString("id") in checked) }
+        day.entries.map { entry -> entry.optString("category", "other") to (entry.optString("id") in day.checked) }
     }.groupBy({ it.first }, { it.second }).map { (key, results) -> Category(key, results.count { it }, results.size) }
 }
 

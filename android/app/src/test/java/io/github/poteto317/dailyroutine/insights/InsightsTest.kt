@@ -38,6 +38,22 @@ class InsightsTest {
         assertEquals(2, week.categories.single { it.key == "health" }.done)
     }
 
+    @Test fun deletedAndRepeatedCompletionIdsDoNotInflateDailyWeeklyOrCategoryTotals() {
+        for ((ids, expected) in listOf(
+            listOf("deleted", "a") to 1, listOf("deleted") to 0, listOf("a", "a") to 1,
+        )) {
+            record(today, ids, a)
+            val before = data.toString()
+            val week = stats(data, today, today, Mode.WEEK)
+            val day = week.days.last()
+            val category = stats(data, today, today, Mode.CATEGORY).categories.single()
+            assertEquals(listOf(1, 1, 1), listOf(day.total, week.total, category.total))
+            assertEquals(listOf(expected, expected, expected), listOf(day.done, week.completed, category.done))
+            assertTrue(listOf(day.rate, week.average, category.rate).all { it == expected * 100.0 })
+            assertEquals(before, data.toString())
+        }
+    }
+
     @Test fun monthlyBoundariesAndFutureCalendarCells() {
         val leap = LocalDate.of(2028, 2, 11)
         val month = stats(data, leap, leap, Mode.MONTH)
