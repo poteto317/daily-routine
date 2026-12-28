@@ -1,0 +1,6554 @@
+{
+  "categories": [
+    {
+      "id": "auth",
+      "title": "1. 認証（Auth）",
+      "badge": { "text": "実装済", "color": "bg-green-500" },
+      "items": [
+        {
+          "id": "1-1",
+          "label": "メール/パスワードでログイン",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "1-2",
+          "label": "メール/パスワードで新規登録",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "1-3",
+          "label": "匿名ログイン",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "1-4",
+          "label": "テストアカウントでログイン",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "1-5",
+          "label": "ログインエラーメッセージ表示",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "1-6",
+          "label": "ログイン中のローディング表示",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "1-7",
+          "label": "未認証時のリダイレクト（AuthGuard）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "routine-crud",
+      "title": "2-A. ルーティンCRUD",
+      "badge": { "text": "コア", "color": "bg-blue-600" },
+      "items": [
+        {
+          "id": "2-1",
+          "label": "ルーティン新規作成",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "2-2",
+          "label": "ルーティン編集",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "2-3",
+          "label": "ルーティン削除",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "2-4",
+          "label": "グループルーティン（複数曜日一括登録）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "2-5",
+          "label": "グループ単位の更新・削除",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "routine-form",
+      "title": "2-B. ルーティン設定項目",
+      "badge": { "text": "コア", "color": "bg-blue-600" },
+      "items": [
+        {
+          "id": "2-6",
+          "label": "タイトル入力（必須）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "2-7",
+          "label": "カテゴリ選択（6種）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "2-8",
+          "label": "曜日選択（日〜土・複数可）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "2-9",
+          "label": "祝日モード（3種: 除外/含む/祝日のみ）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "2-10",
+          "label": "開始時間設定",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "2-11",
+          "label": "所要時間設定",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "2-12",
+          "label": "説明入力（任意）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "2-13",
+          "label": "通知時間設定（デフォルト空白＝通知なし）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "2-14",
+          "label": "時間重複チェック（祝日モード考慮）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "2-15",
+          "label": "空き時間の自動算出",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "routine-display",
+      "title": "2-C. ルーティン表示・操作",
+      "badge": { "text": "コア", "color": "bg-blue-600" },
+      "items": [
+        {
+          "id": "2-16",
+          "label": "曜日別表示切り替え",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "2-17",
+          "label": "祝日表示モード（祝日優先）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "2-18",
+          "label": "カテゴリフィルター",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "2-19",
+          "label": "曜日・カテゴリの選択状態保持（起動時は今日優先）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "2-20",
+          "label": "完了チェック切り替え",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "2-21",
+          "label": "ドラッグ&ドロップ並び替え",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "2-22",
+          "label": "スワイプ操作（削除/編集）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "2-23",
+          "label": "編集/閲覧モード切り替え",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "2-24",
+          "label": "ルーティンカード色分け（完了/超過/未完了）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "2-25",
+          "label": "空状態表示",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "2-29",
+          "label": "0 時をまたいだ後の曜日の並び順",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "2-30",
+          "label": "0 時をまたいだ後の日付・祝日・選択中の曜日",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "routine-progress",
+      "title": "2-D. 進捗・履歴",
+      "badge": { "text": "コア", "color": "bg-blue-600" },
+      "items": [
+        {
+          "id": "2-26",
+          "label": "日次進捗（プログレスバー）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "2-27",
+          "label": "日次履歴保存",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "2-28",
+          "label": "データマイグレーション（旧形式対応）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "journal",
+      "title": "3. ジャーナル（Journal）",
+      "badge": { "text": "実装済", "color": "bg-green-500" },
+      "items": [
+        {
+          "id": "3-1",
+          "label": "日記の新規作成（タイトル＋本文＋日付）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "3-2",
+          "label": "日記の編集・更新（1日1エントリ）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "3-3",
+          "label": "今週の一覧と過去のカレンダー表示",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "3-4",
+          "label": "日記の削除（確認ダイアログ）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "3-5",
+          "label": "日付の日本語フォーマット表示",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "3-6",
+          "label": "過去エントリの編集・日付の変更（JournalEditCard）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "weight",
+      "title": "4. 体重記録（Weight Tracker）",
+      "badge": { "text": "BETA", "color": "bg-orange-500" },
+      "items": [
+        {
+          "id": "4-1",
+          "label": "今日の体重記録（kg）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "4-2",
+          "label": "体重の更新（1日1記録）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "4-3",
+          "label": "メモ入力（任意）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "4-4",
+          "label": "前回比の増減表示",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "4-5",
+          "label": "直近30件の履歴表示",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "4-6",
+          "label": "記録の削除（確認ダイアログ）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "4-7",
+          "label": "0 時をまたいだ後の保存の日付",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "pomodoro",
+      "title": "5. ポモドーロ（Pomodoro）",
+      "badge": { "text": "BETA", "color": "bg-orange-500" },
+      "items": [
+        {
+          "id": "5-1",
+          "label": "集中タイマー（デフォルト25分）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "5-2",
+          "label": "休憩タイマー（デフォルト5分）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "5-3",
+          "label": "自動切り替え（集中→休憩→集中）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "5-4",
+          "label": "開始/一時停止/リセット",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "5-5",
+          "label": "日毎の完了数カウント",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "5-6",
+          "label": "完了時のサウンド通知",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "5-7",
+          "label": "完了時のブラウザ通知",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "5-8",
+          "label": "集中/休憩時間のカスタマイズ",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "worktracker",
+      "title": "6. 作業記録（Work Tracker）",
+      "badge": { "text": "BETA", "color": "bg-orange-500" },
+      "items": [
+        {
+          "id": "6-1",
+          "label": "ストップウォッチ計測",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "6-2",
+          "label": "作業セッション記録（作業名/時間）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "6-3",
+          "label": "気分トラッキング（5段階）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "6-4",
+          "label": "作業テンプレート自動作成・再利用",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "6-5",
+          "label": "テンプレートからのクイック選択",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "6-6",
+          "label": "テンプレート別統計",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "6-7",
+          "label": "セッションメモ入力（任意）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "6-8",
+          "label": "今日のセッション一覧表示",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "6-9",
+          "label": "セッション削除",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "meal",
+      "title": "7. 食事記録（Meal）",
+      "badge": { "text": "開発予定", "color": "bg-purple-500" },
+      "items": [
+        {
+          "id": "7-1",
+          "label": "食事種類選択（朝食/昼食/夕食/間食）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "7-2",
+          "label": "食事記録（時間・説明）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "7-3",
+          "label": "写真フィールド",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "7-4",
+          "label": "カロリー入力",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "7-5",
+          "label": "今日の食事一覧",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "7-6",
+          "label": "直近20件の履歴表示",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "7-7",
+          "label": "食事記録の削除",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "7-9",
+          "label": "0 時をまたいだ後の保存の日付",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "budget",
+      "title": "8. 家計簿（Budget）",
+      "badge": { "text": "実装済", "color": "bg-green-500" },
+      "items": [
+        {
+          "id": "8-1",
+          "label": "月間予算設定",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "8-2",
+          "label": "支出記録（金額/日付/説明/カテゴリ）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "8-3",
+          "label": "支出削除（確認ダイアログ）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "8-4",
+          "label": "月間ナビゲーション（前月/次月/当月）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "8-5",
+          "label": "残高表示（予算−支出合計）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "8-6",
+          "label": "1日あたりの予算表示",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "8-7",
+          "label": "月間支出一覧表示",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "8-15",
+          "label": "未入力の日の表示（今月の過ぎた日）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "8-16",
+          "label": "0 時をまたいだ後の「今日の支出」「1日あたり使える金額」",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "8-17",
+          "label": "0 時をまたいだ後の支出フォームの 0 円の通知",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "weather",
+      "title": "9. 天気予報（Weather）",
+      "badge": { "text": "実装済", "color": "bg-green-500" },
+      "items": [
+        {
+          "id": "9-1",
+          "label": "7日間天気予報",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "9-2",
+          "label": "24時間ごとの詳細予報",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "9-3",
+          "label": "位置情報取得（東京フォールバック）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "9-4",
+          "label": "逆ジオコーディング（地名表示）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "9-5",
+          "label": "天気データキャッシュ（30分。12時間以内は表示しながら更新）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "9-6",
+          "label": "バックグラウンドプリロード",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "9-7",
+          "label": "天気アイコン・説明文（日本語）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "calendar",
+      "title": "10. 達成カレンダー（Calendar）",
+      "badge": { "text": "BETA", "color": "bg-orange-500" },
+      "items": [
+        {
+          "id": "10-1",
+          "label": "月間カレンダー表示",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "10-2",
+          "label": "達成率のヒートマップ色分け",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "10-3",
+          "label": "日付クリックで詳細表示",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "10-4",
+          "label": "ポモドーロ回数連携",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "10-5",
+          "label": "祝日ハイライト",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "10-6",
+          "label": "土日ハイライト",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "10-7",
+          "label": "月送りナビゲーション",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "10-8",
+          "label": "未来日付の非表示",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "10-9",
+          "label": "0 時をまたいだ後の今日の強調・未来日",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "statistics",
+      "title": "11. 統計・レポート（Statistics）",
+      "badge": { "text": "BETA", "color": "bg-orange-500" },
+      "items": [
+        {
+          "id": "11-1",
+          "label": "週次棒グラフ（達成率）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "11-2",
+          "label": "月次折れ線グラフ（達成率）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "11-3",
+          "label": "カテゴリ別ドーナツグラフ",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "11-4",
+          "label": "期間ナビゲーション（前後移動）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "11-5",
+          "label": "表示モード切り替え（週/月/カテゴリ）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "11-6",
+          "label": "平均達成率の算出",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "11-7",
+          "label": "最高/最低達成日の表示",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "11-8",
+          "label": "0 時（月曜）をまたいだ後の週間目標の連続週",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "11-9",
+          "label": "日曜日に開いた週次表示の期間",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "preset",
+      "title": "12. プリセット管理（Preset）",
+      "badge": { "text": "実装済", "color": "bg-green-500" },
+      "items": [
+        {
+          "id": "12-1",
+          "label": "既存ルーティンからプリセット作成",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "12-2",
+          "label": "プリセット一覧表示",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "12-3",
+          "label": "プリセットを曜日に適用（一括追加）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "12-4",
+          "label": "プリセット削除（確認ダイアログ）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "12-5",
+          "label": "プリセット説明入力（任意）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "settings-default",
+      "title": "13-A. 設定 — デフォルト値",
+      "badge": { "text": "実装済", "color": "bg-green-500" },
+      "items": [
+        {
+          "id": "13-1",
+          "label": "デフォルト所要時間（1〜1440分）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "13-2",
+          "label": "デフォルト通知時間（1〜120分）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "13-3",
+          "label": "ポモドーロ集中時間（1〜90分）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "13-4",
+          "label": "ポモドーロ休憩時間（1〜30分）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "settings-ui",
+      "title": "13-B. 設定 — 外観・操作",
+      "badge": { "text": "実装済", "color": "bg-green-500" },
+      "items": [
+        {
+          "id": "13-5",
+          "label": "テーマ切り替え（ライト/ダーク/自動）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "13-6",
+          "label": "スワイプアクション設定（削除/無効）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "13-7",
+          "label": "機能の表示/非表示設定",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "13-19",
+          "label": "メニュー順序変更（ドラッグ&ドロップ）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "settings-data",
+      "title": "13-C. 設定 — データ管理",
+      "badge": { "text": "実装済", "color": "bg-green-500" },
+      "items": [
+        {
+          "id": "13-8",
+          "label": "通知テスト送信",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "13-20",
+          "label": "通知ログの表示・クリア",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "13-9",
+          "label": "データエクスポート（JSON）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "13-10",
+          "label": "データインポート（JSON・選択マージ）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "13-11",
+          "label": "エクスポート/インポート項目選択",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "settings-train",
+      "title": "13-D. 設定 — 電車遅延",
+      "badge": { "text": "実装済", "color": "bg-green-500" },
+      "items": [
+        {
+          "id": "13-12",
+          "label": "電車遅延通知ON/OFF",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "13-13",
+          "label": "監視路線の選択",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "settings-sync",
+      "title": "13-E. 設定 — クラウド同期",
+      "badge": { "text": "実装済", "color": "bg-green-500" },
+      "items": [
+        {
+          "id": "13-14",
+          "label": "クラウドへアップロード",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "13-15",
+          "label": "クラウドからダウンロード",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "13-16",
+          "label": "同期ステータス表示",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "13-17",
+          "label": "リアルタイム同期監視",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "13-18",
+          "label": "入力バリデーション（範囲チェック）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "notification",
+      "title": "14. 通知（Notification）",
+      "badge": { "text": "実装済", "color": "bg-green-500" },
+      "items": [
+        {
+          "id": "14-1",
+          "label": "通知スケジュール生成",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "14-2",
+          "label": "曜日別通知スケジューリング",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "14-3",
+          "label": "祝日モード対応通知",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "14-4",
+          "label": "Service Worker連携",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "14-5",
+          "label": "スケジュールクリア",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "14-6",
+          "label": "通知権限チェック",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "sync",
+      "title": "15. クラウド同期（Sync）",
+      "badge": { "text": "実装済", "color": "bg-green-500" },
+      "items": [
+        {
+          "id": "15-1",
+          "label": "Firestoreへアップロード",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "15-2",
+          "label": "Firestoreからダウンロード",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "15-3",
+          "label": "初回同期（自動判定）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "15-4",
+          "label": "リアルタイム監視（onSnapshot）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "15-5",
+          "label": "デバイスID管理",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "15-6",
+          "label": "同期ステータス管理",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "15-7",
+          "label": "リモート変更通知",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "todo-lists",
+      "title": "16. Todoリスト（Todo Lists）",
+      "badge": { "text": "BETA", "color": "bg-orange-500" },
+      "items": [
+        {
+          "id": "todo-lists-1",
+          "label": "Todoリストの作成",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "todo-lists-2",
+          "label": "Todoリストの削除",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "todo-lists-3",
+          "label": "Todoリストタイトルの編集",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "todo-lists-4",
+          "label": "リスト選択・切り替え",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "todo-lists-5",
+          "label": "Todoアイテムの追加",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "todo-lists-6",
+          "label": "Todoアイテムの編集",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "todo-lists-7",
+          "label": "Todoアイテムの削除",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "todo-lists-8",
+          "label": "完了/未完了のチェック切り替え",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "todo-lists-9",
+          "label": "完了アイテムの表示/非表示",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "todo-lists-10",
+          "label": "インデント/アウトデント（0〜3階層）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "todo-lists-11",
+          "label": "複数リストの一覧管理",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "todo-lists-12",
+          "label": "アイテムのDnD並び替え（ドラッグ&ドロップ）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "todo-lists-13",
+          "label": "任意位置へのアイテム挿入（インライン挿入フォーム）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "todo-lists-14",
+          "label": "アイテムの背景色設定（カラーピッカー）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "todo-lists-15",
+          "label": "一括背景色設定",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "todo-lists-16",
+          "label": "カット＆ペースト",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "todo-lists-17",
+          "label": "子Todoの折りたたみ/展開",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "todo-lists-18",
+          "label": "進捗バー（完了数/全体数・パーセンテージ）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "todo-lists-19",
+          "label": "アイテムの複数選択（チェックボックス・選択バー）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "todo-lists-20",
+          "label": "スワイプ操作によるインデント（SP）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "todo-lists-22",
+          "label": "Todoリストの並び替え（Todoリスト管理）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "todo-lists-23",
+          "label": "Todoカテゴリの並び替え（カテゴリ管理）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "common-ui",
+      "title": "17. 共通UI・レイアウト",
+      "badge": { "text": "実装済", "color": "bg-green-500" },
+      "items": [
+        {
+          "id": "16-1",
+          "label": "ヘッダー（ハンバーガーメニュー）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "16-2",
+          "label": "編集/閲覧モード切り替えボタン",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "16-3",
+          "label": "機能表示/非表示のメニューフィルタ",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "16-4",
+          "label": "プログレスバー（今日の進捗）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "16-5",
+          "label": "電車遅延通知バナー",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "16-6",
+          "label": "テーマ適用（ライト/ダーク/自動）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "16-7",
+          "label": "PWAインストール・SW登録",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "16-8",
+          "label": "ページ遷移（ブラウザ戻るボタン対応）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "16-9",
+          "label": "ヘッダー同期ボタン（アップロード/ダウンロード）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "16-10",
+          "label": "メニューキーボードナビゲーション",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "16-11",
+          "label": "管理者メニュー項目の表示/非表示",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "pwa",
+      "title": "18. PWA・Service Worker",
+      "badge": { "text": "実装済", "color": "bg-green-500" },
+      "items": [
+        {
+          "id": "17-1",
+          "label": "Service Worker登録",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "17-2",
+          "label": "プリキャッシュ（オフライン対応）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "17-3",
+          "label": "通知スケジューラ（1分間隔チェック）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "17-4",
+          "label": "テスト通知（SW経由）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "lib",
+      "title": "19. 共通ライブラリ（lib）",
+      "badge": { "text": "実装済", "color": "bg-green-500" },
+      "items": [
+        {
+          "id": "18-1",
+          "label": "Firebase初期化（Auth/Firestore/FCM）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "18-2",
+          "label": "FCMトークン取得",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "18-3",
+          "label": "日本の祝日判定",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "18-4",
+          "label": "localStorage汎用操作",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "18-5",
+          "label": "時間ユーティリティ（変換/フォーマット/比較）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "account-admin",
+      "title": "20. アカウント管理（Account Admin）",
+      "badge": { "text": "実装済", "color": "bg-green-500" },
+      "items": [
+        {
+          "id": "20-1",
+          "label": "管理者権限チェック（アクセス制御）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "20-2",
+          "label": "非管理者アクセス拒否画面",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "20-3",
+          "label": "アカウント一覧表示（テーブル）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "20-4",
+          "label": "アカウント新規作成（メール/パスワード/権限）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "20-5",
+          "label": "アカウント情報編集（ユーザー名/権限）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "20-6",
+          "label": "アカウント削除（確認ダイアログ）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "20-7",
+          "label": "自分自身の管理者権限変更不可",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "20-8",
+          "label": "Firebaseエラーハンドリング",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "20-9",
+          "label": "ローディング/エラー/空状態表示",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "20-10",
+          "label": "一覧の手動リフレッシュ",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "test-matrix-page",
+      "title": "21. テストマトリクス（Test Matrix）",
+      "badge": { "text": "実装済", "color": "bg-green-500" },
+      "items": [
+        {
+          "id": "21-1",
+          "label": "サマリーバー（全体進捗率）表示",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "21-2",
+          "label": "カテゴリカード表示・折りたたみ",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "21-3",
+          "label": "ステータストグル（PC/SP: OK/NG/対象外）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "21-4",
+          "label": "メモ入力・保存",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "21-5",
+          "label": "ステータスフィルター",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "21-6",
+          "label": "全展開/全折りたたみ",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "21-7",
+          "label": "詳細テストケースパネル",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "21-8",
+          "label": "データのLocalStorage永続化",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "21-9",
+          "label": "リセット機能（確認ダイアログ）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "weekly-log",
+      "title": "27. 業務日誌（Weekly Log）",
+      "badge": { "text": "実装済", "color": "bg-green-500" },
+      "items": [
+        {
+          "id": "27-1",
+          "label": "週ごとの業務日誌を書く・編集する（1週1件・本文のみ）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "27-2",
+          "label": "業務日誌の週の切り替え（月曜開始・未来の週へは進めない）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "27-3",
+          "label": "これまでの業務日誌の一覧・削除（確認ダイアログ）",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "shopping-list",
+      "title": "28. 買い物リスト（Shopping List）",
+      "badge": { "text": "実装済", "color": "bg-green-500" },
+      "items": [
+        {
+          "id": "28-1",
+          "label": "空のリストと買うものの追加",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "28-2",
+          "label": "買い時の提案と見送り",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "28-3",
+          "label": "購入間隔の調整と手動変更",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "28-4",
+          "label": "いつか買う製品の比較",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "28-5",
+          "label": "価格履歴の確認・訂正と取り消し",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        },
+        {
+          "id": "28-6",
+          "label": "家計簿への反映とレシートの照合",
+          "pc": "unchecked",
+          "sp": "unchecked",
+          "note": ""
+        }
+      ]
+    }
+  ],
+  "details": {
+    "1-1": [
+      {
+        "id": "1-1-1",
+        "scenario": "正しいメール/パスワードでログイン",
+        "expected": "ログイン成功、ホーム画面に遷移",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "1-1-2",
+        "scenario": "存在しないメールアドレスでログイン",
+        "expected": "エラーメッセージが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "1-1-3",
+        "scenario": "正しいメール＋間違ったパスワード",
+        "expected": "エラーメッセージが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "1-1-4",
+        "scenario": "メール欄を空のまま送信",
+        "expected": "送信できない／バリデーションエラー",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "1-1-5",
+        "scenario": "パスワード欄を空のまま送信",
+        "expected": "送信できない／バリデーションエラー",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "1-2": [
+      {
+        "id": "1-2-1",
+        "scenario": "新規メール/パスワードで登録",
+        "expected": "アカウント作成成功、自動ログイン",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "1-2-2",
+        "scenario": "既に登録済みのメールで登録",
+        "expected": "エラーメッセージが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "1-2-3",
+        "scenario": "弱いパスワード（6文字未満）で登録",
+        "expected": "パスワード要件エラーが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "1-2-4",
+        "scenario": "不正な形式のメールアドレスで登録",
+        "expected": "メール形式エラーが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "1-3": [
+      {
+        "id": "1-3-1",
+        "scenario": "匿名ログインボタンを押下",
+        "expected": "匿名ユーザーとしてログイン、ホーム画面に遷移",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "1-3-2",
+        "scenario": "匿名ログイン中にデータを作成",
+        "expected": "ローカルに一時的に保存される（クラウド同期なし）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "1-3-3",
+        "scenario": "匿名ログアウト後に再度匿名ログイン",
+        "expected": "前回のデータは引き継がれない（新しいセッション）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "1-4": [
+      {
+        "id": "1-4-5",
+        "scenario": "ローカル擬似認証でテストアカウントボタンを押下",
+        "expected": "ローカルのテスト利用者でログインし、ホーム画面に遷移",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "1-4-6",
+        "scenario": "Firebase 設定時にログイン画面を表示",
+        "expected": "テストアカウントのボタンも注記も表示されない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "1-4-7",
+        "scenario": "テストアカウントでデータを作成",
+        "expected": "ブラウザに保存され、クラウドには同期されない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "1-4-4",
+        "scenario": "テストアカウントでログアウト後、再ログイン",
+        "expected": "以前のデータが保持されている",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "1-5": [
+      {
+        "id": "1-5-1",
+        "scenario": "不正な認証情報でログイン試行",
+        "expected": "日本語のエラーメッセージが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "1-5-2",
+        "scenario": "ネットワーク切断状態でログイン試行",
+        "expected": "接続エラーメッセージが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "1-6": [
+      {
+        "id": "1-6-1",
+        "scenario": "ログインボタン押下直後",
+        "expected": "ローディングスピナーが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "1-6-2",
+        "scenario": "認証処理中にボタン押下",
+        "expected": "二重送信されない（ボタン無効化）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "1-7": [
+      {
+        "id": "1-7-1",
+        "scenario": "未ログインでホーム画面にアクセス",
+        "expected": "ログイン画面にリダイレクトされる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "1-7-2",
+        "scenario": "ログイン後にログアウトし、ブラウザ戻る",
+        "expected": "ログイン画面に戻る（ホームに行かない）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "2-1": [
+      {
+        "id": "2-1-1",
+        "scenario": "全フィールド入力して作成",
+        "expected": "ルーティンが作成され一覧に表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-1-2",
+        "scenario": "最低限のフィールド（タイトル＋カテゴリ）のみで作成",
+        "expected": "デフォルト値が補完され作成成功",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-1-3",
+        "scenario": "タイトル未入力で作成を試行",
+        "expected": "バリデーションエラーで作成できない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-1-4",
+        "scenario": "作成したルーティンが登録した曜日に表示される",
+        "expected": "対応する曜日タブで表示確認",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-1-5",
+        "scenario": "作成したルーティンが未登録の曜日に表示されない",
+        "expected": "非対応の曜日タブで非表示確認",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "2-2": [
+      {
+        "id": "2-2-1",
+        "scenario": "ルーティンの編集画面を開く",
+        "expected": "現在の値がフォームに反映されている",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-2-2",
+        "scenario": "タイトルを変更して保存",
+        "expected": "変更が反映される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-2-3",
+        "scenario": "開始時間を変更して保存",
+        "expected": "変更が反映される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-2-4",
+        "scenario": "曜日を変更して保存",
+        "expected": "新しい曜日に表示、旧曜日で非表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-2-5",
+        "scenario": "編集をキャンセル",
+        "expected": "変更が保存されない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "2-3": [
+      {
+        "id": "2-3-1",
+        "scenario": "ルーティン削除ボタンを押下",
+        "expected": "確認ダイアログが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-3-2",
+        "scenario": "確認ダイアログで「はい」を選択",
+        "expected": "ルーティンが削除され一覧から消える",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-3-3",
+        "scenario": "確認ダイアログで「いいえ」を選択",
+        "expected": "削除されず元の画面に戻る",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "2-4": [
+      {
+        "id": "2-4-1",
+        "scenario": "月〜金の5曜日を選択して一括登録",
+        "expected": "5つのルーティンが各曜日に作成される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-4-2",
+        "scenario": "土日の2曜日を選択して一括登録",
+        "expected": "2つのルーティンが作成される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-4-3",
+        "scenario": "全曜日を選択して一括登録",
+        "expected": "7つのルーティンが各曜日に作成される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "2-5": [
+      {
+        "id": "2-5-1",
+        "scenario": "グループルーティンの1つを編集",
+        "expected": "グループ全体に変更が反映される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-5-2",
+        "scenario": "グループルーティンを削除",
+        "expected": "確認後、グループ全体が削除される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "2-6": [
+      {
+        "id": "2-6-1",
+        "scenario": "タイトルを入力",
+        "expected": "入力値がそのまま保存される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-6-2",
+        "scenario": "タイトルを空にして保存を試行",
+        "expected": "保存できない（必須バリデーション）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-6-3",
+        "scenario": "長いタイトル（50文字以上）を入力",
+        "expected": "正常に入力・保存される（表示が切り詰められるか確認）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "2-7": [
+      {
+        "id": "2-7-1",
+        "scenario": "「朝の準備」カテゴリを選択",
+        "expected": "カテゴリアイコンと共に保存される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-7-2",
+        "scenario": "「仕事」カテゴリを選択",
+        "expected": "カテゴリアイコンと共に保存される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-7-3",
+        "scenario": "「健康」カテゴリを選択",
+        "expected": "カテゴリアイコンと共に保存される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-7-4",
+        "scenario": "「家事」カテゴリを選択",
+        "expected": "カテゴリアイコンと共に保存される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-7-5",
+        "scenario": "「趣味」カテゴリを選択",
+        "expected": "カテゴリアイコンと共に保存される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-7-6",
+        "scenario": "「その他」カテゴリを選択",
+        "expected": "カテゴリアイコンと共に保存される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "2-8": [
+      {
+        "id": "2-8-1",
+        "scenario": "月曜のみ選択して作成",
+        "expected": "月曜タブにのみ表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-8-2",
+        "scenario": "土日を選択して作成",
+        "expected": "土曜・日曜タブにのみ表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-8-3",
+        "scenario": "月〜金（平日全て）を選択して作成",
+        "expected": "平日すべてのタブで表示、土日は非表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-8-4",
+        "scenario": "全曜日（日〜土）を選択して作成",
+        "expected": "すべての曜日タブで表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-8-5",
+        "scenario": "水曜のみ選択 → 火曜タブで確認",
+        "expected": "火曜タブでは非表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-8-6",
+        "scenario": "曜日未選択で保存を試行",
+        "expected": "バリデーションエラー／デフォルト値が適用される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "2-9": [
+      {
+        "id": "2-9-1",
+        "scenario": "祝日モード「除外」で登録、祝日にホーム表示",
+        "expected": "祝日ビューで非表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-9-2",
+        "scenario": "祝日モード「除外」で登録、平日にホーム表示",
+        "expected": "通常通り表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-9-3",
+        "scenario": "祝日モード「含む」で登録、祝日にホーム表示",
+        "expected": "祝日ビューで表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-9-4",
+        "scenario": "祝日モード「含む」で登録、平日にホーム表示",
+        "expected": "通常通り表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-9-5",
+        "scenario": "祝日モード「祝日のみ」で登録、祝日にホーム表示",
+        "expected": "祝日ビューで表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-9-6",
+        "scenario": "祝日モード「祝日のみ」で登録、平日にホーム表示",
+        "expected": "非表示（祝日以外では出ない）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "2-10": [
+      {
+        "id": "2-10-1",
+        "scenario": "開始時間を07:00に設定",
+        "expected": "保存後、一覧で07:00と表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-10-2",
+        "scenario": "開始時間を23:30に設定",
+        "expected": "保存後、一覧で23:30と表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-10-3",
+        "scenario": "開始時間を変更して保存",
+        "expected": "新しい時間がソート順に反映される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "2-11": [
+      {
+        "id": "2-11-1",
+        "scenario": "所要時間を15分に設定",
+        "expected": "15分として保存される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-11-2",
+        "scenario": "所要時間を120分（2時間）に設定",
+        "expected": "120分として保存される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-11-3",
+        "scenario": "所要時間を未入力のまま保存",
+        "expected": "設定画面のデフォルト値が適用される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "2-12": [
+      {
+        "id": "2-12-1",
+        "scenario": "説明を入力して保存",
+        "expected": "説明が保存される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-12-2",
+        "scenario": "説明を空のまま保存",
+        "expected": "保存成功（任意項目）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "2-13": [
+      {
+        "id": "2-13-1",
+        "scenario": "通知時間が初期状態で空白",
+        "expected": "空白（通知なし）がデフォルト",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-13-2",
+        "scenario": "通知時間を10分前に設定",
+        "expected": "開始10分前に通知が設定される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-13-3",
+        "scenario": "通知時間を空白にクリア",
+        "expected": "通知なしとして保存される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-13-4",
+        "scenario": "通知時間を0分に設定",
+        "expected": "開始時刻ちょうどに通知",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "2-14": [
+      {
+        "id": "2-14-1",
+        "scenario": "同じ曜日・同じ時間帯に2つ目を登録",
+        "expected": "時間重複の警告が表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-14-2",
+        "scenario": "同じ時間帯だが異なる曜日に登録",
+        "expected": "重複なしで正常に登録",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-14-3",
+        "scenario": "「除外」ルーティンと「祝日のみ」ルーティンで同時間",
+        "expected": "重複なし（実行日が重ならないため）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-14-4",
+        "scenario": "「含む」ルーティン同士で同時間",
+        "expected": "重複警告が表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-14-5",
+        "scenario": "時間が隣接（前ルーティン終了=次の開始）",
+        "expected": "重複なしで正常に登録",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-14-6",
+        "scenario": "時間が一部重複（前ルーティン終了前に次が開始）",
+        "expected": "重複警告が表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "2-15": [
+      {
+        "id": "2-15-1",
+        "scenario": "重複検出時に空き時間の提案を確認",
+        "expected": "次の空き時間が提案される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-15-2",
+        "scenario": "ルーティンが0件の曜日で空き時間確認",
+        "expected": "最も早い時間が提案される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "2-16": [
+      {
+        "id": "2-16-1",
+        "scenario": "月曜タブを選択",
+        "expected": "月曜に登録されたルーティンのみ表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-16-2",
+        "scenario": "火曜タブを選択",
+        "expected": "火曜に登録されたルーティンのみ表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-16-3",
+        "scenario": "水曜タブを選択",
+        "expected": "水曜に登録されたルーティンのみ表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-16-4",
+        "scenario": "木曜タブを選択",
+        "expected": "木曜に登録されたルーティンのみ表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-16-5",
+        "scenario": "金曜タブを選択",
+        "expected": "金曜に登録されたルーティンのみ表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-16-6",
+        "scenario": "土曜タブを選択",
+        "expected": "土曜に登録されたルーティンのみ表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-16-7",
+        "scenario": "日曜タブを選択",
+        "expected": "日曜に登録されたルーティンのみ表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-16-8",
+        "scenario": "祝日タブを選択",
+        "expected": "祝日モード「含む」「祝日のみ」のルーティンが表示、「除外」は非表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-16-9",
+        "scenario": "月曜のみ登録のルーティン → 火曜タブで確認",
+        "expected": "非表示であること",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-16-10",
+        "scenario": "全曜日登録のルーティン → 任意の曜日タブで確認",
+        "expected": "すべてのタブで表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "2-17": [
+      {
+        "id": "2-17-1",
+        "scenario": "当日が祝日の場合、ページ読込",
+        "expected": "自動的に祝日ビューが選択される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-17-2",
+        "scenario": "祝日ビューで祝日モード「除外」ルーティン",
+        "expected": "非表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-17-3",
+        "scenario": "祝日ビューで祝日モード「含む」ルーティン",
+        "expected": "表示される（対応曜日のもの）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-17-4",
+        "scenario": "祝日ビューで祝日モード「祝日のみ」ルーティン",
+        "expected": "表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-17-5",
+        "scenario": "平日ビューで祝日モード「祝日のみ」ルーティン",
+        "expected": "非表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-17-6",
+        "scenario": "祝日ビューから曜日ビューに手動切替",
+        "expected": "正常に切り替わる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "2-18": [
+      {
+        "id": "2-18-1",
+        "scenario": "フィルター「すべて」を選択",
+        "expected": "全カテゴリのルーティンが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-18-2",
+        "scenario": "フィルター「朝の準備」を選択",
+        "expected": "朝の準備カテゴリのみ表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-18-3",
+        "scenario": "フィルター「仕事」を選択",
+        "expected": "仕事カテゴリのみ表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-18-4",
+        "scenario": "フィルター「健康」を選択",
+        "expected": "健康カテゴリのみ表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-18-5",
+        "scenario": "フィルター「家事」を選択",
+        "expected": "家事カテゴリのみ表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-18-6",
+        "scenario": "フィルター「趣味」を選択",
+        "expected": "趣味カテゴリのみ表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-18-7",
+        "scenario": "フィルター「その他」を選択",
+        "expected": "その他カテゴリのみ表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-18-8",
+        "scenario": "該当ルーティンが0件のカテゴリを選択",
+        "expected": "空状態メッセージが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "2-19": [
+      {
+        "id": "2-19-1",
+        "scenario": "月曜タブを選択してページリロード",
+        "expected": "リロード後も月曜タブが選択されている",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-19-2",
+        "scenario": "土曜タブを選択してページリロード",
+        "expected": "リロード後も土曜タブが選択されている",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-19-3",
+        "scenario": "「仕事」カテゴリフィルターを選択してリロード",
+        "expected": "リロード後も「仕事」フィルターが維持",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-19-4",
+        "scenario": "曜日とカテゴリの両方を変更してリロード",
+        "expected": "両方の選択が維持される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-19-5",
+        "scenario": "祝日当日に別の曜日を選択してリロード",
+        "expected": "選択した曜日が維持される（祝日優先上書きされない）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "2-20": [
+      {
+        "id": "2-20-1",
+        "scenario": "未完了ルーティンのチェックをONにする",
+        "expected": "完了マーク＋プログレスバー更新",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-20-2",
+        "scenario": "完了済みルーティンのチェックをOFFにする",
+        "expected": "未完了に戻る＋プログレスバー更新",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-20-3",
+        "scenario": "全ルーティンを完了にする",
+        "expected": "プログレスバーが100%表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "2-21": [
+      {
+        "id": "2-21-1",
+        "scenario": "ルーティンをドラッグして順序を変更",
+        "expected": "新しい順序で表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-21-2",
+        "scenario": "順序変更後にページリロード",
+        "expected": "変更した順序が維持されている",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-21-3",
+        "scenario": "編集モードでドラッグ&ドロップ",
+        "expected": "正常に動作する",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "2-22": [
+      {
+        "id": "2-22-1",
+        "scenario": "ルーティンを左にスワイプ",
+        "expected": "削除オプションが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-22-2",
+        "scenario": "ルーティンを右にスワイプ",
+        "expected": "編集オプションが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-22-3",
+        "scenario": "設定でスワイプ無効にした場合",
+        "expected": "スワイプ操作が無効になる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-22-4",
+        "scenario": "スワイプ後に削除を確定",
+        "expected": "ルーティンが削除される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "2-23": [
+      {
+        "id": "2-23-1",
+        "scenario": "編集モードに切り替え",
+        "expected": "編集/削除ボタンが各行に表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-23-2",
+        "scenario": "閲覧モードに切り替え",
+        "expected": "編集/削除ボタンが非表示になる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-23-3",
+        "scenario": "編集モード状態でリロード",
+        "expected": "編集モードが維持される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "2-24": [
+      {
+        "id": "2-24-1",
+        "scenario": "完了済みルーティン",
+        "expected": "完了カラー（緑系）で表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-24-2",
+        "scenario": "開始時間を過ぎた未完了ルーティン",
+        "expected": "超過カラー（黄系）で表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-24-3",
+        "scenario": "未開始のルーティン",
+        "expected": "デフォルトカラーで表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-24-4",
+        "scenario": "アプリを終了せずにバックグラウンドへ回し、未完了ルーティンの開始時刻の次の分以降（例: 09:00 開始なら 09:01 以降）に戻す",
+        "expected": "再読み込みなしで超過カラー（黄系）に変わる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "2-25": [
+      {
+        "id": "2-25-1",
+        "scenario": "ルーティンが0件の曜日を選択",
+        "expected": "空状態メッセージが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-25-2",
+        "scenario": "カテゴリフィルターで該当なし",
+        "expected": "空状態メッセージが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "2-26": [
+      {
+        "id": "2-26-1",
+        "scenario": "0件完了時のプログレスバー",
+        "expected": "0%と表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-26-2",
+        "scenario": "一部完了時のプログレスバー",
+        "expected": "正確な割合が表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-26-3",
+        "scenario": "全件完了時のプログレスバー",
+        "expected": "100%と表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "2-27": [
+      {
+        "id": "2-27-1",
+        "scenario": "チェックを付けて日次履歴確認",
+        "expected": "当日の履歴にルーティンスナップショットが保存される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-27-2",
+        "scenario": "日付をまたいで確認",
+        "expected": "前日の履歴が残り、新しい日の進捗がリセットされる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "2-28": [
+      {
+        "id": "2-28-1",
+        "scenario": "旧形式データ（sets等）がある場合",
+        "expected": "自動的に新形式にマイグレーションされる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-28-2",
+        "scenario": "holidayMode旧形式からdaysOfWeek祝日(7)への変換",
+        "expected": "正しく変換される（include→7追加, only→[7], exclude→変更なし）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "2-29": [
+      {
+        "id": "2-29-1",
+        "scenario": "端末のタイムゾーンが日本（JST）であることを確かめ、今日も明日も祝日でない日に行う。ホームを開き、曜日のタブの左端が今日の曜日であることを確かめる。端末の日時を23:59付近にし、ホームを開いたまま0時をまたぐ（端末の日時設定で翌日の0:00過ぎに進めてもよい。ページの再読み込みはしない）。またいだ後に、カテゴリの絞り込みで別のカテゴリを押し、続けて「すべて」を押す（画面を再描画させる操作）",
+        "expected": "「すべて」を押したあと、曜日のタブの左端が新しい今日の曜日になり、またぐ前の今日の曜日は右端（「🎌 祝日」のタブの左隣）へ回る。またいだ直後で何も操作していないうちは、並びが変わっていなくてよい",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "2-30": [
+      {
+        "id": "2-30-1",
+        "scenario": "事前に、確かめる曜日（今日の曜日と翌日の曜日）のルーティンをそれぞれ1件以上登録しておく（無いと一覧が空の表示になり、期待の一覧の確認ができない）。端末のタイムゾーンが日本（JST）であることを確かめ、今日も明日も祝日でなく、月末・年末をまたがない日に行う。ホームを開いてページを再読み込みし（曜日のタブを押していない状態にする）、画面上部の日付の表示が今日（例: 実際の今日が2026年11月4日なら「2026年11月4日水曜日」。日付を指定して試す必要はない）で、今日の曜日のタブ（左端）が選ばれていることを確かめる。端末の日時を23:59付近にし、ホームを開いたまま0時をまたぐ（端末の日時設定で翌日の0:00過ぎに進めてもよい。ページの再読み込みはしない）。またいだ後に、カテゴリの絞り込みで別のカテゴリを押し、続けて「すべて」を押す（画面を再描画させる操作）。続けて、編集モードでなければヘッダーの「編集モードに切り替え」を押し、日付の表示の右の「+」（ルーティンを追加）を押す",
+        "expected": "「すべて」を押したあと、画面上部の日付の表示が新しい日（例:「2026年11月5日木曜日」）になり、選ばれているタブが新しい今日の曜日のタブ（左端）に移り、一覧にその曜日のルーティンが出る。「+」で開いた「新しいルーティン」の「曜日・祝日 *」では、新しい今日の曜日（例:「木」）だけが選ばれている。またいだ直後で何も操作していないうちは、表示が前の日のままでよい",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-30-2",
+        "scenario": "事前に、確かめる曜日と祝日のルーティンをそれぞれ1件以上登録しておく（無いと一覧が空の表示になり、期待の一覧の確認ができない）。祝日の前日から祝日へまたぐ。端末のタイムゾーンが日本（JST）であることを確かめ、端末の日時を手動で2026年11月22日（日）23:58に設定する（翌日の11月23日（月）は勤労感謝の日。この日付を過ぎていれば、2027年1月10日（日）23:58〜1月11日（月・成人の日）でもよい）。ホームを開いてページを再読み込みし（曜日のタブを押していない状態にする）、日付の表示の横に「🎌 祝日」のバッジが無く、「🎌 祝日」のタブが右端にあり、「日曜日」のタブ（左端）が選ばれていることを確かめる。ホームを開いたまま0時をまたぐ（ページの再読み込みはしない）。またいだ後に、カテゴリの絞り込みで別のカテゴリを押し、続けて「すべて」を押す。続けて、編集モードでなければヘッダーの「編集モードに切り替え」を押し、日付の表示の右の「+」（ルーティンを追加）を押す",
+        "expected": "「すべて」を押したあと、日付の表示が「2026年11月23日月曜日」（2027年で行った場合は「2027年1月11日月曜日」）になり、その横に「🎌 祝日」のバッジが出る。「🎌 祝日」のタブが左端に移って選ばれ、一覧に祝日のルーティンが出る。「+」で開いた「新しいルーティン」の「曜日・祝日 *」では「祝」だけが選ばれている",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-30-3",
+        "scenario": "事前に、確かめる曜日と祝日のルーティンをそれぞれ1件以上登録しておく（無いと一覧が空の表示になり、期待の一覧の確認ができない）。祝日から翌日へまたぐ。端末のタイムゾーンが日本（JST）であることを確かめ、端末の日時を手動で2026年11月23日（月・勤労感謝の日）23:58に設定する（2027年1月11日（月・成人の日）23:58でもよい）。ホームを開いてページを再読み込みし（曜日のタブを押していない状態にする）、日付の表示の横に「🎌 祝日」のバッジがあり、「🎌 祝日」のタブ（左端）が選ばれていることを確かめる。ホームを開いたまま0時をまたぐ（ページの再読み込みはしない）。またいだ後に、カテゴリの絞り込みで別のカテゴリを押し、続けて「すべて」を押す",
+        "expected": "「すべて」を押したあと、日付の表示が「2026年11月24日火曜日」（2027年で行った場合は「2027年1月12日火曜日」）になり、「🎌 祝日」のバッジが消える。「🎌 祝日」のタブは右端に移り、「火曜日」のタブ（左端）が選ばれ、一覧に火曜日のルーティンが出る",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-30-4",
+        "scenario": "端末のタイムゾーンが日本（JST）であることを確かめる。事前に、確かめる曜日（今日の曜日と翌日の曜日）のルーティンをそれぞれ1件以上登録しておく（無いと一覧が空の表示になり、期待の一覧の確認ができない）。利用者がタブを自分で選んでいる場合。今日も明日も祝日でなく、月末・年末をまたがない日に行う。ホームを開いてページを再読み込みし、今日でも明日でもない曜日のタブ（例: 今日が水曜日なら「金曜日」）を押す。端末の日時を23:59付近にし、ホームを開いたまま0時をまたぐ（ページの再読み込みはしない）。またいだ後に、カテゴリの絞り込みで別のカテゴリを押し、続けて「すべて」を押す。最後に、新しい今日の曜日のタブ（左端）を押す",
+        "expected": "「すべて」を押したあと、日付の表示は新しい日になるが、選ばれているタブは押しておいた曜日（例:「金曜日」）のまま変わらない（自分で選んだタブは、日をまたいでも保たれる）。新しい今日の曜日のタブを押すと、そのタブが選ばれ、一覧がその曜日のルーティンになる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "2-30-5",
+        "scenario": "端末のタイムゾーンが日本（JST）であることを確かめる。事前に、確かめる曜日（今日の曜日と翌日の曜日）のルーティンをそれぞれ1件以上登録しておく（無いと一覧が空の表示になり、期待の一覧の確認ができない）。またいだ後の最初の操作がタブを押すことの場合。今日も明日も祝日でなく、月末・年末をまたがない日に行う。ホームを開いてページを再読み込みし（曜日のタブを押していない状態にする）、端末の日時を23:59付近にして、何も触らずに0時をまたぐ（ページの再読み込みはしない）。またいだ後の最初の操作として、新しい今日の曜日のタブ（左から2番目。まだ並びは前の日のまま）を押す",
+        "expected": "押したあと、日付の表示が新しい日になり、押したタブ（新しい今日の曜日）が選ばれて左端に移り、一覧がその曜日のルーティンになる。またぐ前の日の曜日のタブは右端（「🎌 祝日」のタブの左隣）へ回る",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "3-1": [
+      {
+        "id": "3-1-1",
+        "scenario": "タイトルと本文を入力して保存",
+        "expected": "日記エントリが作成される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "3-1-2",
+        "scenario": "本文のみ入力して保存",
+        "expected": "タイトル空でも保存できる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "3-1-3",
+        "scenario": "長文の本文を入力",
+        "expected": "正常に保存・表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "3-1-4",
+        "scenario": "新規追加の日付欄で過去の日付を選んで保存",
+        "expected": "見出しが「<日付> の記録」になり、選んだ日付の記録として保存され、今週なら一覧の、それより前ならカレンダーのその日付に表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "3-1-5",
+        "scenario": "新規追加の日付欄を空にして保存",
+        "expected": "保存されず日付の入力を促すメッセージが表示される（フォームと入力は残る）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "3-1-6",
+        "scenario": "新規追加の日付欄に未来の日付を入力して保存（選択画面で未来を選べる端末・直接入力できる端末）",
+        "expected": "保存されず未来の日付は保存できない旨のメッセージが表示される（フォームと入力は残る）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "3-1-7",
+        "scenario": "新規追加の日付欄の選択画面を開く",
+        "expected": "今日より後の日付を選べない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "3-1-8",
+        "scenario": "新規追加の日付欄で 1900 年より前（例: 年を 0202 にする）の日付を入力して保存",
+        "expected": "保存されず、不正な日付のメッセージが表示される（フォームと入力は残る）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "3-2": [
+      {
+        "id": "3-2-1",
+        "scenario": "既存の今日の日記を開く",
+        "expected": "保存済みの内容がフォームに表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "3-2-2",
+        "scenario": "今日の日記を編集して保存",
+        "expected": "上書き保存される（1日1エントリ）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "3-3": [
+      {
+        "id": "3-3-1",
+        "scenario": "過去の記録を表示",
+        "expected": "今週の記録が新しい順の一覧で表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "3-3-2",
+        "scenario": "今週より前の記録を、カレンダーで印のある日を押して表示",
+        "expected": "その日の記録が表示され、編集と削除ができる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "3-4": [
+      {
+        "id": "3-4-1",
+        "scenario": "日記を削除",
+        "expected": "確認ダイアログ→確認後に削除",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "3-4-2",
+        "scenario": "削除キャンセル",
+        "expected": "日記が残る",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "3-5": [
+      {
+        "id": "3-5-1",
+        "scenario": "日付の表示を確認",
+        "expected": "「2026年2月12日(木)」のような日本語形式",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "3-6": [
+      {
+        "id": "3-6-1",
+        "scenario": "履歴一覧の過去エントリの編集ボタンをクリック",
+        "expected": "JournalEditCardが開き、既存の内容が表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "3-6-2",
+        "scenario": "過去エントリの本文を変更して保存",
+        "expected": "変更が上書き保存される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "3-6-3",
+        "scenario": "過去エントリの編集をキャンセル",
+        "expected": "変更が破棄され、元の内容が維持される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "3-6-4",
+        "scenario": "過去エントリの日付を別の過去の日付に変えて保存",
+        "expected": "新しい日付の位置（今週なら一覧、それより前ならカレンダー）へ移る。編集カードの見出しは保存まで編集前の日付のまま",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "3-6-5",
+        "scenario": "今日の記録が 1 件だけの状態で、今日のエントリを編集し、日付を過去に変えて保存",
+        "expected": "今日の欄が「まだ今日の記録はありません」になり、選んだ日付の記録として、今週なら一覧に、それより前ならカレンダーに表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "3-6-6",
+        "scenario": "既に記録がある過去の日付（今日以外）へ変えて保存",
+        "expected": "確認なしで保存され、同じ日付の記録として両方が一覧に表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "3-6-7",
+        "scenario": "編集で日付を空にして更新",
+        "expected": "更新されず日付の入力を促すメッセージが表示される（編集カードと入力は残る）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "3-6-8",
+        "scenario": "編集で未来の日付を入力して更新（選択画面で未来を選べる端末・直接入力できる端末）",
+        "expected": "更新されず未来の日付は保存できない旨のメッセージが表示される（編集カードと入力は残る）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "3-6-9",
+        "scenario": "過去エントリの編集カードで日付欄の選択画面を開く",
+        "expected": "今日より後の日付を選べない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "3-6-10",
+        "scenario": "過去エントリの日付を変えずにタイトル・本文だけ直して保存",
+        "expected": "内容だけ更新され、日付と表示される位置は変わらない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "3-6-11",
+        "scenario": "編集で日付欄に 1900 年より前（例: 年を 0202 にする）の日付を入力して更新",
+        "expected": "更新されず、不正な日付のメッセージが表示される（編集カードと入力は残る）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "4-1": [
+      {
+        "id": "4-1-1",
+        "scenario": "体重を入力して記録",
+        "expected": "kg単位で保存される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "4-1-2",
+        "scenario": "小数点以下を含む体重（例: 65.5）",
+        "expected": "小数OK",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "4-1-3",
+        "scenario": "0や負の値を入力",
+        "expected": "バリデーションエラーまたは保存されない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "4-2": [
+      {
+        "id": "4-2-1",
+        "scenario": "今日の記録が既にある場合",
+        "expected": "上書き更新される（1日1記録）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "4-2-2",
+        "scenario": "今日の記録がない場合に体重を入力",
+        "expected": "新規記録として保存される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "4-3": [
+      {
+        "id": "4-3-1",
+        "scenario": "メモを入力して記録",
+        "expected": "メモが保存される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "4-3-2",
+        "scenario": "メモなしで記録",
+        "expected": "正常に保存（任意）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "4-4": [
+      {
+        "id": "4-4-1",
+        "scenario": "前回より増加した場合",
+        "expected": "増加分が表示される（例: +0.5kg）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "4-4-2",
+        "scenario": "前回より減少した場合",
+        "expected": "減少分が表示される（例: -0.3kg）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "4-4-3",
+        "scenario": "初回記録（前回なし）",
+        "expected": "増減表示なし",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "4-5": [
+      {
+        "id": "4-5-1",
+        "scenario": "履歴一覧を表示",
+        "expected": "最新順に直近30件が表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "4-5-2",
+        "scenario": "体重履歴が0件の場合",
+        "expected": "空状態メッセージが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "4-6": [
+      {
+        "id": "4-6-1",
+        "scenario": "体重記録を削除",
+        "expected": "確認ダイアログ→確認後に削除",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "4-6-2",
+        "scenario": "削除確認ダイアログで拒否",
+        "expected": "体重記録が削除されない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "4-7": [
+      {
+        "id": "4-7-1",
+        "scenario": "端末のタイムゾーンが日本（JST）であることを確かめ、またぐ前の日（今日）の体重の記録が無い状態で行う（ある場合は「📊 記録履歴」のゴミ箱アイコンで消す）。端末の日時を23:58頃にして体重記録を開き、「今日の記録」の「➕」を押す。「体重 (kg) *」に 65.5 を入れ、0時になる前に入力を終える。その後は画面に触れずに0時を過ぎるのを待ち（端末の日時設定で翌日の0:00過ぎに進めてもよい。アプリに戻っても入力欄やボタンには触れない）、0時を過ぎてから「保存」だけを押す",
+        "expected": "新しい日付（またいだ後の今日）で保存される。「今日の記録」の見出しの日付が新しい日付になり、65.5 kg が表示される。「📊 記録履歴」の先頭に新しい日付の 65.5 kg の行が出て「今日」のバッジが付く。またぐ前の日の行は増えていない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "4-7-2",
+        "scenario": "端末のタイムゾーンが日本（JST）であることを確かめ、またぐ前の日（今日）に体重 60.0 を記録してある状態で、端末の日時を23:59付近にして体重記録を開いたまま0時をまたぐ。0時を過ぎてから「今日の記録」の「✏️ 編集」を押し（画面を再描画させる操作）、フォームの様子を確かめて「キャンセル」を押す。続けてもう一度「✏️ 編集」を押し、体重を 61.0 に変えて「保存」を押す",
+        "expected": "「✏️ 編集」を押すとフォームが開き（このあいだカードの体重の表示はフォームに置き換わる）、「今日の記録」の見出しの日付が新しい日付になる。フォームの「体重 (kg) *」の初期値はまたぐ前の日の値（「60」と表示される。既知の制約: 今日の記録の中身は保存か再読み込みまで前日のまま）。「📊 記録履歴」のまたぐ前の日の 60.0 の行から「今日」のバッジが消える。ここで「キャンセル」を押してフォームを閉じると、カードの体重は新しい日付の見出しのままで、またぐ前の日の 60.0 kg が見える（キャンセルでは再読み込みしないため）。もう一度「✏️ 編集」を押して体重を 61.0 に変えて「保存」を押すと、カードは 61.0 kg になり、記録履歴に新しい日付の 61.0（「今日」のバッジ付き）とまたぐ前の日の 60.0 の2行が並ぶ",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "5-1": [
+      {
+        "id": "5-1-1",
+        "scenario": "集中タイマーを開始",
+        "expected": "25分のカウントダウンが始まる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "5-1-2",
+        "scenario": "集中タイマーが0になる",
+        "expected": "タイマー終了、休憩に切り替え",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "5-2": [
+      {
+        "id": "5-2-1",
+        "scenario": "休憩タイマーを開始",
+        "expected": "5分のカウントダウンが始まる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "5-2-2",
+        "scenario": "休憩タイマーが0になる",
+        "expected": "タイマー終了、次の集中に切り替え",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "5-3": [
+      {
+        "id": "5-3-1",
+        "scenario": "集中完了→休憩→集中のサイクル",
+        "expected": "自動的に切り替わる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "5-4": [
+      {
+        "id": "5-4-1",
+        "scenario": "スタートボタン押下",
+        "expected": "タイマーが開始される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "5-4-2",
+        "scenario": "一時停止ボタン押下",
+        "expected": "タイマーが一時停止される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "5-4-3",
+        "scenario": "一時停止からの再開",
+        "expected": "停止時点の時間から再開",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "5-4-4",
+        "scenario": "リセットボタン押下",
+        "expected": "タイマーが初期状態に戻る",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "5-5": [
+      {
+        "id": "5-5-1",
+        "scenario": "集中タイマーを1回完了",
+        "expected": "今日の完了数が1と表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "5-5-2",
+        "scenario": "複数回完了",
+        "expected": "完了数がインクリメントされる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "5-5-3",
+        "scenario": "日付が変わった場合",
+        "expected": "カウントがリセットされる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "5-6": [
+      {
+        "id": "5-6-1",
+        "scenario": "タイマー完了時",
+        "expected": "サウンドが再生される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "5-7": [
+      {
+        "id": "5-7-1",
+        "scenario": "通知許可済みでタイマー完了",
+        "expected": "ブラウザ通知が表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "5-7-2",
+        "scenario": "通知未許可でタイマー完了",
+        "expected": "通知なし（エラーなし）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "5-8": [
+      {
+        "id": "5-8-1",
+        "scenario": "設定で集中時間を45分に変更",
+        "expected": "次回タイマーが45分で開始",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "5-8-2",
+        "scenario": "設定で休憩時間を10分に変更",
+        "expected": "次回休憩が10分で開始",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "6-1": [
+      {
+        "id": "6-1-1",
+        "scenario": "ストップウォッチを開始",
+        "expected": "カウントアップが始まる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "6-1-2",
+        "scenario": "ストップウォッチを停止",
+        "expected": "経過時間が確定される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "6-2": [
+      {
+        "id": "6-2-1",
+        "scenario": "作業名を入力してセッション記録",
+        "expected": "作業名と時間が保存される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "6-2-2",
+        "scenario": "作業名なしで記録を試行",
+        "expected": "保存できない or デフォルト名が付与",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "6-3": [
+      {
+        "id": "6-3-1",
+        "scenario": "気分を5段階で記録",
+        "expected": "選択した気分が保存される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "6-3-2",
+        "scenario": "気分を選択せずにセッションを保存",
+        "expected": "気分なしで正常に保存される（任意項目）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "6-4": [
+      {
+        "id": "6-4-1",
+        "scenario": "新しい作業名でセッション記録",
+        "expected": "テンプレートが自動作成される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "6-4-2",
+        "scenario": "既存テンプレートの作業名で記録",
+        "expected": "テンプレートが再利用される（lastUsed更新）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "6-5": [
+      {
+        "id": "6-5-1",
+        "scenario": "テンプレート一覧から作業を選択",
+        "expected": "作業名が自動入力される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "6-5-2",
+        "scenario": "テンプレートが0件の場合にテンプレートリストを確認",
+        "expected": "空状態メッセージが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "6-6": [
+      {
+        "id": "6-6-1",
+        "scenario": "テンプレート別の合計時間を確認",
+        "expected": "正しい合計が表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "6-6-2",
+        "scenario": "テンプレート別のセッション数を確認",
+        "expected": "正しい件数が表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "6-7": [
+      {
+        "id": "6-7-1",
+        "scenario": "メモを入力してセッション保存",
+        "expected": "メモが保存される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "6-7-2",
+        "scenario": "メモなしでセッション保存",
+        "expected": "正常に保存",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "6-8": [
+      {
+        "id": "6-8-1",
+        "scenario": "今日のセッション一覧表示",
+        "expected": "当日のセッションが時系列で表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "6-8-2",
+        "scenario": "今日のセッションが0件の場合",
+        "expected": "空状態メッセージが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "6-9": [
+      {
+        "id": "6-9-1",
+        "scenario": "セッションを削除（確認ダイアログ承認）",
+        "expected": "確認後に削除される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "6-9-2",
+        "scenario": "セッション削除ダイアログで拒否",
+        "expected": "セッションが削除されない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "7-1": [
+      {
+        "id": "7-1-1",
+        "scenario": "「朝食」を選択",
+        "expected": "朝食として記録される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "7-1-2",
+        "scenario": "「昼食」を選択",
+        "expected": "昼食として記録される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "7-1-3",
+        "scenario": "「夕食」を選択",
+        "expected": "夕食として記録される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "7-1-4",
+        "scenario": "「間食」を選択",
+        "expected": "間食として記録される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "7-2": [
+      {
+        "id": "7-2-1",
+        "scenario": "時間と説明を入力して記録",
+        "expected": "食事記録が保存される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "7-3": [
+      {
+        "id": "7-3-1",
+        "scenario": "写真フィールドを確認",
+        "expected": "写真入力欄が存在する",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "7-4": [
+      {
+        "id": "7-4-1",
+        "scenario": "カロリーを入力",
+        "expected": "数値として保存される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "7-4-2",
+        "scenario": "カロリー未入力で保存",
+        "expected": "正常に保存（任意項目）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "7-5": [
+      {
+        "id": "7-5-1",
+        "scenario": "今日の食事一覧を確認",
+        "expected": "当日の記録が時系列で表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "7-5-2",
+        "scenario": "今日の食事が0件の場合",
+        "expected": "空状態メッセージが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "7-6": [
+      {
+        "id": "7-6-1",
+        "scenario": "履歴一覧を表示",
+        "expected": "直近20件が表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "7-6-2",
+        "scenario": "食事履歴が0件の場合",
+        "expected": "空状態メッセージが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "7-7": [
+      {
+        "id": "7-7-1",
+        "scenario": "食事記録を削除（確認ダイアログ承認）",
+        "expected": "確認後に削除される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "7-7-2",
+        "scenario": "食事記録削除ダイアログで拒否",
+        "expected": "食事記録が削除されない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "7-9": [
+      {
+        "id": "7-9-1",
+        "scenario": "端末のタイムゾーンが日本（JST）であることを確かめ、またぐ前の日（今日）に食事の記録が1件以上ある状態で行う（無ければ「今日の食事」の「➕」から1件保存しておく）。端末の日時を23:58頃にして食事記録を開き、「今日の食事」の「➕」を押す。「食事の種類 *」で「🍪 間食」を選び、「食事内容 *」に「日またぎテスト」を入れ、0時になる前に入力を終える。その後は画面に触れずに0時を過ぎるのを待ち（端末の日時設定で翌日の0:00過ぎに進めてもよい。アプリに戻っても入力欄やボタンには触れない）、0時を過ぎてから「保存」だけを押す",
+        "expected": "「日またぎテスト」が新しい日付（またいだ後の今日）で保存される。「今日の食事」の見出しの日付が新しい日付になり、一覧は「日またぎテスト」の1件だけになる（またぐ前の日の食事は出ない）。「📖 最近の記録」で「日またぎテスト」に「今日」のバッジが付き、またぐ前の日の食事には付かない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "7-9-2",
+        "scenario": "端末のタイムゾーンが日本（JST）であることを確かめ、またぐ前の日（今日）に食事の記録が1件以上ある状態で、端末の日時を23:59付近にして食事記録を開いたまま0時をまたぐ。0時を過ぎてから「今日の食事」の「➕」を押してフォームを開き（画面を再描画させる操作）、見出しを確かめて「キャンセル」を押す。続けてもう一度「➕」を押し、「食事内容 *」に「またいだ後」を入れて「保存」を押す",
+        "expected": "「➕」を押すとフォームが開き（このあいだ「今日の食事」の一覧は出ない）、「今日の食事」の見出しの日付が新しい日付になる。「📖 最近の記録」のまたぐ前の日の食事から「今日」のバッジが消える。ここで「キャンセル」を押してフォームを閉じると、「今日の食事」の一覧には、またぐ前の日の食事が見出しの新しい日付のまま出る（既知の制約: キャンセルでは再読み込みしないため、今日の食事は保存か再読み込みまで前日のまま）。もう一度「➕」を押してフォームを開き、「食事内容 *」に「またいだ後」を入れて「保存」を押すと、「今日の食事」の一覧は「またいだ後」の1件だけになり、「📖 最近の記録」で「またいだ後」に「今日」のバッジが付く",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "8-1": [
+      {
+        "id": "8-1-1",
+        "scenario": "月間予算を入力して保存",
+        "expected": "予算額が設定される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "8-1-2",
+        "scenario": "予算を変更して保存",
+        "expected": "残高表示が更新される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "8-2": [
+      {
+        "id": "8-2-1",
+        "scenario": "金額・日付・説明・カテゴリを入力して記録",
+        "expected": "支出が保存される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "8-2-2",
+        "scenario": "金額のみ入力して記録",
+        "expected": "最低限の入力で保存可能",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "8-2-3",
+        "scenario": "金額0で記録を試行",
+        "expected": "バリデーションエラー",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "8-3": [
+      {
+        "id": "8-3-1",
+        "scenario": "支出を削除",
+        "expected": "確認ダイアログ→確認後に削除",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "8-3-2",
+        "scenario": "削除後の残高確認",
+        "expected": "残高が再計算される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "8-3-3",
+        "scenario": "削除確認ダイアログで拒否",
+        "expected": "支出記録が削除されない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "8-4": [
+      {
+        "id": "8-4-1",
+        "scenario": "前月ボタンを押下",
+        "expected": "前月のデータが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "8-4-2",
+        "scenario": "次月ボタンを押下",
+        "expected": "次月のデータが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "8-4-3",
+        "scenario": "当月ボタンを押下",
+        "expected": "当月に戻る",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "8-5": [
+      {
+        "id": "8-5-1",
+        "scenario": "予算10万、支出合計3万の場合",
+        "expected": "残高7万と表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "8-5-2",
+        "scenario": "支出が予算を超過した場合",
+        "expected": "マイナス表示（赤色など）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "8-6": [
+      {
+        "id": "8-6-1",
+        "scenario": "当月残予算÷未入力日数（今日を含む例外ルール）を確認",
+        "expected": "1日あたりの使用可能額が表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "8-6-2",
+        "scenario": "予算が未設定の場合",
+        "expected": "1日あたりの予算が表示されない、または設定を促すメッセージが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "8-7": [
+      {
+        "id": "8-7-1",
+        "scenario": "月間支出一覧を確認",
+        "expected": "当月の全支出が日付順で表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "8-7-2",
+        "scenario": "当月の支出が0件の場合",
+        "expected": "空状態メッセージが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "8-15": [
+      {
+        "id": "8-15-1",
+        "scenario": "今日が今月の4日以降の日に、「➕」から金額 1000 の支出を、日付（日）を1日にして1件、「今日の2日前の日」にして1件追加する。ほかの今月の日は記録しない（今月の記録がすでにある場合は、先に支出一覧からそれらを削除する。残したまま試すときは、記録の無い日を選んで上の2日に代え、期待する結果のボタンの日も実在する記録に合わせて読み替える）。その状態で家計簿を開く（開き直す）",
+        "expected": "「1日あたり使える金額」のカードの下に「📝 未入力の日（N日）」が出る。記録した2日・今日・明日以降の日のボタンは無く、それ以外の今月の1日〜昨日のボタンが古い日から並ぶ（Nはボタンの数と一致）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "8-15-2",
+        "scenario": "今日が今月の5日以降の日で、未入力の日が2日以上ある状態（8-15-1 の状態でよい。追加すると欄ごと消えるので、未入力の日が1日だけだと日数の減りを確認できない）で、一番左の日付のボタンを押し、金額 500 を入れて「追加」を押す",
+        "expected": "押した直後に「➕」の位置に支出の入力フォームが開き、「日付（月）」が今月・「日付（日）」が押した日になっている。追加の後、その日のボタンが消えて見出しの日数が1減り、支出一覧にその日の500円が出る",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "8-15-3",
+        "scenario": "今日より前の日付で未入力の日のボタンを押してフォームを開いた状態（「日付（日）」が押した日になっている）で、金額 0 を入れて「追加」を押す",
+        "expected": "0円で保存でき（「0 円は、今日より前の日付だけ記録できます。」のエラー文は出ない）、その日のボタンが消える",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "8-15-4",
+        "scenario": "未入力の日が出ている状態で「← 前月」を押し、次に「今月に戻る」を押し、続けて「次月 →」を押す",
+        "expected": "前月では欄が出ない（前月に記録の無い日があっても）。「今月に戻る」で欄が再び出る。次月でも欄が出ない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "8-15-5",
+        "scenario": "今日が今月の2日以降の日に、今月の1日〜昨日のすべての日に支出（0円を含む）を記録した状態で家計簿を開く",
+        "expected": "「📝 未入力の日」の欄が出ない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "8-15-6",
+        "scenario": "未入力の日が2日以上あり、支出一覧に支出が1件以上ある状態で、支出一覧の ✏️ で編集を開き、そのまま未入力の日のボタンを押す。続けて、開いた追加のフォームに金額 300 を入れたまま、別の日付のボタンを押す",
+        "expected": "編集が閉じ、追加のフォームが押した日付で開く。別の日付のボタンを押すと、「日付（日）」だけが変わり、金額 300 は残る",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "8-15-7",
+        "scenario": "今日（日付が変わる前の日）に支出の記録が無い状態で、端末の日時を23:59付近にしてから、アプリを開いたまま0時をまたぐ（実機で待たず、端末の日時設定で日付を翌日に進めてもよい）。月末をまたぐと表示月が前月のまま欄が消えるので、月末をまたがない日（今月の1日〜末日の前日）で行う。またいだ後に、「➕」を押す、または「← 前月」で前月へ移動してから「今月に戻る」を押すなど画面を操作する",
+        "expected": "次に画面を操作したあと、欄に「またぐ前の日（またいだ後の昨日）」の日付が加わる（またいだ直後で何も操作していないうちは加わっていなくてよい）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "8-15-8",
+        "scenario": "SP（幅375px前後。Android の Chrome）で、今月の20日以降に、未入力の日が15日以上ある状態で開く。続けてページの一番上までスクロールしてから、欄の一番上の段の左端の日付を押す。フォームを開いたまま、未入力の日の欄（日付のボタンが並ぶ所）の上の方へ戻って別の日付のボタンを押す。さらに、同じ日付のボタンをもう一度押す（フォームが画面の外にある位置から）。最後に、フォームを開いたまま「← 前月」で前月へ移動し、続けて「今月に戻る」を押す",
+        "expected": "ボタンが複数行に折り返し、ページに横スクロールが出ない。隣のボタンを誤って押さずに押せる。押すと支出の入力フォームが画面の中（下端まで見える位置）に来る（画面の外に開いて何も起きないように見えることがない）。フォームを開いたまま別の日付のボタンを押したときも、フォームが画面内に来て、日付がその日に変わる。同じ日付のボタンをもう一度押しても、フォームが画面内に来る。フォームを開いたまま前月→今月に戻るなど月を移動しても、「今月に戻る」を押した後も、押した月ナビ（「今月に戻る」を含む行）が画面の中に残り、ページが勝手にスクロールしない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "8-15-9",
+        "scenario": "ダークモードで 8-15-1 の状態を開く",
+        "expected": "欄の背景・見出し・説明・日付のボタンの文字が読める",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "8-15-10",
+        "scenario": "今日が今月の2日以降の日で、未入力の日が1日以上ある状態で、未入力の日のボタンを押してフォームを開き（「日付（日）」が押した日になっている）、金額を入れずに「キャンセル」を押して閉じる。続けて「➕」を押す",
+        "expected": "「➕」で開いたフォームの「日付（月）」が今月・「日付（日）」が今日になっている（直前に押した過去の日付のままになっていない）。そのまま金額 100 を入れて「追加」を押すと、今日の日付で支出一覧に出る",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "8-16": [
+      {
+        "id": "8-16-1",
+        "scenario": "端末のタイムゾーンが日本（JST）であることを確かめ、月に使える金額を設定済みで、今日の支出がまだ無い状態で行う。別画面「📊 月次サマリー」の「残り」が 1,000 円より多いこと（1000 円の支出を足した後もプラス。「1日あたり使える金額」は 0 円未満にならないよう 0 で止まるので、残りが 0 以下だとまたぐ前後でどちらも ￥0 になり、大きくなることを確かめられない）、月末をまたがない日（今月の1日〜末日の前日）であることも前提にする。端末の日時を23:58頃にして家計簿のトップを開き（今月を表示）、「➕」から今日の日付で金額 1000 の支出を追加する。家計簿のトップの「今日の支出」が ￥1,000 になったことを確かめ、同じトップの「1日あたり使える金額」の値を控える。そのまま0時をまたぐ（端末の日時設定で翌日の0:00過ぎに進めてもよい）。またいだ後に「➕」を押してフォームを開き、何も入れずに「キャンセル」を押す（「← 前月」「今月に戻る」などの月を移動する操作は使わない。表示中の月が変わると修正前でも計算し直されるため、確かめにならない）",
+        "expected": "「➕」を押したあと、「今日の支出」が ￥0 になる。「1日あたり使える金額」は控えた値より大きくなる（またぐ前の日の 1000 円の記録が「今日以外で入力がある日」になり、割る日数が1日減るため）。またいだ直後で何も操作していないうちは、前の値のままでよい",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "8-17": [
+      {
+        "id": "8-17-1",
+        "scenario": "支出の追加フォーム。端末のタイムゾーンが日本（JST）であることを確かめ、月末・年末をまたがない日（今月の1日〜末日の前日）に行う。準備として、家計簿のトップの「🏷️ カテゴリ管理」で、カテゴリを1つ以上作っておく（カテゴリが無いと「カテゴリ（任意）」の選択欄が「選択しない」だけになり、下の操作ができない）。端末の日時を23:55頃にして（通知が出ていることを確かめるまでに0時を過ぎないよう、余裕を持って始める）家計簿のトップを開き（今月を表示）、「➕」を押して「支出を記録」のフォームを開く。「日付」の下に並ぶ 2 つの選択欄のうち、右側の「N日」の選択欄が今日の日になっていることを確かめ、金額に 0 を入れる。金額欄の下に「0 円は、今日より前の日付だけ記録できます。日付を変えるか、金額を入力してください。」が出ていることを確かめる。フォームを開いたまま0時をまたぐ（ページの再読み込みはしない。端末の日時設定で翌日の0:00過ぎに進めてもよい）。またいだ後に、金額と日付は変えずに、「カテゴリ（任意）」の選択欄で今と違う項目を選ぶ（「選択しない」ならカテゴリを、カテゴリなら「選択しない」を選ぶ）。金額・日付を変えると直す前でも判定し直されるので変えない。フォームの外の操作（「← 前月」「今月に戻る」など）は、月の移動でフォームの日付欄が変わり、直す前でも判定し直されて通知が消える（確認にならない）ので使わない",
+        "expected": "カテゴリを選び直したあと、「0 円は、今日より前の日付だけ記録できます。日付を変えるか、金額を入力してください。」が消える（日付欄の表示は変わらないが、またいだ後はその日付が昨日にあたり、0 円を記録できるため）。続けて「追加」を押すと、フォームが閉じ、またぐ前の日付の 0 円の支出が「📋 支出一覧」に出る。またいだ直後で何も操作していないうちは、通知が出たままでよい",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "8-17-2",
+        "scenario": "支出の編集フォーム。端末のタイムゾーンが日本（JST）であることを確かめ、月末・年末をまたがない日（今月の1日〜末日の前日）に行う。準備として、家計簿のトップの「🏷️ カテゴリ管理」で、カテゴリを1つ以上作っておく（カテゴリが無いと「カテゴリ（任意）」の選択欄が「選択しない」だけになり、下の操作ができない）。端末の日時を23:55頃にして（通知が出ていることを確かめるまでに0時を過ぎないよう、余裕を持って始める）家計簿のトップを開き（今月を表示）、「➕」から今日の日付で金額 100 の支出を追加する。「📋 支出一覧」のその支出の行の「✏️」を押して編集フォームを開き、金額を 0 にする。金額欄の下に「0 円は、今日より前の日付だけ記録できます。日付を変えるか、金額を入力してください。」が出ていることを確かめる。編集フォームを開いたまま0時をまたぐ（ページの再読み込みはしない。端末の日時設定で翌日の0:00過ぎに進めてもよい）。またいだ後に、金額と日付は変えずに、金額欄の下にある選択欄（「選択しない」を含むもの。月・日の選択欄ではない）で今と違う項目を選ぶ（「選択しない」ならカテゴリを、カテゴリなら「選択しない」を選ぶ）。金額・日付を変えると直す前でも判定し直されるので変えない。フォームの外の操作（「← 前月」「今月に戻る」など）は、月を移すと一覧が別の月に替わって編集フォームがいったん消え、戻すと作り直されて、直す前でも判定し直されて通知が消える（確認にならない）ので使わない",
+        "expected": "カテゴリを選び直したあと、「0 円は、今日より前の日付だけ記録できます。日付を変えるか、金額を入力してください。」が消える（支出の日付の表示は変わらないが、またいだ後はその日付が昨日にあたり、0 円を記録できるため）。続けて「保存」を押すと、編集フォームが閉じ、その支出の金額が 0 円になる。またいだ直後で何も操作していないうちは、通知が出たままでよい",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "9-1": [
+      {
+        "id": "9-1-1",
+        "scenario": "天気予報ページを開く",
+        "expected": "7日間の天気予報が表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "9-1-2",
+        "scenario": "各日の天気アイコン・気温を確認",
+        "expected": "正しく表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "9-1-3",
+        "scenario": "予報の応答が 10 秒以内に届かない回線で、キャッシュなしで天気を開く",
+        "expected": "時間内に終わらなかったことを伝えるエラーが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "9-2": [
+      {
+        "id": "9-2-1",
+        "scenario": "24時間ごとの詳細を確認",
+        "expected": "時間帯別の気温・天気が表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "9-3": [
+      {
+        "id": "9-3-1",
+        "scenario": "位置情報を許可した場合",
+        "expected": "現在地の天気が表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "9-3-2",
+        "scenario": "位置情報を拒否した場合",
+        "expected": "東京の天気がフォールバック表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "9-3-3",
+        "scenario": "現在地を保存した状態で、設定画面でリセットした後に天気予報を開く",
+        "expected": "東京の天気が表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "9-4": [
+      {
+        "id": "9-4-1",
+        "scenario": "位置情報から地名表示",
+        "expected": "市区町村レベルの地名が表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "9-4-2",
+        "scenario": "逆ジオコーディングに失敗した場合",
+        "expected": "フォールバック表示（デフォルト地名または座標表示）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "9-4-3",
+        "scenario": "地名の応答が遅い回線で、キャッシュなしで天気を開く",
+        "expected": "座標の表示で予報が先に出て、地名は届いたら差し替わる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "9-4-4",
+        "scenario": "地名の応答が 3 秒以内に届かない",
+        "expected": "予報は表示され、地名の欄は座標のままになる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "9-5": [
+      {
+        "id": "9-5-1",
+        "scenario": "天気ページを開いて30分以内に再アクセス",
+        "expected": "キャッシュからデータ表示（API呼出なし）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "9-5-2",
+        "scenario": "30分以上12時間以内の経過後にアクセス",
+        "expected": "前回の予報と「前回の予報を表示しています。更新中…」がすぐ表示され、取得後に新しい予報へ替わる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "9-5-3",
+        "scenario": "12時間以上経過後にアクセス",
+        "expected": "読み込み中の表示になり、APIから新しいデータを取得",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "9-5-4",
+        "scenario": "30分以上経過後にオフラインでアクセスし、オンラインに戻して「更新する」を押す",
+        "expected": "前回の予報が残って更新できなかったことが表示され、押すと新しい予報へ替わる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "9-5-5",
+        "scenario": "前回の予報を更新している間に「現在地を使用」を押す",
+        "expected": "現在地の予報になり、後から前の場所の予報に戻らない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "9-6": [
+      {
+        "id": "9-6-1",
+        "scenario": "天気ページ以外からプリロード確認",
+        "expected": "バックグラウンドでデータが取得される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "9-7": [
+      {
+        "id": "9-7-1",
+        "scenario": "天気アイコンの表示を確認",
+        "expected": "WMOコードに対応したアイコンが表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "9-7-2",
+        "scenario": "天気説明文が日本語であること",
+        "expected": "「晴れ」「曇り」「雨」等の日本語表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "10-1": [
+      {
+        "id": "10-1-1",
+        "scenario": "カレンダーページを開く",
+        "expected": "当月のカレンダーグリッドが表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "10-1-2",
+        "scenario": "曜日ヘッダーの表示を確認",
+        "expected": "日〜土の曜日が表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "10-2": [
+      {
+        "id": "10-2-1",
+        "scenario": "達成率100%の日",
+        "expected": "濃い色（高い達成）で表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "10-2-2",
+        "scenario": "達成率50%の日",
+        "expected": "中間の色で表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "10-2-3",
+        "scenario": "達成率0%の日",
+        "expected": "薄い色または色なし",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "10-2-4",
+        "scenario": "ルーティン未登録日",
+        "expected": "色なし",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "10-3": [
+      {
+        "id": "10-3-1",
+        "scenario": "日付セルをクリック",
+        "expected": "その日の達成詳細が表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "10-3-2",
+        "scenario": "詳細表示で完了/未完了ルーティン確認",
+        "expected": "正しいステータスが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "10-4": [
+      {
+        "id": "10-4-1",
+        "scenario": "ポモドーロ完了数がある日",
+        "expected": "カレンダーにポモドーロ回数が連携表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "10-4-2",
+        "scenario": "ポモドーロ完了0件の日",
+        "expected": "ポモドーロ回数が表示されない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "10-5": [
+      {
+        "id": "10-5-1",
+        "scenario": "祝日の日付セル",
+        "expected": "祝日マーク/ハイライトが付いている",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "10-5-2",
+        "scenario": "非祝日の日付セルを確認",
+        "expected": "祝日マークが付いていない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "10-6": [
+      {
+        "id": "10-6-1",
+        "scenario": "土曜日の日付セル",
+        "expected": "土曜色（青系）でハイライト",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "10-6-2",
+        "scenario": "日曜日の日付セル",
+        "expected": "日曜色（赤系）でハイライト",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "10-7": [
+      {
+        "id": "10-7-1",
+        "scenario": "前月ボタンを押下",
+        "expected": "前月のカレンダーが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "10-7-2",
+        "scenario": "次月ボタンを押下",
+        "expected": "次月のカレンダーが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "10-8": [
+      {
+        "id": "10-8-1",
+        "scenario": "未来の日付を確認",
+        "expected": "未来日は色なし/表示しない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "10-8-2",
+        "scenario": "未来月のカレンダーに移動した場合",
+        "expected": "全ての日付が色なし（達成データなし）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "10-9": [
+      {
+        "id": "10-9-1",
+        "scenario": "端末のタイムゾーンが日本（JST）であることを確かめ、月末をまたがない日（今月の1日〜末日の前日）で行う。端末の日時を23:59付近にして達成カレンダーを開き（今月を表示）、今日の日付が太字と薄い青の輪で強調され、明日の日付が薄く表示されて押せない（押しても選択されない）ことを確かめる。そのまま0時をまたぐ（端末の日時設定で翌日の0:00過ぎに進めてもよい）。またいだ後に、またぐ前の今日の日付（またいだ後の昨日）を押す",
+        "expected": "押したあと、今日の強調（太字と薄い青の輪）が新しい今日の日付に移り、新しい今日の日付が薄い表示でなくなって押せるようになる（押すと選択され、その日の詳細が出る）。押した日付（またいだ後の昨日）には、選択の濃い青の輪と薄い青の背景が付く（今日の強調とは別。2 か所に輪が見えても、片方は選択、片方は今日の強調）。新しい明日の日付は薄く表示され押せない。またいだ直後で何も操作していないうちは、強調が前の日のままでよい",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "11-1": [
+      {
+        "id": "11-1-1",
+        "scenario": "週次ビューで棒グラフ表示",
+        "expected": "7日分の達成率が棒グラフで表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "11-1-2",
+        "scenario": "週次ビューでデータが0件の場合",
+        "expected": "グラフ未表示または空状態が表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "11-2": [
+      {
+        "id": "11-2-1",
+        "scenario": "月次ビューで折れ線グラフ表示",
+        "expected": "1ヶ月分の達成率が折れ線グラフで表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "11-2-2",
+        "scenario": "月次ビューでデータが0件の場合",
+        "expected": "グラフ未表示または空状態が表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "11-3": [
+      {
+        "id": "11-3-1",
+        "scenario": "カテゴリビューでドーナツグラフ表示",
+        "expected": "カテゴリ別の割合がドーナツグラフで表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "11-3-2",
+        "scenario": "カテゴリビューでデータが0件の場合",
+        "expected": "グラフ未表示または空状態が表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "11-4": [
+      {
+        "id": "11-4-1",
+        "scenario": "前の期間に移動",
+        "expected": "前週/前月のデータが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "11-4-2",
+        "scenario": "次の期間に移動",
+        "expected": "次週/次月のデータが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "11-5": [
+      {
+        "id": "11-5-1",
+        "scenario": "週次→月次に切り替え",
+        "expected": "月次グラフが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "11-5-2",
+        "scenario": "月次→カテゴリに切り替え",
+        "expected": "カテゴリグラフが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "11-6": [
+      {
+        "id": "11-6-1",
+        "scenario": "平均達成率の表示を確認",
+        "expected": "期間内の正しい平均値が表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "11-6-2",
+        "scenario": "対象期間のデータが0件の場合",
+        "expected": "0%または「データなし」が表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "11-7": [
+      {
+        "id": "11-7-1",
+        "scenario": "最高達成日の表示を確認",
+        "expected": "最も高い達成率の日が表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "11-7-2",
+        "scenario": "最低達成日の表示を確認",
+        "expected": "最も低い達成率の日が表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "11-8": [
+      {
+        "id": "11-8-1",
+        "scenario": "端末のタイムゾーンが日本（JST）であることを確かめる。日曜の夜から月曜（0時）へまたぐ。準備: (a) ホームでルーティンの編集フォーム（新規なら追加フォーム）を開き、「週間目標」欄に回数（例: 1）を入れて、「更新」（新規なら「追加」）を押す。週間目標は、またぐ日曜を含む週の前の週（例: 2026年11月15日（日）→16日（月）でまたぐなら、11月2日〜8日の週）のうちか、それより前に設定しておく（設定した週より前の週は連続の数に入らない）。(b) の前の週の完了は、またぐ日曜を含む週の前の週のうちに実際に行う（(a) の設定も、それより前でなければ同じ週に行う。ホームで完了にできるのはその日の分だけ）。急ぐ場合は、端末の日付を前の週の日に変えて週間目標の設定と完了を行い、日付を戻す（完了に使うルーティンは、変えた日にホームへ出るものにする。全曜日を選んだものが確実。祝日に当たる日は避ける）。設定した後は「週間目標」の回数を変えない（回数を変えると、連続の数え始めが変えた時点からやり直しになる）。(b) またぐ日曜を含む週の前の週は、そのルーティンを目標回数以上完了しておき（例: 11月2日〜8日の週に1回）、日曜を含む週（例: 11月9日〜15日）は目標回数未満にしておく（完了の回数で作る。目標回数は変えない）。日曜の23:55頃に統計画面を開き（「現在 N週」と「最長 M週」を確かめるまでに0時を過ぎないよう、余裕を持って始める）、「📅 週次」で、「週間目標」のそのルーティンが「現在 N週」（N は1以上）になっていることを確かめる（0 なら準備をやり直す）。日曜に開くと、期間の表示（ラベル・グラフ）も、「週間目標」と同じく日曜を含む週（例: 11月9日〜15日）になる（この確認の対象は「現在 N週」と「最長 M週」。期間の表示そのものは 11-9 で確かめる）。「最長 M週」の値も控える。統計画面を開いたまま月曜の0時をまたぐ（ページの再読み込みはしない。端末の日時設定で月曜の0:00過ぎに進めてもよい）。またいだ後に、「📆 月次」を押し、続けて「📅 週次」を押す。「今週」・「前の期間へ」・「次の期間へ」は押さない（選ぶ日が変わり、直す前でも計算し直されるため、確かめにならない）",
+        "expected": "「📅 週次」に戻したあと、「週間目標」のそのルーティンが「現在 0週」になる（またいだ後は、日曜を含む週が終わった週として扱われ、目標に届かなかったため）。「最長 M週」は控えた値のまま変わらない。またいだ直後で何も操作していないうちは、「現在 N週」のままでよい",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "11-9": [
+      {
+        "id": "11-9-1",
+        "scenario": "端末のタイムゾーンが日本（JST）であることを確かめる。端末の日付を日曜日にする（例: 2026年11月15日（日））。統計画面を開き、「📅 週次」にする。期間のラベル、サマリー、グラフの日付と、「週間目標」のパネルの「現在 N週」の数え方（週間目標を設定してあるルーティンがある場合）を見る。続けて「前の期間へ」を押し、さらに「次の期間へ」を2回押す",
+        "expected": "期間のラベルが「2026-11-09 〜 2026-11-15」（日曜日を含む月曜〜日曜の週。翌週の11月16日〜22日にならない）になり、グラフの日付も11月9日〜15日になる。「週間目標」は同じ週（11月9日〜15日）を基準にする。「前の期間へ」で11月2日〜8日、「次の期間へ」を2回押すと、11月9日〜15日、11月16日〜22日と、1週間ずつ重ならず飛ばずに移る",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "12-1": [
+      {
+        "id": "12-1-1",
+        "scenario": "既存ルーティンからプリセットを作成",
+        "expected": "現在のルーティン構成がプリセットとして保存",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "12-1-2",
+        "scenario": "プリセット名を入力",
+        "expected": "指定した名前で保存される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "12-2": [
+      {
+        "id": "12-2-1",
+        "scenario": "プリセット一覧ページを開く",
+        "expected": "保存済みプリセットが一覧表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "12-2-2",
+        "scenario": "プリセットが0件の場合",
+        "expected": "空状態メッセージが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "12-3": [
+      {
+        "id": "12-3-1",
+        "scenario": "プリセットを月曜に適用",
+        "expected": "月曜にプリセット内のルーティンが一括追加される（月曜に既存ルーティンがあれば確認ダイアログ→確認後に置き換え）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "12-3-2",
+        "scenario": "プリセットを全曜日に適用",
+        "expected": "全曜日にルーティンが追加される（既存ルーティンがあれば確認ダイアログ→確認後に置き換え）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "12-4": [
+      {
+        "id": "12-4-1",
+        "scenario": "プリセットを削除",
+        "expected": "確認ダイアログ→確認後に削除",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "12-4-2",
+        "scenario": "削除キャンセル",
+        "expected": "プリセットが残る",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "12-5": [
+      {
+        "id": "12-5-1",
+        "scenario": "プリセットに説明を入力",
+        "expected": "説明が保存・表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "13-1": [
+      {
+        "id": "13-1-1",
+        "scenario": "デフォルト所要時間を15分に設定",
+        "expected": "新規ルーティンの所要時間が15分になる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "13-1-2",
+        "scenario": "範囲外の値（0分、1441分）を入力",
+        "expected": "バリデーションで制限される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "13-2": [
+      {
+        "id": "13-2-1",
+        "scenario": "デフォルト通知時間を5分に設定",
+        "expected": "新規ルーティンの通知が5分前になる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "13-2-2",
+        "scenario": "範囲外の値（0分、121分）を入力",
+        "expected": "バリデーションで制限される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "13-3": [
+      {
+        "id": "13-3-1",
+        "scenario": "ポモドーロ集中時間を45分に設定",
+        "expected": "ポモドーロが45分で動作する",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "13-3-2",
+        "scenario": "範囲外の値（0分、91分）を入力",
+        "expected": "バリデーションで制限される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "13-4": [
+      {
+        "id": "13-4-1",
+        "scenario": "ポモドーロ休憩時間を10分に設定",
+        "expected": "休憩が10分で動作する",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "13-4-2",
+        "scenario": "範囲外の値（0分、31分）を入力",
+        "expected": "バリデーションで制限される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "13-5": [
+      {
+        "id": "13-5-1",
+        "scenario": "ライトテーマを選択",
+        "expected": "明るいUI表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "13-5-2",
+        "scenario": "ダークテーマを選択",
+        "expected": "暗いUI表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "13-5-3",
+        "scenario": "自動（システム設定に追従）を選択",
+        "expected": "OSの設定に応じてテーマが切り替わる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "13-5-4",
+        "scenario": "テーマ変更後にリロード",
+        "expected": "選択したテーマが維持される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "13-6": [
+      {
+        "id": "13-6-1",
+        "scenario": "スワイプアクション「削除」を選択",
+        "expected": "スワイプで削除が有効になる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "13-6-2",
+        "scenario": "スワイプアクション「無効」を選択",
+        "expected": "スワイプ操作が無効になる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "13-7": [
+      {
+        "id": "13-7-1",
+        "scenario": "ジャーナル機能を非表示に設定",
+        "expected": "メニューからジャーナルが消える",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "13-7-2",
+        "scenario": "非表示にした機能を再表示",
+        "expected": "メニューに復帰する",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "13-7-3",
+        "scenario": "全機能を非表示にした場合",
+        "expected": "ホーム以外のメニューが消える",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "13-8": [
+      {
+        "id": "13-8-1",
+        "scenario": "通知テスト送信ボタンを押下",
+        "expected": "テスト通知が即座に表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "13-8-2",
+        "scenario": "通知未許可の状態でテスト送信",
+        "expected": "許可を求めるか、エラーメッセージ",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "13-9": [
+      {
+        "id": "13-9-1",
+        "scenario": "ルーティンのみ選択してエクスポート",
+        "expected": "ルーティンデータのみJSONで出力",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "13-9-2",
+        "scenario": "全項目選択してエクスポート",
+        "expected": "全データがJSONで出力",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "13-9-3",
+        "scenario": "エクスポートファイルの内容確認",
+        "expected": "日付入りファイル名、JSON形式",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "13-10": [
+      {
+        "id": "13-10-1",
+        "scenario": "エクスポートしたJSONをインポート",
+        "expected": "データが正しく復元される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "13-10-2",
+        "scenario": "ルーティンのみ選択してインポート",
+        "expected": "ルーティンのみ上書き、他は変更なし",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "13-10-3",
+        "scenario": "不正なJSONファイルをインポート",
+        "expected": "エラーメッセージが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "13-10-4",
+        "scenario": "別アカウントでエクスポートしたデータをインポート",
+        "expected": "ログイン中アカウントに紐づけて保存される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "13-11": [
+      {
+        "id": "13-11-1",
+        "scenario": "エクスポート項目のチェックボックスを個別選択",
+        "expected": "選択した項目のみエクスポートされる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "13-11-2",
+        "scenario": "インポート項目のチェックボックスを個別選択",
+        "expected": "選択した項目のみインポートされる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "13-12": [
+      {
+        "id": "13-12-1",
+        "scenario": "電車遅延通知をONにする",
+        "expected": "遅延監視が有効になる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "13-12-2",
+        "scenario": "電車遅延通知をOFFにする",
+        "expected": "遅延監視が無効になる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "13-13": [
+      {
+        "id": "13-13-1",
+        "scenario": "監視路線を1つ選択",
+        "expected": "選択した路線が監視対象になる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "13-13-2",
+        "scenario": "監視路線を複数選択",
+        "expected": "全ての選択路線が監視される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "13-13-3",
+        "scenario": "監視路線を0個にした場合",
+        "expected": "遅延通知が発生しない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "13-14": [
+      {
+        "id": "13-14-1",
+        "scenario": "アップロードボタンを押下",
+        "expected": "確認ダイアログ→ローカルデータがクラウドに保存",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "13-14-2",
+        "scenario": "アップロード成功後",
+        "expected": "成功メッセージが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "13-14-3",
+        "scenario": "ネットワークエラー時",
+        "expected": "エラーメッセージが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "13-15": [
+      {
+        "id": "13-15-1",
+        "scenario": "ダウンロードボタンを押下",
+        "expected": "確認ダイアログ→クラウドデータがローカルに反映",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "13-15-2",
+        "scenario": "ダウンロード成功後",
+        "expected": "成功メッセージ＋ページリロード",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "13-15-3",
+        "scenario": "リモートデータが存在しない場合",
+        "expected": "エラーメッセージが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "13-16": [
+      {
+        "id": "13-16-1",
+        "scenario": "同期ステータス表示を確認",
+        "expected": "最終同期日時が表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "13-17": [
+      {
+        "id": "13-17-1",
+        "scenario": "他デバイスからデータ変更した場合",
+        "expected": "リアルタイムで変更通知が表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "13-18": [
+      {
+        "id": "13-18-1",
+        "scenario": "設定値の範囲バリデーションを確認",
+        "expected": "範囲外の値を入力するとエラー/制限される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "13-19": [
+      {
+        "id": "13-19-1",
+        "scenario": "ハンバーガーメニューの設定ページでメニュー項目をドラッグして順序変更",
+        "expected": "メニューの表示順が変わる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "13-19-2",
+        "scenario": "順序変更後にページをリロード",
+        "expected": "変更した順序がLocalStorageから復元される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "13-20": [
+      {
+        "id": "13-20-1",
+        "scenario": "SW通知ログが存在する場合",
+        "expected": "通知ログ一覧が表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "13-20-2",
+        "scenario": "ログクリアボタンを押下",
+        "expected": "通知ログが全件削除される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "14-1": [
+      {
+        "id": "14-1-1",
+        "scenario": "通知設定付きルーティンがある場合",
+        "expected": "通知スケジュールが生成される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "14-1-2",
+        "scenario": "通知設定なし（空白）のルーティン",
+        "expected": "通知スケジュールに含まれない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "14-2": [
+      {
+        "id": "14-2-1",
+        "scenario": "月曜のルーティンの通知",
+        "expected": "月曜にのみ通知がスケジュールされる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "14-2-2",
+        "scenario": "全曜日のルーティンの通知",
+        "expected": "毎日通知がスケジュールされる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "14-3": [
+      {
+        "id": "14-3-1",
+        "scenario": "祝日モード「除外」の通知、当日が祝日",
+        "expected": "通知が送信されない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "14-3-2",
+        "scenario": "祝日モード「祝日のみ」の通知、当日が祝日",
+        "expected": "通知が送信される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "14-3-3",
+        "scenario": "祝日モード「祝日のみ」の通知、当日が平日",
+        "expected": "通知が送信されない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "14-4": [
+      {
+        "id": "14-4-1",
+        "scenario": "Service Workerが登録されている状態",
+        "expected": "SW経由で通知が配信される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "14-5": [
+      {
+        "id": "14-5-1",
+        "scenario": "スケジュールクリアを実行",
+        "expected": "全ての予定通知がクリアされる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "14-6": [
+      {
+        "id": "14-6-1",
+        "scenario": "通知権限が「許可」の場合",
+        "expected": "通知が正常に動作する",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "14-6-2",
+        "scenario": "通知権限が「拒否」の場合",
+        "expected": "通知なし、エラーなし",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "14-6-3",
+        "scenario": "通知権限が「デフォルト」の場合",
+        "expected": "許可を求めるプロンプトが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "15-1": [
+      {
+        "id": "15-1-1",
+        "scenario": "ルーティン＋履歴＋設定をアップロード",
+        "expected": "Firestoreのユーザードキュメントに保存",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "15-1-2",
+        "scenario": "アップロード中のステータス",
+        "expected": "「同期中」表示",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "15-2": [
+      {
+        "id": "15-2-1",
+        "scenario": "Firestoreからデータをダウンロード",
+        "expected": "ローカルデータが上書きされる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "15-2-2",
+        "scenario": "ダウンロード後のページ状態",
+        "expected": "自動リロードで反映",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "15-2-3",
+        "scenario": "オフラインでダウンロード",
+        "expected": "30秒以内に失敗し、ローカルデータは変わらない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "15-3": [
+      {
+        "id": "15-3-1",
+        "scenario": "初回同期を実行",
+        "expected": "ローカル/リモートどちらを使うか自動判定",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "15-4": [
+      {
+        "id": "15-4-1",
+        "scenario": "他デバイスからFirestoreが更新された場合",
+        "expected": "onSnapshotで変更が検知される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "15-4-2",
+        "scenario": "変更検知時の通知",
+        "expected": "リモート変更通知が表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "15-5": [
+      {
+        "id": "15-5-1",
+        "scenario": "デバイスIDが未設定の場合",
+        "expected": "自動生成され保存される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "15-5-2",
+        "scenario": "デバイスIDが既存の場合",
+        "expected": "既存IDが再利用される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "15-6": [
+      {
+        "id": "15-6-1",
+        "scenario": "同期後のステータス更新",
+        "expected": "lastSyncTimeが更新される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "15-6-2",
+        "scenario": "同期エラー時のステータス",
+        "expected": "errorフィールドにメッセージが設定される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "15-7": [
+      {
+        "id": "15-7-1",
+        "scenario": "リモートデータ変更検知時",
+        "expected": "ユーザーに通知バナーが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "16-1": [
+      {
+        "id": "16-1-1",
+        "scenario": "ハンバーガーアイコンをクリック",
+        "expected": "メニューが開く",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "16-1-2",
+        "scenario": "メニュー内の項目をクリック",
+        "expected": "対応ページに遷移しメニューが閉じる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "16-1-3",
+        "scenario": "メニュー外の領域をクリック",
+        "expected": "メニューが閉じる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "16-2": [
+      {
+        "id": "16-2-1",
+        "scenario": "編集モードボタンをクリック",
+        "expected": "編集モードになり、並び替えハンドルや操作ボタンが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "16-2-2",
+        "scenario": "閲覧モードボタンをクリック",
+        "expected": "閲覧モードに戻り、編集系UIが非表示になる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "16-3": [
+      {
+        "id": "16-3-1",
+        "scenario": "設定で機能を非表示に設定後、メニューを開く",
+        "expected": "非表示に設定した機能がメニューに表示されない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "16-3-2",
+        "scenario": "設定で機能を再表示に設定後、メニューを開く",
+        "expected": "機能がメニューに表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "16-4": [
+      {
+        "id": "16-4-1",
+        "scenario": "ページロード時",
+        "expected": "本日の完了分/総分が進捗バーに正しく表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "16-4-2",
+        "scenario": "ルーティンを1件完了にする",
+        "expected": "プログレスバーがアニメーションとともに更新される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "16-5": [
+      {
+        "id": "16-5-1",
+        "scenario": "監視路線に遅延情報がある場合",
+        "expected": "重要度別色分けのバナーが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "16-5-2",
+        "scenario": "監視路線に遅延情報がない場合",
+        "expected": "バナーが表示されない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "16-6": [
+      {
+        "id": "16-6-1",
+        "scenario": "ライトモードを設定した状態でページを確認",
+        "expected": "明るいUIが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "16-6-2",
+        "scenario": "ダークモードを設定した状態でページを確認",
+        "expected": "暗いUIが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "16-7": [
+      {
+        "id": "16-7-1",
+        "scenario": "Service Workerの登録状態を確認（DevTools > Application）",
+        "expected": "Service Workerが登録・有効化されている",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "16-7-2",
+        "scenario": "PWAインストールプロンプトが表示される端末での確認",
+        "expected": "インストールプロンプトが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "16-8": [
+      {
+        "id": "16-8-1",
+        "scenario": "ページ遷移後にブラウザの戻るボタンを押す",
+        "expected": "前のページに戻る",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "16-9": [
+      {
+        "id": "16-9-1",
+        "scenario": "ヘッダーのアップロードボタンをクリック",
+        "expected": "確認後、ローカルデータがクラウドに同期される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "16-9-2",
+        "scenario": "ヘッダーのダウンロードボタンをクリック",
+        "expected": "確認後、クラウドデータがローカルに適用される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "16-10": [
+      {
+        "id": "16-10-1",
+        "scenario": "メニューが開いた状態でEscapeキーを押す",
+        "expected": "メニューが閉じる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "16-10-2",
+        "scenario": "メニューが開いた状態で矢印キーを押す",
+        "expected": "フォーカスが隣接するメニュー項目に移動する",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "16-11": [
+      {
+        "id": "16-11-1",
+        "scenario": "管理者ユーザーでメニューを開く",
+        "expected": "管理者専用メニュー項目（アカウント管理など）が表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "16-11-2",
+        "scenario": "非管理者ユーザーでメニューを開く",
+        "expected": "管理者専用メニュー項目が表示されない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "17-1": [
+      {
+        "id": "17-1-1",
+        "scenario": "アプリに初回アクセスする",
+        "expected": "DevToolsのApplicationタブでService Workerが登録されている",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "17-2": [
+      {
+        "id": "17-2-1",
+        "scenario": "一度アクセス後にオフライン状態（DevToolsでOffline設定）でアクセス",
+        "expected": "キャッシュからアプリが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "17-2-2",
+        "scenario": "一度アクセス後に遅い回線（HTMLの応答が3秒以内に始まらない状態）でアクセス",
+        "expected": "約3秒でキャッシュからアプリが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "17-3": [
+      {
+        "id": "17-3-1",
+        "scenario": "通知スケジュール時刻が到来した場合（BETA）",
+        "expected": "Service Worker経由で通知が表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "17-4": [
+      {
+        "id": "17-4-1",
+        "scenario": "設定画面からテスト通知を送信（BETA）",
+        "expected": "Service Worker経由でテスト通知が表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "18-1": [
+      {
+        "id": "18-1-1",
+        "scenario": "アプリ起動時にFirebaseコンソールで接続確認",
+        "expected": "Auth・Firestore・FCMが正しく初期化されている",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "18-2": [
+      {
+        "id": "18-2-1",
+        "scenario": "通知許可済みの状態でアプリを開く",
+        "expected": "FCMトークンが取得される（コンソールで確認）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "18-2-2",
+        "scenario": "通知未許可の状態でアプリを開く",
+        "expected": "トークン取得がスキップされ、エラーは発生しない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "18-3": [
+      {
+        "id": "18-3-1",
+        "scenario": "元日（1月1日）を祝日判定",
+        "expected": "祝日と判定される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "18-3-2",
+        "scenario": "通常の平日を祝日判定",
+        "expected": "祝日でないと判定される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "18-3-3",
+        "scenario": "振替休日（祝日翌日の月曜など）を確認",
+        "expected": "振替休日として祝日と判定される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "18-4": [
+      {
+        "id": "18-4-1",
+        "scenario": "LocalStorageにデータを保存・取得",
+        "expected": "保存した値が正しく取得できる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "18-4-2",
+        "scenario": "存在しないキーをLocalStorageから取得",
+        "expected": "nullまたはデフォルト値が返る",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "18-5": [
+      {
+        "id": "18-5-1",
+        "scenario": "分数を「時:分」形式に変換（例: 90分 → 1:30）",
+        "expected": "正しい形式に変換される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "18-5-2",
+        "scenario": "時間の比較・重複チェックを実行",
+        "expected": "重複がある場合はtrueが返る",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "todo-lists-1": [
+      {
+        "id": "todo-lists-1-1",
+        "scenario": "新しいTodoリストを作成",
+        "expected": "リストが追加され、選択状態になる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "todo-lists-2": [
+      {
+        "id": "todo-lists-2-1",
+        "scenario": "Todoリストを削除（確認ダイアログ承認）",
+        "expected": "リストとその中のアイテムが全て削除される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-2-2",
+        "scenario": "Todoリストの削除ダイアログで拒否",
+        "expected": "リストが削除されない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "todo-lists-3": [
+      {
+        "id": "todo-lists-3-1",
+        "scenario": "Todoリストのタイトルを編集してEnterで確定",
+        "expected": "タイトルが更新される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-3-2",
+        "scenario": "タイトル編集中にEscapeキーを押す",
+        "expected": "編集がキャンセルされ、元のタイトルが維持される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-3-3",
+        "scenario": "タイトルを空にして確定",
+        "expected": "保存されない（元のタイトルが維持される）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "todo-lists-4": [
+      {
+        "id": "todo-lists-4-1",
+        "scenario": "別のTodoリストを選択",
+        "expected": "選択したリストのアイテムが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "todo-lists-5": [
+      {
+        "id": "todo-lists-5-1",
+        "scenario": "テキストを入力してTodoアイテムを追加",
+        "expected": "リストにアイテムが追加される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-5-2",
+        "scenario": "空テキストで追加を試みる",
+        "expected": "追加されない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-5-3",
+        "scenario": "空白のみのテキストで追加を試みる",
+        "expected": "追加されない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "todo-lists-6": [
+      {
+        "id": "todo-lists-6-1",
+        "scenario": "Todoアイテムのテキストを編集してEnterで確定",
+        "expected": "テキストが更新される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-6-2",
+        "scenario": "アイテム編集中にEscapeキーを押す",
+        "expected": "編集がキャンセルされ、元のテキストが維持される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "todo-lists-7": [
+      {
+        "id": "todo-lists-7-1",
+        "scenario": "Todoアイテムを削除（確認ダイアログ承認）",
+        "expected": "アイテムがリストから削除される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-7-2",
+        "scenario": "Todoアイテムの削除ダイアログで拒否",
+        "expected": "アイテムが削除されない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "todo-lists-8": [
+      {
+        "id": "todo-lists-8-1",
+        "scenario": "未完了アイテムのチェックボックスをクリック",
+        "expected": "完了状態になり、チェックマークが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-8-2",
+        "scenario": "完了アイテムのチェックボックスをクリック",
+        "expected": "未完了状態に戻る",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "todo-lists-9": [
+      {
+        "id": "todo-lists-9-1",
+        "scenario": "完了アイテムの表示/非表示を切り替え",
+        "expected": "完了アイテムが表示/非表示になる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-9-2",
+        "scenario": "完了アイテムが0件の状態で詳細ビューを確認",
+        "expected": "表示切替ボタンが表示されない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "todo-lists-10": [
+      {
+        "id": "todo-lists-10-1",
+        "scenario": "アイテムをインデント（右にずらす）",
+        "expected": "インデントレベルが1つ増える（最大3）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-10-2",
+        "scenario": "最大インデントのアイテムをさらにインデント",
+        "expected": "それ以上インデントされない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-10-3",
+        "scenario": "アイテムをアウトデント（左にずらす）",
+        "expected": "インデントレベルが1つ減る（最小0）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-10-4",
+        "scenario": "インデント0のアイテムをさらにアウトデント",
+        "expected": "アウトデントボタンが無効化されており操作できない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "todo-lists-11": [
+      {
+        "id": "todo-lists-11-1",
+        "scenario": "複数のTodoリストを作成して一覧表示",
+        "expected": "全リストが一覧に表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "todo-lists-12": [
+      {
+        "id": "todo-lists-12-1",
+        "scenario": "アイテムの並び替えハンドルをドラッグして別の位置に移動",
+        "expected": "アイテムの順序が変わる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-12-2",
+        "scenario": "子アイテムを持つ親アイテムをドラッグして移動",
+        "expected": "子アイテムも一緒に移動する",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-12-3",
+        "scenario": "ドラッグ開始時にインライン挿入フォームが表示されている",
+        "expected": "ドラッグ開始でインライン挿入フォームが自動的に閉じる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-12-4",
+        "scenario": "完了アイテム非表示モード中にドラッグを試みる",
+        "expected": "ドラッグハンドルが非表示になっており並び替えできない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "todo-lists-13": [
+      {
+        "id": "todo-lists-13-1",
+        "scenario": "アイテムの「下に追加」ボタンをクリック",
+        "expected": "そのアイテムの直下にインライン挿入フォームが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-13-2",
+        "scenario": "インライン挿入フォームにテキストを入力して追加",
+        "expected": "指定アイテムの直後に新しいアイテムが挿入される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-13-3",
+        "scenario": "同じアイテムの「下に追加」ボタンを再クリック",
+        "expected": "インライン挿入フォームが閉じる（トグル動作）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-13-4",
+        "scenario": "別のアイテムの「下に追加」ボタンをクリック",
+        "expected": "フォームが別のアイテムの直下に切り替わる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-13-5",
+        "scenario": "インライン挿入フォームのキャンセルボタンをクリック",
+        "expected": "フォームが閉じる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "todo-lists-14": [
+      {
+        "id": "todo-lists-14-1",
+        "scenario": "アイテムの「背景色を変更」ボタンをクリック",
+        "expected": "カラーピッカーが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-14-2",
+        "scenario": "カラーピッカーから色を選択",
+        "expected": "アイテムの背景色が選択した色に変わる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-14-3",
+        "scenario": "カラーピッカーの外側をクリック",
+        "expected": "カラーピッカーが閉じる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-14-4",
+        "scenario": "別のアイテムの背景色ボタンをクリック",
+        "expected": "前のカラーピッカーが閉じ、新しいカラーピッカーが開く",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "todo-lists-15": [
+      {
+        "id": "todo-lists-15-1",
+        "scenario": "「一括背景色変更」ボタンをクリック",
+        "expected": "一括カラーピッカーが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-15-2",
+        "scenario": "一括カラーピッカーから色を選択",
+        "expected": "リスト内の全アイテムの背景色が変わる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-15-3",
+        "scenario": "一括カラーピッカーの外側をクリック",
+        "expected": "一括カラーピッカーが閉じる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "todo-lists-16": [
+      {
+        "id": "todo-lists-16-1",
+        "scenario": "アイテムのカットを実行",
+        "expected": "アイテムがリストから取り除かれ、クリップボードに保持される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-16-2",
+        "scenario": "別のリストへペーストを実行",
+        "expected": "カットしたアイテムが別のリストの末尾に追加される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-16-3",
+        "scenario": "同じリストへペーストを実行",
+        "expected": "カットしたアイテムが同じリストの末尾に追加される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-16-4",
+        "scenario": "複数アイテムを選択してカット",
+        "expected": "選択した全アイテムが一括でカットされる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-16-5",
+        "scenario": "クリップボードバーのキャンセルボタンをクリック",
+        "expected": "クリップボードがクリアされ、ペーストバーが非表示になる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "todo-lists-17": [
+      {
+        "id": "todo-lists-17-1",
+        "scenario": "子アイテムを持つ親アイテムの折りたたみボタンをクリック",
+        "expected": "子アイテムが非表示になる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-17-2",
+        "scenario": "折りたたまれた親アイテムの展開ボタンをクリック",
+        "expected": "子アイテムが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "todo-lists-18": [
+      {
+        "id": "todo-lists-18-1",
+        "scenario": "アイテムが存在する状態で詳細ビューを確認",
+        "expected": "完了数/全体数とパーセンテージが進捗バーと共に表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-18-2",
+        "scenario": "アイテムが0件の状態で詳細ビューを確認",
+        "expected": "進捗バーが表示されない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-18-3",
+        "scenario": "アイテムを完了にすると進捗バーがリアルタイムで更新",
+        "expected": "パーセンテージと完了数が増える",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "todo-lists-19": [
+      {
+        "id": "todo-lists-19-1",
+        "scenario": "アイテムの左端チェックボックスをクリック",
+        "expected": "アイテムが選択状態になり、選択アクションバーが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-19-2",
+        "scenario": "複数アイテムのチェックボックスをクリック",
+        "expected": "選択数が選択バーに表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-19-3",
+        "scenario": "選択バーの「選択解除」ボタンをクリック",
+        "expected": "全選択が解除され、選択バーが非表示になる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "todo-lists-20": [
+      {
+        "id": "todo-lists-20-1",
+        "scenario": "SP: アイテムを右スワイプ（インデントが上がれる状態）",
+        "expected": "インデントが1つ上がる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-20-2",
+        "scenario": "SP: 最大インデント（3）のアイテムを右スワイプ",
+        "expected": "スワイプが無効のためインデントは変化しない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "todo-lists-22": [
+      {
+        "id": "todo-lists-22-1",
+        "scenario": "リストを3件以上作り、Todoリスト管理画面で末尾のリストのハンドル（⠿）をマウスでドラッグして先頭へ置く",
+        "expected": "画面の順が変わる。ハンバーガーメニューのTodoリストも同じ順になり、再読み込みしても順が保たれる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-22-2",
+        "scenario": "スマホ（Android の Chrome・iPhone の Safari）で、ハンドルを指で押したまま上下に動かして置く。ハンドル以外の部分を上下になぞる",
+        "expected": "ハンドルからは並び替わる。ハンドル以外をなぞると画面がスクロールし、ドラッグは始まらない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": "同じ Android の端末で todo-lists-12-1（リストの中のアイテムの並び替え）も確かめる。リストの中のアイテムがタッチで並び替えられないという別の解釈を、実機の結果で退けるため"
+      },
+      {
+        "id": "todo-lists-22-3",
+        "scenario": "Tab でハンドルにフォーカスし、Space → ↓ → Space で1つ下へ移す。続けて Space → ↓ → Escape を押す",
+        "expected": "最初の操作で1つ下へ移る。Escape で終えた操作では元の位置に戻る",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-22-4",
+        "scenario": "非表示のリストを含めて並び替え、その後そのリストを表示に切り替える",
+        "expected": "非表示のリストは消えずに並べた位置に残る。表示に戻すと、並べた位置でハンバーガーメニューに出る",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-22-5",
+        "scenario": "並び替えの後に設定画面の「メニュー並び替え」を開く",
+        "expected": "Todoリストが同じ順で並ぶ。ジャーナル・家計簿など他の項目の並びは、並び替えの前と変わらない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-22-6",
+        "scenario": "（PC）タイトルを編集している途中で、別のリストのハンドルをマウスで掴んで並び替える",
+        "expected": "編集中のタイトルが確定・保存され、その後に並び替わる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-22-7",
+        "scenario": "並び替えの後に、新しいリストを作る",
+        "expected": "管理画面では末尾に出る。ハンバーガーメニューと設定画面の「メニュー並び替え」でも他のTodoリストのすぐ後ろに出て、「報告・問い合わせ」など他のメニュー項目の後ろ（最下部）には出ない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "todo-lists-22-8",
+        "scenario": "リストが画面に収まらない数（14 件ほど）のとき、Todoリスト管理画面で行のハンドルを掴み、画面の下端まで動かして数秒待つ。上端でも同じことをする",
+        "expected": "ページは一番下（上端のときは一番上）で止まり、際限なく伸びたり画面が真っ白になったりしない。掴んだ行は一覧の末尾（先頭）から行の高さの半分ほどまでしかはみ出さず、指やマウスを離すと末尾（先頭）へ並ぶ",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": "PR レビューで、実ブラウザでの下端ドラッグのスクロール暴走が見つかった。行の中心を一覧の枠の中に制限する modifier で防いでいる"
+      },
+      {
+        "id": "todo-lists-22-9",
+        "scenario": "タイトルが折り返して 4 行以上（できれば 5 行。3 行以下では確認として効かない）になる長いタイトルのリストを先頭に置いた 5 件ほどのリストで、Todoリスト管理画面で長いリストのハンドルを一番下まで動かして離す。続けて、末尾に置かれたその長いリストを一番上まで動かして離す",
+        "expected": "長いリストが末尾（一番上のときは先頭）に並ぶ。末尾から 2 番目（先頭から 2 番目）に入らない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": "PR レビューで、背の高い行が末尾・先頭に置けない退行が見つかった（行の下端を枠で止めていたため）。modifier は行の中心を枠の端まで動かせるようにしている"
+      }
+    ],
+    "todo-lists-23": [
+      {
+        "id": "todo-lists-23-1",
+        "scenario": "カテゴリが画面に収まらない数（14 件ほど）のとき、カテゴリ管理画面で行のハンドルを掴み、画面の下端まで動かして数秒待つ。上端でも同じことをする",
+        "expected": "ページは一番下（上端のときは一番上）で止まり、際限なく伸びたり画面が真っ白になったりしない。掴んだ行は一覧の末尾（先頭）から行の高さの半分ほどまでしかはみ出さず、指やマウスを離すと末尾（先頭）へ並ぶ",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": "Todoリスト管理画面（todo-lists-22-8）と同じ。行の中心を一覧の枠の中に制限する modifier で防いでいる"
+      }
+    ],
+    "20-1": [
+      {
+        "id": "20-1-1",
+        "scenario": "管理者ユーザーでアカウント管理ページにアクセス",
+        "expected": "アカウント一覧が表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "20-1-2",
+        "scenario": "非管理者ユーザーでアカウント管理ページにアクセス",
+        "expected": "アクセス拒否画面が表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "20-2": [
+      {
+        "id": "20-2-1",
+        "scenario": "非管理者にアクセス拒否画面が表示",
+        "expected": "「🔒 アクセス権限がありません」が表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "20-3": [
+      {
+        "id": "20-3-1",
+        "scenario": "アカウントが存在する場合の一覧表示",
+        "expected": "テーブルにアカウント情報が表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "20-3-2",
+        "scenario": "アカウントが0件の場合",
+        "expected": "空状態メッセージが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "20-4": [
+      {
+        "id": "20-4-1",
+        "scenario": "メール/パスワード/ユーザー名を入力して作成",
+        "expected": "新しいアカウントが作成される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "20-4-2",
+        "scenario": "管理者権限チェックを有効にして作成",
+        "expected": "管理者権限付きアカウントが作成される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "20-4-3",
+        "scenario": "重複メールで作成を試みる",
+        "expected": "エラーメッセージが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "20-5": [
+      {
+        "id": "20-5-1",
+        "scenario": "ユーザー名を変更して保存",
+        "expected": "ユーザー名が更新される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "20-5-2",
+        "scenario": "管理者権限を変更して保存",
+        "expected": "権限が更新される（自分自身以外）",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "20-6": [
+      {
+        "id": "20-6-1",
+        "scenario": "他のアカウントを削除（確認ダイアログ承認）",
+        "expected": "アカウントが削除される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "20-6-2",
+        "scenario": "自分自身のアカウントを削除しようとする",
+        "expected": "削除ボタンが無効/操作が拒否される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "20-7": [
+      {
+        "id": "20-7-1",
+        "scenario": "自分の管理者権限チェックボックスを変更しようとする",
+        "expected": "変更が無効化されている",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "20-8": [
+      {
+        "id": "20-8-1",
+        "scenario": "弱いパスワードでアカウント作成",
+        "expected": "パスワード弱エラーが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "20-8-2",
+        "scenario": "不正なメール形式でアカウント作成",
+        "expected": "メール形式エラーが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "20-9": [
+      {
+        "id": "20-9-1",
+        "scenario": "データ読み込み中の画面",
+        "expected": "ローディングインジケーターが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "20-9-2",
+        "scenario": "通信エラー発生時",
+        "expected": "エラーメッセージが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "20-10": [
+      {
+        "id": "20-10-1",
+        "scenario": "更新ボタンをクリック",
+        "expected": "アカウント一覧が再読み込みされる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "21-1": [
+      {
+        "id": "21-1-1",
+        "scenario": "テストマトリクスページを開く",
+        "expected": "サマリーバーに全体の進捗率が表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "21-2": [
+      {
+        "id": "21-2-1",
+        "scenario": "カテゴリカードをクリックして折りたたみ",
+        "expected": "テスト項目が非表示になる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "21-2-2",
+        "scenario": "折りたたまれたカードをクリックして展開",
+        "expected": "テスト項目が表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "21-3": [
+      {
+        "id": "21-3-1",
+        "scenario": "PC列のステータスをクリックしてトグル",
+        "expected": "unchecked→ok→ng→na→uncheckedと循環する",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "21-3-2",
+        "scenario": "SP列のステータスをクリックしてトグル",
+        "expected": "同様に循環する",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "21-4": [
+      {
+        "id": "21-4-1",
+        "scenario": "メモ欄にテキストを入力",
+        "expected": "入力内容が保存される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "21-5": [
+      {
+        "id": "21-5-1",
+        "scenario": "ステータスフィルターで「未確認のみ」を選択",
+        "expected": "未確認のテスト項目のみ表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "21-6": [
+      {
+        "id": "21-6-1",
+        "scenario": "全展開ボタンをクリック",
+        "expected": "全カテゴリが展開される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "21-6-2",
+        "scenario": "全折りたたみボタンをクリック",
+        "expected": "全カテゴリが折りたたまれる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "21-7": [
+      {
+        "id": "21-7-1",
+        "scenario": "テスト項目の詳細ボタンをクリック",
+        "expected": "詳細テストケースパネルが表示される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "21-8": [
+      {
+        "id": "21-8-1",
+        "scenario": "ステータスを変更後にページをリロード",
+        "expected": "変更内容がLocalStorageから復元される",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "21-9": [
+      {
+        "id": "21-9-1",
+        "scenario": "リセットボタンをクリック（確認ダイアログ承認）",
+        "expected": "全データが初期状態にリセットされる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "21-9-2",
+        "scenario": "リセットボタンをクリック（確認ダイアログ拒否）",
+        "expected": "データは変更されない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "27-1": [
+      {
+        "id": "27-1-1",
+        "scenario": "今週の業務日誌が無い状態で「➕ 書く」を押し、本文を入力して保存",
+        "expected": "今週の表示に本文と最終更新が出る。「これまでの業務日誌」の先頭に今週の行が出る",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "27-1-2",
+        "scenario": "今週の業務日誌の「✏️ 編集」を押し、本文を変えて保存",
+        "expected": "同じ週の日誌が上書きされ、件数は増えない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "27-1-3",
+        "scenario": "本文を空（空白だけ）にして保存",
+        "expected": "「本文を入力してください」と表示され、保存されない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "27-2": [
+      {
+        "id": "27-2-1",
+        "scenario": "金曜・土曜・日曜のいずれかに、ハンバーガーメニューの「業務日誌」を開く",
+        "expected": "その週の月曜を開始日として「◯年◯月◯日（月）開始の週」と期間が表示され、「今週」の印が出る",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "27-2-2",
+        "scenario": "「◀ 前の週」を押してから「次の週 ▶」を押す",
+        "expected": "1 週前の表示に変わり、戻ると今週になる。今週を表示中は「次の週 ▶」を押せない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "27-2-3",
+        "scenario": "本文の入力中に週の切り替えボタンと一覧の「開く」を見る",
+        "expected": "どれも押せない。保存かキャンセルの後に押せるようになる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "27-3": [
+      {
+        "id": "27-3-1",
+        "scenario": "複数の週に業務日誌がある状態で「これまでの業務日誌」を見る",
+        "expected": "新しい週から順に並び、表示中の週は「表示中」、ほかは「開く」が出る。「開く」でその週の表示に変わる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "27-3-2",
+        "scenario": "業務日誌の「🗑️ 削除」を押し、確認でキャンセル、もう一度押して OK",
+        "expected": "キャンセルでは消えない。OK で消え、一覧からも消える",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "28-1": [
+      {
+        "id": "28-1-1",
+        "scenario": "未完了のTodoがある状態で、初めて買い物リストを開く。品名だけで追加してから購入する",
+        "expected": "空の状態から品名だけで追加できる。購入しても既存のTodoの内容や完了状態は変わらない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "28-2": [
+      {
+        "id": "28-2-1",
+        "scenario": "14日ごとで今日が購入日の品目を追加する。ホームを確認して買い物リストを開き直し、「まだ必要ない」を押す",
+        "expected": "ホームには提案が出ない。見送り後は17日間隔で次回は3日後。その日まで再提案しない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "28-3": [
+      {
+        "id": "28-3-1",
+        "scenario": "14日ごとの品目で、初回の10日後にもう一度購入する。次に自動調整を切り、間隔と次回購入日を指定する",
+        "expected": "2回目の購入で12日ごとに変わる。自動調整を切ると購入や見送りで間隔は変わらない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "28-4": [
+      {
+        "id": "28-4-1",
+        "scenario": "2つの製品候補に購入先、予定価格、商品URLを入れ、1つを選んで「この製品を買った」を押す",
+        "expected": "製品名と購入先を引き継ぎ、予定価格を参考表示する。実際の購入金額は空欄から入力できる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "28-5": [
+      {
+        "id": "28-5-1",
+        "scenario": "金額を未入力、0円、400円で記録し、最後の金額を300円に訂正する。再読み込み後に最新の記録を取り消す",
+        "expected": "訂正後は直近300円、最安値0円、平均150円。支出は300円の1件。取り消すと支出が消え、履歴は0円と未入力だけになる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ],
+    "28-6": [
+      {
+        "id": "28-6-1",
+        "scenario": "牛乳200円とパン300円を購入し、同日の800円のレシートで両方を選ぶ。さらに同日にお茶300円を購入し、そのレシートを選ぶ",
+        "expected": "家計簿は800円の支出1件。レシートのカテゴリになり、品目の購入履歴は3件とも残る",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "28-6-2",
+        "scenario": "先にレシートで支出を記録し、同じ日の同じ金額を買い物リストで記録する。別の日にも同じ手順を試し、今度は「別の会計として登録」を選ぶ",
+        "expected": "同額の候補が1件なら自動選択され、支出は1件のまま。別会計を選んだ日は支出が2件になる",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      },
+      {
+        "id": "28-6-3",
+        "scenario": "金額を空欄で購入し、後日カテゴリを選んで金額を入力する。連携開始前の購入も訂正する",
+        "expected": "後入力した金額は購入日の支出になる。連携開始前の購入は支出に追加されない",
+        "pc": "unchecked",
+        "sp": "unchecked",
+        "note": ""
+      }
+    ]
+  }
+}
