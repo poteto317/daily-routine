@@ -121,9 +121,8 @@ internal fun DayDetail(day: Day) {
             day.total == 0 -> Caption("この日のルーティンはありません")
             else -> {
                 Text("達成率 ${percent(day.rate)}  ·  ${day.done} / ${day.total} 完了", color = MaterialTheme.colorScheme.primary)
-                val completed = day.completed.toSet()
                 day.entries.forEach { entry ->
-                    val done = entry.optString("id") in completed
+                    val done = entry.optString("id") in day.checked
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(if (done) "✓" else "○", Modifier.semantics {
