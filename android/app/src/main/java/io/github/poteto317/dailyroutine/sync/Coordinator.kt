@@ -14,7 +14,7 @@ import java.net.SocketTimeoutException
 
 internal interface SyncGateway {
     suspend fun latest(): RemoteData?
-    suspend fun upload(data: JSONObject, expected: RemoteVersion?, deviceId: String, allowLarge: Boolean): RemoteVersion
+    suspend fun upload(data: JSONObject, expected: RemoteRevision?, deviceId: String, allowLarge: Boolean): RemoteRevision
     suspend fun snapshots(): List<RemoteSnapshot>
     suspend fun snapshot(expected: RemoteSnapshot): RemoteData
     suspend fun delete(expected: HistoryDeletion)
@@ -22,7 +22,7 @@ internal interface SyncGateway {
 
 internal class FirestoreGateway(private val remote: RemoteStore) : SyncGateway {
     override suspend fun latest() = remote.latest()
-    override suspend fun upload(data: JSONObject, expected: RemoteVersion?, deviceId: String, allowLarge: Boolean) =
+    override suspend fun upload(data: JSONObject, expected: RemoteRevision?, deviceId: String, allowLarge: Boolean) =
         remote.upload(data, expected, deviceId, allowLarge)
     override suspend fun snapshots() = remote.snapshots()
     override suspend fun snapshot(expected: RemoteSnapshot) = remote.snapshot(expected.id, expected)
@@ -32,7 +32,7 @@ internal class FirestoreGateway(private val remote: RemoteStore) : SyncGateway {
 internal enum class Mode { UPLOAD, DOWNLOAD, SMART }
 internal sealed interface Pending
 internal data class Transfer(
-    val generation: Long, val remote: RemoteVersion?, val direction: Direction,
+    val generation: Long, val revision: RemoteRevision?, val direction: Direction,
     val large: Boolean = false, val bothEdited: Boolean = false,
 ) : Pending
 internal data class HistoryAction(
@@ -46,6 +46,7 @@ internal data class SyncState(
     val listed: Boolean = false,
     val remote: RemoteVersion? = null,
     val checked: Boolean = false,
+    val remoteTag: String? = null,
     val issue: String? = null,
 )
 
@@ -67,7 +68,9 @@ internal class SyncCoordinator(
     fun observed(version: RemoteVersion?) {
         if (!active()) return
         observation++
-        status.update { it.copy(checked = true, remote = version) }
+        status.update {
+            it.copy(checked = true, remote = version, remoteTag = if (it.remote == version) it.remoteTag else null)
+        }
         tryInitialDownload()
     }
 
@@ -112,8 +115,9 @@ internal class SyncCoordinator(
         val remote = readLatest()
         requireSame(local.generation)
         val version = remote?.version
-        val recommended = local.direction(version?.lastModified, version?.deviceId)
-        status.update { it.copy(remote = version, checked = true) }
+        val revision = remote?.revision
+        val recommended = local.direction(version?.lastModified, version?.deviceId, revision?.contentTag)
+        status.update { it.copy(remote = version, remoteTag = revision?.contentTag, checked = true) }
         val choice = when (mode) {
             Mode.UPLOAD -> Direction.UPLOAD
             Mode.DOWNLOAD -> Direction.DOWNLOAD
@@ -123,7 +127,7 @@ internal class SyncCoordinator(
             choice == Direction.NONE -> message(if (remote == null) "同期する記録がありません。" else "同期済みです。")
             choice == Direction.DOWNLOAD && remote == null -> message("クラウドに記録がありません。")
             else -> status.update {
-                it.copy(pending = Transfer(local.generation, version, choice, bothEdited = recommended == Direction.ASK))
+                it.copy(pending = Transfer(local.generation, revision, choice, bothEdited = recommended == Direction.ASK))
             }
         }
     }
@@ -157,7 +161,7 @@ internal class SyncCoordinator(
                         Direction.UPLOAD -> push(pending)
                         Direction.DOWNLOAD -> {
                             val fresh = readLatest() ?: throw RemoteChangedException()
-                            if (fresh.version != pending.remote) throw RemoteChangedException()
+                            if (fresh.revision != pending.revision) throw RemoteChangedException()
                             apply(pending.generation, fresh, "端末にダウンロードしました。")
                         }
                         else -> Unit
@@ -185,18 +189,21 @@ internal class SyncCoordinator(
     private suspend fun push(pending: Transfer) {
         val local = profile()
         val before = observation
-        val version = try {
-            gateway.upload(local.data, pending.remote, local.device, pending.large)
+        val revision = try {
+            gateway.upload(local.data, pending.revision, local.device, pending.large)
         } catch (_: LargeUploadException) {
             requireSame(pending.generation)
             status.update { it.copy(pending = pending.copy(large = true, direction = Direction.UPLOAD)) }
             return
         }
         if (!active()) return
-        val saved = commit { it.uploaded(local.generation, version.lastModified, version.deviceId) }
+        val version = revision.version
+        val saved = commit {
+            it.uploaded(local.generation, version.lastModified, version.deviceId, revision.contentTag)
+        }
         if (!active()) return
         status.update {
-            if (before == observation) it.copy(listed = false, remote = version, checked = true)
+            if (before == observation) it.copy(listed = false, remote = version, remoteTag = revision.contentTag, checked = true)
             else it.copy(listed = false)
         }
         message(if (saved.dirty) "送信中に編集した記録がまだ端末にあります。" else "クラウドにアップロードしました。")
@@ -208,7 +215,7 @@ internal class SyncCoordinator(
             // キューの待機中にも監視結果は変化する。履歴の明示復元だけは過去の版を許可する。
             val observed = state.value
             if (!history && (!observed.checked || observed.remote != value.version)) throw RemoteChangedException()
-            it.downloaded(generation, value.data, value.version.lastModified, value.version.deviceId)
+            it.downloaded(generation, value.data, value.version.lastModified, value.version.deviceId, value.revision.contentTag)
                 .edit(System.currentTimeMillis()) { data, _ -> migrate(data) }
         }
         if (active()) message(if (saved.dirty) success + "端末で補正した日付の変更は未送信です。" else success)

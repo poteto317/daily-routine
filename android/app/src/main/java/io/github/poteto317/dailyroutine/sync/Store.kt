@@ -22,7 +22,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
 
 /** 旧形式で欠けている項目は含めない。端末に保存する際は core.mergePayload で統合する。 */
-data class RemoteData(val version: RemoteVersion, val data: JSONObject)
+data class RemoteData(val version: RemoteVersion, val data: JSONObject) {
+    internal val revision = RemoteRevision(version, data.toFields().contentTag())
+}
 
 class RemoteStore(
     private val uid: String,
@@ -66,19 +68,21 @@ class RemoteStore(
     }
 
     /** expected が null なら、クラウドに同期文書がまだ存在しない場合だけ作成する。 */
-    suspend fun upload(
+    internal suspend fun upload(
         data: JSONObject,
-        expected: RemoteVersion?,
+        expected: RemoteRevision?,
         deviceId: String,
         allowLarge: Boolean = false,
-    ): RemoteVersion = request { check ->
-        val split = splitLocal(data.toFields())
+    ): RemoteRevision = request { check ->
+        val payload = data.toFields().payload(complete = true)
+        val split = splitHistory(payload)
         val id = history.document().id
         split.checkSize(allowLarge, id, deviceId)
         val existing = listHistory(check, MAX_SNAPSHOTS + 5L)
+        val tag = payload.contentTag()
         transaction(check) {
             val upload = it.upload(split, expected, deviceId, id, existing, System.currentTimeMillis())
-            upload.version to upload.changes
+            RemoteRevision(upload.version, tag) to upload.changes
         }
     }
 

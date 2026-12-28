@@ -25,7 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.poteto317.dailyroutine.R
 import io.github.poteto317.dailyroutine.core.*
 import io.github.poteto317.dailyroutine.sync.LocalSync
-import io.github.poteto317.dailyroutine.sync.syncedVersion
+import io.github.poteto317.dailyroutine.sync.changedSince
 import io.github.poteto317.dailyroutine.ui.*
 import kotlinx.coroutines.launch
 
@@ -156,7 +156,7 @@ private fun AppBar(title: String, page: String, open: () -> Unit, back: () -> Un
     val binding = LocalSync.current
     val status = binding?.engine?.state?.collectAsStateWithLifecycle()?.value
     val dirty = binding?.profile?.dirty == true
-    val changed = status?.checked == true && binding.profile.syncedVersion != status.remote
+    val changed = status != null && status.changedSince(binding.profile)
     val colors = MaterialTheme.colorScheme
     Row(
         Modifier.fillMaxWidth().padding(start = 6.dp, end = 12.dp, top = 5.dp, bottom = 5.dp),

@@ -14,6 +14,17 @@ class SyncTest {
     private val docs = mutableMapOf<String, Map<String, Any?>>()
     private val store = SyncDocuments("owner", "server time") { docs[it] }
 
+    private val StoredData.revision get() = RemoteRevision(version, data.contentTag())
+
+    @Test fun contentComparisonNormalizesMapsAndNumbersWhileKeepingArrayOrderAndFieldTypes() {
+        val one = mapOf("name" to "1", "n" to 1, "fields" to listOf(null, "a/b", true))
+        val two = mapOf("fields" to listOf(null, "a/b", true), "n" to 1.0, "name" to "1")
+        assertEquals(one.contentTag(), two.contentTag())
+        assertFalse(one.contentTag() == (two + ("name" to 1)).contentTag())
+        assertFalse(one.contentTag() == (two + ("fields" to listOf("a/b", null, true))).contentTag())
+        assertFalse(one.contentTag() == (two + ("fields" to listOf("null", "a/b", true))).contentTag())
+    }
+
     private fun day(date: String) = mapOf(
         "date" to date, "completedRoutineIds" to listOf("x"), "routineSnapshots" to emptyList<Any>(),
     )
@@ -149,7 +160,7 @@ class SyncTest {
             .downloaded(0, restored.data.toJson(), 200L, "api")
             .edit(210L) { data, _ -> data.getJSONObject("settings").put("theme", "light") }
         val history = listOf(RemoteSnapshot("api", 200L, "api"))
-        apply(store.upload(splitLocal(phone.data.toFields()), restored.version, "phone", "new", history, 250L).changes)
+        apply(store.upload(splitLocal(phone.data.toFields()), restored.revision, "phone", "new", history, 250L).changes)
         val days = payload("2026-11-02", "2026-12-03")["dailyHistory"]
         assertEquals(days, store.latest()!!.data["dailyHistory"])
         assertEquals(days, store.snapshot("new").data["dailyHistory"])
@@ -181,12 +192,13 @@ class SyncTest {
 
     @Test fun casChecksExistenceTimestampAndDeviceAndAdvancesOnClockRollback() {
         val first = splitLocal(payload("2026-01-01"))
-        val version = RemoteVersion(100, "web")
+        val version = RemoteRevision(RemoteVersion(100, "web"), payload("2026-01-01").contentTag())
         assertThrows(RemoteChangedException::class.java) {
             store.upload(first, version, "phone", "s1", emptyList(), 100L)
         }
         apply(store.upload(first, null, "web", "s0", emptyList(), 100L).changes)
-        for (wrong in listOf(null, RemoteVersion(100, "other"), RemoteVersion(99, "web"))) {
+        for (wrong in listOf(null, version.copy(version = RemoteVersion(100, "other")),
+            version.copy(version = RemoteVersion(99, "web")), version.copy(contentTag = "stale"))) {
             assertThrows(RemoteChangedException::class.java) {
                 store.upload(first, wrong, "phone", "s1", emptyList(), 100L)
             }
@@ -201,7 +213,7 @@ class SyncTest {
     private fun push(n: Int, previous: List<RemoteSnapshot>): RemoteSnapshot {
         val id = "s$n"
         val split = splitLocal(payload("2026-0$n-01"))
-        val result = store.upload(split, store.latest()?.version, "phone", id, previous, n.toLong())
+        val result = store.upload(split, store.latest()?.revision, "phone", id, previous, n.toLong())
         apply(result.changes)
         return RemoteSnapshot(id, n.toLong(), "phone")
     }
@@ -321,7 +333,7 @@ class SyncTest {
     @Test fun declaredButMissingMonthsPreventAnUploadEvenOnAnExactVersionMatch() {
         docs[user] = mapOf("lastModified" to 9L, "deviceId" to "phone", "dailyHistoryMonths" to listOf("2026-01"))
         assertThrows(IllegalArgumentException::class.java) {
-            store.upload(splitLocal(payload()), RemoteVersion(9, "phone"), "phone", "s1", emptyList(), 10L)
+            store.upload(splitLocal(payload()), RemoteRevision(RemoteVersion(9, "phone"), "tag"), "phone", "s1", emptyList(), 10L)
         }
     }
 
@@ -341,7 +353,7 @@ class SyncTest {
         val future = mapOf("items" to listOf("v2"))
         docs[user] = payload("old") + mapOf("lastModified" to 1, "deviceId" to "web", "futureFeature" to future)
         assertFalse(store.latest()!!.data.containsKey("futureFeature"))
-        val plan = store.upload(splitLocal(payload()), RemoteVersion(1, "web"), "phone", "s1", emptyList(), 2)
+        val plan = store.upload(splitLocal(payload()), store.latest()!!.revision, "phone", "s1", emptyList(), 2)
         apply(plan.changes)
         assertEquals(future, docs.getValue(user)["futureFeature"])
         assertFalse(docs.getValue(user).containsKey("dailyHistory"))

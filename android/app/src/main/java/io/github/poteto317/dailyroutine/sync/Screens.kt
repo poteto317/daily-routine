@@ -23,6 +23,9 @@ internal val LocalSync = compositionLocalOf<SyncBinding?> { null }
 private val stamp = DateTimeFormatter.ofPattern("yyyy/M/d HH:mm:ss", Locale.JAPAN).withZone(japan)
 private fun whenText(millis: Long?) = if (millis != null && millis > 0) stamp.format(Instant.ofEpochMilli(millis)) else "なし"
 
+internal fun SyncState.changedSince(profile: Profile) = checked &&
+    (profile.syncedVersion != remote || remoteTag != null && remoteTag != profile.remoteTag)
+
 internal val Profile.syncedVersion: RemoteVersion?
     get() = if (remoteTime != null && remoteDevice != null) RemoteVersion(remoteTime, remoteDevice) else null
 
@@ -35,7 +38,7 @@ fun SyncScreen(s: Session) {
     }
     val (engine, profile) = binding
     val state by engine.state.collectAsStateWithLifecycle()
-    val changed = state.checked && profile.syncedVersion != state.remote
+    val changed = state.changedSince(profile)
     LaunchedEffect(engine, state.listed, state.busy, state.issue) {
         if (!state.listed && !state.busy && state.issue == null) engine.list()
     }
@@ -116,10 +119,10 @@ private fun SyncConfirmation(binding: SyncBinding, state: SyncState) {
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Caption("この端末　" + whenText(profile.editedAt))
-                    Caption("クラウド　" + whenText(pending.remote?.lastModified))
+                    Caption("クラウド　" + whenText(pending.revision?.version?.lastModified))
                     if (pending.large) Text("容量によってはアップロードが失敗する場合があります。")
                     if (pending.direction != Direction.DOWNLOAD) Text("アップロードでクラウドの記録を置き換えます。")
-                    if (pending.direction != Direction.UPLOAD && pending.remote != null) Text("ダウンロードでこの端末の記録を置き換えます。")
+                    if (pending.direction != Direction.UPLOAD && pending.revision != null) Text("ダウンロードでこの端末の記録を置き換えます。")
                     if (pending.bothEdited) Text("どちらを残すか迷ったら、キャンセルして先に記録を書き出してください。")
                 }
             },
@@ -127,7 +130,7 @@ private fun SyncConfirmation(binding: SyncBinding, state: SyncState) {
             confirmButton = {
                 Column {
                     if (pending.direction != Direction.DOWNLOAD) Action("アップロード") { engine.confirm(Direction.UPLOAD) }
-                    if (pending.direction != Direction.UPLOAD && pending.remote != null) Action("ダウンロード") { engine.confirm(Direction.DOWNLOAD) }
+                    if (pending.direction != Direction.UPLOAD && pending.revision != null) Action("ダウンロード") { engine.confirm(Direction.DOWNLOAD) }
                 }
             },
         )
