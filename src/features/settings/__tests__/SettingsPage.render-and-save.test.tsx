@@ -14,6 +14,7 @@ describe("SettingsPage render/autosave", () => {
   it("設定ページが正しくレンダリングされる", () => {
     render(<SettingsPage />);
     expect(screen.getByText("⚙️ 設定")).toBeInTheDocument();
+    expect(screen.getByText("Android 版の使い方")).toBeVisible();
   });
 
   it("デフォルト値とポモドーロ設定が表示される", () => {
