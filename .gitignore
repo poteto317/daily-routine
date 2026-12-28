@@ -72,6 +72,8 @@ credentials.json
 
 # Firebase
 .firebase/
+firebase-debug*.log
+firestore-debug*.log
 public/firebase-messaging-sw.js
 
 # typescript
@@ -91,3 +93,19 @@ next-env.d.ts
 
 .vercel
 public/swe-worker-*.js
+
+# Android
+*.apk
+*.aab
+*.keystore
+*.jks
+*.p12
+google-services.json
+local.properties
+keystore.properties
+/android/**/build/
+/android/.gradle/
+/android/.kotlin/
+/android/.idea/
+/android/**/*.iml
+/android/captures/
