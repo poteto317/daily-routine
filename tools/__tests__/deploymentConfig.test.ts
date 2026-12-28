@@ -17,6 +17,23 @@ it("Firebase Hosting にビルド成果物の公開先を設定しない", () =>
   expect(firebase).not.toHaveProperty("hosting");
 });
 
+it("Android の配布物・鍵・端末設定を Git と Vercel に含めない", () => {
+  const privateFiles = [
+    "*.apk",
+    "*.aab",
+    "*.keystore",
+    "*.jks",
+    "google-services.json",
+    "local.properties",
+    "keystore.properties",
+    "/android/**/build/",
+  ];
+  expect(readRules(".gitignore")).toEqual(expect.arrayContaining(privateFiles));
+  expect(readRules(".vercelignore")).toEqual(
+    expect.arrayContaining([...privateFiles, "android/"]),
+  );
+});
+
 it("Vercel CLI の除外先を Functions のソースに合わせる", () => {
   const rules = readRules(".vercelignore");
   expect(firebase.functions).toContainEqual(
