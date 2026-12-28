@@ -7,6 +7,8 @@ storybook-static/
 test-results/
 playwright-report/
 .worktrees/
+.claude/dev-flow/
+**/google-services.json
 
 # 依存関係
 node_modules/

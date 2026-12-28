@@ -13,6 +13,8 @@ const eslintConfig = defineConfig([
     ".next/**",
     "out/**",
     "build/**",
+    "android/**/build/**",
+    ".claude/dev-flow/**",
     "next-env.d.ts",
     // Ignore generated files:
     "public/sw.js",
