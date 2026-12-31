@@ -455,7 +455,7 @@ extension LogTests {
         for path in ["failed", "cancel", "success"] {
             var draft = WorkoutDraft(original: nil, today: "2027-01-03")
             let request = PhotoRequest(verify: { _ in
-                PhotoCredentials(idToken: "test", appCheck: "test", expires: .distantFuture)
+                CloudCredentials(idToken: "test", appCheck: "test", expires: .distantFuture)
             }, send: { operation, payload, _, _ in
                 XCTAssertEqual(operation.rawValue, "identifyWorkoutExercise")
                 XCTAssertEqual(payload["exercises"], [["id": "bench", "name": "ベンチ"]])
@@ -743,7 +743,7 @@ extension LogTests {
             let flow = PhotoFlow(onSelectionStart: { draft.beginPhoto() })
             var sentCount = 0
             let request = PhotoRequest(verify: { _ in
-                PhotoCredentials(idToken: "test", appCheck: "test", expires: .distantFuture)
+                CloudCredentials(idToken: "test", appCheck: "test", expires: .distantFuture)
             }, send: { _, _, _, _ in
                 sentCount += 1
                 if sentCount == 1 { return ["exerciseIds": cancel ? ["a"] : ["a", "b"]] }
@@ -860,7 +860,7 @@ extension LogTests {
             let stamp = editing.draft.generation
             var finish: CheckedContinuation<Void, Never>?
             let request = PhotoRequest(verify: { _ in
-                PhotoCredentials(idToken: "test", appCheck: "test", expires: .distantFuture)
+                CloudCredentials(idToken: "test", appCheck: "test", expires: .distantFuture)
             }, send: { _, _, _, _ in
                 await withCheckedContinuation { finish = $0 }
                 XCTAssertTrue(Task.isCancelled, "\(action)")

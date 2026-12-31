@@ -1,18 +1,5 @@
 import Foundation
 
-/// 認証済みのセッションから判定のたびに取得する。保存・ログ出力しない。
-struct PhotoCredentials {
-    let idToken: String
-    let appCheck: String
-    let expires: Date
-
-    func validate() throws {
-        guard expires > Date(), [idToken, appCheck].allSatisfy({
-            !$0.isEmpty && $0.utf8.allSatisfy { (33...126).contains($0) }
-        }) else { throw CloudError.unconfirmed }
-    }
-}
-
 enum PhotoServiceError: LocalizedError, Equatable {
     case limit, permission, unavailable, failed
 
@@ -30,7 +17,6 @@ enum PhotoServiceError: LocalizedError, Equatable {
 /// https://firebase.google.com/docs/functions/callable-reference
 @MainActor
 final class PhotoTransfer {
-    static let project = "daily-routine-app-8a832"
     private let timeout: TimeInterval
     private var session: URLSession?
 
@@ -55,13 +41,13 @@ final class PhotoTransfer {
         session = nil
     }
 
-    func call(_ operation: PhotoOperation, payload: J, credentials: PhotoCredentials,
+    func call(_ operation: PhotoOperation, payload: J, credentials: CloudCredentials,
               current: @MainActor () throws -> Void) async throws -> J {
         try Task.checkCancellation()
         try current()
         try credentials.validate()
         let body = try await Self.encode(payload)
-        guard let session, let url = URL(string: "https://asia-northeast1-\(Self.project).cloudfunctions.net/\(operation.rawValue)")
+        guard let session, let url = URL(string: "https://asia-northeast1-\(CloudProject.id).cloudfunctions.net/\(operation.rawValue)")
         else { throw CloudError.inactive }
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeout)
         request.httpMethod = "POST"

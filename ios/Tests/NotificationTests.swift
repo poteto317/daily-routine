@@ -94,7 +94,7 @@ extension NotificationTests {
         ]]
         XCTAssertEqual(try Subscription.body(token: "fake:fcm", rules: rules), expected)
         XCTAssertEqual(try Subscription.body(token: "fake:fcm", rules: []), ["token": "fake:fcm", "routines": []])
-        let proof = PhotoCredentials(idToken: "identity", appCheck: "attested", expires: .distantFuture)
+        let proof = CloudCredentials(idToken: "identity", appCheck: "attested", expires: .distantFuture)
         let request = try Subscription.request(token: "fake:fcm", rules: rules, credentials: proof)
         XCTAssertEqual(request.url?.absoluteString,
                        "https://asia-northeast1-daily-routine-app-8a832.cloudfunctions.net/syncRoutines")
@@ -597,7 +597,7 @@ extension NotificationTests {
     func testHTTPChecksSessionBeforeAndAfterAndRequiresMatchingCount() async throws {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [NotificationURL.self]
-        let proof = PhotoCredentials(idToken: "identity", appCheck: "proof", expires: .distantFuture)
+        let proof = CloudCredentials(idToken: "identity", appCheck: "proof", expires: .distantFuture)
         let reply = try await Subscription.post(token: "test", rules: [], credentials: proof, configuration: configuration) {}
         XCTAssertEqual(reply, .confirmed)
         let rules = try NotificationSchedule.rules(["routines": [row("a")]], on: "2027-01-01")
@@ -1258,6 +1258,16 @@ extension NotificationTests {
                 XCTFail("利用者の切り替え後にトークンを返した")
             } catch CloudError.inactive {}
             XCTAssertEqual(service.reads + service.deletions, limit)
+        }
+    }
+}
+
+extension NotificationTests {
+    func testSubscriptionRejectsInvalidCredentialsBeforeMakingARequest() throws {
+        let expired = CloudCredentials(idToken: "identity", appCheck: "proof", expires: .distantPast)
+        let missing = CloudCredentials(idToken: "identity", appCheck: "", expires: .distantFuture)
+        for credentials in [expired, missing] {
+            XCTAssertThrowsError(try Subscription.request(token: "device", rules: [], credentials: credentials))
         }
     }
 }

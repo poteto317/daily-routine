@@ -140,13 +140,13 @@ final class CloudAccess {
     }
 
     /// 既存アプリのトークンだけを取得し、URLSession 側では再取得しない。
-    func photoCredentials() async throws -> PhotoCredentials {
+    func photoCredentials() async throws -> CloudCredentials {
         try await verifiedCredentials()
     }
 
     /// syncRoutines は認証と App Check を写真判定と同じ条件で検証する。
     /// Messaging が扱う既定アプリと認証中のアプリが異なる場合はトークンを取得しない。
-    func notificationCredentials() async throws -> PhotoCredentials {
+    func notificationCredentials() async throws -> CloudCredentials {
         guard NotificationConfiguration.enabled else { throw CloudError.unavailable }
         try check()
         guard let app = auth.app, app.name == "__FIRAPP_DEFAULT",
@@ -155,11 +155,11 @@ final class CloudAccess {
         return try await verifiedCredentials()
     }
 
-    private func verifiedCredentials() async throws -> PhotoCredentials {
+    private func verifiedCredentials() async throws -> CloudCredentials {
         try check()
         guard let store, !store.isAnonymous, functions != nil,
               let user = auth.currentUser, !user.isAnonymous, let app = auth.app,
-              app.options.projectID == PhotoTransfer.project,
+              app.options.projectID == CloudProject.id,
               let appCheck = AppCheck.appCheck(app: app) else { throw CloudError.unavailable }
         return try await perform {
             let identity = try await user.getIDTokenResult()
@@ -171,14 +171,14 @@ final class CloudAccess {
             let issued = try await appCheck.token(forcingRefresh: false)
             try Task.checkCancellation()
             try self.check()
-            let tokens = PhotoCredentials(idToken: identity.token, appCheck: issued.token,
+            let tokens = CloudCredentials(idToken: identity.token, appCheck: issued.token,
                                           expires: min(identity.expirationDate, issued.expirationDate))
             try tokens.validate()
             return tokens
         }
     }
 
-    func callPhoto(_ operation: PhotoOperation, payload: J, credentials: PhotoCredentials) async throws -> J {
+    func callPhoto(_ operation: PhotoOperation, payload: J, credentials: CloudCredentials) async throws -> J {
         try check()
         guard let store, !store.isAnonymous, auth.currentUser?.isAnonymous == false else { throw CloudError.inactive }
         let transfer = photoTransfer ?? PhotoTransfer()
