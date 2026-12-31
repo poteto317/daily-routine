@@ -1133,3 +1133,54 @@ extension NotificationTests {
         XCTAssertEqual(device.accepted.count, 64)
     }
 }
+
+extension NotificationTests {
+    func testCorruptCleanupStillPurgesOldRequestsAndRecoversWithoutExternalRepair() async throws {
+        let previous = try await open()
+        let file = directory.appending(path: "cleanup.json")
+        let device = Device()
+        device.reserveUnrelatedSlot()
+        let first = NotificationCoordinator(device: device, cleanupFile: file, now: { [newYear] in newYear })
+        try await previous.edit { $0["routines"] = [row("prior")] }
+        await first.bind(previous)
+        let old = try XCTUnwrap(device.active.first?.identifier)
+        device.delivered = [.init(id: old, date: newYear, remote: false),
+                            .init(id: "other.feature", date: newYear, remote: false)]
+        device.rejectRemoval = true
+        previous.invalidate()
+        await first.bind(nil)
+        XCTAssertNotNil(first.cleanupProblem)
+        try Data("corrupt".utf8).write(to: file)
+        let next = try await open("bob")
+        try await next.edit { $0["routines"] = [row("next")] }
+        let restored = NotificationCoordinator(device: device, cleanupFile: file, now: { [newYear] in newYear })
+        device.rejectRemoval = false
+        device.ignoredRemovals = 1
+        await restored.bind(next)
+        XCTAssertNil(device.requests[old])
+        XCTAssertEqual(device.delivered.map(\.id), ["other.feature"])
+        await restored.refresh()
+        XCTAssertNil(restored.cleanupProblem)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
+        XCTAssertNotNil(device.requests["other.feature"])
+        XCTAssertEqual(device.active.count, 63)
+        XCTAssertTrue(device.active.allSatisfy { DeviceNotice.kind($0.identifier, owner: next.uid) == .routine })
+    }
+
+    func testCorruptCleanupDropsColdAndDelayedTapsFromSameUIDUntilRebooked() async throws {
+        let store = try await open()
+        let device = Device()
+        let file = directory.appending(path: "cleanup.json")
+        try Data("[]".utf8).write(to: file)
+        let old = DeliveredNotice(id: DeviceNotice.test(owner: store.uid).id, date: newYear, remote: false)
+        let restored = NotificationCoordinator(device: device, cleanupFile: file, now: { [newYear] in newYear })
+        await restored.received(old)
+        await restored.bind(store)
+        await restored.refresh()
+        XCTAssertNil(restored.cleanupProblem)
+        await restored.received(old)
+        XCTAssertTrue(restored.logs.isEmpty)
+        await restored.received(.init(id: DeviceNotice.test(owner: store.uid).id, date: newYear + 1, remote: false))
+        XCTAssertEqual(restored.logs.map(\.message), ["テスト通知"])
+    }
+}
