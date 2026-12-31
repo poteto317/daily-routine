@@ -18,12 +18,11 @@ enum Presets {
 
     static func valid(_ row: J) -> Bool {
         guard let title = row["title"].string, !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-              Schedule.minutes(row["startTime"].string ?? "") != nil,
+              Schedule.minutes(Schedule.storedTime(row)) != nil,
               Schedule.durationRange.contains(row["duration"].int ?? 0),
               RoutineCategory(rawValue: row["category"].string ?? "") != nil else { return false }
         if let detail = row.fields["description"], detail.string == nil { return false }
-        if let interval = row.fields["notificationMinutes"], (interval.int ?? -1) < 0 { return false }
-        return true
+        return Schedule.validNotification(row)
     }
 
     private struct TemplateKey: Hashable {
@@ -34,9 +33,13 @@ enum Presets {
     /// Web のプリセットと同じくタイトルと時刻で旧版の重複を除く。
     static func templates(_ preset: J) -> [J] {
         var seen = Set<TemplateKey>()
-        return preset["routineTemplates"].items.filter { row in
-            valid(row) && seen.insert(TemplateKey(title: row["title"].string ?? "",
-                                                  start: row["startTime"].string ?? "")).inserted
+        return preset["routineTemplates"].items.compactMap { row -> J? in
+            let time = Schedule.storedTime(row)
+            guard valid(row), seen.insert(TemplateKey(title: row["title"].string ?? "", start: time)).inserted
+            else { return nil }
+            var normalized = row
+            normalized["startTime"] = .string(time)
+            return normalized
         }.sorted { ($0["startTime"].string ?? "") < ($1["startTime"].string ?? "") }
     }
 

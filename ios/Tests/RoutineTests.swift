@@ -706,3 +706,52 @@ extension RoutineTests {
         XCTAssertEqual(data["dailyProgress"]["completedRoutineIds"], ["済"])
     }
 }
+
+extension RoutineTests {
+    func testLegacyWeekdaysRoundTripThroughBackup() throws {
+        let old: J = ["id": "old", "title": "散歩", "sets": ["weekday", "holiday"], "startTime": "08:30",
+                      "category": "life", "duration": 20, "notificationMinutes": 5]
+        var data = Payload.empty
+        data["routines"] = [old]
+        var restored = Payload.empty
+        try Backup.prepare(Backup.export(data, groups: [.routines]), groups: [.routines]).apply(to: &restored)
+        XCTAssertEqual(restored["routines"], [old])
+        var bad = old
+        bad["sets"] = ["unknown"]
+        XCTAssertThrowsError(try Backup.prepare(["routines": [bad]], groups: [.routines]))
+    }
+
+    func testLegacyTimeIsNormalizedForDisplayWithoutMutatingTheSource() throws {
+        let day = "2026-12-28"
+        let old: J = ["id": "old", "title": "散歩", "sets": ["weekday", "holiday"], "startTime": "8:30",
+                      "category": "life", "duration": 20, "notificationMinutes": 5]
+        var data = Payload.empty
+        data["routines"] = [old, ["id": "new", "title": "朝", "startTime": "10:00", "daysOfWeek": [1]]]
+        data["dailyHistory"][day] = ["date": .string(day), "completedRoutineIds": [], "routineSnapshots": [old]]
+        let rows = try Schedule.rows(data, on: day)
+        let visible = RoutineRow.visible(rows, day: 1, category: nil, completed: [])
+        XCTAssertEqual(visible.map(\.start), ["08:30", "10:00"])
+        XCTAssertEqual(Set(rows.filter { $0.group == "old" }.map(\.day)), [1, 2, 3, 4, 5, 7])
+        XCTAssertEqual(try InsightHistory.snapshotRows([old]).first?.start, "08:30")
+        XCTAssertEqual(try NotificationSchedule.rules(data, on: day).first?.start, 510)
+        XCTAssertTrue(Presets.valid(old))
+        var restored = Payload.empty
+        try Backup.prepare(Backup.export(data, groups: [.routines, .history]), groups: [.routines, .history]).apply(to: &restored)
+        XCTAssertEqual(restored["routines"], data["routines"])
+        XCTAssertEqual(restored["dailyHistory"], data["dailyHistory"])
+        XCTAssertEqual(data["routines"].items.first?["startTime"], "8:30")
+    }
+
+    func testNotificationDelayBoundariesAcrossRoutinePresetAndReservation() throws {
+        for delay: J in [-1, 0, 1, 2147483647, 2147483648, 0.5, "2"] {
+            let row: J = ["id": "r", "title": "散歩", "category": "life", "duration": 10,
+                          "daysOfWeek": [1], "startTime": "08:30", "notificationMinutes": delay]
+            let file: J = ["routines": [row], "presets": [["id": "p", "name": "朝", "routineTemplates": [row]]]]
+            let valid = [0, 1, 2147483647].contains(delay.int ?? -1)
+            XCTAssertEqual(Presets.valid(row), valid)
+            XCTAssertEqual((try? Backup.prepare(file, groups: [.routines])) != nil, valid)
+            XCTAssertEqual((try? Backup.prepare(file, groups: [.presets])) != nil, valid)
+            XCTAssertEqual((try? NotificationSchedule.rules(file, on: "2026-12-28")) != nil, valid)
+        }
+    }
+}

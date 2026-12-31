@@ -35,20 +35,10 @@ enum NotificationSchedule {
 
     static func rules(_ data: J, on day: String) throws -> [Rule] {
         guard case .array(let source) = data["routines"] else { throw RoutineIssue.malformed }
-        var input = data
-        input["routines"] = .array(try source.map { original in
-            var row = original
-            if let delay = original.fields["notificationMinutes"],
-               !(0...Int(Int32.max)).contains(delay.int ?? -1) {
-                throw RoutineIssue("通知までの分数に不正な値があります。予定を確認してください。")
-            }
-            // Web の古い H:mm 表記は保存せずに HH:mm に揃えてから、全曜日を検査する。
-            if let time = original["startTime"].string, time.utf8.count == 4 {
-                row["startTime"] = .string("0" + time)
-            }
-            return row
-        })
-        return try Schedule.rows(input, on: day).compactMap { row in
+        guard source.allSatisfy(Schedule.validNotification) else {
+            throw RoutineIssue("通知までの分数に不正な値があります。予定を確認してください。")
+        }
+        return try Schedule.rows(data, on: day).compactMap { row in
             guard let delay = row.notification, delay > 0,
                   let start = Schedule.minutes(row.start) else { return nil }
             return Rule(id: row.id, title: row.title, day: row.day, start: start, delay: delay)

@@ -42,7 +42,7 @@ struct RoutineDraft: Equatable {
         if Schedule.minutes(start) == nil { return "開始時刻を00:00〜23:59で入力してください。" }
         if length == nil { return "所要時間は1〜1440分で入力してください。" }
         if let goal, !(1...7).contains(goal) { return "週間目標は週1〜7回で設定してください。" }
-        if !notification.isEmpty, !(0...Int(Int32.max)).contains(number(notification) ?? -1) {
+        if !notification.isEmpty, !Schedule.notificationRange.contains(number(notification) ?? -1) {
             return "通知は0以上の整数で入力してください。"
         }
         return nil

@@ -33,7 +33,7 @@ struct RoutineRow: Equatable, Identifiable {
     var day: Int { json["daysOfWeek"].items.first?.int ?? -1 }
     var title: String { json["title"].string ?? "" }
     var category: RoutineCategory { RoutineCategory(rawValue: json["category"].string ?? "") ?? .other }
-    var start: String { json["startTime"].string ?? "" }
+    var start: String { Schedule.storedTime(json) }
     var duration: Int { json["duration"].int ?? 30 }
     var order: Int { json["sortOrder"].int ?? 0 }
     var goal: Int? { json["weeklyGoal"]["targetPerWeek"].int }
@@ -93,7 +93,7 @@ extension Schedule {
         for (index, raw) in source.enumerated() {
             guard let id = raw["id"].string, !id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
                   position.updateValue(index, forKey: id) == nil, !days(raw).isEmpty,
-                  raw["title"].string != nil, minutes(raw["startTime"].string ?? "") != nil,
+                  raw["title"].string != nil, minutes(storedTime(raw)) != nil,
                   raw.fields["duration"].map({ durationRange.contains($0.int ?? 0) }) ?? true,
                   raw.fields["sortOrder"].map({ (0...Int(Int32.max)).contains($0.int ?? -1) }) ?? true
             else { throw RoutineIssue.malformed }
@@ -123,6 +123,7 @@ extension Schedule {
             for key in ["sets", "showOnHoliday", "holidayBehavior", "isHolidayPriority", "holidayMode"] {
                 row.fields.removeValue(forKey: key)
             }
+            row["startTime"] = .string(storedTime(raw))
             row["daysOfWeek"] = [.int(chosen)]
             row["groupId"] = .string(group)
             row["isCompleted"] = false
