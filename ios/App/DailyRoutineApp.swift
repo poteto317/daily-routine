@@ -2,6 +2,7 @@ import SwiftUI
 
 @main
 struct DailyRoutineApp: App {
+    @UIApplicationDelegateAdaptor(NotificationAppDelegate.self) private var notificationDelegate
     private let mode: AppLaunch
     private let session: SessionController?
 
@@ -19,6 +20,7 @@ struct DailyRoutineApp: App {
                 Group {
                     if let session {
                         ApplicationRoot()
+                            .notificationLifecycle()
                             .environment(session)
                             .task { await session.start() }
                     } else {
@@ -51,14 +53,13 @@ struct ApplicationRoot: View {
                 Text(session.problem ?? "時間をおいて再度お試しください。")
             } actions: {
                 Button("再試行") { Task { await session.retry() } }
-                    .buttonStyle(.borderedProminent)
+                    .dailyProminent()
                 if session.canLogout { LogoutButton() }
             }
         case .ready:
             if let store = session.store, store.isCurrent {
                 AuthenticatedContent()
                     .environment(store)
-                    .environment(session.navigation)
                     .id(store.sessionID)
             }
         }
@@ -68,26 +69,14 @@ struct ApplicationRoot: View {
 /// 認証済みの画面は利用者の交代ごとに作り直す。
 private struct AuthenticatedContent: View {
     @Environment(DailyStore.self) private var store
-    @Environment(SessionController.self) private var session
+    // 同じ記録を開いた iPad の別ウィンドウへ、画面遷移や編集中のシートを伝播させない。
+    @State private var navigation = AppNavigation()
 
     var body: some View {
-        NavigationStack {
-            List {
-                if store.isLocalOnly {
-                    LocalStorageNotice()
-                } else {
-                    Section {
-                        if store.canUseCloud {
-                            Label(store.isAnonymous ? "匿名でログイン中" : "ログイン中", systemImage: "person.crop.circle")
-                        } else {
-                            Label("検証用セッション（クラウド未接続）", systemImage: "icloud.slash")
-                        }
-                        SessionFeedback()
-                        if session.canLogout { LogoutButton() }
-                    }
-                }
-            }
-            .navigationTitle("デイリールーティン")
-        }
+        AppShell(store: store)
+            .environment(navigation)
+            .modifier(DisplayLifecycle())
+            .timerLifecycle()
+            .preferredColorScheme(DailyTheme.scheme(store.data["settings"]["theme"].string))
     }
 }
