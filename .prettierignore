@@ -25,3 +25,10 @@ next-env.d.ts
 # 設定ファイル
 *.lock
 package-lock.json
+
+# iOS の非公開設定と自動生成ファイル
+ios/Private/
+ios/**/*.xcodeproj/
+ios/**/*.xcassets/
+ios/**/DerivedData/
+ios/**/build/

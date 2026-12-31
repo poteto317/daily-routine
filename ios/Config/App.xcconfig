@@ -1,0 +1,2 @@
+// 署名チームなど端末固有の設定は、Git 管理外のファイルで指定する。
+#include? "../Private/Signing.xcconfig"
