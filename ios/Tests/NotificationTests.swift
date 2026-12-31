@@ -1220,3 +1220,44 @@ extension NotificationTests {
         XCTAssertEqual(Set(device.requests.keys), ["other.feature"])
     }
 }
+
+private final class RegistrationTokens: NotificationTokenService {
+    var current = "first"
+    var reads = 0
+    var deletions = 0
+
+    func token() async throws -> String {
+        reads += 1
+        return current
+    }
+
+    func deleteToken() async throws {
+        deletions += 1
+        current = "replacement"
+    }
+}
+
+extension NotificationTests {
+    func testTokenRenewalUsesNewTokenOrDeletesOnlyTheUnchangedToken() async throws {
+        for previous in ["old", "first"] {
+            let service = RegistrationTokens()
+            let fresh = try await service.renew(replacing: previous, verify: {})
+            XCTAssertEqual(fresh, previous == "first" ? "replacement" : "first")
+            XCTAssertEqual(service.deletions, previous == "first" ? 1 : 0)
+            XCTAssertEqual(service.reads, service.deletions + 1)
+        }
+    }
+
+    func testTokenRenewalStopsAtEachSessionBoundary() async throws {
+        for limit in 0...3 {
+            let service = RegistrationTokens()
+            do {
+                _ = try await service.renew(replacing: "first") {
+                    if service.reads + service.deletions == limit { throw CloudError.inactive }
+                }
+                XCTFail("利用者の切り替え後にトークンを返した")
+            } catch CloudError.inactive {}
+            XCTAssertEqual(service.reads + service.deletions, limit)
+        }
+    }
+}

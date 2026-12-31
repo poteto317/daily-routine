@@ -58,12 +58,7 @@ final class NotificationRemote: NSObject, RoutineSubscription {
                 try verify()
                 self.lastToken = token
                 return try await Subscription.submit(token: token, verify: verify) {
-                    let latest = try await service.token()
-                    try verify()
-                    if latest != token { return latest }
-                    try await service.deleteToken()
-                    try verify()
-                    return try await service.token()
+                    try await service.renew(replacing: token, verify: verify)
                 } post: { value in
                     self.lastToken = value
                     return try await Subscription.post(token: value, rules: rules, credentials: credentials, verify: verify)
@@ -131,10 +126,25 @@ final class NotificationRemote: NSObject, RoutineSubscription {
 
 #if !LOCAL_ONLY
 /// syncRoutines が受け付けるのは FCM 登録トークン。Installation ID への移行にはサーバー側の変更が必要。
-private protocol NotificationTokenService {
+protocol NotificationTokenService {
     func token() async throws -> String
     func deleteToken() async throws
 }
+extension NotificationTokenService {
+    @MainActor
+    func renew(replacing token: String, verify: @MainActor () throws -> Void) async throws -> String {
+        try verify()
+        let latest = try await self.token()
+        try verify()
+        if latest != token { return latest }
+        try await deleteToken()
+        try verify()
+        let replacement = try await self.token()
+        try verify()
+        return replacement
+    }
+}
+
 extension Messaging: NotificationTokenService {}
 
 extension NotificationRemote: MessagingDelegate {
