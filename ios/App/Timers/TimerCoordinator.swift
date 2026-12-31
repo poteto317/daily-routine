@@ -16,6 +16,26 @@ enum TimerCoordinator {
         return Alarm(id: timer.id, date: date, phase: timer.phase, sound: store.local["pomodoroSound"].bool ?? true)
     }
 
+    /// 端末の通知時刻は秒単位。期限と OS の配信の間だけ、完了した区間を照合する。
+    /// 予約の追加には使わない。前回の通知情報はタイマー本体の読込・進行には不要。
+    static func finishingAlarm(in store: DailyStore, now: Date) -> Alarm? {
+        guard store.isCurrent, store.local["pomodoroAlerts"].bool ?? true,
+              let timer = try? Pomodoro.read(store.local), !timer.paused else { return nil }
+        if let due = timer.deadline {
+            guard (0...2).contains(now.timeIntervalSince(due)) else { return nil }
+            return Alarm(id: timer.id, date: due, phase: timer.phase, sound: store.local["pomodoroSound"].bool ?? true)
+        }
+        let prior = store.local[Pomodoro.key]["completedAlarm"]
+        guard let id = prior["id"].string, !id.isEmpty, id != timer.id,
+              let phase = prior["phase"].string.flatMap(Pomodoro.Phase.init(rawValue:)),
+              phase != .idle, phase != timer.phase,
+              let seconds = prior["due"].double, (0..<253_402_268_400).contains(seconds),
+              let sound = prior["sound"].bool else { return nil }
+        let date = Date(timeIntervalSince1970: seconds)
+        guard (0...2).contains(now.timeIntervalSince(date)) else { return nil }
+        return Alarm(id: id, date: date, phase: phase, sound: sound)
+    }
+
     @discardableResult
     static func reconcile(_ store: DailyStore, now: Date = Date()) async throws -> Bool {
         try await update(store, expected: Pomodoro.read(store.local), now: now, action: nil)
@@ -44,6 +64,13 @@ enum TimerCoordinator {
                     data["pomodoroHistory"][day]["completedPomodoros"] = .int(count + 1)
                 }
                 try Pomodoro.ready(transition.nextState, data: data).save(to: &local)
+                // 直前のスキップと自然完了を区別する。次の操作では区間ごと置き換わる。
+                if local["pomodoroAlerts"].bool ?? true, now.timeIntervalSince(due) <= 2 {
+                    local[Pomodoro.key]["completedAlarm"] = [
+                        "id": .string(timer.id), "phase": .string(timer.phase.rawValue),
+                        "due": .double(due.timeIntervalSince1970), "sound": .bool(local["pomodoroSound"].bool ?? true)
+                    ]
+                }
                 completed = true
             } else if let action {
                 try Pomodoro.apply(action, to: timer, data: data, local: &local, now: now)

@@ -3,7 +3,8 @@
 
 // 実機専用の署名・設定。シミュレータでは秘密をスクリプトの入力にもしない。
 DEVELOPMENT_TEAM[sdk=iphonesimulator*] =
-CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*] = Config/DailyRoutine.entitlements
+// 通常は空の接尾辞を使う。APNs を有効にする構成でのみ Push を指定する。
+CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*] = Config/DailyRoutine$(DAILY_ROUTINE_PUSH_SUFFIX).entitlements
 FIREBASE_INPUT = $(SRCROOT)/Config/Info.plist
 FIREBASE_OUTPUT = $(DERIVED_FILE_DIR)/no-firebase.stamp
 FIREBASE_INPUT[sdk=iphoneos*] = $(SRCROOT)/Private/GoogleService-Info.plist
