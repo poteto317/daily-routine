@@ -72,7 +72,9 @@ struct JSONDocument: FileDocument {
         let data = try encoder.encode(value)
         guard data.count <= limit else { throw JSONFileError.overLimit(limit) }
         try Task.checkCancellation()
-        try JSONStructure.check(data)
+        do { try JSONStructure.check(data) }
+        catch is CancellationError { throw CancellationError() }
+        catch { throw JSONFileError.invalid }
         return data
     }
 
@@ -92,13 +94,9 @@ struct JSONDocument: FileDocument {
     }
 
     static func decode(_ data: Data, limit: Int = defaultLimit) throws -> J {
-        guard data.count <= limit else { throw JSONFileError.overLimit(limit) }
-        let bytes = data.starts(with: [0xef, 0xbb, 0xbf]) ? data.dropFirst(3) : data
-        guard String(data: bytes, encoding: .utf8) != nil, !bytes.contains(0) else { throw JSONFileError.invalid }
-        do {
-            try JSONStructure.check(bytes)
-            return try JSONDecoder().decode(J.self, from: bytes)
-        } catch is CancellationError { throw CancellationError() }
+        do { return try JSONStructure.decode(data, limit: limit) }
+        catch is CancellationError { throw CancellationError() }
+        catch JSONStructure.Failure.overLimit { throw JSONFileError.overLimit(limit) }
         catch { throw JSONFileError.invalid }
     }
 }

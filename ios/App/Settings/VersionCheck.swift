@@ -21,7 +21,7 @@ enum VersionCheck: Equatable {
     }
 
     static func response(_ data: Data, status: Int, installed: Int) -> Self {
-        guard status == 200, let json = try? JSONDocument.decode(data, limit: 4096) else { return .unavailable }
+        guard status == 200, let json = try? JSONStructure.decode(data, limit: 4096) else { return .unavailable }
         return compare(json, installed: installed)
     }
 

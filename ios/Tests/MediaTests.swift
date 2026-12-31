@@ -1096,3 +1096,21 @@ extension MediaTests {
         }
     }
 }
+
+extension MediaTests {
+    func testCommonDecoderPreservesSizeAndStructureFailuresAtFileBoundary() throws {
+        let value = Data(#"{"ok":true}"#.utf8)
+        let limit = value.count - 1
+        XCTAssertEqual(try JSONStructure.decode(value, limit: value.count), ["ok": true])
+        do { _ = try JSONStructure.decode(value, limit: limit); XCTFail() }
+        catch JSONStructure.Failure.overLimit {}
+        do { _ = try JSONDocument.decode(value, limit: limit); XCTFail() }
+        catch JSONFileError.overLimit(let size) { XCTAssertEqual(size, limit) }
+        for bytes in [Data([0xff]), Data(#"{"a":1,"a":2}"#.utf8), Data("[1,]".utf8)] {
+            do { _ = try JSONStructure.decode(bytes, limit: 128); XCTFail() }
+            catch JSONStructure.Failure.invalid {}
+            do { _ = try JSONDocument.decode(bytes); XCTFail() }
+            catch JSONFileError.invalid {}
+        }
+    }
+}

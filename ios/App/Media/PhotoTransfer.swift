@@ -84,7 +84,7 @@ final class PhotoTransfer {
 
     /// エラーは HTTP 200 の応答にも含まれ得る。サーバーの生の文言は利用者に表示しない。
     private static func result(_ data: Data, status: Int) throws -> J {
-        guard let response = try? JSONDocument.decode(data, limit: 256 * 1024) else { throw PhotoServiceError.failed }
+        guard let response = try? JSONStructure.decode(data, limit: 256 * 1024) else { throw PhotoServiceError.failed }
         if let error = response.fields["error"] {
             switch error["status"].string {
             case "RESOURCE_EXHAUSTED": throw PhotoServiceError.limit
