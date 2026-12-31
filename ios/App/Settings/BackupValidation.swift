@@ -37,6 +37,9 @@ extension Backup {
             let history = DailyRecords.history(kind, in: data)
             // 日付補正後に、編集・削除の対象が同じ日付と ID で一意に決まることを確認する。
             // ID のない初期版の日記も、同日に 1 件だけなら従来どおり扱える。
+            if kind == .meal {
+                for entry in history.entries { try MealDraft.validateStored(entry) }
+            }
             if kind == .workout {
                 for entry in history.entries { try WorkoutInput.validateStored(entry.value) }
             }
