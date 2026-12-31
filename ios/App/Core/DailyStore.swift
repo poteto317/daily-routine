@@ -3,13 +3,27 @@ import Observation
 
 @MainActor @Observable
 final class DailyStore {
+    enum Access {
+        case offline, localOnly, uiTest, firebase
+    }
+
+    private let access: Access
+    var isLocalOnly: Bool { access == .localOnly }
+    var canUseCloud: Bool {
+        #if LOCAL_ONLY
+        false
+        #else
+        isCurrent && access == .firebase
+        #endif
+    }
+
     let uid: String
     let email: String?
     let isAnonymous: Bool
     private var adminGranted = false
     var isAdmin: Bool {
         get { isCurrent && adminGranted }
-        set { adminGranted = isCurrent && newValue }
+        set { adminGranted = isCurrent && !isLocalOnly && newValue }
     }
     private(set) var isCurrent = true
     private(set) var now = Date()
@@ -29,13 +43,15 @@ final class DailyStore {
     @ObservationIgnored private var waiting: [CheckedContinuation<Void, Never>] = []
 
     static func open(uid: String, email: String? = nil, isAnonymous: Bool = false,
-                     profiles: ProfileStore) async throws -> DailyStore {
+                     profiles: ProfileStore, access: Access = .offline) async throws -> DailyStore {
         let saved = try await profiles.load(uid: uid)
         try Task.checkCancellation()
-        return DailyStore(uid: uid, email: email, isAnonymous: isAnonymous, profiles: profiles, saved: saved)
+        return DailyStore(uid: uid, email: email, isAnonymous: isAnonymous, profiles: profiles, saved: saved, access: access)
     }
 
-    private init(uid: String, email: String?, isAnonymous: Bool, profiles: ProfileStore, saved: ProfileStore.Snapshot) {
+    private init(uid: String, email: String?, isAnonymous: Bool, profiles: ProfileStore,
+                 saved: ProfileStore.Snapshot, access: Access) {
+        self.access = access
         self.uid = uid
         self.email = email
         self.isAnonymous = isAnonymous

@@ -1,2 +1,10 @@
 // 署名チームなど端末固有の設定は、Git 管理外のファイルで指定する。
 #include? "../Private/Signing.xcconfig"
+
+// 実機専用の署名・設定。シミュレータでは秘密をスクリプトの入力にもしない。
+DEVELOPMENT_TEAM[sdk=iphonesimulator*] =
+CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*] = Config/DailyRoutine.entitlements
+FIREBASE_INPUT = $(SRCROOT)/Config/Info.plist
+FIREBASE_OUTPUT = $(DERIVED_FILE_DIR)/no-firebase.stamp
+FIREBASE_INPUT[sdk=iphoneos*] = $(SRCROOT)/Private/GoogleService-Info.plist
+FIREBASE_OUTPUT[sdk=iphoneos*] = $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist
