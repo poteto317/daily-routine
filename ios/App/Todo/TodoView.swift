@@ -86,7 +86,7 @@ private struct TodoDetail: View {
     private func missing(_ message: String) -> some View {
         DailyPage(message, systemImage: "exclamationmark.triangle") {
             if editing { staleInput }
-            Button("リスト管理へ") { navigation.open("todo-list-management") }.buttonStyle(.borderedProminent)
+            Button("リスト管理へ") { navigation.open("todo-list-management") }.dailyProminent()
         }
     }
 
@@ -334,7 +334,7 @@ private struct TodoDetail: View {
                             editor = TodoSheet(.paste(cut), todos)
                         } catch { actions.issue = error.localizedDescription }
                     }
-                    .buttonStyle(.borderedProminent)
+                    .dailyProminent()
                     .disabled(selection.isEmpty)
                     .accessibilityIdentifier("todo.cut")
                 }

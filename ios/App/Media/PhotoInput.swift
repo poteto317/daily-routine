@@ -44,7 +44,7 @@ struct PhotoInput: View {
             if let reason = PhotoRequest.denial(for: store) {
                 Label(store.isLocalOnly ? "端末版では写真の AI 判定を利用できません。手入力で記録できます。"
                         : reason.localizedDescription, systemImage: "icloud.slash")
-                    .font(.callout).foregroundStyle(.secondary)
+                    .font(.callout).foregroundStyle(DailyTheme.caption)
             } else if !receipt && purpose.options.isEmpty {
                 Label("判定できる種目がありません。先に種目を登録してください。", systemImage: "list.bullet")
             } else {
@@ -91,9 +91,10 @@ struct PhotoInput: View {
             ProgressView(flow.stage == .sending ? "写真を判定中…" :
                             flow.stage == .requesting ? "カメラの許可を確認中…" : "写真を読み込み中…")
             if flow.stage == .sending {
-                Text(PhotoFlow.interruption).font(.footnote).foregroundStyle(.secondary)
+                Text(PhotoFlow.interruption).font(.footnote).foregroundStyle(DailyTheme.caption)
             }
             Button("中止", systemImage: "xmark.circle") { flow.cancel() }
+                .labelStyle(.titleAndIcon)
                 .buttonStyle(.bordered).controlSize(.large)
                 .keyboardShortcut(.cancelAction)
         } else {
@@ -142,12 +143,12 @@ struct PhotoInput: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            Text(PhotoFlow.interruption).font(.footnote).foregroundStyle(.secondary)
+            Text(PhotoFlow.interruption).font(.footnote).foregroundStyle(DailyTheme.caption)
             RecordActions {
                 Button("送信して判定", systemImage: "paperplane.fill") {
                     flow.confirm(purpose, request: PhotoRequest(session: session), store: store, receive: receive)
                 }
-                .buttonStyle(.borderedProminent)
+                .dailyProminent()
                 .accessibilityIdentifier("photo.confirm")
                 Button("送らずに閉じる") { flow.cancel() }
                     .buttonStyle(.bordered)

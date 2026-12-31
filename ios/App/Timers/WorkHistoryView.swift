@@ -21,13 +21,13 @@ struct WorkHistoryView: View {
             }
             if rows.isEmpty {
                 Text(search.isEmpty ? "この期間に作業記録はありません。" : "条件に合う記録はありません。")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(DailyTheme.caption)
             } else {
                 let stats = WorkStats(rows.map(\.value))
                 Text("\(rows.count) セッション　合計 \(TimerText.total(rows))")
                     .font(.headline).foregroundStyle(DailyTheme.teal)
                 Text("平均 \(TimerText.work(Int(stats.averageDuration.rounded())))　最短 \(TimerText.work(Int(stats.bestDuration)))")
-                    .font(.subheadline).foregroundStyle(.secondary)
+                    .font(.subheadline).foregroundStyle(DailyTheme.caption)
                 LazyVStack(alignment: .leading, spacing: 16) {
                     ForEach(rows.prefix(limit)) { record in
                         Divider()
@@ -124,7 +124,7 @@ private struct WorkHistoryRow: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(verbatim: record.form.name).font(.headline)
             Text("\(LogText.day(record.day))　\(TimerText.timeRange(record))")
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(.footnote).foregroundStyle(DailyTheme.caption)
             RecordActions {
                 Text(record.duration.map(TimerText.work) ?? "未完了")
                     .font(.title3.bold()).foregroundStyle(DailyTheme.blue)
@@ -138,7 +138,7 @@ private struct WorkHistoryRow: View {
                 }
             }
             if let stats, stats.count > 1 {
-                Text("同じ作業　" + TimerText.summary(stats)).font(.footnote).foregroundStyle(.secondary)
+                Text("同じ作業　" + TimerText.summary(stats)).font(.footnote).foregroundStyle(DailyTheme.caption)
             }
             if !record.form.notes.isEmpty { Text(verbatim: record.form.notes).font(.subheadline) }
             RecordActions {

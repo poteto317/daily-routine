@@ -4,6 +4,8 @@ enum DailyTheme {
     static let blue = dynamic(0x3455C4, 0xB6C8FF)
     static let teal = dynamic(0x006E66, 0x77DDCF)
     static let warm = dynamic(0x915005, 0xFFBF78)
+    static let caption = dynamic(0x49546B, 0xC3CDE3)
+    static let destructive = dynamic(0xAE2036, 0xFFA5AC)
     static let background = dynamic(0xF4F6FD, 0x0E1422)
     static let surface = dynamic(0xFFFFFF, 0x192235)
     static let outline = dynamic(0xDAE2F3, 0x33405C)
@@ -45,7 +47,7 @@ struct DailyHeading: View {
                     .font(.title.bold())
                     .accessibilityAddTraits(.isHeader)
                 if let subtitle {
-                    Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
+                    Text(subtitle).font(.subheadline).foregroundStyle(DailyTheme.caption)
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -124,6 +126,16 @@ struct RecordActions<Content: View>: View {
             HStack(spacing: 12) { content() }.fixedSize(horizontal: true, vertical: false)
             VStack(alignment: .leading, spacing: 8) { content() }
         }
+        // Form は自動スタイルでアイコンだけに縮めるため、幅の判定前に両方を指定する。
+        .labelStyle(.titleAndIcon)
+        .fixedSize(horizontal: false, vertical: true)
         .controlSize(.large)
+    }
+}
+
+extension View {
+    /// 暗い画面の明るいアクセント色には濃い文字を合わせる。
+    func dailyProminent() -> some View {
+        buttonStyle(.borderedProminent).foregroundStyle(DailyTheme.surface)
     }
 }

@@ -22,13 +22,11 @@ struct TodoManagementView: View {
                             groups(todos)
                         }
                     } else {
-                        Picker("管理する項目", selection: $categories) {
-                            Text("リスト").tag(false)
-                            Text("カテゴリ").tag(true)
+                        if type.isAccessibilitySize {
+                            selector.pickerStyle(.menu)
+                        } else {
+                            selector.pickerStyle(.segmented)
                         }
-                        .pickerStyle(.segmented)
-                        .controlSize(.large)
-                        .frame(minHeight: 44)
                         if categories { groups(todos) } else { lists(todos) }
                     }
                 }
@@ -42,11 +40,21 @@ struct TodoManagementView: View {
         .tint(DailyTheme.teal)
     }
 
+    private var selector: some View {
+        Picker("管理する項目", selection: $categories) {
+            Text("リスト").tag(false)
+            Text("カテゴリ").tag(true)
+        }
+        .controlSize(.large)
+        .frame(minHeight: 44)
+        .accessibilityIdentifier("todo.management.section")
+    }
+
     private func lists(_ todos: TodoLists) -> some View {
         DailySection("リスト", systemImage: "rectangle.stack", tint: DailyTheme.teal) {
             RecordActions {
                 Button("新規リスト", systemImage: "plus") { editor = TodoSheet(.list(nil), todos) }
-                    .buttonStyle(.borderedProminent)
+                    .dailyProminent()
                     .accessibilityIdentifier("todo.list.new")
                 if todos.lists.count > 1 {
                     Button("並べ替え", systemImage: "arrow.up.arrow.down") {
@@ -107,7 +115,7 @@ struct TodoManagementView: View {
         DailySection("カテゴリ", systemImage: "tag", tint: DailyTheme.teal) {
             RecordActions {
                 Button("新規カテゴリ", systemImage: "plus") { editor = TodoSheet(.category(nil), todos) }
-                    .buttonStyle(.borderedProminent)
+                    .dailyProminent()
                     .accessibilityIdentifier("todo.category.new")
                 if todos.categories.count > 1 {
                     Button("並べ替え", systemImage: "arrow.up.arrow.down") {

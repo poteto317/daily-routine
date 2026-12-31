@@ -3,9 +3,15 @@ import SwiftUI
 struct LoginUnavailableView: View {
     var body: some View {
         ContentUnavailableView {
+            #if LOCAL_ONLY
+            Label("端末版を開けません", systemImage: "calendar.badge.exclamationmark")
+            #else
             Label("ログインできません", systemImage: "calendar.badge.exclamationmark")
+            #endif
         } description: {
-            #if DEBUG && targetEnvironment(simulator) && !LOCAL_ONLY
+            #if LOCAL_ONLY
+            Text("Xcode で DailyRoutineLocal とバンドル ID io.github.poteto317.dailyroutine.local を確認し、インストール済みのアプリを削除せずにやり直してください。")
+            #elseif DEBUG && targetEnvironment(simulator)
             Text("シミュレータでは Firebase に接続しません。端末専用版を起動するか、検証用の起動引数を設定してください。")
             #else
             Text("アプリの設定と、この端末で App Attest が利用できるかを確認してください。")

@@ -65,7 +65,7 @@ private struct ReportForm: View {
                 if sending { ProgressView("送信中…") }
                 else { Label("報告を送信", systemImage: "paperplane.fill") }
             }
-            .controlSize(.large).buttonStyle(.borderedProminent)
+            .controlSize(.large).dailyProminent()
             .disabled(sending)
             .keyboardShortcut(.return, modifiers: .command)
         }

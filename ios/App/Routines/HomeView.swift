@@ -35,7 +35,7 @@ struct RoutineHomeContent: View {
                 } description: {
                     Text(RoutineIssue.malformed.message)
                 } actions: {
-                    Button("設定を開く") { navigation.open("settings") }.buttonStyle(.borderedProminent)
+                    Button("設定を開く") { navigation.open("settings") }.dailyProminent()
                 }
             }
         }
@@ -231,7 +231,7 @@ struct RoutineHomeContent: View {
                 Text("曜日や祝日を選んで、繰り返す予定を作れます。")
                     .font(.subheadline).foregroundStyle(RoutinePalette.muted)
                 Button("ルーティンを追加", systemImage: "plus") { add(agenda) }
-                    .buttonStyle(.borderedProminent).controlSize(.large)
+                    .dailyProminent().controlSize(.large)
                     .accessibilityIdentifier("routine.empty.add")
             }
         }

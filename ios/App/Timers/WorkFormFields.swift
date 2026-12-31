@@ -58,7 +58,7 @@ struct WorkFormFields: View {
             Text("空白以外の作業名を入力してください。").font(.subheadline).foregroundStyle(DailyTheme.warm)
         } else if !candidates.isEmpty && (focus == .name || stats == nil) {
             Text(form.name.isEmpty ? "最近使った作業" : "作業名の候補")
-                .font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
+                .font(.subheadline.weight(.medium)).foregroundStyle(DailyTheme.caption)
             VStack(spacing: 0) {
                 ForEach(Array(candidates.enumerated()), id: \.offset) { index, template in
                     if index > 0 { Divider() }
@@ -68,7 +68,7 @@ struct WorkFormFields: View {
             .padding(.horizontal, 12)
             .background(DailyTheme.background, in: .rect(cornerRadius: 12))
         } else if !form.title.isEmpty && !book.templates.contains(where: { $0["name"].string == form.title }) {
-            Text("新しい作業として登録します。").font(.footnote).foregroundStyle(.secondary)
+            Text("新しい作業として登録します。").font(.footnote).foregroundStyle(DailyTheme.caption)
         }
         if let stats {
             WorkTemplateSummary(stats: stats, currentSeconds: currentSeconds)
@@ -87,7 +87,7 @@ struct WorkFormFields: View {
                     Text(verbatim: name).fontWeight(.medium)
                     if let stats = book.stats[id] {
                         Text("\(stats.count)回　最短 \(TimerText.work(Int(stats.bestDuration)))")
-                            .font(.footnote).foregroundStyle(.secondary)
+                            .font(.footnote).foregroundStyle(DailyTheme.caption)
                     }
                 }
                 Spacer(minLength: 0)
@@ -149,7 +149,7 @@ private struct WorkTemplateSummary: View {
                     Text("\(day)　\(TimerText.work(row["duration"].int ?? 0))").font(.subheadline)
                 }
                 if let notes = row["notes"].string, !notes.isEmpty {
-                    Text(verbatim: notes).font(.footnote).foregroundStyle(.secondary).lineLimit(3)
+                    Text(verbatim: notes).font(.footnote).foregroundStyle(DailyTheme.caption).lineLimit(3)
                 }
             }
         }

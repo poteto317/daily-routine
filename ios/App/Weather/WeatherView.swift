@@ -80,7 +80,7 @@ private struct WeatherPanel: View {
                             stopped = false
                             start(.manual)
                         }
-                        .buttonStyle(.borderedProminent)
+                        .dailyProminent()
                         .disabled(flow.loading)
                         .accessibilityIdentifier("weather.refresh")
                     }

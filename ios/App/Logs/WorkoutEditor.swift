@@ -55,7 +55,7 @@ struct WorkoutEditor: View {
                    selected["id"] == original.value["exerciseId"], selected["name"] != original.value["exerciseName"],
                    !original.text("exerciseName").isEmpty {
                     Text("同じ種目なので、記録時の名前「\(original.text("exerciseName"))」を残します。")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(DailyTheme.caption)
                 }
                 if changedOptions {
                     Label("種目の一覧が更新されました。選択中の名前を確認してください。",
@@ -128,7 +128,7 @@ struct WorkoutEditor: View {
             HStack {
                 VStack(alignment: .leading, spacing: 3) {
                     if selected == nil, draft.original != nil {
-                        Text("記録時の名前").font(.caption).foregroundStyle(.secondary)
+                        Text("記録時の名前").font(.caption).foregroundStyle(DailyTheme.caption)
                     }
                     Text(verbatim: selected ?? draft.original?.text("exerciseName") ?? "種目を選択")
                         .font(.headline).multilineTextAlignment(.leading)
@@ -152,7 +152,7 @@ struct WorkoutEditor: View {
         if let candidates = draft.candidates {
             if candidates.isEmpty {
                 Text("当てはまる種目がありません。別の写真を使うか、一覧から選んでください。")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(DailyTheme.caption)
             } else if let first = candidates.first, candidates.count == 1 {
                 Label("「\(first["name"].string ?? "")」を選択しました。", systemImage: "checkmark.circle.fill")
                     .foregroundStyle(DailyTheme.teal)

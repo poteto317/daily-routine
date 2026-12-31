@@ -19,7 +19,7 @@ struct WorkoutView: View {
                     editor = LogEditorItem(WorkoutDraft(original: nil, today: JST.day(Date())))
                 }
                 Label("種目の追加や変更は設定の「運動の種目」から行えます。", systemImage: "gearshape")
-                    .font(.subheadline).foregroundStyle(.secondary)
+                    .font(.subheadline).foregroundStyle(DailyTheme.caption)
             }
             DailySection("記録履歴（\(groups.count)日・\(rows.count)件）", systemImage: "calendar") {
                 if !entries.isEmpty {
@@ -32,7 +32,7 @@ struct WorkoutView: View {
                 if filtering { filters }
                 if rows.isEmpty {
                     Text(filtering ? "一致する記録はありません。" : "まだ運動の記録はありません。")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(DailyTheme.caption)
                 }
                 LazyVStack(alignment: .leading, spacing: 18) {
                     ForEach(groups.keys.sorted(by: >), id: \.self) { day in

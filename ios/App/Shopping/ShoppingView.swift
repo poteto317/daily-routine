@@ -205,6 +205,7 @@ private struct ShoppingSummary: View {
                         .font(.subheadline.weight(.semibold)).foregroundStyle(DailyTheme.warm)
                 }
                 Text(ShoppingLabels.date(schedule["due"]))
+                    .fixedSize(horizontal: false, vertical: true)
                 let mode = schedule["automatic"] == true ? "自動調整" : "固定"
                 Text(ShoppingLabels.interval(schedule) + " ・ " + mode + (schedule["deferred"] == true ? " ・ 見送り中" : ""))
             }

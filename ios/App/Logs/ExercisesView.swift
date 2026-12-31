@@ -23,7 +23,7 @@ struct ExercisesView: View {
             }
             DailySection("\(WorkoutExercises.labels[label] ?? "運動")（\(options.count)件）",
                          systemImage: label == "strength" ? "dumbbell.fill" : "figure.run", tint: DailyTheme.teal) {
-                if options.isEmpty { Text("種目がありません。種目を追加してください。").foregroundStyle(.secondary) }
+                if options.isEmpty { Text("種目がありません。種目を追加してください。").foregroundStyle(DailyTheme.caption) }
                 LazyVStack(alignment: .leading, spacing: 12) {
                     ForEach(options.indices, id: \.self) { index in
                         let item = options[index]

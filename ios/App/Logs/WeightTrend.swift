@@ -45,10 +45,10 @@ struct WeightTrendView: View {
                 if high < 1e20, low >= 1e-20 {
                     chart(trend.points, low: low, high: high)
                     Text("グラフをタップすると、その日の記録を確認できます。")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(DailyTheme.caption)
                 } else {
                     Text("グラフの表示範囲を超えています。履歴から数値を確認してください。")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(DailyTheme.caption)
                 }
                 Divider()
                 RecordActions {
@@ -58,7 +58,7 @@ struct WeightTrendView: View {
                 }
                 Text("期間中の変化　\(LogText.change(change))").font(.subheadline.weight(.semibold))
             } else {
-                Text("2件目からグラフと前回比を表示します。").foregroundStyle(.secondary)
+                Text("2件目からグラフと前回比を表示します。").foregroundStyle(DailyTheme.caption)
             }
         }
     }
@@ -116,7 +116,7 @@ struct WeightTrendView: View {
 
     private func metric(_ name: String, _ kg: Double) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(name).font(.caption).foregroundStyle(.secondary)
+            Text(name).font(.caption).foregroundStyle(DailyTheme.caption)
             Text(LogText.kg(kg)).font(.body.weight(.semibold))
         }
         .accessibilityElement(children: .combine)

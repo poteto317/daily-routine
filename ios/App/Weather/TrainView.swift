@@ -55,7 +55,7 @@ struct TrainView: View {
                 Divider()
             }
             Button(canAdd ? "路線を追加" : "すべて登録済み", systemImage: "plus") { adding = true }
-                .buttonStyle(.borderedProminent).controlSize(.large).disabled(!canAdd)
+                .dailyProminent().controlSize(.large).disabled(!canAdd)
                 .accessibilityIdentifier("train.add")
         }
     }

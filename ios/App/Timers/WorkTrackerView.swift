@@ -101,11 +101,11 @@ private struct WorkMeasurement: View {
                         .accessibilityIdentifier("work.draft.retry")
                     }
                 }
-                Text("保存した日の履歴に追加します。").font(.footnote).foregroundStyle(.secondary)
+                Text("保存した日の履歴に追加します。").font(.footnote).foregroundStyle(DailyTheme.caption)
                 TimerFeedback(operation: operation)
                 RecordActions {
                     Button("記録を保存", systemImage: "checkmark") { save(timer) }
-                        .buttonStyle(.borderedProminent)
+                        .dailyProminent()
                         .disabled(editor.form.title.isEmpty)
                         .accessibilityIdentifier("work.save")
                     Button("計測を破棄", role: .destructive) { discarding = true }
@@ -182,7 +182,7 @@ private struct WorkMeasurement: View {
             Text(total).font(.title.bold())
                 .foregroundStyle(DailyTheme.teal).lineLimit(1).minimumScaleFactor(0.5)
                 .accessibilityLabel("今日の合計 \(total)")
-            Text("\(rows.count) セッション").foregroundStyle(.secondary)
+            Text("\(rows.count) セッション").foregroundStyle(DailyTheme.caption)
             if book.invalidDays.contains(store.today) {
                 Text("読み取れない記録を除いた合計です。").font(.footnote).foregroundStyle(DailyTheme.warm)
             }
