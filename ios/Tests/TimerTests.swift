@@ -586,6 +586,110 @@ extension TimerTests {
 }
 
 extension TimerTests {
+    func testAppShellFinishesTimerWhileAnotherViewIsVisibleWithoutStartingNextPhase() async throws {
+        XCTAssertEqual(AppLaunch.current, .testHost)
+        let store = try await open()
+        try await store.editBoth { data, local in
+            data["settings"]["pomodoroFocusMinutes"] = 1
+            local["pomodoroSound"] = false
+        }
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        defer { window.isHidden = true }
+        let root = Text("別の画面").timerLifecycle().environment(store).environment(\.scenePhase, .active)
+        window.rootViewController = UIHostingController(rootView: root)
+        window.isHidden = false
+        window.layoutIfNeeded()
+        let deadline = Date() + 0.5
+        try await TimerCoordinator.control(.start, store: store, expected: nil, now: deadline - 60)
+        for _ in 0..<60 {
+            if store.data["pomodoroHistory"][JST.day(deadline)]["completedPomodoros"] == 1 { break }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        XCTAssertEqual(store.revision, 2)
+        let next = try XCTUnwrap(Pomodoro.read(store.local))
+        XCTAssertEqual(next.phase, .break)
+        XCTAssertNil(next.deadline)
+    }
+
+    func testTimerPagesOpenWithLargeTextDarkModeAndStoppedDraftWithoutWriting() async throws {
+        XCTAssertEqual(AppLaunch.current, .testHost)
+        let store = try await open()
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        defer { window.isHidden = true }
+        func display<V: View>(_ view: V, name: String, large: Bool = false) async throws {
+            let before = store.data
+            let prior = store.local
+            let screen = view.environment(store).environment(AppNavigation())
+                .environment(\.calendar, JST.calendar).environment(\.timeZone, JST.calendar.timeZone)
+                .environment(\.locale, Locale(identifier: "ja_JP"))
+                .environment(\.dynamicTypeSize, large ? .accessibility1 : .large)
+                .preferredColorScheme(large ? .dark : .light)
+                .frame(width: large ? 320 : nil, height: large ? 720 : nil)
+            window.rootViewController = UIHostingController(rootView: screen)
+            window.isHidden = false
+            window.layoutIfNeeded()
+            try await Task.sleep(for: .milliseconds(160))
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            let image = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
+                window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+            }
+            let attachment = XCTAttachment(image: image)
+            attachment.name = "timers-" + name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            XCTAssertEqual(store.data, before)
+            XCTAssertEqual(store.local, prior)
+        }
+        try await display(NavigationStack { PomodoroView() }, name: "pomodoro")
+        try await display(NavigationStack { WorkTrackerView() }, name: "stopwatch")
+        try await display(PomodoroSettingsEditor(initial: .init(store.data)), name: "settings", large: true)
+        try await display(WorkFormFields(form: .constant(WorkForm(name: "見直し", mood: .good)),
+                                         book: WorkBook(store.data), currentSeconds: 25).padding()
+            .background(DailyTheme.surface), name: "fields")
+        XCTAssertEqual(store.revision, 0)
+        XCTAssertFalse(store.canUseCloud)
+        try await store.editBoth { data, local in
+            let now = Date()
+            for offset in [301.0, 163, 72] {
+                try WorkTimer.control(.start, local: &local, expected: nil, now: now - offset)
+                let time = try XCTUnwrap(WorkTimer.read(local))
+                try WorkTimer.control(.stop, local: &local, expected: time, now: now - 2)
+                let stopped = try XCTUnwrap(WorkTimer.read(local))
+                let form = WorkForm(name: "朝の資料作成", mood: .good, notes: "集中できた。")
+                if offset == 72 { try form.saveDraft(in: &local, for: time.id) }
+                else { try WorkHistory.save(timer: stopped, form: form, data: &data, local: &local, now: now) }
+            }
+        }
+        let book = WorkBook(store.data)
+        let original = try XCTUnwrap(book.records(day: store.today, period: .all).first)
+        try await display(WorkHistoryEditor(record: original, book: book), name: "history-edit")
+        try await display(ScrollView { WorkHistoryView(book: book).padding() }, name: "history")
+        try await display(NavigationStack { WorkTrackerView() }, name: "work-form")
+        try await display(NavigationStack { WorkTrackerView() }, name: "work-large", large: true)
+        try await TimerCoordinator.control(.start, store: store, expected: nil, now: Date() - 600)
+        try await display(NavigationStack { PomodoroView() }, name: "focus-large", large: true)
+        let timer = try XCTUnwrap(WorkTimer.read(store.local))
+        let disk = try WorkForm.draft(in: store.local, for: timer.id)
+        let editor = WorkDraftInput(disk)
+        try await withBlockedStorage {
+            let failed = WorkDraftInput(disk)
+            failed.form = WorkForm(name: "朝の資料作成", mood: .tired, notes: "図表の見直しが必要。")
+            let task = try XCTUnwrap(failed.flush(for: timer, store: store))
+            await task.value
+        }
+        let conflict = try XCTUnwrap(store.workDraft.conflict(for: timer, editor: editor, disk: disk))
+        let choices = ScrollView {
+            WorkDraftChoices(conflict: conflict, editor: editor, operation: TimerOperation()).padding()
+        }.background(DailyTheme.surface)
+        try await display(choices, name: "draft-choices")
+        try await display(choices, name: "draft-choices-large", large: true)
+    }
+}
+
+extension TimerTests {
     func testCheckedPeriodTotalsKeepIntegerPrecisionAndDescribeOverflowWithoutDroppingRows() throws {
         let sample: J = ["id": "x", "workTemplateId": "t", "workName": "読書", "mood": "normal",
                          "startTime": "2027-01-01T00:00:00Z", "createdAt": "2027-01-01T00:00:00Z",
@@ -620,6 +724,55 @@ extension TimerTests {
         try other.saveDraft(in: &local, for: timer.id, replacing: WorkForm())
         XCTAssertThrowsError(try edited.saveDraft(in: &local, for: timer.id, replacing: WorkForm()))
         XCTAssertEqual(try WorkForm.draft(in: local, for: timer.id), other)
+    }
+}
+
+extension TimerTests {
+    func testOpenStoppedFormNeverRewritesAnotherWindowsDraftAfterDebounce() async throws {
+        let store = try await open()
+        let first = WorkForm(name: "初めの作業")
+        let other = WorkForm(name: "別ウインドウで保存", mood: .tired, notes: "追記した内容")
+        try await store.editLocal { local in
+            try WorkTimer.control(.start, local: &local, expected: nil, now: self.midnight)
+            let timer = try XCTUnwrap(WorkTimer.read(local))
+            try WorkTimer.control(.stop, local: &local, expected: timer, now: self.midnight + 1)
+            try first.saveDraft(in: &local, for: timer.id)
+        }
+        let stopped = try XCTUnwrap(WorkTimer.read(store.local))
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        defer { window.isHidden = true }
+        let screen = WorkTrackerView().environment(store).environment(AppNavigation())
+        window.rootViewController = UIHostingController(rootView: screen)
+        window.isHidden = false
+        window.layoutIfNeeded()
+        try await Task.sleep(for: .milliseconds(300))
+        try await store.editLocal { try other.saveDraft(in: &$0, for: stopped.id, replacing: first) }
+        try await Task.sleep(for: .milliseconds(800))
+        XCTAssertEqual(try WorkForm.draft(in: store.local, for: stopped.id), other)
+        XCTAssertEqual(try WorkTimer.read(store.local), stopped)
+        XCTAssertFalse(store.hasLocalChanges)
+    }
+
+    func testMonitorIgnoresLogoutAndCancelledWaitAndDoesNotChimeOnFailedSave() async throws {
+        let store = try await open()
+        try await TimerCoordinator.control(.start, store: store, expected: nil, now: midnight)
+        try await TimerCoordinator.monitor(store, now: { self.midnight + 1_499 },
+                                           wait: { _ in store.invalidate() }, play: { XCTFail("前の利用者の音") })
+        let resumed = try await open()
+        XCTAssertEqual(resumed.revision, 0)
+        do {
+            try await TimerCoordinator.monitor(resumed, now: { self.midnight + 1_499 },
+                                               wait: { _ in throw CancellationError() }, play: { XCTFail("監視中止済み") })
+            XCTFail("中止されなかった")
+        } catch is CancellationError {}
+        var at = midnight + 1_499
+        try await whileDiskBlocked {
+            try await TimerCoordinator.monitor(resumed, now: { at }, wait: { _ in at = self.midnight + 1_500 },
+                                               play: { XCTFail("保存前に音が鳴った") })
+        }
+        XCTAssertEqual(resumed.data, Payload.empty)
+        XCTAssertNotNil(try Pomodoro.read(resumed.local)?.deadline)
     }
 }
 
@@ -668,6 +821,77 @@ extension TimerTests {
             try form.saveDraft(in: &local, for: first.id)
         }
         return try XCTUnwrap(WorkTimer.read(store.local))
+    }
+
+    private func fields(in view: UIView) -> [UITextField] {
+        if let field = view as? UITextField { return [field] }
+        return view.subviews.flatMap(fields(in:))
+    }
+
+    func testFailedExitSaveSurvivesDestroyingAndRecreatingTheWorkScreen() async throws {
+        let store = try await open()
+        let stopped = try await prepareDraft(store)
+        let before = store.local
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        defer { window.isHidden = true }
+
+        func display() async throws -> UITextField {
+            let page = NavigationStack { WorkTrackerView() }.environment(store).environment(AppNavigation())
+            window.rootViewController = UIHostingController(rootView: page)
+            window.isHidden = false
+            window.layoutIfNeeded()
+            try await Task.sleep(for: .milliseconds(250))
+            return try XCTUnwrap(fields(in: window).first { $0.text?.hasPrefix("前の作業") == true })
+        }
+
+        weak var recovered: WorkDraftInput?
+        try await withBlockedStorage {
+            let field = try await display()
+            field.becomeFirstResponder()
+            field.selectedTextRange = field.textRange(from: field.endOfDocument, to: field.endOfDocument)
+            field.insertText("を再開")
+            XCTAssertEqual(field.text, "前の作業を再開")
+            field.resignFirstResponder()
+            try await Task.sleep(for: .milliseconds(100))
+            window.rootViewController = UIHostingController(rootView: Text("別の画面"))
+            try await Task.sleep(for: .milliseconds(500))
+            XCTAssertEqual(store.local, before)
+            recovered = try XCTUnwrap(store.workDraft.recovery(for: stopped))
+            XCTAssertNotNil(recovered?.issue)
+            XCTAssertEqual(recovered?.form, WorkForm(name: "前の作業を再開", mood: .good, notes: "途中"))
+            let restored = try await display()
+            XCTAssertEqual(restored.text, "前の作業を再開")
+            XCTAssertNotNil(recovered?.issue)
+
+            let second = UIWindow(windowScene: scene)
+            defer { second.isHidden = true }
+            let page = NavigationStack { WorkTrackerView() }.environment(store).environment(AppNavigation())
+            second.rootViewController = UIHostingController(rootView: page)
+            second.isHidden = false
+            second.layoutIfNeeded()
+            try await Task.sleep(for: .milliseconds(250))
+            let other = try XCTUnwrap(fields(in: second).first { $0.text?.hasPrefix("前の作業") == true })
+            XCTAssertEqual(other.text, "前の作業")
+            XCTAssertFalse(other.isEnabled)
+            XCTAssertTrue(restored.isEnabled)
+            XCTAssertNil(store.workDraft.take(for: stopped))
+            XCTAssertEqual(recovered?.form.name, "前の作業を再開")
+        }
+        let field = try XCTUnwrap(fields(in: window).first { $0.text?.hasPrefix("前の作業") == true })
+        field.becomeFirstResponder()
+        field.selectedTextRange = field.textRange(from: field.endOfDocument, to: field.endOfDocument)
+        field.insertText("した")
+        field.resignFirstResponder()
+        try await Task.sleep(for: .milliseconds(850))
+        XCTAssertEqual(recovered?.saved.name, "前の作業を再開した")
+        XCTAssertNil(recovered?.issue)
+        XCTAssertNil(store.workDraft.recovery(for: stopped))
+        let persisted = try await open()
+        XCTAssertEqual(try WorkForm.draft(in: persisted.local, for: stopped.id),
+                       WorkForm(name: "前の作業を再開した", mood: .good, notes: "途中"))
+        XCTAssertEqual(try WorkTimer.read(persisted.local), stopped)
+        XCTAssertEqual(persisted.revision, 0)
     }
 }
 
@@ -775,6 +999,93 @@ extension TimerTests {
         XCTAssertEqual(recovered.form.notes, "未保存")
         XCTAssertEqual(try WorkForm.draft(in: store.local, for: timer.id), other)
         XCTAssertEqual(try WorkTimer.read(store.local), timer)
+    }
+}
+
+extension TimerTests {
+    func testTwoDestroyedWorkScreensKeepBothFailedDraftsForTheSameMeasurement() async throws {
+        let store = try await open()
+        let timer = try await prepareDraft(store)
+        let before = store.local
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let windows = [UIWindow(windowScene: scene), UIWindow(windowScene: scene)]
+        defer { windows.forEach { $0.isHidden = true } }
+        for window in windows {
+            let screen = NavigationStack { WorkTrackerView() }.environment(store).environment(AppNavigation())
+            window.rootViewController = UIHostingController(rootView: screen)
+            window.isHidden = false
+            window.layoutIfNeeded()
+        }
+        try await Task.sleep(for: .milliseconds(350))
+        try await withBlockedStorage {
+            for (window, suffix) in zip(windows, ["A", "B"]) {
+                let field = try XCTUnwrap(fields(in: window).first { $0.text == "前の作業" })
+                field.becomeFirstResponder()
+                field.selectedTextRange = field.textRange(from: field.endOfDocument, to: field.endOfDocument)
+                field.insertText(suffix)
+                XCTAssertEqual(field.text, "前の作業" + suffix)
+                field.resignFirstResponder()
+            }
+            try await Task.sleep(for: .milliseconds(100))
+            for window in windows {
+                window.rootViewController = UIHostingController(rootView: Text("別の画面"))
+                try await Task.sleep(for: .milliseconds(500))
+                let first = try XCTUnwrap(store.workDraft.recovery(for: timer))
+                XCTAssertEqual(first.form.name, "前の作業A")
+                XCTAssertNotNil(first.issue)
+            }
+        }
+        XCTAssertEqual(store.local, before)
+        let disk = try WorkForm.draft(in: before, for: timer.id)
+        let edit = WorkDraftInput(disk)
+        let state = store.workDraft
+        XCTAssertNil(state.take(for: timer))
+        let conflict = try XCTUnwrap(state.conflict(for: timer, editor: edit, disk: disk))
+        XCTAssertFalse(conflict.locked)
+        XCTAssertEqual(conflict.forms, [disk, WorkForm(name: "前の作業A", mood: .good, notes: "途中"),
+                                       WorkForm(name: "前の作業B", mood: .good, notes: "途中")])
+        XCTAssertEqual(conflict.others.compactMap(\.issue).count, 2)
+        let chosen = WorkForm(name: "前の作業A", mood: .good, notes: "途中")
+        try await whileDiskBlocked {
+            try await state.resolve(conflict, choosing: chosen, editor: edit, store: store)
+        }
+        XCTAssertEqual(state.conflict(for: timer, editor: edit, disk: disk), conflict)
+        try await state.resolve(conflict, choosing: chosen, editor: edit, store: store)
+        XCTAssertNil(state.recovery(for: timer))
+        XCTAssertNil(state.conflict(for: timer, editor: edit, disk: chosen))
+        XCTAssertEqual(edit.form, chosen)
+        let reopened = try await open()
+        XCTAssertEqual(try WorkForm.draft(in: reopened.local, for: timer.id), chosen)
+        XCTAssertEqual(try WorkTimer.read(reopened.local), timer)
+        XCTAssertEqual(reopened.revision, 0)
+    }
+
+    func testAnotherEditorsSuccessfulExitFlushDoesNotRemoveAnEarlierFailedDraft() async throws {
+        let store = try await open()
+        let timer = try await prepareDraft(store)
+        let before = try WorkForm.draft(in: store.local, for: timer.id)
+        let first = WorkDraftInput(before)
+        let second = WorkDraftInput(before)
+        first.form = WorkForm(name: "資料", mood: .good, notes: "前半")
+        second.form = WorkForm(name: "資料", mood: .great, notes: "後半")
+        try await withBlockedStorage {
+            let task = try XCTUnwrap(first.flush(for: timer, store: store))
+            await task.value
+            XCTAssertNotNil(first.issue)
+        }
+        let task = try XCTUnwrap(second.flush(for: timer, store: store))
+        await task.value
+        XCTAssertNil(second.issue)
+        XCTAssertEqual(try WorkForm.draft(in: store.local, for: timer.id), second.form)
+        XCTAssertEqual(store.workDraft.recovery(for: timer)?.form, first.form)
+        XCTAssertNotNil(store.workDraft.recovery(for: timer)?.issue)
+        let recovered = try XCTUnwrap(store.workDraft.take(for: timer))
+        recovered.receive(second.form)
+        let conflict = try XCTUnwrap(store.workDraft.conflict(for: timer, editor: recovered, disk: second.form))
+        XCTAssertEqual(conflict.forms, [second.form, first.form])
+        try await store.workDraft.resolve(conflict, choosing: second.form, editor: recovered, store: store)
+        XCTAssertEqual(recovered.form, second.form)
+        XCTAssertNil(store.workDraft.recovery(for: timer))
     }
 }
 
@@ -904,5 +1215,130 @@ extension TimerTests {
         XCTAssertNotNil(store.workDraft.recovery(for: timer)?.issue)
         store.invalidate()
         XCTAssertNil(store.workDraft.recovery(for: timer))
+    }
+}
+
+extension TimerTests {
+    func testDraftOptionsSpeakAndConfirmBlankNamesMoodAndNotesWithIndependentIdentifiers() {
+        let empty = WorkDraftChoice(index: 0, form: WorkForm(name: " 　", notes: "\n"))
+        let first = WorkDraftChoice(index: 1, form: WorkForm(name: "資料", mood: .great, notes: "表"))
+        let second = WorkDraftChoice(index: 2, form: WorkForm(name: "資料", mood: .great, notes: "裏"))
+        let third = WorkDraftChoice(index: 3, form: WorkForm(name: "資料", mood: .tired, notes: "裏"))
+        XCTAssertEqual([empty, first, second, third].map(\.id), [
+            "work.draft.choice.0", "work.draft.choice.1", "work.draft.choice.2", "work.draft.choice.3"
+        ])
+        XCTAssertEqual(empty.name, "作業名なし")
+        for (option, expected) in [
+            (empty, ["保存済み", "作業名なし", "普通", "メモなし"]),
+            (first, ["未保存 1", "資料", "絶好調", "表"]),
+            (second, ["未保存 2", "資料", "絶好調", "裏"]),
+            (third, ["未保存 3", "資料", "疲れた", "裏"])
+        ] {
+            for detail in expected {
+                XCTAssertTrue(option.actionLabel.contains(detail), detail)
+                XCTAssertTrue(option.confirmation.contains(detail), detail)
+            }
+            XCTAssertTrue(option.actionLabel.contains("使う"))
+            XCTAssertTrue(option.confirmation.contains("元に戻せません"))
+        }
+    }
+}
+
+extension TimerTests {
+    private func workScreens(_ store: DailyStore, count: Int) async throws -> [UIWindow] {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let windows = (0..<count).map { _ in UIWindow(windowScene: scene) }
+        for window in windows {
+            let screen = NavigationStack { WorkTrackerView() }.environment(store).environment(AppNavigation())
+            window.rootViewController = UIHostingController(rootView: screen)
+            window.isHidden = false
+            window.layoutIfNeeded()
+        }
+        try await Task.sleep(for: .milliseconds(320))
+        return windows
+    }
+
+    private func appendWorkName(_ suffix: String, in window: UIWindow) throws {
+        let field = try XCTUnwrap(fields(in: window).first { $0.text == "前の作業" })
+        field.becomeFirstResponder()
+        field.selectedTextRange = field.textRange(from: field.endOfDocument, to: field.endOfDocument)
+        field.insertText(suffix)
+        field.resignFirstResponder()
+        XCTAssertEqual(field.text, "前の作業" + suffix)
+    }
+
+    func testResumeBeforeAutosaveAllowsImmediateStopAndShowsLatestDraft() async throws {
+        let store = try await open()
+        let timer = try await prepareDraft(store)
+        let disk = try WorkForm.draft(in: store.local, for: timer.id)
+        let windows = try await workScreens(store, count: 1)
+        let window = try XCTUnwrap(windows.first)
+        defer { window.isHidden = true }
+        try appendWorkName("を再開", in: window)
+        let edited = WorkForm(name: "前の作業を再開", mood: .good, notes: "途中")
+        XCTAssertEqual(try WorkForm.draft(in: store.local, for: timer.id), disk)
+        try await store.editLocal { local in
+            try edited.saveDraft(in: &local, for: timer.id, replacing: disk)
+            try WorkTimer.control(.start, local: &local, expected: timer, now: self.midnight + 90)
+        }
+        let running = try XCTUnwrap(WorkTimer.read(store.local))
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertTrue(fields(in: window).allSatisfy { $0.text?.hasPrefix("前の作業") != true })
+        let latest = try WorkForm.draft(in: store.local, for: timer.id)
+        XCTAssertEqual(latest, edited)
+        // 再開直前の画面が閉じるときに持っていた入力から判定してもストップを止めない。
+        XCTAssertNil(store.workDraft.conflict(for: running, editor: WorkDraftInput(disk), disk: latest))
+        try await store.editLocal { local in
+            try WorkTimer.control(.stop, local: &local, expected: running, now: self.midnight + 91)
+        }
+        try await Task.sleep(for: .milliseconds(250))
+        let field = try XCTUnwrap(fields(in: window).first { $0.text == edited.name })
+        XCTAssertTrue(field.isEnabled)
+        XCTAssertEqual(try WorkTimer.read(store.local)?.elapsed, 81_000)
+        XCTAssertNil(store.workDraft.recovery(for: timer))
+    }
+
+    func testFailedVisibleAutosaveBlocksOtherEditorAndSurvivesConcurrentResumeAndStop() async throws {
+        let store = try await open()
+        let timer = try await prepareDraft(store)
+        let disk = try WorkForm.draft(in: store.local, for: timer.id)
+        let windows = try await workScreens(store, count: 2)
+        defer { windows.forEach { $0.isHidden = true } }
+        let failed = WorkForm(name: "前の作業A", mood: .good, notes: "途中")
+        try await withBlockedStorage {
+            try appendWorkName("A", in: windows[0])
+            try await Task.sleep(for: .milliseconds(750))
+            XCTAssertEqual(try WorkForm.draft(in: store.local, for: timer.id), disk)
+            let other = WorkDraftInput(disk)
+            XCTAssertThrowsError(try store.workDraft.requireResolved(for: timer, editor: other, local: store.local)) {
+                XCTAssertEqual($0 as? ProfileError, .conflict)
+            }
+        }
+
+        // すでに別画面が処理を始めていた場合も含め、同じ計測の版だけを更新する。
+        try await store.editLocal { local in
+            try WorkTimer.control(.start, local: &local, expected: timer, now: self.midnight + 90)
+        }
+        try await Task.sleep(for: .milliseconds(220))
+        let running = try XCTUnwrap(WorkTimer.read(store.local))
+        XCTAssertNil(store.workDraft.conflict(for: running, editor: WorkDraftInput(disk), disk: disk))
+        try await store.editLocal { local in
+            try WorkTimer.control(.stop, local: &local, expected: running, now: self.midnight + 100)
+        }
+        try await Task.sleep(for: .milliseconds(450))
+        let stopped = try XCTUnwrap(WorkTimer.read(store.local))
+        XCTAssertEqual(stopped.id, timer.id)
+        XCTAssertNotEqual(stopped, timer)
+        let restored = windows.flatMap { fields(in: $0) }.filter { $0.text == failed.name }
+        XCTAssertEqual(restored.count, 1)
+        XCTAssertEqual(restored.first?.isEnabled, true)
+        let recovered = try XCTUnwrap(store.workDraft.recovery(for: stopped))
+        XCTAssertEqual(recovered.form, failed)
+        XCTAssertNotNil(recovered.issue)
+        XCTAssertEqual(try WorkForm.draft(in: store.local, for: timer.id), disk)
+        await recovered.persist(for: stopped, store: store)
+        XCTAssertEqual(try WorkForm.draft(in: store.local, for: timer.id), failed)
+        XCTAssertNil(store.workDraft.recovery(for: stopped))
+        XCTAssertEqual(try WorkTimer.read(store.local)?.elapsed, 90_000)
     }
 }
