@@ -1,0 +1,243 @@
+import SwiftUI
+import XCTest
+@testable import DailyRoutine
+
+final class SettingsTests: XCTestCase {
+    func testHostBundlesAllWebMatrixCategoriesAndCases() throws {
+        XCTAssertEqual(AppLaunch.current, .testHost)
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "matrix", withExtension: "json"))
+        let content = try JSONDocument.decode(Data(contentsOf: url))
+        XCTAssertEqual(content["categories"].items.count, 30)
+        XCTAssertEqual(content["categories"].items.flatMap { $0["items"].items }.count, 218)
+        XCTAssertFalse(content["details"].fields.isEmpty)
+    }
+}
+
+extension SettingsTests {
+    private var all: Set<BackupGroup> { Set(BackupGroup.allCases) }
+
+    func testWebBackupUsesExactlyThe21SharedKeysAndOnlyPresentProgress() throws {
+        var data = Payload.empty
+        data["dailyProgress"] = ["date": "2025-01-01", "completedRoutineIds": ["r"]]
+        data["dailyHistory"] = ["2025-01-01": data["dailyProgress"]]
+        data["shoppingItems"] = [["id": "a", "name": "卵", "note": "", "kind": "once",
+                                  "schedule": .null, "done": false, "offers": [], "purchases": [], "updatedAt": 1]]
+        data["private"] = "秘密"
+        let exported = try Backup.export(data, groups: all)
+        XCTAssertEqual(exported["version"], "3.0")
+        XCTAssertNotNil(exported["exportDate"].string)
+        XCTAssertEqual(Set(exported.fields.keys), [
+            "version", "exportDate", "routines", "progress", "history", "settings", "journalHistory",
+            "weeklyLogHistory", "weightHistory", "workoutRecordHistory", "workoutExercises", "mealHistory",
+            "pomodoroHistory", "workSessionHistory", "workTemplates", "todoLists", "todoCategories",
+            "shoppingItems", "budgetData", "budgetCategories", "budgetIncomeItems", "budgetExpenseItems", "presets"
+        ])
+        XCTAssertNil(try Backup.export(Payload.empty, groups: all).fields["progress"])
+        var restored = Payload.empty
+        let prepared = try Backup.prepare(exported, groups: all)
+        try prepared.apply(to: &restored)
+        try prepared.apply(to: &restored)
+        data.fields["private"] = nil
+        XCTAssertEqual(restored, data)
+        XCTAssertThrowsError(try Backup.export(data, groups: []))
+    }
+
+    func testOldAndPartialBackupsPreserveMissingUnselectedAndNestedFields() throws {
+        let file: J = ["version": "2.0", "settings": ["theme": "auto", "visibleFeatures": ["meal": false]],
+                       "progress": .null, "todoLists": false, "presets": []]
+        var data = Payload.empty
+        data["settings"]["visibleFeatures"]["future"] = true
+        data["dailyProgress"] = ["date": "2025-01-01", "completedRoutineIds": ["a"]]
+        data["presets"] = [["name": "旧"]]
+        data["workTemplates"] = [["id": "stay"]]
+        var expected = data
+        expected["settings"]["theme"] = "auto"
+        expected["settings"]["visibleFeatures"]["meal"] = false
+        expected["presets"] = []
+        try Backup.prepare(file, groups: [.settings, .presets, .progress, .records]).apply(to: &data)
+        XCTAssertEqual(data, expected)
+        XCTAssertThrowsError(try Backup.prepare(file, groups: [.shoppingList]))
+        let legacy: J = ["dailyProgress": ["date": "2025-01-02", "completedRoutineIds": []],
+                         "dailyHistory": ["2025-01-01": expected["dailyProgress"]]]
+        try Backup.prepare(legacy, groups: [.progress, .history]).apply(to: &data)
+        XCTAssertEqual(data["dailyProgress"], legacy["dailyProgress"])
+        XCTAssertEqual(data["dailyHistory"], legacy["dailyHistory"])
+    }
+
+    func testInvalidSelectedDataNeverReplacesEarlierGroups() {
+        let routine: J = ["id": "r", "title": "朝", "startTime": "07:00", "daysOfWeek": [1]]
+        let broken: [J] = [
+            ["routines": [["id": "r"]]], ["routines": [routine, routine]],
+            ["progress": ["date": "2025-02-30", "completedRoutineIds": []]],
+            ["history": ["2025-01-01": []]], ["shoppingItems": .null], ["shoppingItems": [["id": "a"]]],
+            ["todoLists": [["id": "a"]]], ["todoCategories": [["name": "項目"]]],
+            ["budgetData": ["expenses": ["2026-09": [["id": "b", "amount": -1]]]]],
+            ["presets": [["name": "週末", "routineTemplates": false]]],
+            ["settings": ["menuOrder": [1]]], ["settings": ["pomodoroBreakMinutes": 31]],
+            ["settings": ["visibleFeatures": ["meal": "yes"]]],
+            ["progress": ["date": "2025-01-01", "completedRoutineIds": []], "dailyProgress": false]
+        ]
+        for var file in broken {
+            file["settings"]["theme"] = "dark"
+            var data = Payload.empty
+            XCTAssertThrowsError(try Backup.prepare(file, groups: all).apply(to: &data), "\(file)")
+            XCTAssertEqual(data, Payload.empty)
+        }
+    }
+
+    func testLegacyDatesMoveOnceInSelectedFieldsOnlyWithoutOverwritingNextDay() throws {
+        let first: J = ["weight": 61, "date": "2025-12-30", "createdAt": "2025-12-30T17:00:00Z"]
+        let second: J = ["weight": 62, "date": "2025-12-31", "createdAt": "2025-12-31T17:00:00Z"]
+        let meal: J = ["id": "a", "date": "2025-12-31", "createdAt": "2025-12-31T18:00:00Z", "extra": 7]
+        var file: J = [
+            "weightHistory": ["2025-12-30": first, "2025-12-31": second],
+            "mealHistory": ["2025-12-31": [meal], "2026-01-01": [["id": "b"]]],
+            "journalHistory": ["2025-12-31": ["text": "年末", "extra": true]],
+            "presets": []
+        ]
+        var data = Payload.empty
+        data["weightHistory"] = file["weightHistory"]
+        try Backup.prepare(file, groups: [.presets]).apply(to: &data)
+        XCTAssertEqual(data["weightHistory"], file["weightHistory"])
+        try Backup.prepare(file, groups: [.records]).apply(to: &data)
+        XCTAssertEqual(data["weightHistory"]["2026-01-01"]["weight"], 62)
+        XCTAssertEqual(data["weightHistory"]["2025-12-31"]["weight"], 61)
+        XCTAssertEqual(data["mealHistory"]["2026-01-01"].items.map { $0["id"] }, ["b", "a"])
+        XCTAssertEqual(data["mealHistory"]["2026-01-01"].items.last?["extra"], 7)
+        XCTAssertEqual(data["journalHistory"]["2025-12-31"].items.first?["extra"], true)
+        let moved = data
+        try Backup.prepare(Backup.export(data, groups: [.records]), groups: all).apply(to: &data)
+        XCTAssertEqual(data, moved)
+        file["weightHistory"]["2026-01-01"] = ["weight": 60]
+        try Backup.prepare(file, groups: [.records]).apply(to: &data)
+        XCTAssertEqual(data["weightHistory"], file["weightHistory"])
+    }
+
+    func testMenuPermissionOverridesVisibilityAndOrderPreservesHiddenSlots() throws {
+        var data = Payload.empty
+        data["todoLists"] = [["id": "a", "title": "本", "items": []],
+                             ["id": "b", "title": "旅行", "items": [], "isHidden": true]]
+        data["settings"]["visibleFeatures"]["journal"] = false
+        data["settings"]["menuOrder"] = ["meal", "journal", "future", "budget", "meal", "todo-lists", "weather"]
+        let guest = menuEntries(data: data, isAdmin: false).map(\.id)
+        XCTAssertEqual(guest.prefix(5), ["home", "meal", "budget", "todo-list-a", "weather"])
+        XCTAssertEqual(guest.last, "settings")
+        XCTAssertTrue(Set(guest).isDisjoint(with: ["journal", "todo-list-b", "test-matrix", "account-admin"]))
+        let all = menuEntries(data: data, isAdmin: true, includeHidden: true).map(\.id)
+        XCTAssertTrue(Set(["journal", "todo-list-b", "test-matrix"]).isSubset(of: all))
+        XCTAssertEqual(all.suffix(2), ["settings", "account-admin"])
+        let before = Array(guest.dropFirst().dropLast())
+        var after = before
+        after.swapAt(0, 1)
+        try MenuEntry.reorder(&data, isAdmin: false, expected: before, next: after)
+        XCTAssertEqual(data["settings"]["menuOrder"].items.prefix(4), ["budget", "journal", "future", "meal"])
+        XCTAssertThrowsError(try MenuEntry.reorder(&data, isAdmin: false, expected: before, next: after))
+        data["settings"]["visibleFeatures"]["todoLists"] = false
+        let hidden = menuEntries(data: data, isAdmin: false).map(\.id)
+        XCTAssertFalse(hidden.contains("todo-list-a"))
+        XCTAssertTrue(hidden.contains("todo-list-management"))
+    }
+
+    func testTimeSettingsValidateAllBoundariesAndRejectConflictingEdits() throws {
+        let ranges = [(1, 1440), (0, 120), (1, 90), (1, 30), (0, 60)]
+        XCTAssertEqual(TimeSetting.allCases.count, ranges.count)
+        for (setting, range) in zip(TimeSetting.allCases, ranges) {
+            XCTAssertEqual(setting.parse(String(range.0)), range.0)
+            XCTAssertEqual(setting.parse(String(range.1)), range.1)
+            for bad in ["", "1.5", String(range.0-1), String(range.1+1)] { XCTAssertNil(setting.parse(bad)) }
+        }
+        let old = Payload.empty["settings"]
+        var settings = old
+        settings["defaultDurationMinutes"] = 12
+        try TimeSetting.apply([.focus: "45"], original: old, to: &settings)
+        XCTAssertEqual(settings["defaultDurationMinutes"], 12)
+        XCTAssertEqual(settings["pomodoroFocusMinutes"], 45)
+        XCTAssertThrowsError(try TimeSetting.apply([.focus: "40"], original: old, to: &settings))
+        XCTAssertEqual(settings["pomodoroFocusMinutes"], 45)
+    }
+
+    func testVersionUsesPositiveIntegerBuildAndRefusesUnpublishedOrInvalidResponses() {
+        let info: J = ["version": "1.0", "build": 10]
+        XCTAssertEqual(VersionCheck.compare(info, installed: 9), .update("1.0", 10))
+        XCTAssertEqual(VersionCheck.compare(info, installed: 10), .current)
+        XCTAssertEqual(VersionCheck.compare(info, installed: 11), .ahead)
+        let invalidNumbers: [J] = ["10", 1.5, -1, 0, .int(Int.max), .null, true]
+        for number in invalidNumbers {
+            XCTAssertEqual(VersionCheck.compare(["build": number, "version": "1.0"], installed: 1), .unavailable)
+        }
+        for bad: J in [[:], ["build": 2], ["build": 2, "version": "hello"]] {
+            XCTAssertEqual(VersionCheck.compare(bad, installed: 9), .unavailable)
+        }
+        XCTAssertEqual(VersionCheck.response(Data(#"{"version":"1.0","build":10}"#.utf8), status: 404, installed: 9),
+                       .unavailable)
+    }
+
+    func testMatrixDetailAggregationFilteringAndLocalResults() throws {
+        let matrix = try TestMatrix.load()
+        XCTAssertEqual(matrix.categories.count, 30)
+        XCTAssertEqual(matrix.categories.flatMap(\.items).flatMap(\.details).count, 547)
+        let first = try XCTUnwrap(matrix.categories.first?.items.first)
+        XCTAssertEqual(first.id, "1-1")
+        XCTAssertEqual(first.details.first?.expected, "ログイン成功、ホーム画面に遷移")
+        XCTAssertTrue(first.matches("存在しないメール", filter: nil, results: [:]))
+        var local: J = ["other": true]
+        let row = try XCTUnwrap(first.details.first)
+        for status in [MatrixStatus.ok, .ng, .na, .unchecked] {
+            try row.cycle(.pc, local: &local)
+            XCTAssertEqual(row.status(.pc, results: local["testMatrix"]), status)
+        }
+        for detail in first.details { try detail.cycle(.pc, local: &local) }
+        XCTAssertEqual(first.status(.pc, results: local["testMatrix"]), .ok)
+        try row.cycle(.pc, local: &local)
+        try row.note("確認中", replacing: "", local: &local)
+        XCTAssertThrowsError(try row.note("古い編集", replacing: "", local: &local))
+        XCTAssertTrue(first.matches("確認中", filter: .ng, results: local["testMatrix"]))
+        let stats = MatrixStats([first], results: local["testMatrix"])
+        XCTAssertEqual(stats.ng, 1)
+        XCTAssertEqual(stats.unchecked, 1)
+        XCTAssertEqual(stats.progress, 0)
+        try row.cycle(.pc, local: &local)
+        XCTAssertEqual(first.status(.pc, results: local["testMatrix"]), .unchecked)
+        TestMatrix.reset(&local)
+        XCTAssertEqual(local, ["other": true])
+    }
+}
+
+extension SettingsTests {
+    func testVersionFetchUsesAnonymousNoCacheRequestAndHandlesHTTPFailures() async {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [SettingsVersionProtocol.self]
+        let success = await VersionCheck.check(installed: 1, configuration: configuration)
+        XCTAssertEqual(success, .update("2.1", 12))
+        let invalid = VersionCheck.response(Data(repeating: 32, count: 4097), status: 200, installed: 1)
+        XCTAssertEqual(invalid, .unavailable)
+        let duplicate = Data(#"{"version":"1.0","build":1,"build":2}"#.utf8)
+        XCTAssertEqual(VersionCheck.response(duplicate, status: 200, installed: 1), .unavailable)
+        let offline = await VersionCheck.check(installed: 1)
+        XCTAssertEqual(offline, .unavailable)
+    }
+}
+
+private final class SettingsVersionProtocol: URLProtocol {
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+
+    override func startLoading() {
+        guard let url = request.url, url.absoluteString == "https://daily-routine-murex.vercel.app/ios-version.json",
+              let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1",
+                                             headerFields: ["Content-Type": "application/json"]) else {
+            XCTFail("送信先が正しくありません")
+            client?.urlProtocol(self, didFailWithError: URLError(.badURL))
+            return
+        }
+        XCTAssertEqual(request.httpMethod, "GET")
+        XCTAssertNil(request.value(forHTTPHeaderField: "Cookie"))
+        XCTAssertNil(request.value(forHTTPHeaderField: "Authorization"))
+        XCTAssertEqual(request.value(forHTTPHeaderField: "Cache-Control"), "no-cache")
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: Data(#"{"version":"2.1","build":12}"#.utf8))
+        client?.urlProtocolDidFinishLoading(self)
+    }
+
+    override func stopLoading() {}
+}

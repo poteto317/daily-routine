@@ -1,0 +1,58 @@
+import Foundation
+
+extension Backup {
+    /// SyncPayload.checked で各型、買い物の購入日・重複、全月の支出・購入リンクを確認した後に呼ぶ。
+    static func validate(_ incoming: J) throws {
+        let today = JST.day(Date())
+        let data = try Payload.merge(local: Payload.empty, remote: incoming)
+        if incoming["routines"] != .null {
+            guard data["routines"].items.allSatisfy({ if case .array = $0["daysOfWeek"] { true } else { false } })
+            else { throw Problem.invalid }
+            _ = try Schedule.rows(data, on: today)
+        }
+        if incoming["dailyProgress"] != .null {
+            // RoutineProgress.rollDay が当日の編集を拒否する未来日の進捗は、復元前に止める。
+            guard let date = data["dailyProgress"]["date"].string, JST.date(date) != nil, date <= today
+            else { throw Problem.invalid }
+        }
+        for day in data["dailyHistory"].fields.values {
+            var ids = Set<String>()
+            for snapshot in day["routineSnapshots"].items {
+                guard let id = snapshot["id"].string, !id.isEmpty, ids.insert(id).inserted else { throw Problem.invalid }
+            }
+        }
+        if incoming["settings"] != .null {
+            let settings = data["settings"]
+            guard let theme = settings["theme"].string, ["light", "dark", "auto"].contains(theme),
+                  let action = settings["swipeAction"].string, ["edit", "delete"].contains(action),
+                  settings["visibleFeatures"].fields.values.allSatisfy({ $0.bool != nil }),
+                  TimeSetting.allCases.allSatisfy({ $0.range.contains(settings[$0.rawValue].int ?? -1) })
+            else { throw Problem.invalid }
+            _ = try TrainSettings(data)
+        }
+        _ = try TodoLists(data)
+        for preset in try Presets.list(data) {
+            guard case .array(let templates) = preset["routineTemplates"], templates.allSatisfy(Presets.valid)
+            else { throw Problem.invalid }
+        }
+        for kind: LogKind in [.journal, .meal, .weekly, .weight, .workout] {
+            guard DailyRecords.history(kind, in: data).invalidDays.isEmpty else { throw Problem.invalid }
+        }
+        let work = WorkBook(data)
+        guard work.invalidDays.isEmpty, !work.hasInvalidTemplates else { throw Problem.invalid }
+        for day in data["pomodoroHistory"].fields.keys {
+            guard JST.date(day) != nil else { throw Problem.invalid }
+            _ = try Pomodoro.count(on: day, in: data)
+        }
+        for key in ["budgetCategories", "budgetIncomeItems", "budgetExpenseItems", "workoutExercises"] {
+            var seen = Set<String>()
+            for row in data[key].items {
+                guard let id = row["id"].string, !id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                      seen.insert(id).inserted, row["name"].string != nil else { throw Problem.invalid }
+                if key == "budgetExpenseItems", !["fixed", "variable"].contains(row["kind"].string ?? "") {
+                    throw Problem.invalid
+                }
+            }
+        }
+    }
+}
