@@ -1111,3 +1111,30 @@ extension SyncTests {
         XCTAssertEqual(store.data["settings"]["theme"], "dark")
     }
 }
+
+extension SyncTests {
+    @MainActor
+    func testBadProgressDateCannotReplaceRecordsOrAdvanceSync() async throws {
+        let profiles = try newProfile()
+        let store = try await DailyStore.open(uid: "owner", profiles: profiles, access: .firebase)
+        let gateway = SyncTestGateway()
+        try gateway.fixture.send(dataFor("2026-02-14"), id: "current")
+        let sync = SyncController(store: store, gateway: gateway)
+        await sync.start()
+        let data = store.data
+        let baseline = store.sync
+        XCTAssertEqual(data["dailyHistory"], ["2026-02-14": day()])
+        for date in ["2026-02-30", "9999-01-01"] {
+            try assertInvalidSyncField("dailyProgress", day(date))
+            gateway.fixture.files[owner] = ["lastModified": 9999999999999, "deviceId": "web",
+                                            "dailyProgress": day(date), "settings": ["theme": "dark"]]
+            await sync.refresh()
+            XCTAssertNotNil(sync.issue)
+            XCTAssertEqual(store.data, data)
+            XCTAssertEqual(store.sync, baseline)
+        }
+        let reopened = try await DailyStore.open(uid: "owner", profiles: profiles, access: .firebase)
+        XCTAssertEqual(reopened.data, data)
+        XCTAssertEqual(reopened.sync, baseline)
+    }
+}

@@ -42,6 +42,11 @@ enum SyncPayload {
     }
 
     private static func validateNested(_ data: J, today: String) throws {
+        // 未来日の進捗は rollDay が編集できないため、同期・履歴・ファイルの確定前に拒否する。
+        if data["dailyProgress"] != .null {
+            guard let date = data["dailyProgress"]["date"].string, JST.date(date) != nil, date <= today
+            else { throw SyncError.malformed }
+        }
         for (date, entry) in data["dailyHistory"].fields {
             guard !date.isEmpty, entry["date"].string == date else { throw SyncError.malformed }
             // 旧キーは other に保持する。年月のあるキーで読み戻せない文書を作らない。
