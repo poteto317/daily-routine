@@ -59,20 +59,25 @@ struct InsightHistory {
         if let saved = data["dailyHistory"].fields[day] {
             guard saved["date"].string == day else { throw RoutineIssue.malformed }
             if let snapshots = saved.fields["routineSnapshots"] {
-                guard case .array(let rows) = snapshots else { throw RoutineIssue.malformed }
-                var ids = Set<String>()
-                return try rows.map { raw in
-                    let row = RoutineRow(json: raw)
-                    guard !row.id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                          ids.insert(row.id).inserted, raw["title"].string != nil,
-                          raw.fields["startTime"] == nil || Schedule.minutes(row.start) != nil
-                    else { throw RoutineIssue.malformed }
-                    return row
-                }
+                return try Self.snapshotRows(snapshots)
             }
         }
         guard day == today, let slot = Schedule.dayIndex(day) else { return [] }
         return routines.filter { $0.day == slot }
+    }
+
+    /// バックアップの復元前にも、統計で利用できる形か同じ条件で確認する。
+    static func snapshotRows(_ snapshots: J) throws -> [RoutineRow] {
+        guard case .array(let rows) = snapshots else { throw RoutineIssue.malformed }
+        var ids = Set<String>()
+        return try rows.map { raw in
+            let row = RoutineRow(json: raw)
+            guard !row.id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                  ids.insert(row.id).inserted, raw["title"].string != nil,
+                  raw.fields["startTime"] == nil || Schedule.minutes(row.start) != nil
+            else { throw RoutineIssue.malformed }
+            return row
+        }
     }
 
     func pomodoros(on day: String) throws -> Int {
