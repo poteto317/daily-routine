@@ -1,5 +1,6 @@
 # Cloud Functions (not needed for Next.js build)
 android/
+ios/
 firebase-functions/
 # This local consistency test imports constants from the excluded Functions tree.
 src/features/bug-report/__tests__/rulesConsistency.test.ts
@@ -94,3 +95,17 @@ keystore.properties
 /android/.idea/
 /android/**/*.iml
 /android/captures/
+/ios/Private/
+/ios/**/xcuserdata/
+/ios/**/DerivedData/
+/ios/**/build/
+/ios/**/.swiftpm/
+/ios/**/WorkspaceSettings.xcsettings
+/ios/**/IDEWorkspaceChecks.plist
+*.xcuserstate
+*.xcarchive
+*.xcresult
+*.ipa
+*.mobileprovision
+*.p8
+GoogleService-Info*.plist
