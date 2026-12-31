@@ -62,15 +62,15 @@ struct NotificationView: View {
                      tint: coordinator.permission.allowed ? DailyTheme.teal : DailyTheme.warm) {
             if let next = coordinator.next {
                 VStack(alignment: .leading, spacing: 5) {
-                    Text("次の端末通知（日本時間）").font(.caption).foregroundStyle(.secondary)
+                    Text("次の端末通知（日本時間）").font(.caption).foregroundStyle(DailyTheme.caption)
                     Text(Self.display(next)).font(.title3.bold()).foregroundStyle(DailyTheme.blue)
                     Text("直近から\(coordinator.reserved)件を予約中").font(.subheadline)
                 }
                 .accessibilityElement(children: .combine)
             } else if coordinator.permission.allowed {
-                Text("現在、端末に予約された通知はありません。").foregroundStyle(.secondary)
+                Text("現在、端末に予約された通知はありません。").foregroundStyle(DailyTheme.caption)
             }
-            if let hint { Text(hint).font(.subheadline).foregroundStyle(.secondary) }
+            if let hint { Text(hint).font(.subheadline).foregroundStyle(DailyTheme.caption) }
             if coordinator.busy || coordinator.refreshing {
                 ProgressView("通知設定を反映中…").font(.subheadline)
             }
@@ -83,7 +83,7 @@ struct NotificationView: View {
             }
             RecordActions {
                 if coordinator.permission == .undetermined {
-                    Button("通知を許可") { Task { await coordinator.authorize(store) } }.buttonStyle(.borderedProminent)
+                    Button("通知を許可") { Task { await coordinator.authorize(store) } }.dailyProminent()
                 }
                 if coordinator.permission != .unavailable {
                     Button("通知テスト") { Task { await coordinator.test(store) } }
@@ -143,13 +143,13 @@ struct NotificationView: View {
                     .font(.subheadline.weight(.medium)).foregroundStyle(DailyTheme.teal)
             }
             Text("開始から指定した分数が経つと通知します。0分・未設定の予定は対象外です。")
-                .font(.subheadline).foregroundStyle(.secondary)
+                .font(.subheadline).foregroundStyle(DailyTheme.caption)
             Divider()
             setting("ポモドーロの通知", .timer)
             setting("終了音", .sound)
             if store.isLocalOnly {
                 Label("端末版では、サーバー配信（FCM）は利用できません。", systemImage: "iphone")
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(DailyTheme.caption)
             }
         }
     }
@@ -190,7 +190,7 @@ struct NotificationView: View {
                 .disabled(coordinator.busy || coordinator.refreshing)
             } else {
                 Text("この構成では配信方法を変更できません。端末予約に戻すには、サーバー配信を利用できる通常版で停止してください。")
-                    .font(.subheadline).foregroundStyle(.secondary)
+                    .font(.subheadline).foregroundStyle(DailyTheme.caption)
             }
         }
     }
@@ -200,11 +200,11 @@ struct NotificationView: View {
         return DailySection("通知ログ", systemImage: "clock.arrow.circlepath") {
             if entries.isEmpty {
                 Text("通知テストや予約の結果を新しい順に20件まで表示します。")
-                    .font(.subheadline).foregroundStyle(.secondary)
+                    .font(.subheadline).foregroundStyle(DailyTheme.caption)
             } else {
                 ForEach(entries) { entry in
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(Self.display(entry.date)).font(.caption).foregroundStyle(.secondary)
+                        Text(Self.display(entry.date)).font(.caption).foregroundStyle(DailyTheme.caption)
                         Text(entry.message).font(.subheadline)
                     }
                     .accessibilityElement(children: .combine)

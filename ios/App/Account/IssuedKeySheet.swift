@@ -28,7 +28,7 @@ struct IssuedKeySheet: View {
                     Button(copied ? "コピーしました" : "キーをコピー", systemImage: copied ? "checkmark" : "doc.on.doc") {
                         copying = true
                     }
-                    .buttonStyle(.borderedProminent)
+                    .dailyProminent()
                     .disabled(copying)
                     if copying { ProgressView("キーの状態を確認中…") }
                     Text("この端末のクリップボードに1分間だけコピーします。")

@@ -57,7 +57,7 @@ struct LogTimestamps: View {
             }
         }
         .font(.footnote)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(DailyTheme.caption)
     }
 }
 
@@ -70,7 +70,7 @@ struct LogNumberField: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(.subheadline).foregroundStyle(.secondary)
+            Text(title).font(.subheadline).foregroundStyle(DailyTheme.caption)
             TextField("例　\(example)", text: $value)
                 .font(.title3.weight(.semibold).monospacedDigit())
                 .keyboardType(.decimalPad)

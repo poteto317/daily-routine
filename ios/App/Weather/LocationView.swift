@@ -33,7 +33,7 @@ struct LocationView: View {
                     RecordActions {
                         if choice.accepted {
                             Button("予報を見る", systemImage: "cloud.sun") { navigation.open("weather") }
-                                .buttonStyle(.borderedProminent)
+                                .dailyProminent()
                         }
                         Button("地域をリセット", role: .destructive) { confirming = choice }
                             .buttonStyle(.bordered).disabled(!choice.accepted)

@@ -31,7 +31,7 @@ struct JournalCalendar: View {
             .buttonStyle(.borderless)
             if size.isAccessibilitySize {
                 let dates = marked.filter { $0.hasPrefix(month) }.sorted()
-                if dates.isEmpty { Text("この月に過去の日記はありません。").foregroundStyle(.secondary) }
+                if dates.isEmpty { Text("この月に過去の日記はありません。").foregroundStyle(DailyTheme.caption) }
                 ForEach(dates, id: \.self) { day in
                     Button {
                         selected = day
@@ -57,7 +57,7 @@ struct JournalCalendar: View {
         return LazyVGrid(columns: Array(repeating: GridItem(.flexible(minimum: 44), spacing: 0), count: 7),
                          spacing: 0) {
             ForEach(["月", "火", "水", "木", "金", "土", "日"], id: \.self) { name in
-                Text(name).font(.caption.bold()).foregroundStyle(.secondary)
+                Text(name).font(.caption.bold()).foregroundStyle(DailyTheme.caption)
                     .frame(height: 28).accessibilityHidden(true)
             }
             ForEach(values.indices, id: \.self) { index in

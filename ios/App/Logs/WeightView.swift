@@ -17,7 +17,7 @@ struct WeightView: View {
                     } else if let current {
                         detail(current, followsToday: true)
                     } else {
-                        Text("今日の記録はまだありません。").foregroundStyle(.secondary)
+                        Text("今日の記録はまだありません。").foregroundStyle(DailyTheme.caption)
                         LogAddButton(title: "体重を記録", identifier: "weight.add") {
                             editor = LogEditorItem(WeightDraft(original: nil))
                         }
@@ -29,7 +29,7 @@ struct WeightView: View {
             DailySection("記録履歴（\(points.count)件）", systemImage: "clock.arrow.circlepath") {
                 LogFormatNotice(days: history.invalidDays.subtracting([store.today]))
                 if points.isEmpty && history.invalidDays.isEmpty {
-                    Text("体重を記録すると推移と前回比を確認できます。").foregroundStyle(.secondary)
+                    Text("体重を記録すると推移と前回比を確認できます。").foregroundStyle(DailyTheme.caption)
                 }
                 LazyVStack(alignment: .leading, spacing: 16) {
                     ForEach(points.prefix(limit)) { point in

@@ -57,7 +57,7 @@ struct JSONFileControls: View {
             .buttonStyle(.bordered)
             .disabled(selection != nil || !store.isCurrent)
             if let progress { ProgressView(progress) }
-            if let message { Text(message).font(.callout).foregroundStyle(.secondary) }
+            if let message { Text(message).font(.callout).foregroundStyle(DailyTheme.caption) }
         }
         .fileExporter(isPresented: $exporting, document: document, contentTypes: [.json],
                       defaultFilename: name, onCompletion: { result in

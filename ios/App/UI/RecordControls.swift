@@ -155,7 +155,11 @@ struct DeleteRecordButton: View {
             pending = store.revision
         } label: {
             if deleting { ProgressView().accessibilityLabel("削除中") }
-            else { Label("削除", systemImage: "trash").frame(minHeight: 44) }
+            else {
+                Label("削除", systemImage: "trash")
+                    .foregroundStyle(DailyTheme.destructive)
+                    .frame(minHeight: 44)
+            }
         }
         .buttonStyle(.borderless)
         .disabled(deleting || !store.isCurrent)

@@ -74,7 +74,7 @@ private struct APIKeySettings: View {
                     Button(keys.isEmpty ? "キーを発行" : "キーを再発行") {
                         let action = Change(keys: keys, readOnly: readOnly)
                         if keys.isEmpty { change(action) } else { confirmation = action }
-                    }.buttonStyle(.borderedProminent)
+                    }.dailyProminent()
                     if !keys.isEmpty {
                         Button("キーを失効", role: .destructive) {
                             confirmation = Change(keys: keys, readOnly: nil)

@@ -16,10 +16,8 @@ struct BudgetSummaryView: View {
                 BudgetBalance(report: report)
                 DailySection("日割りの予算", systemImage: "calendar") {
                     BudgetLine(label: "1 日あたりの予算", amount: report.dailyBudget, daily: true)
-                    if report.isCurrentMonth {
-                        Text("今月の残額を、今日と支出が未入力の日（未来の日を含む）で割ります。対象は計 \(report.unenteredDays) 日です。")
-                            .font(.callout).foregroundStyle(Color.primary.opacity(0.76))
-                    }
+                    Text("月の予算を、その月の日数で割った金額です。")
+                        .font(.callout).foregroundStyle(DailyTheme.caption)
                 }
                 AllowanceBreakdown(allowance: report.budget)
                 NavigationLink { BudgetSettings() } label: {
@@ -60,6 +58,8 @@ struct BudgetBalance: View {
                 BudgetLine(label: "今日の支出", amount: report.todayExpense)
                 BudgetLine(label: "1 日あたり使える金額", amount: max(0, report.dailyRemainingBudget), daily: true)
                     .foregroundStyle(DailyTheme.teal).fontWeight(.semibold)
+                Text("今月の残額を、今日と支出が未入力の日（未来の日を含む）で割ります。対象は計 \(report.unenteredDays) 日です。")
+                    .font(.callout).foregroundStyle(DailyTheme.caption)
             }
         }
     }

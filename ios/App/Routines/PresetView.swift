@@ -25,10 +25,10 @@ struct PresetView: View {
                     Button("設定を開く") { navigation.open("settings") }.buttonStyle(.bordered)
                 } else if rows?.isEmpty == true {
                     Button("ルーティンを登録する", systemImage: "plus") { navigation.open("home") }
-                        .buttonStyle(.borderedProminent).controlSize(.large)
+                        .dailyProminent().controlSize(.large)
                 } else {
                     Button("プリセットを作成", systemImage: "plus") { sheet = Sheet(preset: nil) }
-                        .buttonStyle(.borderedProminent).controlSize(.large)
+                        .dailyProminent().controlSize(.large)
                         .keyboardShortcut("n", modifiers: .command)
                         .accessibilityIdentifier("preset.add")
                 }
@@ -120,7 +120,7 @@ private struct PresetCard: View {
             }
             RecordActions {
                 Button("曜日に適用", action: apply)
-                    .buttonStyle(.borderedProminent)
+                    .dailyProminent()
                     .disabled(!canApply || !valid)
                     .accessibilityIdentifier("preset.apply.\(preset.presetID)")
                 Button("編集", action: edit)

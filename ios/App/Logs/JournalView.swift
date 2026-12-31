@@ -25,14 +25,14 @@ struct JournalView: View {
                         Button("今日の記録を編集", systemImage: "pencil") { open(latest) }
                             .frame(minHeight: 44)
                     } else {
-                        Text("今日の出来事や気づきを書き留めましょう。").foregroundStyle(.secondary)
+                        Text("今日の出来事や気づきを書き留めましょう。").foregroundStyle(DailyTheme.caption)
                     }
                     LogAddButton(title: "日記を書く", identifier: "journal.add") { open(nil) }
                 }
                 .id("journal.today")
                 LogColumns {
                     DailySection("今週の記録（\(recent.count)件）", systemImage: "calendar") {
-                        Text(LogText.week(monday)).font(.subheadline).foregroundStyle(.secondary)
+                        Text(LogText.week(monday)).font(.subheadline).foregroundStyle(DailyTheme.caption)
                         if recent.isEmpty { Text("今週の日記はまだありません。") }
                         entriesList(recent)
                     }
@@ -40,7 +40,7 @@ struct JournalView: View {
                 } right: {
                     DailySection("過去の記録", systemImage: "clock.arrow.circlepath") {
                         Text("今週より前の日記を探せます。印のある日を選んでください。")
-                            .font(.subheadline).foregroundStyle(.secondary)
+                            .font(.subheadline).foregroundStyle(DailyTheme.caption)
                         JournalCalendar(today: today, marked: marked, chosenMonth: $month, selected: $selected)
                         if let selected {
                             entriesList(previous.filter { $0.day == selected })
@@ -121,7 +121,7 @@ struct JournalEditor: View {
                 RecordDatePicker(day: .init(get: { day }, set: { draft.day = $0 }),
                                  range: (JST.date(lower) ?? .distantPast)...(JST.date(upper) ?? .distantFuture))
                     .accessibilityIdentifier("journal.date")
-                Text(LogText.day(day)).font(.footnote).foregroundStyle(.secondary)
+                Text(LogText.day(day)).font(.footnote).foregroundStyle(DailyTheme.caption)
             }
             Section {
                 TextField("タイトル", text: field(\.title), axis: .vertical)

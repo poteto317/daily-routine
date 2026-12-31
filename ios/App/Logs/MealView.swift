@@ -16,13 +16,13 @@ struct MealView: View {
                     LogAddButton(title: "食事を追加", identifier: "meal.add") { open(nil) }
                         .disabled(history.isInvalid(store.today))
                     if today.isEmpty && !history.isInvalid(store.today) {
-                        Text("今日の食事はまだ記録されていません。").foregroundStyle(.secondary)
+                        Text("今日の食事はまだ記録されていません。").foregroundStyle(DailyTheme.caption)
                     }
                     list(today, showDate: false)
                 }
             } right: {
                 DailySection("最近の記録", systemImage: "clock.arrow.circlepath") {
-                    if all.isEmpty { Text("食事を記録するとここに履歴が並びます。").foregroundStyle(.secondary) }
+                    if all.isEmpty { Text("食事を記録するとここに履歴が並びます。").foregroundStyle(DailyTheme.caption) }
                     list(Array(all.prefix(limit)), showDate: true)
                     if limit < all.count {
                         Button("さらに表示", systemImage: "chevron.down") { limit += 20 }
@@ -46,7 +46,7 @@ struct MealView: View {
                 let time = entry.text("time")
                 VStack(alignment: .leading, spacing: 8) {
                     if index > 0 { Divider().padding(.bottom, 6) }
-                    if showDate { Text(LogText.day(entry.day)).font(.subheadline).foregroundStyle(.secondary) }
+                    if showDate { Text(LogText.day(entry.day)).font(.subheadline).foregroundStyle(DailyTheme.caption) }
                     RecordActions {
                         Label(type, systemImage: icon(entry.text("mealType"))).font(.headline)
                             .foregroundStyle(DailyTheme.teal)
@@ -57,7 +57,7 @@ struct MealView: View {
                     }
                     Text(verbatim: entry.text("description")).font(.body).textSelection(.enabled)
                     if !entry.text("notes").isEmpty {
-                        Text("メモ　\(entry.text("notes"))").font(.subheadline).foregroundStyle(.secondary)
+                        Text("メモ　\(entry.text("notes"))").font(.subheadline).foregroundStyle(DailyTheme.caption)
                     }
                     LogActions(entry: entry, target: "\(LogText.day(entry.day)) \(time)の\(type)") { open(entry) }
                 }

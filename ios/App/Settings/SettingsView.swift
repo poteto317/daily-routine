@@ -48,7 +48,7 @@ struct SettingsView: View {
             Section("データとアカウント") {
                 if store.isLocalOnly {
                     Text("端末版では、写真の AI 判定、報告、API キー、管理機能、FCM 配信は利用できません。手入力と端末の通知は利用できます。")
-                        .font(.callout).foregroundStyle(.secondary)
+                        .font(.callout).foregroundStyle(DailyTheme.caption)
                 } else {
                     if store.data["settings"]["visibleFeatures"]["syncManagement"] != false {
                         route("sync-management", "同期履歴管理", "clock.arrow.circlepath")
@@ -61,6 +61,7 @@ struct SettingsView: View {
             }
             VersionSection()
         }
+        .accessibilityIdentifier("settings.form")
         .scrollContentBackground(.hidden)
         .background(DailyTheme.background)
         .frame(maxWidth: 860)

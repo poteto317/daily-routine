@@ -25,17 +25,17 @@ struct WeeklyLogView: View {
                         .id("weekly.selected")
                 } right: {
                     DailySection("これまでの業務日誌", systemImage: "books.vertical.fill", tint: DailyTheme.teal) {
-                        if entries.isEmpty { Text("保存した日誌がここに並びます。").foregroundStyle(.secondary) }
+                        if entries.isEmpty { Text("保存した日誌がここに並びます。").foregroundStyle(DailyTheme.caption) }
                         LazyVStack(alignment: .leading, spacing: 12) {
                             ForEach(entries, id: \.day) { entry in
                                 let week = LogText.day(entry.day) + "開始の週"
                                 Text(week).font(.headline)
-                                Text(verbatim: entry.text("content")).lineLimit(3).foregroundStyle(.secondary)
+                                Text(verbatim: entry.text("content")).lineLimit(3).foregroundStyle(DailyTheme.caption)
                                 RecordActions {
                                     if entry.day == monday {
                                         Label("表示中", systemImage: "checkmark.circle.fill").foregroundStyle(DailyTheme.teal)
                                     } else if entry.day > current {
-                                        Text("未来の週").foregroundStyle(.secondary)
+                                        Text("未来の週").foregroundStyle(DailyTheme.caption)
                                     } else {
                                         Button("開く", systemImage: "book") {
                                             show(entry.day)
@@ -65,7 +65,7 @@ struct WeeklyLogView: View {
     private func selectedWeek(_ entry: LogEntry?) -> some View {
         let week = LogText.day(monday) + "開始の週"
         return DailySection(week, systemImage: "calendar") {
-            Text(LogText.week(monday)).foregroundStyle(.secondary)
+            Text(LogText.week(monday)).foregroundStyle(DailyTheme.caption)
             ViewThatFits(in: .horizontal) {
                 HStack {
                     step(-7)
@@ -89,7 +89,7 @@ struct WeeklyLogView: View {
                 LogTimestamps(entry: entry)
                 LogActions(entry: entry, target: "\(week)の業務日誌") { open(entry) }
             } else {
-                Text("この週の日誌はまだありません。").foregroundStyle(.secondary)
+                Text("この週の日誌はまだありません。").foregroundStyle(DailyTheme.caption)
                 LogAddButton(title: "業務日誌を書く", identifier: "weekly.add") { open(nil) }
             }
         }
@@ -146,7 +146,7 @@ private struct WeeklyEditor: View {
                      canSave: changed && !content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
                      save: save) {
             Section {
-                Text(LogText.week(target.monday)).font(.subheadline).foregroundStyle(.secondary)
+                Text(LogText.week(target.monday)).font(.subheadline).foregroundStyle(DailyTheme.caption)
                 TextField("本文", text: $content, axis: .vertical)
                     .lineLimit(10...30)
                     .accessibilityIdentifier("weekly.content")

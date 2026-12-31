@@ -39,7 +39,7 @@ struct BudgetView: View {
                     let day = month == String(store.today.prefix(7)) ? store.today : month + "-01"
                     draft = ExpenseDraft(date: day, data: store.data)
                 }
-                .buttonStyle(.borderedProminent)
+                .dailyProminent()
                 .accessibilityIdentifier("budget.add")
                 if PhotoRequest.denial(for: store) == nil {
                     Button("レシートから登録", systemImage: "doc.viewfinder") { scanning = true }
@@ -54,16 +54,15 @@ struct BudgetView: View {
             }
             RecordActions {
                 NavigationLink { BudgetSummaryView(initialMonth: report.month) } label: {
-                    Label("月次サマリー", systemImage: "chart.bar")
+                    Label("月次サマリー", systemImage: "chart.bar").labelStyle(BudgetShortcutStyle())
                 }
                 NavigationLink { BudgetSettings() } label: {
-                    Label("お小遣い設定", systemImage: "slider.horizontal.3")
+                    Label("お小遣い設定", systemImage: "slider.horizontal.3").labelStyle(BudgetShortcutStyle())
                 }
                 NavigationLink { BudgetSettings(showCategories: true) } label: {
-                    Label("カテゴリ管理", systemImage: "tag")
+                    Label("カテゴリ管理", systemImage: "tag").labelStyle(BudgetShortcutStyle())
                 }
             }
-            .labelStyle(BudgetShortcutStyle())
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(DailyTheme.blue)
         }

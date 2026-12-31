@@ -98,7 +98,7 @@ struct PomodoroView: View {
                 }
             }
             Text("終了すると次の区間に切り替わります。準備ができたらスタートしてください。")
-                .font(.subheadline).foregroundStyle(.secondary)
+                .font(.subheadline).foregroundStyle(DailyTheme.caption)
             Button("時間を変更", systemImage: "clock.badge.checkmark") { editor = Pomodoro.MinuteDraft(store.data) }
                 .buttonStyle(.bordered).controlSize(.large)
                 .accessibilityIdentifier("pomodoro.settings")
@@ -116,7 +116,7 @@ struct PomodoroView: View {
             .frame(minHeight: 44)
             .accessibilityIdentifier("pomodoro.sound")
             Text("アプリを閉じている間のお知らせは、通知設定でポモドーロの通知を許可してください。")
-                .font(.subheadline).foregroundStyle(.secondary)
+                .font(.subheadline).foregroundStyle(DailyTheme.caption)
             Button("通知設定", systemImage: "bell") { navigation.open("notifications") }
                 .buttonStyle(.bordered).controlSize(.large)
         }
@@ -163,7 +163,7 @@ private struct PomodoroDial: View {
                     .font(.system(size: fontSize, weight: .semibold, design: .rounded))
                     .monospacedDigit()
                 Text(paused ? "一時停止中" : "\(Int(progress))%")
-                    .font(.subheadline).foregroundStyle(.secondary)
+                    .font(.subheadline).foregroundStyle(DailyTheme.caption)
             }
             .lineLimit(1)
             .minimumScaleFactor(0.45)

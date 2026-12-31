@@ -33,7 +33,7 @@ private struct PlacePicker: View {
         VStack(alignment: .leading, spacing: 14) {
             if !choice.accepted {
                 Button("東京の予報を取得", systemImage: "building.2") { pending = .tokyo }
-                    .buttonStyle(.borderedProminent).controlSize(.large)
+                    .dailyProminent().controlSize(.large)
                     .disabled(job != nil)
                     .accessibilityIdentifier("weather.tokyo")
             }
@@ -108,7 +108,7 @@ private struct PlacePicker: View {
             .onChange(of: query) { _, _ in stop() }
             .accessibilityIdentifier("location.query")
         Button("検索", systemImage: "magnifyingglass", action: search)
-            .buttonStyle(.borderedProminent).controlSize(.large)
+            .dailyProminent().controlSize(.large)
             .disabled(query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || job != nil)
             .accessibilityIdentifier("location.search")
     }

@@ -58,7 +58,7 @@ private struct AdminDirectory: View {
                     Button("新規作成", systemImage: "person.badge.plus") {
                         selection = Selection(target: nil)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .dailyProminent()
                     .disabled(store.adminRegistration.saving)
                 }
                 Button("更新", systemImage: "arrow.clockwise") {
@@ -86,7 +86,7 @@ private struct AdminDirectory: View {
                     .font(.subheadline)
                 RecordActions {
                     Button("再保存の確認") { selection = Selection(target: nil) }
-                        .buttonStyle(.borderedProminent)
+                        .dailyProminent()
                     Button("再保存をやめる", role: .destructive) { discarding = pending }
                         .buttonStyle(.bordered)
                 }
