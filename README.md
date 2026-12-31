@@ -2,9 +2,11 @@
 
 **デモ**: https://daily-routine-murex.vercel.app/
 
-日々のルーティン、ライフログ、作業記録を Web 版（PWA）と [Android 版](android/README.md) で管理できます。
+日々のルーティン、ライフログ、作業記録を Web 版（PWA）、[Android 版](android/README.md)、[iPhone・iPad 版](ios/README.md) で管理できます。
 
-Web 版は Next.js 16 App Router、TypeScript、Tailwind CSS v4 を使います。Android 版は Kotlin と Jetpack Compose で実装し、認証と同期には両方で同じ Firebase プロジェクトを使います。
+Web 版は Next.js 16 App Router、TypeScript、Tailwind CSS v4 を使います。Android 版は Kotlin と Jetpack Compose、iOS 版は SwiftUI で実装し、認証と同期には共通の Firebase プロジェクトを使います。
+
+無料の Apple Account で iPhone・iPad に導入する場合は、[端末版の手順](ios/README.md#端末版をインストールする)を参照してください。端末版はログイン不要で、記録を端末内に保存します。
 
 詳細なセットアップや開発ルールは [docs/](./docs/) を参照してください。
 
