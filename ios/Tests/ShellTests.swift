@@ -285,3 +285,126 @@ extension ShellTests {
         XCTAssertEqual(navigation.selection, "home")
     }
 }
+
+extension ShellTests {
+    func testJournalDraftSurvivesVisibilityChangeOnlyInEditingWindow() async throws {
+        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = try await DailyStore.open(uid: "diary", profiles: ProfileStore(directory: directory))
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let navigation = AppNavigation()
+        navigation.open("journal")
+        let window = UIWindow(windowScene: scene)
+        defer { window.isHidden = true }
+        let view = RoutedPages { routes in
+            if store.isCurrent && navigation.shows("journal", in: routes) {
+                JournalEditor(initial: JournalDraft(original: nil)) { _ in }
+            }
+        }
+        .environment(store).environment(navigation)
+        window.rootViewController = UIHostingController(rootView: view)
+        window.isHidden = false
+        window.layoutIfNeeded()
+        func field(_ view: UIView) -> UITextView? {
+            if let input = view as? UITextView, input.isEditable { return input }
+            return view.subviews.compactMap(field).first
+        }
+        for _ in 0..<100 {
+            if field(window) != nil { break }
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        let input = try XCTUnwrap(field(window))
+        input.becomeFirstResponder()
+        input.insertText("書きかけの日記")
+        input.resignFirstResponder()
+        XCTAssertEqual(input.text, "書きかけの日記")
+        let remote = try SyncRecord(data: ["settings": ["visibleFeatures": ["journal": false]]],
+                                    lastModified: 1, deviceID: "web")
+        try await store.receive(remote, expected: 0, stillCurrent: { store.isCurrent })
+        XCTAssertFalse(store.hasLocalChanges)
+        let routes = AppRoutes(store: store)
+        let other = AppNavigation()
+        other.open("journal")
+        other.reconcile(routes)
+        XCTAssertEqual(other.selection, "home")
+        XCTAssertFalse(routes.contains("journal"))
+        try await Task.sleep(for: .milliseconds(200))
+        XCTAssertEqual(navigation.selection, "journal")
+        XCTAssertEqual(field(window)?.text, "書きかけの日記")
+        XCTAssertEqual(store.data["journalHistory"], [:])
+        navigation.select("settings")
+        navigation.reconcile(routes)
+        XCTAssertFalse(navigation.shows("journal", in: routes))
+        navigation.select("journal")
+        navigation.reconcile(routes)
+        XCTAssertEqual(navigation.selection, "home")
+    }
+}
+
+extension ShellTests {
+    func testDraftOnHiddenBudgetSubpageLastsUntilDismissal() async throws {
+        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = try await DailyStore.open(uid: "nested", profiles: ProfileStore(directory: directory))
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let navigation = AppNavigation()
+        navigation.open("budget")
+        navigation.open("budget-category-management")
+        let window = UIWindow(windowScene: scene)
+        defer { window.isHidden = true }
+        let editing = DraftVisibility()
+        let view = RoutedPages { routes in
+            if editing.visible && navigation.shows(navigation.selection, in: routes) {
+                RecordEditor("カテゴリ", isDirty: true, save: {}) { Text("編集中") }
+                    .onAppear { editing.appeared = true }
+            }
+        }
+        .environment(store).environment(navigation)
+        window.rootViewController = UIHostingController(rootView: view)
+        window.isHidden = false
+        window.layoutIfNeeded()
+        for _ in 0..<100 {
+            if editing.appeared { break }
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        XCTAssertTrue(editing.appeared)
+        try await store.edit { $0["settings"]["visibleFeatures"]["budget"] = false }
+        let routes = AppRoutes(store: store)
+        navigation.reconcile(routes)
+        XCTAssertEqual(navigation.selection, "budget-category-management")
+        XCTAssertTrue(navigation.shows("budget-category-management", in: routes))
+        XCTAssertFalse(navigation.shows("budget", in: routes))
+        editing.visible = false
+        for _ in 0..<100 {
+            if navigation.path.isEmpty { break }
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        XCTAssertEqual(navigation.selection, "home")
+    }
+}
+
+@MainActor @Observable
+private final class DraftVisibility {
+    var visible = true
+    var appeared = false
+}
+
+extension ShellTests {
+    func testDraftNeverOverridesAdminRevocationOrSurvivesSelectionChange() async {
+        let routes = AppRoutes(data: Payload.empty, admin: false, local: false)
+        for page in ["account-admin", "test-matrix"] {
+            let navigation = AppNavigation()
+            navigation.open(page)
+            navigation.protectDraft(UUID(), page: page, editing: true)
+            XCTAssertFalse(navigation.shows(page, in: routes))
+            navigation.reconcile(routes)
+            XCTAssertEqual(navigation.selection, "home")
+            navigation.open(page)
+            navigation.open("journal")
+            navigation.protectDraft(UUID(), page: "journal", editing: true)
+            navigation.reconcile(routes)
+            XCTAssertEqual(navigation.selection, "home")
+            XCTAssertFalse(navigation.protectingDraft)
+        }
+    }
+}

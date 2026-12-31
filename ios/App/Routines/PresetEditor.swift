@@ -147,6 +147,7 @@ struct PresetApplyView: View {
             }
         }
         .interactiveDismissDisabled(action.busy)
+        .modifier(DraftProtection(editing: !days.isEmpty || action.busy))
         .routineFeedback(action)
     }
 

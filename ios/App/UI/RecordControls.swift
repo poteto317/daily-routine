@@ -58,6 +58,27 @@ struct RecordDatePicker: View {
     }
 }
 
+/// 編集の有無だけをこのウィンドウに伝える。別の画面に移った後の通知は無視する。
+struct DraftProtection: ViewModifier {
+    @Environment(AppNavigation.self) private var navigation: AppNavigation?
+    @State private var editor = UUID()
+    @State private var page: String?
+    let editing: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: editing, initial: true) {
+                guard let navigation else { return }
+                let id = page ?? navigation.selection
+                page = id
+                navigation.protectDraft(editor, page: id, editing: editing)
+            }
+            .onDisappear {
+                if let page { navigation?.protectDraft(editor, page: page, editing: false) }
+            }
+    }
+}
+
 struct RecordEditor<Content: View>: View {
     @Environment(\.dismiss) private var dismiss
     @State private var saving = false
@@ -116,6 +137,7 @@ struct RecordEditor<Content: View>: View {
                 }
         }
         .interactiveDismissDisabled(saving || isDirty)
+        .modifier(DraftProtection(editing: saving || isDirty))
     }
 
     private func submit() {
