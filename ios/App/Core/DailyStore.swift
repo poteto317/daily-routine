@@ -37,6 +37,7 @@ final class DailyStore {
     var hasLocalChanges: Bool { revision != sync.syncedRevision }
     var sessionID: UUID { session.id }
 
+    @ObservationIgnored let workDraft = WorkDraftState()
     private let profiles: ProfileStore
     private let session = ProfileSession()
     private var saved: ProfileStore.Snapshot
@@ -64,6 +65,7 @@ final class DailyStore {
 
     func invalidate() {
         session.invalidate()
+        workDraft.clear()
         committedRevision.withLock { $0 = nil }
         isCurrent = false
         isAdmin = false
