@@ -945,3 +945,117 @@ extension MediaTests {
         }
     }
 }
+
+extension MediaTests {
+    @MainActor
+    func testSelectingSecondPhotoAndClosingPreviewDoesNotRetainFirstWorkoutCandidatesOrSendAgain() async throws {
+        let owner = try await store()
+        let first = try fixture()
+        let second = try fixture(orientation: 6)
+        let purpose = PhotoPurpose.workout([["id": "a", "name": "胸"], ["id": "b", "name": "腕"]])
+        var sent = 0
+        var result: [J]?
+        let flow = PhotoFlow(onSelectionStart: { result = nil })
+        let request = PhotoRequest(verify: { _ in }, send: { _, _, _ in
+            sent += 1
+            return ["exerciseIds": ["a", "b"]]
+        })
+        await flow.select(store: owner) { first }.value
+        let upload = try XCTUnwrap(flow.confirm(purpose, request: request, store: owner) { answer, _, _ in
+            result = answer["exerciseIds"].items
+        })
+        await upload.value
+        XCTAssertEqual(result, ["a", "b"])
+        flow.beginSelection()
+        XCTAssertNil(result)
+        let load = flow.select(store: owner) { second }
+        XCTAssertNil(result)
+        await load.value
+        XCTAssertEqual(flow.stage, .preview)
+        XCTAssertNotNil(flow.jpeg)
+        flow.cancel()
+        XCTAssertNil(flow.jpeg)
+        XCTAssertNil(result)
+        XCTAssertEqual(sent, 1)
+        XCTAssertEqual(flow.stage, .idle)
+    }
+}
+
+extension MediaTests {
+    @MainActor
+    func testWorkoutPreviewSurvivesScrollingOutOfFormAndBackWithoutConsent() async throws {
+        try await scrollWorkoutPhoto(sending: false)
+    }
+
+    @MainActor
+    func testWorkoutUploadFinishesWhileFormRowIsOffScreen() async throws {
+        try await scrollWorkoutPhoto(sending: true)
+    }
+
+    @MainActor
+    private func scrollWorkoutPhoto(sending: Bool) async throws {
+        let owner = try await store()
+        let session = SessionController(localDirectory: .temporaryDirectory.appending(path: UUID().uuidString))
+        let purpose = PhotoPurpose.workout([["id": "a", "name": "胸"], ["id": "b", "name": "腕"]])
+        let flow = PhotoFlow()
+        let input = PhotoInput(purpose, flow: flow) { _, _ in }
+        let source = try fixture()
+        await flow.select(store: owner) { source }.value
+        let preview = try XCTUnwrap(flow.jpeg)
+        var rowVisible = false
+        var scrollTo: ((Int) -> Void)?
+        let screen = ScrollViewReader { proxy in
+            Form {
+                input.id(0)
+                    .onAppear { rowVisible = true }
+                    .onDisappear { rowVisible = false }
+                ForEach(1...60, id: \.self) { index in
+                    Text("行\(index)").id(index)
+                }
+            }
+            .onAppear { scrollTo = { proxy.scrollTo($0, anchor: .top) } }
+        }
+        .environment(owner).environment(session)
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        defer { window.isHidden = true }
+        window.rootViewController = UIHostingController(rootView: screen)
+        window.isHidden = false
+        window.layoutIfNeeded()
+        func waitForRow(_ visible: Bool) async throws {
+            for _ in 0..<100 {
+                if rowVisible == visible, scrollTo != nil { return }
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            XCTFail("運動写真の行のスクロールを確認できませんでした")
+        }
+        try await waitForRow(true)
+        let scroll = try XCTUnwrap(scrollTo)
+        XCTAssertEqual(flow.stage, .preview)
+        var sent = 0
+        var received: J?
+        if sending {
+            let request = PhotoRequest(verify: { _ in }, send: { _, _, _ in
+                sent += 1
+                scroll(60)
+                try await waitForRow(false)
+                return ["exerciseIds": ["a", "b"]]
+            })
+            let upload = try XCTUnwrap(flow.confirm(purpose, request: request, store: owner) { answer, _, _ in
+                received = answer
+            })
+            await upload.value
+        } else {
+            scroll(60)
+            try await waitForRow(false)
+        }
+        XCTAssertFalse(rowVisible)
+        scroll(0)
+        try await waitForRow(true)
+        XCTAssertNil(flow.issue)
+        XCTAssertEqual(flow.stage, sending ? .idle : .preview)
+        XCTAssertEqual(flow.jpeg, sending ? nil : preview)
+        XCTAssertEqual(sent, sending ? 1 : 0)
+        XCTAssertEqual(received, sending ? ["exerciseIds": ["a", "b"]] : nil)
+    }
+}

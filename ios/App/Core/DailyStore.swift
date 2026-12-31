@@ -136,7 +136,7 @@ extension DailyStore {
         try await commit { profile in
             guard profile.revision == expected, stillCurrent(), profile.sync.unconfirmed == nil
             else { throw SyncError.changed }
-            profile.data = try Payload.merge(local: profile.data, remote: data)
+            profile.data = try Payload.merge(local: profile.data, remote: LogDateMigration.corrected(data))
             profile.revision += 1
             profile.sync.record(baseline, sent: profile.revision, current: profile.revision)
         }

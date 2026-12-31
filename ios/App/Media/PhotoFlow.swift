@@ -34,12 +34,24 @@ final class PhotoFlow {
     private(set) var stage = Stage.idle
     private(set) var jpeg: Data?
     private(set) var issue: String?
+    private let onSelectionStart: @MainActor () -> Void
     private var owner: UUID?
     private var generation = UUID()
     @ObservationIgnored private var task: Task<Void, Never>?
     var busy: Bool { stage == .loading || stage == .requesting || stage == .sending }
 
     static let interruption = "すでに送信された写真の判定や利用回数の消費は、取り消せない場合があります。"
+
+    init(onSelectionStart: @escaping @MainActor () -> Void = {}) {
+        self.onSelectionStart = onSelectionStart
+    }
+
+    /// 写真を選ぶ操作の開始と実データの受け取りの両方で旧結果を無効にする。
+    /// 選択画面での中止や、読み込みに失敗した場合も、前の写真の判定を使わせない。
+    func beginSelection() {
+        cancel()
+        onSelectionStart()
+    }
 
     func cancel() {
         generation = UUID()
@@ -53,7 +65,7 @@ final class PhotoFlow {
 
     func openCamera(store: DailyStore) {
         guard !busy, PhotoRequest.denial(for: store) == nil else { return }
-        cancel()
+        beginSelection()
         owner = store.sessionID
         stage = .requesting
         task = Task { [generation] in
@@ -68,7 +80,7 @@ final class PhotoFlow {
 
     @discardableResult
     func select(store: DailyStore, read: @escaping @MainActor () async throws -> Data) -> Task<Void, Never> {
-        cancel()
+        beginSelection()
         owner = store.sessionID
         stage = .loading
         let loading = Task { [generation] in

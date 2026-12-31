@@ -17,19 +17,24 @@ private struct PickedPhoto: Transferable {
 struct PhotoInput: View {
     @Environment(DailyStore.self) private var store
     @Environment(SessionController.self) private var session
-    @State private var flow = PhotoFlow()
+    @State private var localFlow = PhotoFlow()
+    private let editorFlow: PhotoFlow?
+    private var flow: PhotoFlow { editorFlow ?? localFlow }
     @State private var selected: PhotosPickerItem?
     @State private var showingPhotos = false
     private let purpose: PhotoPurpose
     private let receive: @MainActor (J, [J], Data?) throws -> Void
     private var receipt: Bool { purpose.operation == .receipt }
 
-    init(_ purpose: PhotoPurpose, onResult: @escaping @MainActor (J, [J]) throws -> Void) {
-        self.init(purpose) { response, sent, _ in try onResult(response, sent) }
+    init(_ purpose: PhotoPurpose, flow: PhotoFlow? = nil,
+         onResult: @escaping @MainActor (J, [J]) throws -> Void) {
+        self.init(purpose, flow: flow) { response, sent, _ in try onResult(response, sent) }
     }
 
     /// 判定できたレシートの写真だけを、確認画面にメモリ上で引き継ぐ。
-    init(_ purpose: PhotoPurpose, onResult: @escaping @MainActor (J, [J], Data?) throws -> Void) {
+    init(_ purpose: PhotoPurpose, flow: PhotoFlow? = nil,
+         onResult: @escaping @MainActor (J, [J], Data?) throws -> Void) {
+        editorFlow = flow
         self.purpose = purpose
         receive = onResult
     }
@@ -74,7 +79,10 @@ struct PhotoInput: View {
         .onChange(of: purpose) { reset() }
         .onChange(of: store.sessionID) { reset() }
         .onChange(of: store.isCurrent) { reset() }
-        .onDisappear { reset() }
+        .onDisappear {
+            // Form の行が画面外になっても、編集画面が所有する写真の処理は続ける。
+            if editorFlow == nil { reset() }
+        }
     }
 
     @ViewBuilder
@@ -101,7 +109,7 @@ struct PhotoInput: View {
                     flow.openCamera(store: store)
                 }
                 Button(flow.stage == .preview ? "選び直す" : "写真を選ぶ", systemImage: "photo") {
-                    flow.cancel()
+                    flow.beginSelection()
                     showingPhotos = true
                 }
             }
