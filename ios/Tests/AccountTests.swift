@@ -427,7 +427,6 @@ extension AccountTests {
             try await Task.sleep(for: .milliseconds(10))
         }
         backend.grant?(.granted)
-        session.navigation.open("account-admin")
         return try XCTUnwrap(session.store)
     }
 
@@ -440,6 +439,10 @@ extension AccountTests {
         await session.start()
         backend.restore()
         let store = try await awaitAdmin(session, backend)
+        let navigation = AppNavigation()
+        navigation.open("account-admin")
+        navigation.reconcile(AppRoutes(store: store))
+        XCTAssertEqual(navigation.selection, "account-admin")
         let created = try await store.adminRegistration.register(in: store) {
             PendingProfile(uid: "new", email: "new@example.invalid", displayName: "新", isAdmin: true,
                            sessionID: store.sessionID)
@@ -449,7 +452,8 @@ extension AccountTests {
             XCTFail("保存結果が不明")
         } catch AccountError.pendingProfile {}
         backend.grant?(.cached)
-        XCTAssertEqual(session.navigation.selection, "home")
+        navigation.reconcile(AppRoutes(store: store))
+        XCTAssertEqual(navigation.selection, "home")
         for status in [GrantSnapshot.cached, .failed, .absent, .pending] {
             backend.grant?(status)
             XCTAssertNil(AdminRepository(session: session, store: store).pendingProfile)
@@ -459,7 +463,9 @@ extension AccountTests {
             } catch AccountError.denied {}
         }
         backend.grant?(.granted)
-        session.navigation.open("account-admin")
+        navigation.open("account-admin")
+        navigation.reconcile(AppRoutes(store: store))
+        XCTAssertEqual(navigation.selection, "account-admin")
         let reopened = AdminRepository(session: session, store: store)
         let pending = try XCTUnwrap(reopened.pendingProfile)
         XCTAssertEqual(pending, created)

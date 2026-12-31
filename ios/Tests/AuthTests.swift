@@ -267,10 +267,14 @@ extension AuthTests {
         let oldGrant = try XCTUnwrap(backend.grant)
         oldGrant(.granted)
         XCTAssertTrue(first.isAdmin)
-        controller.navigation.open("account-admin")
+        let navigation = AppNavigation()
+        navigation.open("account-admin")
+        navigation.reconcile(AppRoutes(store: first))
+        XCTAssertEqual(navigation.selection, "account-admin")
         oldGrant(.cached)
+        navigation.reconcile(AppRoutes(store: first))
         XCTAssertFalse(first.isAdmin)
-        XCTAssertEqual(controller.navigation.selection, "home")
+        XCTAssertEqual(navigation.selection, "home")
         oldGrant(.granted)
         oldGrant(.failed)
         XCTAssertFalse(first.isAdmin)
@@ -281,7 +285,7 @@ extension AuthTests {
         await controller.login(login)
         try await waitFor { controller.store?.uid == "b" }
         let middle = try XCTUnwrap(controller.store)
-        XCTAssertEqual(controller.navigation.selection, "home")
+        XCTAssertFalse(AppRoutes(store: middle).contains("account-admin"))
         XCTAssertFalse(middle.isAdmin)
         XCTAssertTrue(controller.logout())
         XCTAssertFalse(middle.isCurrent)
@@ -535,13 +539,17 @@ extension AuthTests {
         try await waitFor { session.store != nil }
         let store = try XCTUnwrap(session.store)
         backend.grant?(.granted)
-        session.navigation.open("account-admin")
+        let navigation = AppNavigation()
+        navigation.open("account-admin")
+        navigation.reconcile(AppRoutes(store: store))
+        XCTAssertEqual(navigation.selection, "account-admin")
         // SDK ではすでに A に戻っていても、待機していた A → 未認証 の通知が届く。
         backend.change?(nil)
         XCTAssertFalse(store.isCurrent)
         XCTAssertFalse(store.isAdmin)
         XCTAssertNil(session.store)
-        XCTAssertEqual(session.navigation.selection, "home")
+        navigation.reconcile(AppRoutes(store: store))
+        XCTAssertEqual(navigation.selection, "home")
     }
 
     @MainActor

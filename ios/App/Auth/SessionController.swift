@@ -8,7 +8,6 @@ final class SessionController {
 
     private(set) var phase = Phase.restoring
     private(set) var store: DailyStore?
-    private(set) var navigation = AppNavigation()
     private(set) var busy = false
     private(set) var problem: String?
     private(set) var verification = Verification.idle
@@ -254,7 +253,6 @@ final class SessionController {
         grant = .pending
         profileProblem = nil
         savingProfile = false
-        navigation = AppNavigation()
     }
 
     private func open(_ user: SessionUser, generation: UUID) async {
@@ -301,7 +299,6 @@ final class SessionController {
     private func apply(_ status: GrantSnapshot, to store: DailyStore) {
         grant = status
         store.isAdmin = status.allowsAdmin
-        if !store.isAdmin && navigation.selection == "account-admin" { navigation.open("home") }
     }
 
     func retryProfile() {
