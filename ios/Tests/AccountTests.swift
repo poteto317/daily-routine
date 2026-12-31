@@ -283,6 +283,48 @@ extension AccountTests {
 
 extension AccountTests {
     @MainActor
+    func testAdminAndKeyRowsWrapForCompactWidthAndLargerText() async throws {
+        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = try await DailyStore.open(uid: "owner", profiles: ProfileStore(directory: directory))
+        let row = ManagedAccount(uid: "sample-account", fields: [
+            "email": "sample-user@example.invalid", "displayName": "テスト利用者",
+            "createdAt": "2026-12-31T15:01:02.003Z", "updatedAt": "2027-01-01T00:00:00Z"
+        ], granted: true)
+        let key = try IssuedAPIKey(readOnly: true, now: Date(timeIntervalSince1970: 1_700_000_000)).info
+        func render(width: CGFloat, type: DynamicTypeSize, scheme: ColorScheme) throws -> UIImage {
+            let card = DailySection("登録済み", systemImage: "person.2") {
+                AdminRow(account: row, owner: store.uid, edit: {}, remove: {})
+                Divider()
+                APIKeySummary(key: key, now: Date(timeIntervalSince1970: 1_700_000_300))
+            }
+            .padding().background(DailyTheme.background)
+            .environment(store)
+            .environment(\.dynamicTypeSize, type)
+            .environment(\.locale, Locale(identifier: "ja_JP"))
+            .environment(\.colorScheme, scheme)
+            let renderer = ImageRenderer(content: card)
+            renderer.proposedSize = .init(width: width, height: nil)
+            let image = try XCTUnwrap(renderer.uiImage)
+            XCTAssertEqual(image.size.width, width)
+            return image
+        }
+        let wide = try render(width: 720, type: .large, scheme: .light)
+        let compact = try render(width: 320, type: .large, scheme: .light)
+        let accessibility = try render(width: 320, type: .accessibility3, scheme: .dark)
+        XCTAssertGreaterThan(compact.size.height, wide.size.height)
+        XCTAssertGreaterThan(accessibility.size.height, compact.size.height)
+        for (name, image) in [("wide", wide), ("compact", compact), ("accessibility", accessibility)] {
+            let proof = XCTAttachment(image: image)
+            proof.name = "account-" + name
+            proof.lifetime = .keepAlways
+            add(proof)
+        }
+    }
+}
+
+extension AccountTests {
+    @MainActor
     func testConcurrentRegistrationCannotCreateASecondUID() async throws {
         let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
