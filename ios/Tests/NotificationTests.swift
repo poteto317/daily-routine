@@ -187,7 +187,7 @@ private final class Device: NotificationDevice {
 
     func permission() async -> NotificationPermission { authorization }
     func authorize() async throws { try await ask() }
-    func pendingIDs() async -> Set<String> { Set(requests.keys) }
+    func pendingRequests() async -> [UNNotificationRequest] { Array(requests.values) }
     func history() async -> [DeliveredNotice] { delivered }
 
     func add(_ request: UNNotificationRequest) async throws {
@@ -1182,5 +1182,41 @@ extension NotificationTests {
         XCTAssertTrue(restored.logs.isEmpty)
         await restored.received(.init(id: DeviceNotice.test(owner: store.uid).id, date: newYear + 1, remote: false))
         XCTAssertEqual(restored.logs.map(\.message), ["テスト通知"])
+    }
+}
+
+extension NotificationTests {
+    func testRetainedRoutineBookingsSurviveUnreadableScheduleAndColdStart() async throws {
+        let store = try await open()
+        let device = Device()
+        device.reserveUnrelatedSlot()
+        let coordinator = fixture(device)
+        try await store.edit { $0["routines"] = [row("a", [6])] }
+        await coordinator.bind(store)
+        let expectedNext = try XCTUnwrap(coordinator.next)
+        let original = Set(device.active.map(\.identifier))
+        let id = try XCTUnwrap(original.first)
+        XCTAssertEqual(original.count, 63)
+
+        try await store.edit { $0["routines"] = [row("invalid", [1], "25:00")] }
+        await coordinator.refresh()
+        let restored = fixture(device)
+        await restored.bind(store)
+        for current in [coordinator, restored] {
+            XCTAssertNotNil(current.issue)
+            XCTAssertEqual(current.reserved, original.count)
+            XCTAssertEqual(current.next, expectedNext)
+            XCTAssertTrue(current.presentation(id: id, remote: false).contains(.banner))
+            XCTAssertTrue(current.presentation(id: "other.feature", remote: false).isEmpty)
+        }
+        XCTAssertEqual(Set(device.active.map(\.identifier)), original)
+
+        try await store.edit { $0["routines"] = [] }
+        await restored.refresh()
+        XCTAssertNil(restored.issue)
+        XCTAssertNil(restored.next)
+        XCTAssertEqual(restored.reserved, 0)
+        XCTAssertTrue(restored.presentation(id: id, remote: false).isEmpty)
+        XCTAssertEqual(Set(device.requests.keys), ["other.feature"])
     }
 }
