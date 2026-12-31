@@ -823,3 +823,39 @@ extension WeatherTests {
         XCTAssertEqual(grid.dimensions(for: 776, cells: 2).columns, 2)
     }
 }
+
+extension WeatherTests {
+    @MainActor
+    func testPendingPlaceRespectsVisibilityAndNewerChoicesAtSaveTime() async throws {
+        let store = try await session()
+        let draft = try WeatherPlaceDraft(expected: WeatherSelection(store.local), place: .tokyo)
+        let before = store.local
+        try await store.edit { $0["settings"]["visibleFeatures"]["weather"] = false }
+        do {
+            try await draft.save(to: store, preload: true)
+            XCTFail("非表示のまま地点を保存した")
+        } catch ProfileError.conflict {}
+        XCTAssertEqual(store.local, before)
+
+        try await store.edit { $0["settings"]["visibleFeatures"]["weather"] = true }
+        try await draft.save(to: store, preload: true)
+        XCTAssertTrue(try WeatherSelection(store.local).preload)
+        try await choose(store, .tokyo, preload: false)
+        let newer = store.local
+        do {
+            try await draft.save(to: store, preload: true)
+            XCTFail("別ウィンドウの更新を上書きした")
+        } catch ProfileError.conflict {}
+        XCTAssertEqual(store.local, newer)
+    }
+
+    @MainActor
+    func testPendingPlaceDoesNotEnablePreloadInLocalEdition() async throws {
+        let store = try await session(.localOnly)
+        let draft = try WeatherPlaceDraft(expected: WeatherSelection(store.local), place: .tokyo)
+        try await draft.save(to: store, preload: true)
+        let saved = try WeatherSelection(store.local)
+        XCTAssertTrue(saved.accepted)
+        XCTAssertFalse(saved.preload)
+    }
+}

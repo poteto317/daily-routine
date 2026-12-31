@@ -16,15 +16,10 @@ struct WeatherView: View {
     @Environment(\.weatherService) private var service
 
     var body: some View {
-        DailyPage("天気予報", systemImage: "cloud.sun.fill", subtitle: "週間・時間別の予報を日本時間で表示します。") {
-            if !store.weatherEnabled {
-                Text("天気予報はオフです。設定で表示をオンにしてください。")
-            } else if let choice = try? WeatherSelection(store.local) {
-                WeatherPanel(store: store, service: service, choice: choice)
-                    .id(choice.revision)
-            } else {
-                WeatherLocationFailure()
-            }
+        WeatherPage(title: "天気予報", icon: "cloud.sun.fill", subtitle: "週間・時間別の予報を日本時間で表示します。",
+                    openForecast: false) { choice, draft in
+            WeatherPanel(store: store, service: service, choice: choice, draft: draft)
+                .id(choice.revision)
         }
     }
 }
@@ -36,8 +31,10 @@ private struct WeatherPanel: View {
     @State private var job: Task<Void, Never>?
     @State private var stopped = false
     let choice: WeatherSelection
+    @Binding var draft: WeatherPlaceDraft?
 
-    init(store: DailyStore, service: WeatherService, choice: WeatherSelection) {
+    init(store: DailyStore, service: WeatherService, choice: WeatherSelection, draft: Binding<WeatherPlaceDraft?>) {
+        _draft = draft
         self.choice = choice
         _flow = State(initialValue: WeatherFlow(store: store, service: service))
     }
@@ -88,7 +85,7 @@ private struct WeatherPanel: View {
                 Button("地域を選ぶ", systemImage: "map") { navigation.open("location") }
                     .buttonStyle(.bordered).accessibilityIdentifier("weather.locations")
             }
-            WeatherPlaceControls(choice: choice, allowsSearch: false)
+            WeatherPlaceControls(choice: choice, allowsSearch: false, draft: $draft)
         }
         .onAppear(perform: refreshIfNeeded)
         .onDisappear(perform: cancel)

@@ -9,49 +9,44 @@ struct LocationView: View {
     @State private var notice: String?
 
     var body: some View {
-        DailyPage("天気の地域", systemImage: "map", subtitle: "保存した地点はこの端末だけで使います。") {
-            if !store.weatherEnabled {
-                Text("天気予報はオフです。設定で表示をオンにしてください。")
-            } else if let choice = try? WeatherSelection(store.local) {
-                DailySection("予報を表示する地域", systemImage: "mappin.and.ellipse") {
-                    let place = choice.place
-                    Text(place.name ?? WeatherCache.name(store.local, point: place.point, now: store.now) ?? "保存した現在地")
-                        .font(.title2.bold())
-                    Text(place.point.label + (choice.accepted ? "　保存済み" : "　初期設定"))
+        WeatherPage(title: "天気の地域", icon: "map", subtitle: "保存した地点はこの端末だけで使います。",
+                    openForecast: true) { choice, draft in
+            DailySection("予報を表示する地域", systemImage: "mappin.and.ellipse") {
+                let place = choice.place
+                Text(place.name ?? WeatherCache.name(store.local, point: place.point, now: store.now) ?? "保存した現在地")
+                    .font(.title2.bold())
+                Text(place.point.label + (choice.accepted ? "　保存済み" : "　初期設定"))
+                    .font(.subheadline).foregroundStyle(.secondary)
+                if choice.accepted && !store.isLocalOnly {
+                    Toggle("起動時にも更新する", isOn: Binding(get: { choice.preload }, set: { value in
+                        save { local in try choice.select(place, preload: value, in: &local) }
+                    }))
+                    .accessibilityIdentifier("location.preload")
+                    Text("起動時に保存した座標をOpen-Meteoに送信して予報を先読みします。"
+                         + (place.name == nil ? "地名が必要なときはAppleにも送信します。" : "")
+                         + "現在地は取り直しません。")
                         .font(.subheadline).foregroundStyle(.secondary)
-                    if choice.accepted && !store.isLocalOnly {
-                        Toggle("起動時にも更新する", isOn: Binding(get: { choice.preload }, set: { value in
-                            save { local in try choice.select(place, preload: value, in: &local) }
-                        }))
-                        .accessibilityIdentifier("location.preload")
-                        Text("起動時に保存した座標をOpen-Meteoに送信して予報を先読みします。"
-                             + (place.name == nil ? "地名が必要なときはAppleにも送信します。" : "")
-                             + "現在地は取り直しません。")
-                            .font(.subheadline).foregroundStyle(.secondary)
-                    }
-                    if !choice.accepted { Text("保存済みの地域はありません。").foregroundStyle(.secondary) }
-                    RecordActions {
-                        if choice.accepted {
-                            Button("予報を見る", systemImage: "cloud.sun") { navigation.open("weather") }
-                                .dailyProminent()
-                        }
-                        Button("地域をリセット", role: .destructive) { confirming = choice }
-                            .buttonStyle(.bordered).disabled(!choice.accepted)
-                            .accessibilityIdentifier("location.reset")
-                    }
-                    if saving { ProgressView("保存中…") }
-                    if let problem { Text(problem).foregroundStyle(.red) }
-                    if let notice { Text(notice).foregroundStyle(.secondary) }
                 }
-                .disabled(saving)
-                DailySection("地域を選ぶ", systemImage: "location", tint: DailyTheme.teal) {
-                    WeatherPlaceControls(choice: choice, allowsSearch: true)
+                if !choice.accepted { Text("保存済みの地域はありません。").foregroundStyle(.secondary) }
+                RecordActions {
+                    if choice.accepted {
+                        Button("予報を見る", systemImage: "cloud.sun") { navigation.open("weather") }
+                            .dailyProminent()
+                    }
+                    Button("地域をリセット", role: .destructive) { confirming = choice }
+                        .buttonStyle(.bordered).disabled(!choice.accepted)
+                        .accessibilityIdentifier("location.reset")
                 }
-                .disabled(saving)
-                WeatherCredits(search: true, reverse: true)
-            } else {
-                WeatherLocationFailure()
+                if saving { ProgressView("保存中…") }
+                if let problem { Text(problem).foregroundStyle(.red) }
+                if let notice { Text(notice).foregroundStyle(.secondary) }
             }
+            .disabled(saving)
+            DailySection("地域を選ぶ", systemImage: "location", tint: DailyTheme.teal) {
+                WeatherPlaceControls(choice: choice, allowsSearch: true, draft: draft)
+            }
+            .disabled(saving)
+            WeatherCredits(search: true, reverse: true)
         }
         .confirmationDialog("地域をリセットしますか？", isPresented: Binding(
             get: { confirming != nil }, set: { if !$0 { confirming = nil } }
