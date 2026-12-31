@@ -6,6 +6,15 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		31F51A1E3E5023F83F4A3854 /* FirebaseFunctions in Frameworks */ = {isa = PBXBuildFile; productRef = 0E4F8CECC88106B8A15B61A9 /* FirebaseFunctions */; };
+		349965C757A4758191A7651F /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 8A1A0072AF50510A3E4678F8 /* FirebaseCore */; };
+		37C3E7ED50F56DFC3B763176 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 0BFF809AA212CF8C9B4394E3 /* FirebaseFirestore */; };
+		6759F77676169FF1524652DA /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 7B4F964A3F2298E7B1F8C195 /* FirebaseMessaging */; };
+		6C2E8D31ED58B493AFD32273 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 422F01D901FE635149C3F6B7 /* FirebaseAuth */; };
+		754913D09CEFBD4CFF781FF7 /* FirebaseAppCheck in Frameworks */ = {isa = PBXBuildFile; productRef = F8EA0E88CCDFEFF170ECBB1E /* FirebaseAppCheck */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		22362A43E7FEB03D37C5B041 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -27,6 +36,7 @@
 		2A89CF11287D4DD1F5B871AE /* DailyRoutine.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = DailyRoutine.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3AE5569A1BCC96AA68758F76 /* App.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = App.xcconfig; sourceTree = "<group>"; };
 		53A4DF1030A313ED338587B7 /* DailyRoutineUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DailyRoutineUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		5E3AD930A68FB21241FFE249 /* Local.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Local.xcconfig; sourceTree = "<group>"; };
 		C26FD0A9536FEE0C90C58C54 /* DailyRoutineTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DailyRoutineTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -73,11 +83,28 @@
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
+/* Begin PBXFrameworksBuildPhase section */
+		AB4B8F2DD0F170036148345F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				349965C757A4758191A7651F /* FirebaseCore in Frameworks */,
+				6C2E8D31ED58B493AFD32273 /* FirebaseAuth in Frameworks */,
+				754913D09CEFBD4CFF781FF7 /* FirebaseAppCheck in Frameworks */,
+				37C3E7ED50F56DFC3B763176 /* FirebaseFirestore in Frameworks */,
+				31F51A1E3E5023F83F4A3854 /* FirebaseFunctions in Frameworks */,
+				6759F77676169FF1524652DA /* FirebaseMessaging in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
 /* Begin PBXGroup section */
 		5EF6A519B72F21D43FE38561 /* Config */ = {
 			isa = PBXGroup;
 			children = (
 				3AE5569A1BCC96AA68758F76 /* App.xcconfig */,
+				5E3AD930A68FB21241FFE249 /* Local.xcconfig */,
 			);
 			path = Config;
 			sourceTree = "<group>";
@@ -134,6 +161,8 @@
 			buildPhases = (
 				CCDC7C14B089921007E4E07A /* Sources */,
 				DC6274ACB84A4AB58A34BFC2 /* Resources */,
+				AB4B8F2DD0F170036148345F /* Frameworks */,
+				BF671E32DF9E520C881E8972 /* 実機用の Firebase 設定を検証して同梱 */,
 			);
 			buildRules = (
 			);
@@ -144,6 +173,12 @@
 			);
 			name = DailyRoutine;
 			packageProductDependencies = (
+				8A1A0072AF50510A3E4678F8 /* FirebaseCore */,
+				422F01D901FE635149C3F6B7 /* FirebaseAuth */,
+				F8EA0E88CCDFEFF170ECBB1E /* FirebaseAppCheck */,
+				0BFF809AA212CF8C9B4394E3 /* FirebaseFirestore */,
+				0E4F8CECC88106B8A15B61A9 /* FirebaseFunctions */,
+				7B4F964A3F2298E7B1F8C195 /* FirebaseMessaging */,
 			);
 			productName = DailyRoutine;
 			productReference = 2A89CF11287D4DD1F5B871AE /* DailyRoutine.app */;
@@ -194,6 +229,9 @@
 			);
 			mainGroup = B9D38B34037E61D05DCBCF9E;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				3E339DACA4532611B43F72AE /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 9820CCC2640B00820BEB113A /* Products */;
 			projectDirPath = "";
@@ -229,6 +267,33 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		BF671E32DF9E520C881E8972 /* 実機用の Firebase 設定を検証して同梱 */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(FIREBASE_INPUT)",
+				"$(SRCROOT)/Config/embed-firebase.sh",
+				"$(SRCROOT)/Config/DailyRoutine.entitlements",
+			);
+			name = "実機用の Firebase 設定を検証して同梱";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(FIREBASE_OUTPUT)",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "/bin/sh \"$SRCROOT/Config/embed-firebase.sh\"";
+			showEnvVarsInLog = 0;
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		462204152A8510AFD2C80C88 /* Sources */ = {
@@ -268,6 +333,50 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		05BE0237DF6C8A8ED467B8C6 /* Local */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.poteto317.dailyroutine.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DailyRoutine.app/DailyRoutine";
+			};
+			name = Local;
+		};
+		0724618B4ADC329758DA81D0 /* Local */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 5E3AD930A68FB21241FFE249 /* Local.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				INFOPLIST_FILE = Config/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "ルーティン端末版";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.poteto317.dailyroutine.local;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) LOCAL_ONLY";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Local;
+		};
 		29DE0AD91199E8AC14447F2B /* Debug */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 3AE5569A1BCC96AA68758F76 /* App.xcconfig */;
@@ -276,6 +385,8 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "デイリールーティン";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -340,6 +451,81 @@
 				TEST_TARGET_NAME = DailyRoutine;
 			};
 			name = Debug;
+		};
+		8C6205DEC5315C15412B4187 /* Local */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Local;
+		};
+		9075024949A2A2BD43BF5B3E /* Local */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.poteto317.dailyroutine.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = DailyRoutine;
+			};
+			name = Local;
 		};
 		C08B45444425F83B36F35990 /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -490,6 +676,8 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "デイリールーティン";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -514,6 +702,7 @@
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				29DE0AD91199E8AC14447F2B /* Debug */,
+				0724618B4ADC329758DA81D0 /* Local */,
 				E3DC395D53926760C0463659 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
@@ -523,6 +712,7 @@
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				5C5D2D2948AFE048709436F6 /* Debug */,
+				9075024949A2A2BD43BF5B3E /* Local */,
 				2F134DD2A8B7CBDED2AFC117 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
@@ -532,6 +722,7 @@
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				C1EE7CD3C16B4F100B1CBC34 /* Debug */,
+				05BE0237DF6C8A8ED467B8C6 /* Local */,
 				3F9E88849A57E636B70BF19F /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
@@ -541,12 +732,57 @@
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				E2F621CAB5D6B2E86EAA7DDF /* Debug */,
+				8C6205DEC5315C15412B4187 /* Local */,
 				C08B45444425F83B36F35990 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		3E339DACA4532611B43F72AE /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk.git";
+			requirement = {
+				kind = exactVersion;
+				version = 13.3.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		0BFF809AA212CF8C9B4394E3 /* FirebaseFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3E339DACA4532611B43F72AE /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestore;
+		};
+		0E4F8CECC88106B8A15B61A9 /* FirebaseFunctions */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3E339DACA4532611B43F72AE /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFunctions;
+		};
+		422F01D901FE635149C3F6B7 /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3E339DACA4532611B43F72AE /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
+		};
+		7B4F964A3F2298E7B1F8C195 /* FirebaseMessaging */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3E339DACA4532611B43F72AE /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseMessaging;
+		};
+		8A1A0072AF50510A3E4678F8 /* FirebaseCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3E339DACA4532611B43F72AE /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCore;
+		};
+		F8EA0E88CCDFEFF170ECBB1E /* FirebaseAppCheck */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3E339DACA4532611B43F72AE /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAppCheck;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 70C6E364ACD665C0804EAA4A /* Project object */;
 }

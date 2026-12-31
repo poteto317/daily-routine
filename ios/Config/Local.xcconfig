@@ -1,0 +1,6 @@
+// 端末版に Firebase 設定や App Attest、プッシュ通知の署名権限は不要。
+#include? "../Private/Signing.xcconfig"
+DEVELOPMENT_TEAM[sdk=iphonesimulator*] =
+CODE_SIGN_ENTITLEMENTS =
+FIREBASE_INPUT = $(SRCROOT)/Config/Info.plist
+FIREBASE_OUTPUT = $(DERIVED_FILE_DIR)/no-firebase.stamp
