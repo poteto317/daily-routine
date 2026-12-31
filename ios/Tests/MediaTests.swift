@@ -1059,3 +1059,40 @@ extension MediaTests {
         XCTAssertEqual(received, sending ? ["exerciseIds": ["a", "b"]] : nil)
     }
 }
+
+extension MediaTests {
+    @MainActor
+    func testCameraAuthorizationResultsBelongToTheActiveSelectionOnly() async throws {
+        for action in ["allow", "deny", "cancel", "replace", "logout"] {
+            let owner = try await store()
+            let flow = PhotoFlow()
+            let first = flow.openCamera(store: owner) {
+                XCTAssertEqual(flow.stage, .requesting)
+                await Task.yield()
+                switch action {
+                case "deny": throw PhotoError.permission
+                case "cancel": flow.cancel()
+                case "replace":
+                    flow.cancel()
+                    await flow.openCamera(store: owner) { throw PhotoError.permission }?.value
+                case "logout": owner.invalidate()
+                default: break
+                }
+            }
+            XCTAssertNotNil(first)
+            await first?.value
+            XCTAssertEqual(flow.stage, action == "allow" ? .camera : .idle)
+            XCTAssertEqual(flow.issue, ["deny", "replace"].contains(action) ? PhotoError.permission.localizedDescription : nil)
+        }
+        let flow = PhotoFlow()
+        let closed = try await store()
+        let job = flow.openCamera(store: closed) { XCTFail("利用者の切替後にカメラ権限を要求した") }
+        closed.invalidate()
+        await job?.value
+        XCTAssertEqual(flow.stage, .idle)
+
+        for owner in [try await store(.localOnly), try await store(anonymous: true)] {
+            XCTAssertNil(flow.openCamera(store: owner) { XCTFail("利用対象外でカメラ権限を要求した") })
+        }
+    }
+}

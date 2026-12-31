@@ -63,19 +63,24 @@ final class PhotoFlow {
         stage = .idle
     }
 
-    func openCamera(store: DailyStore) {
-        guard !busy, PhotoRequest.denial(for: store) == nil else { return }
+    @discardableResult
+    func openCamera(store: DailyStore,
+                    request: @escaping @MainActor () async throws -> Void = { try await CameraPermission.ask() }) -> Task<Void, Never>? {
+        guard !busy, PhotoRequest.denial(for: store) == nil else { return nil }
         beginSelection()
         owner = store.sessionID
         stage = .requesting
-        task = Task { [generation] in
+        let opening = Task { [generation] in
             do {
-                try await CameraPermission.ask()
+                guard current(generation, store) else { return }
+                try await request()
                 guard current(generation, store) else { return }
                 stage = .camera
                 task = nil
             } catch { fail(error, generation, store) }
         }
+        task = opening
+        return opening
     }
 
     @discardableResult
