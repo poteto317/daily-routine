@@ -45,7 +45,16 @@ struct DisplayLifecycle: ViewModifier {
                 change += 1
             }
             .task(id: tick) {
-                if tick.active { await tick.clock.run(store: store) }
+                guard tick.active else { return }
+                #if DEBUG && targetEnvironment(simulator) && !LOCAL_ONLY
+                if UITestScenarios.midnight {
+                    let start = store.now
+                    let reference = Date()
+                    await tick.clock.run(store: store, now: { start.addingTimeInterval(Date().timeIntervalSince(reference)) })
+                    return
+                }
+                #endif
+                await tick.clock.run(store: store)
             }
     }
 }

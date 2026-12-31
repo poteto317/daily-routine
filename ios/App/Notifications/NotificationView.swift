@@ -76,10 +76,12 @@ struct NotificationView: View {
             }
             if let result = coordinator.testResult, coordinator.permission.allowed {
                 Label(result, systemImage: "checkmark.circle").foregroundStyle(DailyTheme.teal).font(.subheadline)
+                    .accessibilityIdentifier("notifications.result")
             }
             if let issue = coordinator.issue {
                 Label(issue, systemImage: "exclamationmark.triangle.fill")
                     .foregroundStyle(DailyTheme.warm).font(.subheadline)
+                    .accessibilityIdentifier("notifications.issue")
             }
             RecordActions {
                 if coordinator.permission == .undetermined {

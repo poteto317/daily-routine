@@ -43,6 +43,8 @@ final class DailyRoutineUITests: XCTestCase {
     }
 
     private func capture(_ name: String) {
+        // 判定は各テストで完了済み。証跡には画面遷移中のフレームを残さない。
+        Thread.sleep(forTimeInterval: 0.5)
         let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         attachment.name = name
         attachment.lifetime = .keepAlways
@@ -62,6 +64,52 @@ final class DailyRoutineUITests: XCTestCase {
     }
 
     #if DEBUG
+    func testFailedSyncReconnectsAndLoadsHistory() {
+        let app = launch(extra: ["-UITestRecovery"])
+        open("sync-management", in: app)
+        let failure = app.descendants(matching: .any)["sync.failure"].firstMatch
+        XCTAssertTrue(failure.waitForExistence(timeout: 6))
+        XCTAssertTrue(failure.label.contains("時間切れ"), failure.label)
+        tap(app.buttons["再接続して確認"])
+        XCTAssertTrue(app.staticTexts["同期履歴はありません"].waitForExistence(timeout: 6))
+        XCTAssertFalse(failure.exists)
+        XCTAssertTrue(app.buttons["sync.smart"].isEnabled)
+    }
+
+    func testNotificationDenialRefreshAndRetryAfterFailedReservation() {
+        let app = launch(extra: ["-UITestRecovery"])
+        open("settings", in: app)
+        tap(app.buttons["settings.notifications"])
+        tap(app.buttons["通知を許可"])
+        let denied = app.staticTexts["「端末の通知設定」で通知を許可してから戻ってください。"]
+        XCTAssertTrue(denied.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["notifications.test"].isEnabled)
+        tap(app.buttons["予約を更新"])
+        tap(app.buttons["notifications.test"])
+        let error = app.descendants(matching: .any)["notifications.issue"].firstMatch
+        XCTAssertTrue(error.waitForExistence(timeout: 4))
+        XCTAssertTrue(error.label.contains("予約できません"), error.label)
+        tap(app.buttons["notifications.test"])
+        XCTAssertTrue(app.descendants(matching: .any)["notifications.result"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(error.exists)
+    }
+
+    func testZeroMinuteRefreshCrossesMidnightInOpenHome() {
+        let app = launch(extra: ["-UITestMidnight"])
+        let old = app.buttons["routine.toggle.eve"]
+        let fresh = app.buttons["routine.toggle.holiday"]
+        XCTAssertTrue(old.waitForExistence(timeout: 4))
+        XCTAssertEqual(old.value as? String, "完了")
+        XCTAssertFalse(fresh.exists)
+        let progress = app.descendants(matching: .any)["今日の進捗"].firstMatch
+        XCTAssertTrue((progress.value as? String)?.contains("1件中1件") == true)
+        XCTAssertTrue(fresh.waitForExistence(timeout: 20))
+        XCTAssertFalse(old.exists)
+        XCTAssertTrue((progress.value as? String)?.contains("1件中0件") == true)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS '1月1日'")).firstMatch.exists)
+        capture("midnight")
+    }
+
     func testUnauthenticatedSimulatorDoesNotOpenRecords() {
         let app = XCUIApplication()
         app.launch()

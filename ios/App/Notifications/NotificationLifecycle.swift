@@ -6,6 +6,9 @@ import UserNotifications
 private enum NotificationRuntime {
     static let remote = NotificationRemote()
     static let coordinator: NotificationCoordinator = {
+        #if DEBUG && targetEnvironment(simulator) && !LOCAL_ONLY
+        if UITestScenarios.recovery { return NotificationCoordinator(device: SimulatedNotificationDevice()) }
+        #endif
         let client = NotificationConfiguration.enabled ? remote : nil
         let cleanupFile = NotificationConfiguration.useDevice
             ? URL.applicationSupportDirectory.appending(path: "notification-cleanup.json") : nil
