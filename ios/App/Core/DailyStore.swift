@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import os
 
 @MainActor @Observable
 final class DailyStore {
@@ -39,6 +40,7 @@ final class DailyStore {
     private let profiles: ProfileStore
     private let session = ProfileSession()
     private var saved: ProfileStore.Snapshot
+    private let committedRevision: OSAllocatedUnfairLock<Int?>
     @ObservationIgnored private var writing = false
     @ObservationIgnored private var waiting: [CheckedContinuation<Void, Never>] = []
 
@@ -57,10 +59,12 @@ final class DailyStore {
         self.isAnonymous = isAnonymous
         self.profiles = profiles
         self.saved = saved
+        committedRevision = OSAllocatedUnfairLock(initialState: saved.profile.revision)
     }
 
     func invalidate() {
         session.invalidate()
+        committedRevision.withLock { $0 = nil }
         isCurrent = false
         isAdmin = false
     }
@@ -107,6 +111,67 @@ final class DailyStore {
         guard next != saved.profile else { return }
         let result = try await profiles.save(next, uid: uid, session: session, replacing: saved.fingerprint)
         guard isCurrent else { throw ProfileError.inactive }
+        committedRevision.withLock { $0 = result.profile.revision }
         saved = result
+    }
+}
+
+extension DailyStore {
+    /// Firestore の取引はメインスレッド以外からも、書き込み直前の編集世代を確認する。
+    func revisionCheck(_ expected: Int) -> @Sendable () throws -> Void {
+        { [committedRevision] in
+            guard committedRevision.withLock({ $0 == expected }) else { throw SyncError.changed }
+        }
+    }
+
+    func receive(_ record: SyncRecord, expected: Int, stillCurrent: () -> Bool) async throws {
+        try await applySync(record.data, baseline: record.revision, expected: expected, stillCurrent: stillCurrent)
+    }
+
+    func restore(_ entry: SyncEntry, expected: Int, stillCurrent: () -> Bool) async throws {
+        try await applySync(entry.record.data, baseline: entry.effectiveRevision, expected: expected, stillCurrent: stillCurrent)
+    }
+
+    private func applySync(_ data: J, baseline: RemoteRevision, expected: Int, stillCurrent: () -> Bool) async throws {
+        try await commit { profile in
+            guard profile.revision == expected, stillCurrent(), profile.sync.unconfirmed == nil
+            else { throw SyncError.changed }
+            profile.data = try Payload.merge(local: profile.data, remote: data)
+            profile.revision += 1
+            profile.sync.record(baseline, sent: profile.revision, current: profile.revision)
+        }
+    }
+
+    func beginUpload(_ transfer: SyncUpload, expected: Int) async throws -> ProfileSync.Unconfirmed {
+        let pending = ProfileSync.Unconfirmed(id: transfer.id, revision: expected, contentTag: transfer.contentTag)
+        try await commit { profile in
+            guard profile.revision == expected, profile.sync.unconfirmed == nil else { throw SyncError.changed }
+            profile.sync.unconfirmed = pending
+        }
+        return pending
+    }
+
+    func finishUpload(_ pending: ProfileSync.Unconfirmed, confirmed remote: RemoteRevision?) async throws {
+        try await commit { profile in
+            guard profile.sync.unconfirmed == pending else { throw SyncError.changed }
+            if let remote {
+                guard remote.deviceID == profile.sync.deviceID, remote.contentTag == pending.contentTag else {
+                    throw SyncError.changed
+                }
+                profile.sync.record(remote, sent: pending.revision, current: profile.revision)
+            }
+            profile.sync.unconfirmed = nil
+        }
+    }
+}
+
+private extension ProfileSync {
+    mutating func record(_ remote: RemoteRevision, sent: Int, current: Int) {
+        syncedRevision = sent
+        syncedAt = Int(Date().timeIntervalSince1970 * 1000)
+        remoteTime = remote.lastModified
+        remoteDevice = remote.deviceID
+        remoteTag = remote.contentTag
+        editedAt = current == sent ? remote.lastModified : max(editedAt, remote.lastModified + 1)
     }
 }

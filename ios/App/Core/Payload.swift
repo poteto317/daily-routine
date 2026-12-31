@@ -8,7 +8,7 @@ enum Payload {
     ]
     private static let records = ["pomodoroHistory", "weightHistory", "weeklyLogHistory"]
     private static let lists = ["workSessionHistory", "workoutRecordHistory", "journalHistory", "mealHistory"]
-    private static let metadata: Set<String> = ["deviceId", "lastModified", "dailyHistoryMonths", "uploadedAt"]
+    private static let metadata: Set<String> = ["deviceId", "lastModified", "dailyHistoryMonths", "uploadedAt", "updatedAt"]
 
     static let empty: J = {
         var payload: J = [
