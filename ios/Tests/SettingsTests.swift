@@ -475,3 +475,23 @@ extension SettingsTests {
         }
     }
 }
+
+extension SettingsTests {
+    func testInvalidWorkoutsCannotReplaceAnySelectedGroup() throws {
+        let strength: J = ["id": "a", "label": "strength", "weightKg": 40.5, "reps": 10, "exerciseName": "スクワット"]
+        let run: J = ["id": "b", "label": "running", "caloriesBurned": 210, "exerciseName": "ラン"]
+        func file(_ entries: [J]) -> J {
+            ["workoutRecordHistory": ["2026-12-20": .array(entries)], "settings": ["theme": "dark"]]
+        }
+        XCTAssertNoThrow(try Backup.prepare(file([strength, run]), groups: all))
+        for (original, key, value): (J, String, J) in [
+            (strength, "label", "invalid"), (strength, "label", 1), (strength, "sets", 0),
+            (strength, "weightKg", -2), (strength, "reps", "x"), (run, "caloriesBurned", 0)
+        ] {
+            var invalid = original
+            invalid[key] = value
+            XCTAssertThrowsError(try Backup.prepare(file([invalid]), groups: all))
+            XCTAssertNoThrow(try Backup.prepare(file([invalid]), groups: [.settings]))
+        }
+    }
+}

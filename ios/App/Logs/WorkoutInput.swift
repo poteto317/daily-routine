@@ -45,6 +45,16 @@ struct WorkoutInput: Equatable {
         return record
     }
 
+    /// 旧記録にない項目は補わず、指定された種別と数値を検査する。
+    static func validateStored(_ record: J) throws {
+        if let label = record.fields["label"], label != "strength" && label != "running" {
+            throw LogIssue.invalid
+        }
+        for key in ["weightKg", "reps", "sets", "caloriesBurned"] {
+            if let value = record.fields[key], (value.double ?? 0) <= 0 { throw LogIssue.invalid }
+        }
+    }
+
     static func summary(_ record: J) -> String {
         switch record["label"].string {
         case "strength":
