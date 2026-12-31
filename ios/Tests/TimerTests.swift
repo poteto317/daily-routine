@@ -1378,3 +1378,47 @@ extension TimerTests {
         XCTAssertEqual(TimerCoordinator.alarm(in: store, now: midnight + 2)?.date, midnight + 301)
     }
 }
+
+extension TimerTests {
+    func testSecondWindowCannotEditDuringFinishAndRecoversAfterFailure() async throws {
+        let store = try await open()
+        let timer = try await prepareDraft(store)
+        let saved = try WorkForm.draft(in: store.local, for: timer.id)
+        let first = WorkDraftInput(saved)
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let second = UIWindow(windowScene: scene)
+        defer { second.isHidden = true }
+        let page = NavigationStack { WorkTrackerView() }.environment(store).environment(AppNavigation())
+        second.rootViewController = UIHostingController(rootView: page)
+        second.isHidden = false
+        second.layoutIfNeeded()
+        try await Task.sleep(for: .milliseconds(300))
+        let field = try XCTUnwrap(fields(in: second).first { $0.text == "前の作業" })
+        XCTAssertTrue(field.isEnabled)
+        do {
+            try await store.workDraft.withFinalization(of: timer, editor: first) {
+                try store.workDraft.requireResolved(for: timer, editor: first, local: store.local)
+                try await Task.sleep(for: .milliseconds(250))
+                XCTAssertFalse(field.isEnabled)
+                XCTAssertThrowsError(try store.workDraft.requireAvailable(for: timer, editor: WorkDraftInput(saved)))
+                throw CancellationError()
+            }
+            XCTFail("キャンセル後に処理を続行した")
+        } catch is CancellationError {}
+        try await Task.sleep(for: .milliseconds(250))
+        XCTAssertTrue(field.isEnabled)
+        XCTAssertEqual(field.text, "前の作業")
+        XCTAssertEqual(try WorkTimer.read(store.local), timer)
+        let other = WorkDraftInput(saved)
+        other.form.notes = "先に入力済みのメモ"
+        store.workDraft.changed(other, for: timer)
+        do {
+            try await store.workDraft.withFinalization(of: timer, editor: first) {
+                try store.workDraft.requireResolved(for: timer, editor: first, local: store.local)
+            }
+            XCTFail("別画面の未保存メモがあるのに確定できた")
+        } catch ProfileError.conflict {}
+        XCTAssertNoThrow(try store.workDraft.requireAvailable(for: timer, editor: other))
+        XCTAssertEqual(other.form.notes, "先に入力済みのメモ")
+    }
+}

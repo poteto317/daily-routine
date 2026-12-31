@@ -62,7 +62,7 @@ private struct WorkMeasurement: View {
     }
 
     var body: some View {
-        @Bindable var editor = editor
+        let finalizing = timer.map(store.workDraft.isFinalizing) ?? false
         let conflict = timer.flatMap { store.workDraft.conflict(for: $0, editor: editor, disk: draft) }
         let editingElsewhere = timer.map { store.workDraft.editingElsewhere(for: $0, editor: editor) } ?? false
         LogColumns {
@@ -70,15 +70,22 @@ private struct WorkMeasurement: View {
         } right: {
             today
         }
-        .disabled(operation.busy || discarding || conflict != nil || editingElsewhere)
-        if editingElsewhere {
+        .disabled(finalizing || operation.busy || discarding || conflict != nil || editingElsewhere)
+        if finalizing && !operation.busy {
+            ProgressView("別の画面で計測を更新中…")
+        } else if editingElsewhere {
             Label("別の画面に未保存の入力があります。その画面で保存するか、画面を閉じてください。",
                   systemImage: "square.on.square")
                 .font(.subheadline).foregroundStyle(DailyTheme.warm)
         }
         if let timer, !timer.running {
             DailySection("作業内容を記録", systemImage: "square.and.pencil", tint: DailyTheme.teal) {
-                WorkFormFields(form: $editor.form, book: book, currentSeconds: timer.elapsed / 1_000)
+                WorkFormFields(form: Binding(get: { editor.form }, set: { form in
+                    // onChange を待たず、その場で別ウィンドウの確定処理と照合する。
+                    guard store.isCurrent, !store.workDraft.isFinalizing(timer) else { return }
+                    editor.form = form
+                    store.workDraft.changed(editor, for: timer)
+                }), book: book, currentSeconds: timer.elapsed / 1_000)
                     .disabled(conflict != nil)
                 if let conflict {
                     WorkDraftChoices(conflict: conflict, editor: editor, operation: operation)
@@ -107,7 +114,7 @@ private struct WorkMeasurement: View {
                 }
                 .disabled(conflict != nil || editingElsewhere)
             }
-            .disabled(operation.busy)
+            .disabled(finalizing || operation.busy)
             .confirmationDialog("この計測を破棄しますか？", isPresented: $discarding, titleVisibility: .visible) {
                 Button("破棄する", role: .destructive) { act(.discard) }
                 Button("キャンセル", role: .cancel) {}
@@ -123,9 +130,6 @@ private struct WorkMeasurement: View {
             .onChange(of: draft, initial: true) {
                 editor.receive(draft)
                 if editor.form == editor.saved { store.workDraft.release(editor) }
-            }
-            .onChange(of: editor.form) {
-                if store.isCurrent { store.workDraft.changed(editor, for: timer) }
             }
             .task(id: DraftKey(timer: timer, input: editor.form)) {
                 guard editor.needsAutosave else { return }
@@ -190,11 +194,22 @@ private struct WorkMeasurement: View {
         let input: WorkForm
     }
 
+    private func perform(_ change: @escaping @MainActor () async throws -> Void) {
+        let editor = self.editor
+        operation.perform {
+            if let timer, !timer.running {
+                try await store.workDraft.withFinalization(of: timer, editor: editor, operation: change)
+            } else {
+                try await change()
+            }
+        }
+    }
+
     private func act(_ action: WorkTimer.Action) {
         let now = Date()
         let editor = self.editor
         let input = editor.form
-        operation.perform {
+        perform {
             try await store.editLocal { local in
                 guard try WorkTimer.read(local) == timer else { throw ProfileError.conflict }
                 if let timer, !timer.running {
@@ -215,7 +230,7 @@ private struct WorkMeasurement: View {
         let now = Date()
         let editor = self.editor
         let input = editor.form
-        operation.perform {
+        perform {
             store.refreshClock(now)
             try await store.editBoth { data, local in
                 try store.workDraft.requireResolved(for: timer, editor: editor, local: local)
