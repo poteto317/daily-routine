@@ -30,10 +30,16 @@ struct DeliveredNotice {
 protocol NotificationDevice {
     func permission() async -> NotificationPermission
     func authorize() async throws
-    func pendingIDs() async -> Set<String>
+    func pendingRequests() async -> [UNNotificationRequest]
     func history() async -> [DeliveredNotice]
     func add(_ request: UNNotificationRequest) async throws
     func remove(pending: Set<String>, shown: Set<String>)
+}
+
+extension NotificationDevice {
+    func pendingIDs() async -> Set<String> {
+        Set(await pendingRequests().map(\.identifier))
+    }
 }
 
 /// テストホスト・UI テストでは通知センターを取得しない。
@@ -61,9 +67,9 @@ struct SystemNotificationDevice: NotificationDevice {
         _ = try await center.requestAuthorization(options: [.alert, .sound])
     }
 
-    func pendingIDs() async -> Set<String> {
+    func pendingRequests() async -> [UNNotificationRequest] {
         guard let center else { return [] }
-        return Set(await center.pendingNotificationRequests().map(\.identifier))
+        return await center.pendingNotificationRequests()
     }
 
     func history() async -> [DeliveredNotice] {

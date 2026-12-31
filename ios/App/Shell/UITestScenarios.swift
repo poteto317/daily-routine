@@ -51,7 +51,7 @@ final class SimulatedSyncGateway: SyncGateway {
 final class SimulatedNotificationDevice: NotificationDevice {
     private var status = NotificationPermission.undetermined
     private var first = true
-    private var pending = Set<String>()
+    private var requests = [String: UNNotificationRequest]()
 
     func permission() async -> NotificationPermission {
         // 許可を拒否した後、次の設定再取得で端末側の変更を反映する。
@@ -60,12 +60,12 @@ final class SimulatedNotificationDevice: NotificationDevice {
     }
 
     func authorize() async throws { status = .denied }
-    func pendingIDs() async -> Set<String> { pending }
+    func pendingRequests() async -> [UNNotificationRequest] { Array(requests.values) }
     func history() async -> [DeliveredNotice] { [] }
     func add(_ request: UNNotificationRequest) async throws {
         if first { first = false; throw NotificationIssue.reserve }
-        pending.insert(request.identifier)
+        requests[request.identifier] = request
     }
-    func remove(pending: Set<String>, shown: Set<String>) { self.pending.subtract(pending) }
+    func remove(pending: Set<String>, shown: Set<String>) { for id in pending { requests[id] = nil } }
 }
 #endif

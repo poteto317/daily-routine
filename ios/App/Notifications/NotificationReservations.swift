@@ -75,6 +75,18 @@ struct NotificationReservations {
         issue = problem
     }
 
+    /// 再起動直後も、予定の破損で維持した予約は OS の登録日時から復元する。
+    func confirmed(in requests: [UNNotificationRequest], owner: String) -> [String: Date] {
+        var bookings = [String: Date]()
+        for request in requests where retain.contains(request.identifier) {
+            guard let trigger = request.trigger as? UNCalendarNotificationTrigger,
+                  let kind = DeviceNotice.kind(request.identifier, owner: owner), kind != .test,
+                  let date = JST.calendar.date(from: trigger.dateComponents) else { continue }
+            bookings[request.identifier] = date
+        }
+        return bookings
+    }
+
     /// インストール中の利用者変更にも対応する。別世代の完了通知は取り消す。
     func apply(device: NotificationDevice, pending: Set<String>, current: () -> Bool) async throws {
         device.remove(pending: pending.subtracting(retain), shown: [])

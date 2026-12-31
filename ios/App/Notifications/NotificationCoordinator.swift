@@ -208,38 +208,36 @@ final class NotificationCoordinator {
             let valid = { self.current(store) && input == NotificationInput(store) }
             try await planned.apply(device: device, pending: pending, current: valid)
             guard valid() else { return }
-            let installed = await device.pendingIDs()
+            var requests = await device.pendingRequests()
+            let installed = Set(requests.map(\.identifier))
             guard valid() else { return }
             if installed != planned.retain {
                 // OS が追加を受理した後で上限により枠を外すことがある。空き枠を数え直し、一度だけ補う。
                 planned = NotificationReservations(store: store, permission: status, pending: installed, now: now())
                 try await planned.apply(device: device, pending: installed, current: valid)
                 guard valid() else { return }
-                let checked = await device.pendingIDs()
+                requests = await device.pendingRequests()
+                let checked = Set(requests.map(\.identifier))
                 guard valid() else { return }
                 guard checked == planned.retain else { throw NotificationIssue.reserve }
             }
-            remember(planned.plan, store: store, instant: instant)
-            let dates = planned.plan.compactMap(\.date)
+            remember(planned.confirmed(in: requests, owner: store.uid), store: store, instant: instant)
             let previous = pending.filter { DeviceNotice.kind($0, owner: store.uid) != nil }
             let changed = previous != bookedIDs && planned.issue == nil
-            next = dates.first
-            reserved = dates.count
             try await recordHistory(entries, store: store, changed: changed, instant: instant)
         } catch {
             guard current(store), input == NotificationInput(store) else { return }
-            let actual = await device.pendingIDs()
-            guard current(store) else { return }
-            let booked = planned.plan.filter { actual.contains($0.id) }
-            remember(booked, store: store, instant: instant)
-            next = booked.first?.date
-            reserved = booked.count
+            let actual = await device.pendingRequests()
+            guard current(store), input == NotificationInput(store) else { return }
+            remember(planned.confirmed(in: actual, owner: store.uid), store: store, instant: instant)
             issue = (error as? NotificationIssue ?? .storage).localizedDescription
         }
     }
 
-    private func remember(_ plan: [DeviceNotice], store: DailyStore, instant: Date) {
-        bookedIDs = Set(plan.map(\.id))
+    private func remember(_ bookings: [String: Date], store: DailyStore, instant: Date) {
+        bookedIDs = Set(bookings.keys)
+        next = bookings.values.min()
+        reserved = bookings.count
         // 同じ利用者・時刻の通知を再予約した場合、実際に登録を確認した ID だけを戻す。
         cleanup.rebooked(bookedIDs)
         let running = TimerCoordinator.alarm(in: store, now: instant)
