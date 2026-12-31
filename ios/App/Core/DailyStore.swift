@@ -70,6 +70,7 @@ final class DailyStore {
         adminRegistration.clear()
         committedRevision.withLock { $0 = nil }
         isCurrent = false
+        WeatherPreload.cancelIfUnavailable(in: self)
         isAdmin = false
     }
 
@@ -117,6 +118,7 @@ final class DailyStore {
         guard isCurrent else { throw ProfileError.inactive }
         committedRevision.withLock { $0 = result.profile.revision }
         saved = result
+        WeatherPreload.cancelIfUnavailable(in: self)
     }
 }
 
