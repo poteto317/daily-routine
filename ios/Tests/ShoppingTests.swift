@@ -652,3 +652,352 @@ extension ShoppingTests {
         XCTAssertEqual(reopened.data["shoppingItems"].items.first, latest)
     }
 }
+
+extension ShoppingTests {
+    @MainActor
+    func testOpeningShoppingViewsDoesNotCreateItemsOrChangeOutstandingPurchases() async throws {
+        XCTAssertEqual(AppLaunch.current, .testHost)
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = try await DailyStore.open(uid: "shopping-view", profiles: ProfileStore(directory: directory),
+                                              access: .localOnly)
+        store.refreshClock(try XCTUnwrap(JST.date(today)))
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        defer { window.isHidden = true }
+        func display<V: View>(_ view: V, name: String, compact: Bool = false) async throws {
+            let revision = store.revision
+            let data = store.data
+            let page = view.environment(store).environment(AppNavigation())
+                .environment(\.locale, Locale(identifier: "ja_JP"))
+                .environment(\.dynamicTypeSize, compact ? .accessibility1 : .large)
+                .preferredColorScheme(compact ? .dark : .light)
+                .frame(width: compact ? 320 : nil, height: compact ? 740 : nil)
+            window.rootViewController = UIHostingController(rootView: page)
+            window.isHidden = false
+            window.layoutIfNeeded()
+            try await Task.sleep(for: .milliseconds(170))
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            let image = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
+                window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+            }
+            let attachment = XCTAttachment(image: image)
+            attachment.name = "shopping-" + name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            XCTAssertEqual(store.revision, revision)
+            XCTAssertEqual(store.data, data)
+        }
+        try await display(NavigationStack { ShoppingView() }, name: "empty")
+        XCTAssertEqual(store.revision, 0)
+        let once = item()
+        var plan = item("soap", name: "洗濯用洗剤", kind: "repeat")
+        plan["note"] = "詰め替え用・無香料"
+        var wish = item("pot", name: "電気ケトル", kind: "wish")
+        let offer: J = ["id": "a", "product": "白 0.8 L", "store": "駅前店", "amount": 2980,
+                        "url": "https://example.com/a", "note": "転倒時の湯漏れ防止機能付き"]
+        wish["offers"] = [offer, ["id": "b", "product": "ステンレス 1 L", "store": "通販", "amount": 3300,
+                                   "url": "", "note": "送料込み"]]
+        var data = payload([once, plan, wish])
+        let paid = try Purchases.apply(record("previous", 880, date: "2026-12-17"), to: plan,
+                                       review: review(data, date: "2026-12-17"), in: &data, today: today)
+        data["budgetData"]["expenses"]["2026-12"].items.append(receipt("match"))
+        try await store.edit { $0 = data }
+        try await display(NavigationStack { ShoppingView() }, name: "now")
+        try await display(NavigationStack { ShoppingView() }, name: "narrow", compact: true)
+        try await display(NavigationStack { ShoppingDetail(id: "pot") }, name: "offers")
+        try await display(NavigationStack { ShoppingDetail(id: "soap") }, name: "history")
+        try await display(ShoppingItemEditor(draft: ShoppingItemDraft(paid)) { _ in }, name: "edit")
+        try await display(NavigationStack { ShoppingDetail(id: "pot") }, name: "offers-narrow", compact: true)
+        try await display(ProductEditor(draft: ProductDraft(wish, offer: offer)), name: "candidate", compact: true)
+        var buy = PurchaseDraft(once, data: data, today: today)
+        buy.amount = "800"
+        try await display(PurchaseEditor(draft: buy) { _ in }, name: "match")
+        var change = PurchaseDraft(paid, data: data, today: today, purpose: .correct(try XCTUnwrap(paid["purchases"].items.first)))
+        change.amount = "780"
+        try await display(PurchaseEditor(draft: change) { _ in }, name: "adjust")
+        let undo = PurchaseDraft(paid, data: data, today: today, purpose: .undoLatest)
+        try await display(PurchaseEditor(draft: undo) { _ in }, name: "undo", compact: true)
+    }
+}
+
+extension ShoppingTests {
+    @MainActor
+    func testQuickActionLocksOutSecondTapShowsNewIntervalAndClearsSuccessWhenStale() async throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = try await DailyStore.open(uid: "shopping-actions", profiles: ProfileStore(directory: directory),
+                                              access: .localOnly)
+        var plan = item(kind: "repeat")
+        plan["schedule"]["due"] = .string(JST.day(Date()))
+        try await store.edit { $0 = payload([plan]) }
+        let actions = ShoppingActions()
+        func settle() async throws {
+            let limit = ContinuousClock.now.advanced(by: .seconds(3))
+            while actions.busyID != nil && ContinuousClock.now < limit {
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            XCTAssertNil(actions.busyID)
+        }
+        actions.run(plan, store: store)
+        XCTAssertEqual(actions.busyID, "milk")
+        actions.run(plan, store: store)
+        actions.buy(plan, store: store)
+        XCTAssertNil(actions.sheet)
+        try await settle()
+        XCTAssertEqual(store.revision, 2)
+        XCTAssertEqual(store.data["shoppingItems"].items.first?["schedule"]["days"], 17)
+        XCTAssertTrue(actions.notice?.contains("17日ごと") == true)
+        XCTAssertNil(actions.failure)
+        actions.run(plan, store: store)
+        try await settle()
+        XCTAssertNil(actions.notice)
+        XCTAssertNotNil(actions.failure)
+        XCTAssertEqual(store.revision, 2)
+    }
+
+    func testRenamedSelectedReceiptCategoryRequiresConfirmationEvenIfAmountAndIdStayTheSame() throws {
+        let once = item()
+        var data = payload([once])
+        data["budgetData"]["expenses"]["2026-12"] = [receipt("match")]
+        var draft = PurchaseDraft(once, data: data, today: today)
+        draft.amount = "800"
+        XCTAssertEqual(draft.selection.review?.ids, ["match"])
+        data["budgetCategories"].items[0]["name"] = "飲料"
+        let changed = data
+        XCTAssertThrowsError(try draft.save(in: &data, today: today))
+        XCTAssertTrue(draft.selection.needsConfirmation)
+        XCTAssertFalse(draft.canSave(today: today))
+        XCTAssertEqual(data, changed)
+        draft.selection.confirmLatest(data)
+        XCTAssertEqual(draft.selection.day?.category("food"), "飲料")
+        try draft.save(in: &data, today: today)
+        XCTAssertEqual(expenses(data).count, 1)
+        XCTAssertEqual(expenses(data).first?["categoryId"], "food")
+    }
+
+    func testPendingStillSavesWithUnreadableBudgetAndPaidCorrectionNeverOverwritesIt() throws {
+        let once = item()
+        var data = payload([once])
+        data["budgetData"]["expenses"] = ["2026-12": [["amount": "破損"]]]
+        var draft = PurchaseDraft(once, data: data, today: today)
+        draft.amount = "0"
+        let pending = try draft.save(in: &data, today: today)
+        let original = data
+        let entry = try XCTUnwrap(pending["purchases"].items.first)
+        var edit = PurchaseDraft(pending, data: data, today: today, purpose: .correct(entry))
+        edit.amount = "100"
+        XCTAssertFalse(edit.canSave(today: today))
+        XCTAssertThrowsError(try edit.save(in: &data, today: today))
+        XCTAssertEqual(data, original)
+    }
+
+    func testNoInvisibleCharactersInPriceOtherThanWebWhitespace() {
+        XCTAssertEqual(ShoppingInput.parseYen("\u{FEFF}２００\u{3000}"), 200)
+        XCTAssertNil(ShoppingInput.parseYen("\u{85}5"))
+        XCTAssertNil(ShoppingInput.parseYen("\u{200B}200"))
+    }
+}
+
+extension ShoppingTests {
+    @MainActor
+    func testRepeatPurchaseNoticeUsesSavedDueAndBothIntervalsWithAndWithoutPayment() async throws {
+        for amount in ["", "199"] {
+            let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+            defer { try? FileManager.default.removeItem(at: directory) }
+            let store = try await DailyStore.open(uid: "notice", profiles: ProfileStore(directory: directory),
+                                                  access: .localOnly)
+            let plan = item(kind: "repeat")
+            var data = payload([plan])
+            let first = try Purchases.apply(record("first", nil, date: "2026-12-10"), to: plan, in: &data, today: today)
+            try await store.edit { $0 = data }
+            let now = try XCTUnwrap(JST.date("2026-12-20"))
+            var draft = PurchaseDraft(first, data: data, today: "2026-12-20")
+            draft.amount = amount
+            let form = Binding(get: { draft }, set: { draft = $0 })
+            let notice = try await PurchaseEditor.submit(draft, to: store, form: form, now: { now })
+            XCTAssertTrue(notice.contains("次回 2027年1月1日"), notice)
+            XCTAssertTrue(notice.contains("14日ごと → 12日ごと"), notice)
+            if !amount.isEmpty { XCTAssertTrue(notice.contains("支出"), notice) }
+            XCTAssertEqual(expenses(store.data).count, amount.isEmpty ? 0 : 1)
+            XCTAssertTrue(try ShoppingList(store.data, today: "2026-12-20").suggested.isEmpty)
+        }
+    }
+
+    @ProfileDisk
+    private static func holdProfileDisk(_ gate: DispatchSemaphore, locked: XCTestExpectation) {
+        locked.fulfill()
+        _ = gate.wait(timeout: .now() + 5)
+    }
+
+    @MainActor
+    func testQueuedSaveCrossingMidnightCannotUseNextDaysMatchingReceipt() async throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = try await DailyStore.open(uid: "midnight", profiles: ProfileStore(directory: directory),
+                                              access: .localOnly)
+        let once = item()
+        var data = payload([once])
+        var tomorrow = receipt("new")
+        tomorrow["date"] = "2026-12-30"
+        data["budgetData"]["expenses"]["2026-12"] = [receipt("old"), tomorrow]
+        try await store.edit { $0 = data }
+        let before = try XCTUnwrap(JST.date("2026-12-30")).addingTimeInterval(-1)
+        store.refreshClock(before)
+        var draft = PurchaseDraft(once, data: data, today: today)
+        draft.amount = "800"
+        draft.store = "市場"
+        let form = Binding(get: { draft }, set: { draft = $0 })
+        let confirmed = draft
+        XCTAssertEqual(confirmed.selection.review?.ids, ["old"])
+
+        // 先に別の保存を実行し、ディスク待ちの間に実際の DailyStore の編集待ち行列へ購入を入れる。
+        let gate = DispatchSemaphore(value: 0)
+        let locked = expectation(description: "ディスク処理が待機中")
+        let blocker = Task { await Self.holdProfileDisk(gate, locked: locked) }
+        defer { gate.signal() }
+        await fulfillment(of: [locked], timeout: 2)
+        let entered = expectation(description: "先行保存を開始")
+        let writing = Task { @MainActor in
+            try await store.editLocal {
+                $0["test"] = true
+                entered.fulfill()
+            }
+        }
+        await fulfillment(of: [entered], timeout: 2)
+        let submitted = expectation(description: "購入を送信")
+        let pending = Task { @MainActor in
+            submitted.fulfill()
+            return try await PurchaseEditor.submit(confirmed, to: store, form: form, now: { store.now })
+        }
+        await fulfillment(of: [submitted], timeout: 2)
+        store.refreshClock(before.addingTimeInterval(1))
+        draft.refreshToday(store.today)
+        XCTAssertEqual(draft.selection.review?.ids, ["new"])
+        XCTAssertNil(store.local.fields["test"])
+        gate.signal()
+        await blocker.value
+        try await writing.value
+        do {
+            let notice = try await pending.value
+            XCTFail("未確認の翌日の会計で保存した \(notice)")
+        } catch ShoppingError.dayChanged {}
+        XCTAssertEqual(store.data["shoppingItems"].items.first?["purchases"], [])
+        XCTAssertEqual(expenses(store.data).map { $0["purchaseLinks"] }, [[], []])
+        XCTAssertEqual(store.revision, 1)
+        XCTAssertEqual(draft.amount, "800")
+        XCTAssertEqual(draft.store, "市場")
+        draft.pickDate("2026-12-29")
+        _ = try await PurchaseEditor.submit(draft, to: store, form: form, now: { store.now })
+        XCTAssertEqual(expenses(store.data).map { $0["purchaseLinks"].items.count }, [1, 0])
+        XCTAssertEqual(store.data["shoppingItems"].items.first?["purchases"].items.first?["date"], "2026-12-29")
+    }
+
+    @MainActor
+    func testSubmissionConflictUpdatesFormAndRequiresReconfirmationBeforeRetry() async throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = try await DailyStore.open(uid: "recheck", profiles: ProfileStore(directory: directory),
+                                              access: .localOnly)
+        let once = item()
+        var data = payload([once])
+        data["budgetData"]["expenses"]["2026-12"] = [receipt("a")]
+        var draft = PurchaseDraft(once, data: data, today: today)
+        draft.amount = "800"
+        draft.store = "商店"
+        let form = Binding(get: { draft }, set: { draft = $0 })
+        data["budgetData"]["expenses"]["2026-12"] = [receipt("b")]
+        try await store.edit { $0 = data }
+        let now = try XCTUnwrap(JST.date(today))
+        do {
+            _ = try await PurchaseEditor.submit(draft, to: store, form: form, now: { now })
+            XCTFail("同額の別支出を受理")
+        } catch BudgetError.changed {}
+        XCTAssertEqual(draft.store, "商店")
+        XCTAssertTrue(draft.selection.needsConfirmation)
+        XCTAssertFalse(draft.canSave(today: today))
+        XCTAssertEqual(store.data, data)
+        draft.selection.confirmLatest(store.data)
+        XCTAssertTrue(draft.canSave(today: today))
+        _ = try await PurchaseEditor.submit(draft, to: store, form: form, now: { now })
+        XCTAssertEqual(expenses(store.data).count, 1)
+        XCTAssertEqual(expenses(store.data).first?["id"], "b")
+        XCTAssertEqual(expenses(store.data).first?["purchaseLinks"].items.count, 1)
+    }
+}
+
+extension ShoppingTests {
+    @MainActor
+    func testSubmissionChecksClockEvenBeforeScreenRefreshAndAllowsManualEarlierDate() async throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = try await DailyStore.open(uid: "clock", profiles: ProfileStore(directory: directory),
+                                              access: .localOnly)
+        let once = item()
+        try await store.edit { $0 = payload([once]) }
+        store.refreshClock(try XCTUnwrap(JST.date(today)))
+        let midnight = try XCTUnwrap(JST.date("2026-12-30"))
+        var draft = PurchaseDraft(once, data: store.data, today: today)
+        draft.amount = "198"
+        let form = Binding(get: { draft }, set: { draft = $0 })
+        do {
+            _ = try await PurchaseEditor.submit(draft, to: store, form: form, now: { midnight })
+            XCTFail("日付が変わった自動設定の購入を保存")
+        } catch ShoppingError.dayChanged {}
+        XCTAssertEqual(store.data["shoppingItems"].items.first?["purchases"], [])
+        XCTAssertTrue(expenses(store.data).isEmpty)
+        XCTAssertEqual(draft.date, "2026-12-30")
+        XCTAssertEqual(draft.amount, "198")
+        draft.pickDate("2026-12-27")
+        _ = try await PurchaseEditor.submit(draft, to: store, form: form, now: { midnight })
+        XCTAssertEqual(expenses(store.data).first?["date"], "2026-12-27")
+        XCTAssertEqual(expenses(store.data).first?["amount"], 198)
+    }
+
+    @MainActor
+    func testSubmissionValidationAndDiskErrorsRetainExplicitSeparatePaymentForRetry() async throws {
+        let files = FileManager.default
+        let root = files.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? files.removeItem(at: root) }
+        let directory = root.appending(path: "records", directoryHint: .isDirectory)
+        let backup = root.appending(path: "backup", directoryHint: .isDirectory)
+        let store = try await DailyStore.open(uid: "retry", profiles: ProfileStore(directory: directory),
+                                              access: .localOnly)
+        let once = item()
+        var data = payload([once])
+        data["budgetData"]["expenses"]["2026-12"] = [receipt("other")]
+        try await store.edit { $0 = data }
+        let now = try XCTUnwrap(JST.date(today))
+        var draft = PurchaseDraft(once, data: data, today: today)
+        let form = Binding(get: { draft }, set: { draft = $0 })
+        draft.amount = "-800"
+        do {
+            _ = try await PurchaseEditor.submit(draft, to: store, form: form, now: { now })
+            XCTFail("不正な金額で保存")
+        } catch ShoppingError.amount {}
+        XCTAssertEqual(draft.amount, "-800")
+        draft.amount = "800"
+        draft.selection.select(nil)
+        draft.selection.categoryID = "food"
+        try files.moveItem(at: directory, to: backup)
+        let obstacle = root.appending(path: "records", directoryHint: .notDirectory)
+        try Data("保存先がファイル".utf8).write(to: obstacle)
+        do {
+            _ = try await PurchaseEditor.submit(draft, to: store, form: form, now: { now })
+            XCTFail("書き込み失敗を呼び出し元に伝えていない")
+        } catch ProfileError.writeFailed {}
+        XCTAssertEqual(store.data, data)
+        XCTAssertEqual(draft.amount, "800")
+        XCTAssertEqual(draft.selection.review?.ids, [])
+        XCTAssertEqual(draft.selection.review?.categoryID, "food")
+        XCTAssertTrue(draft.canSave(today: today))
+        try files.removeItem(at: obstacle)
+        try files.moveItem(at: backup, to: directory)
+        _ = try await PurchaseEditor.submit(draft, to: store, form: form, now: { now })
+        XCTAssertEqual(expenses(store.data).count, 2)
+        XCTAssertEqual(expenses(store.data).first?["purchaseLinks"], [])
+        XCTAssertEqual(expenses(store.data).last?["origin"], "shopping")
+        XCTAssertEqual(expenses(store.data).last?["categoryId"], "food")
+    }
+}
