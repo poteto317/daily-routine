@@ -580,6 +580,55 @@ extension WeatherTests {
 
 extension WeatherTests {
     @MainActor
+    func testForecastAdaptsToNarrowWidthAndAccessibilityText() throws {
+        let forecast = try Forecast(raw: winterForecast(), placeID: "p")
+        let now = try start()
+        func render(_ width: CGFloat, _ size: DynamicTypeSize, _ scheme: ColorScheme) throws -> UIImage {
+            let view = ForecastSections(forecast: forecast, now: now)
+                .padding().background(DailyTheme.background)
+                .environment(\.locale, Locale(identifier: "ja_JP"))
+                .environment(\.colorScheme, scheme)
+                .environment(\.dynamicTypeSize, size)
+            let renderer = ImageRenderer(content: view)
+            // 計測は全 24 件・指定幅のまま。スクロール全体を 1 枚にする大文字の添付だけ半解像度にする。
+            renderer.proposedSize = .init(width: width, height: nil)
+            renderer.scale = size.isAccessibilitySize ? 0.5 : 1
+            return try XCTUnwrap(renderer.uiImage)
+        }
+        let wide = try render(840, .large, .light)
+        let narrow = try render(320, .large, .light)
+        let large = try render(320, .accessibility2, .dark)
+        XCTAssertEqual(narrow.size.width, 320, accuracy: 1)
+        XCTAssertEqual(large.size.width, 320, accuracy: 1)
+        XCTAssertLessThan(wide.size.height, narrow.size.height)
+        XCTAssertLessThan(narrow.size.height, large.size.height)
+        for (name, image) in [("wide", wide), ("narrow", narrow), ("large", large)] {
+            guard let png = image.pngData() else {
+                XCTFail("予報が画面に収まりません。\(name) \(image.size)")
+                continue
+            }
+            let snapshot = XCTAttachment(data: png, uniformTypeIdentifier: "public.png")
+            snapshot.name = "weather-\(name)"
+            snapshot.lifetime = .keepAlways
+            add(snapshot)
+        }
+    }
+
+    @MainActor
+    func testHostRefusesLiveClientsWithoutTouchingSystemServices() async throws {
+        let store = try await session()
+        try await choose(store)
+        guard AppLaunch.current == .testHost else { return XCTFail("実サービスは利用不可") }
+        let service = EnvironmentValues().weatherService
+        let flow = WeatherFlow(store: store, service: service)
+        await flow.refresh(.manual)
+        XCTAssertNil(flow.visibleForecast)
+        XCTAssertTrue(flow.problem?.contains("利用できません") == true)
+    }
+}
+
+extension WeatherTests {
+    @MainActor
     func testCorruptConsentOrVisibilityCannotStartPreloadOrReverseGeocode() async throws {
         let store = try await session()
         try await choose(store, preload: true)
