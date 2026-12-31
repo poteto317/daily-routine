@@ -152,6 +152,14 @@ enum WeatherPreload {
         await withTaskCancellationHandler { await job.value } onCancel: { job.cancel() }
     }
 
+    /// 保存確定時に中止し、非表示からすぐ戻しても古い応答を採用しない。
+    static func cancelIfUnavailable(in store: DailyStore) {
+        guard let (choice, job) = pending[store.sessionID] else { return }
+        if !store.weatherEnabled || (try? WeatherSelection(store.local)) != choice {
+            job.cancel()
+        }
+    }
+
     fileprivate static func job(store: DailyStore, choice: WeatherSelection) -> Task<Void, Never>? {
         guard let (selected, job) = pending[store.sessionID], choice == selected else { return nil }
         return job

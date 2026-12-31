@@ -859,3 +859,36 @@ extension WeatherTests {
         XCTAssertFalse(saved.preload)
     }
 }
+
+extension WeatherTests {
+    @MainActor
+    func testHidingWeatherCancelsOnlyThisSessionsPreloadEvenAfterReenabling() async throws {
+        let store = try await session()
+        let other = try await session()
+        try await choose(store, preload: true)
+        try await choose(other, preload: true)
+        let before = store.local
+        let gate = WeatherGate()
+        let separate = WeatherGate()
+        let delivered = expectation(description: "先読みの遅延応答")
+        let service = fixedService(request: { _ in
+            await gate.pause()
+            XCTAssertTrue(Task.isCancelled)
+            delivered.fulfill()
+            return winterForecast()
+        })
+        let independent = fixedService(request: { _ in await separate.pause(); return winterForecast() })
+        let preload = Task { await WeatherPreload.run(store: store, service: service) }
+        let second = Task { await WeatherPreload.run(store: other, service: independent) }
+        await fulfillment(of: [gate.started, separate.started], timeout: 2)
+        try await store.edit { $0["settings"]["visibleFeatures"]["weather"] = false }
+        try await store.edit { $0["settings"]["visibleFeatures"]["weather"] = true }
+        gate.resume()
+        separate.resume()
+        await fulfillment(of: [delivered], timeout: 2)
+        await preload.value
+        await second.value
+        XCTAssertEqual(store.local, before)
+        XCTAssertNotNil(WeatherFlow(store: other, service: independent).visibleForecast)
+    }
+}
