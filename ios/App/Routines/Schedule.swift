@@ -84,6 +84,19 @@ enum Schedule {
         return data["dailyHistory"][day]["routineSnapshots"].items
     }
 
+    /// Web の旧データの H:mm だけを補正する。新規入力は引き続き HH:mm に限定する。
+    static func storedTime(_ row: J) -> String {
+        let time = row["startTime"].string ?? ""
+        return time.utf8.count == 4 ? "0" + time : time
+    }
+
+    static let notificationRange = 0...Int(Int32.max)
+
+    static func validNotification(_ row: J) -> Bool {
+        guard let delay = row.fields["notificationMinutes"] else { return true }
+        return notificationRange.contains(delay.int ?? -1)
+    }
+
     static func minutes(_ text: String) -> Int? {
         let bytes = Array(text.utf8)
         guard bytes.count == 5, bytes[2] == 58,
@@ -108,7 +121,7 @@ enum Schedule {
     }
 
     private static func slot(_ row: J) -> Range<Int>? {
-        guard let start = minutes(row["startTime"].string ?? ""),
+        guard let start = minutes(storedTime(row)),
               let length = row["duration"].int, durationRange.contains(length) else { return nil }
         return start..<(start + length)
     }

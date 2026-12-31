@@ -5,7 +5,12 @@ extension Backup {
     static func validate(_ incoming: J, today: String) throws {
         let data = try Payload.merge(local: Payload.empty, remote: incoming)
         if incoming["routines"] != .null {
-            guard data["routines"].items.allSatisfy({ if case .array = $0["daysOfWeek"] { true } else { false } })
+            guard data["routines"].items.allSatisfy({ row in
+                guard Schedule.validNotification(row) else { return false }
+                if case .array = row["daysOfWeek"] { return true }
+                guard row.fields["daysOfWeek"] == nil, case .array(let sets) = row["sets"] else { return false }
+                return sets.allSatisfy { ["weekday", "weekend", "holiday"].contains($0.string ?? "") }
+            })
             else { throw Problem.invalid }
             _ = try Schedule.rows(data, on: today)
         }
