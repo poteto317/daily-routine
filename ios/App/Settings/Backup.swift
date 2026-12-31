@@ -69,7 +69,7 @@ struct Backup {
     private let incoming: J
     let summary: String
 
-    static func prepare(_ file: J, groups: Set<BackupGroup>) throws -> Backup {
+    static func prepare(_ file: J, groups: Set<BackupGroup>, now: Date = Date()) throws -> Backup {
         guard case .object(let fields) = file else { throw Problem.invalid }
         var selected: J = [:]
         var labels = [String]()
@@ -90,8 +90,9 @@ struct Backup {
         let incoming: J
         do {
             // 受信した項目だけ正規化する。選択外の端末データや原本の UTC 日付には触れない。
-            incoming = LogDateMigration.corrected(try SyncPayload.checked(selected))
-            try validate(incoming)
+            let today = JST.day(now)
+            incoming = LogDateMigration.corrected(try SyncPayload.checked(selected, today: today))
+            try validate(incoming, today: today)
         } catch { throw Problem.invalid }
         // Web と iOS の月別書き出しには版情報がなく、選択月と参照カテゴリだけが入る。
         // 同じ形の旧ファイルも、他の月を消さずに全件バックアップと判別する手段がない。
