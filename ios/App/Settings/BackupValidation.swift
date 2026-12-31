@@ -2,8 +2,7 @@ import Foundation
 
 extension Backup {
     /// SyncPayload.checked で各型、買い物の購入日・重複、全月の支出・購入リンクを確認した後に呼ぶ。
-    static func validate(_ incoming: J) throws {
-        let today = JST.day(Date())
+    static func validate(_ incoming: J, today: String) throws {
         let data = try Payload.merge(local: Payload.empty, remote: incoming)
         if incoming["routines"] != .null {
             guard data["routines"].items.allSatisfy({ if case .array = $0["daysOfWeek"] { true } else { false } })

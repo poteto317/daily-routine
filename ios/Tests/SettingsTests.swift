@@ -458,3 +458,20 @@ extension SettingsTests {
         XCTAssertEqual(try history.plans(on: "2025-03-01").map(\.id), ["a"])
     }
 }
+
+extension SettingsTests {
+    func testPurchaseAndProgressShareOneBackupDateAtNewYearInJapan() throws {
+        let midnight = try XCTUnwrap(JST.date("2027-01-01"))
+        let purchase: J = ["id": "p", "date": "2027-01-01", "amount": 200, "name": "牛乳",
+                           "store": "市場", "product": "", "kind": "once", "before": .null, "after": .null]
+        let file: J = [
+            "progress": ["date": "2027-01-01", "completedRoutineIds": []],
+            "shoppingItems": [["id": "milk", "name": "牛乳", "note": "", "kind": "once",
+                               "schedule": .null, "done": true, "offers": [], "purchases": [purchase], "updatedAt": 1]]
+        ]
+        for groups: Set<BackupGroup> in [[.progress], [.shoppingList], [.progress, .shoppingList]] {
+            XCTAssertThrowsError(try Backup.prepare(file, groups: groups, now: midnight - 1))
+            XCTAssertNoThrow(try Backup.prepare(file, groups: groups, now: midnight))
+        }
+    }
+}
