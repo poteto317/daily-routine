@@ -1342,3 +1342,39 @@ extension TimerTests {
         XCTAssertEqual(try WorkTimer.read(store.local)?.elapsed, 90_000)
     }
 }
+
+extension TimerTests {
+    func testOnlyNaturalCompletionPreservesAnExistingNotificationUntilTheNextOperation() async throws {
+        let store = try await open()
+        let due = midnight + 0.125
+        try await TimerCoordinator.control(.start, store: store, expected: nil, now: due - 1_500)
+        let alarm = try XCTUnwrap(TimerCoordinator.alarm(in: store, now: due - 1))
+        try await TimerCoordinator.reconcile(store, now: due)
+        XCTAssertNil(TimerCoordinator.alarm(in: store, now: due))
+        XCTAssertEqual(TimerCoordinator.finishingAlarm(in: store, now: due + 0.75), alarm)
+        XCTAssertNil(TimerCoordinator.finishingAlarm(in: store, now: due + 3))
+        XCTAssertEqual(store.data["pomodoroHistory"]["2027-01-01"], ["date": "2027-01-01", "completedPomodoros": 1])
+        store.invalidate()
+        let reloaded = try await open()
+        XCTAssertEqual(TimerCoordinator.finishingAlarm(in: reloaded, now: due + 0.8), alarm)
+        try await TimerCoordinator.control(.start, store: reloaded, expected: Pomodoro.read(reloaded.local), now: due + 0.9)
+        XCTAssertNil(TimerCoordinator.finishingAlarm(in: reloaded, now: due + 1))
+        XCTAssertEqual(TimerCoordinator.alarm(in: reloaded, now: due + 1)?.phase, .break)
+        XCTAssertNil(reloaded.local[Pomodoro.key].fields["completedAlarm"])
+    }
+
+    func testOldAndCorruptCompletionHintsCannotCorruptTimerOrCreateAnAlarm() async throws {
+        let store = try await open()
+        try await TimerCoordinator.control(.start, store: store, expected: nil, now: midnight - 1_500)
+        try await TimerCoordinator.reconcile(store, now: midnight)
+        let ready = try XCTUnwrap(Pomodoro.read(store.local))
+        try await store.editLocal { $0[Pomodoro.key].fields.removeValue(forKey: "completedAlarm") }
+        XCTAssertNil(TimerCoordinator.finishingAlarm(in: store, now: midnight))
+        XCTAssertEqual(try Pomodoro.read(store.local), ready)
+        try await store.editLocal { $0[Pomodoro.key]["completedAlarm"] = ["phase": "focus", "id": 1, "due": "x"] }
+        XCTAssertNil(TimerCoordinator.finishingAlarm(in: store, now: midnight))
+        XCTAssertEqual(try Pomodoro.read(store.local), ready)
+        try await TimerCoordinator.control(.start, store: store, expected: ready, now: midnight + 1)
+        XCTAssertEqual(TimerCoordinator.alarm(in: store, now: midnight + 2)?.date, midnight + 301)
+    }
+}

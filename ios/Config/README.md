@@ -35,3 +35,19 @@ firebase emulators:exec --only auth,firestore --project demo-daily-routine '
     -destination "platform=iOS Simulator,id=$IOS_SIM" -parallel-testing-enabled NO \
     -only-testing:DailyRoutineTests/AuthEmulatorTests'
 ```
+
+## 予定とポモドーロの通知
+
+通常版と端末版はどちらも、端末内で日本時間の通知を予約します。「通知設定」で許可または通知テストを選ぶまで、許可を要求しません。開始からの分数が 0 または未設定の予定は通知しません。予約は他機能と合わせて 64 件までです。稼働中のポモドーロに 1 件を確保し、残りは直近の予定から予約します。長くアプリを開かないと予約分を使い切るため、アプリの復帰時や予定の編集時に補います。通知ログは端末内の利用者ごとに 20 件まで保持します。
+
+### サーバー配信を再開する場合
+
+現行のサーバーではルーティン通知の定期配信を停止しています。通常のビルドにプッシュ通知権限は不要です。端末版とシミュレータでは、次の指定を行っても Firebase の通知機能を使いません。
+
+通常版に限り、サーバーの定期配信の再開と、Apple の Push Notifications 権限、プロビジョニング、Firebase の APNs 設定をすべて確認した後で、署名設定に次の 3 項目を指定します。
+
+- `DAILY_ROUTINE_PUSH_SUFFIX = Push` で `Config/DailyRoutinePush.entitlements` を選択します。App Attest は既定の production のままです。
+- `DAILY_ROUTINE_APNS_ENVIRONMENT` にプロビジョニングに合う `development` または `production` を指定します。
+- `DAILY_ROUTINE_SERVER_DELIVERY = YES` で通知設定に配信方法の選択肢を表示します。
+
+認証済みの通常アカウントでサーバー配信を選んだ場合に、APNs へ登録し、既存の `syncRoutines` が受け取る FCM 登録トークンを要求します。自動初期化、アプリデリゲートの自動置換、Installation ID による配信は無効のままにします。予定名とメモは送信しません。配信停止の応答を確認できない場合は二重配信を防ぐため端末予約を保留します。通信状態を確認し、もう一度「端末で予約」を選んでください。通知テストとポモドーロは引き続き端末内で動作します。

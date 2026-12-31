@@ -1,5 +1,6 @@
 import FirebaseAppCheck
 import FirebaseAuth
+import FirebaseCore
 import FirebaseFirestore
 import FirebaseFunctions
 import Foundation
@@ -139,6 +140,21 @@ final class CloudAccess {
 
     /// 既存アプリのトークンだけを取得し、URLSession 側では再取得しない。
     func photoCredentials() async throws -> PhotoCredentials {
+        try await verifiedCredentials()
+    }
+
+    /// syncRoutines は認証と App Check を写真判定と同じ条件で検証する。
+    /// Messaging が扱う既定アプリと認証中のアプリが異なる場合はトークンを取得しない。
+    func notificationCredentials() async throws -> PhotoCredentials {
+        guard NotificationConfiguration.enabled else { throw CloudError.unavailable }
+        try check()
+        guard let app = auth.app, app.name == "__FIRAPP_DEFAULT",
+              FirebaseApp.allApps?[app.name] === app,
+              app.options.bundleID == Bundle.main.bundleIdentifier else { throw CloudError.unavailable }
+        return try await verifiedCredentials()
+    }
+
+    private func verifiedCredentials() async throws -> PhotoCredentials {
         try check()
         guard let store, !store.isAnonymous, functions != nil,
               let user = auth.currentUser, !user.isAnonymous, let app = auth.app,
@@ -152,6 +168,8 @@ final class CloudAccess {
                   !identity.signInProvider.isEmpty, identity.signInProvider != "anonymous"
             else { throw CloudError.unconfirmed }
             let issued = try await appCheck.token(forcingRefresh: false)
+            try Task.checkCancellation()
+            try self.check()
             let tokens = PhotoCredentials(idToken: identity.token, appCheck: issued.token,
                                           expires: min(identity.expirationDate, issued.expirationDate))
             try tokens.validate()

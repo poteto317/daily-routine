@@ -4,6 +4,14 @@
 <dict>
     <key>NSCameraUsageDescription</key>
     <string>レシートや運動器具を撮影します。写真は確認後にだけ判定のために送信します。</string>
+    <key>DailyRoutinePushEntitlements</key>
+    <string>$(CODE_SIGN_ENTITLEMENTS)</string>
+    <key>DailyRoutineAPNsEnvironment</key>
+    <string>$(DAILY_ROUTINE_APNS_ENVIRONMENT)</string>
+    <key>DailyRoutineServerDelivery</key>
+    <string>$(DAILY_ROUTINE_SERVER_DELIVERY)</string>
+    <key>FirebaseMessagingInstallationIdEnabled</key>
+    <false/>
     <key>FirebaseMessagingAutoInitEnabled</key>
     <false/>
     <key>FirebaseAppDelegateProxyEnabled</key>
