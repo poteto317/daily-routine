@@ -1,9 +1,13 @@
+import Foundation
 import Observation
 
 @MainActor @Observable
 final class AppNavigation {
     private(set) var path: [String] = [] {
-        didSet { if protectedTodo != selection { protectedTodo = nil } }
+        didSet {
+            if protectedTodo != selection { protectedTodo = nil }
+            if oldValue.last != path.last { editors.removeAll() }
+        }
     }
     var selection: String { path.last ?? "home" }
 
@@ -33,14 +37,32 @@ final class AppNavigation {
         else if !editing && protectedTodo == route { protectedTodo = nil }
     }
 
+    // 表示設定で隠せる一般画面だけに限定する。権限が必要な画面を例外に含めない。
+    private func allowsDraft(_ id: String) -> Bool {
+        switch AppPage(rawValue: id) {
+        case .journal, .weeklyLog, .weight, .workout, .exercises, .meal, .pomodoro, .worktracker,
+             .budget, .allowance, .categories, .shopping, .preset, .weather, .location: true
+        default: false
+        }
+    }
+
+    private var editors = Set<UUID>()
+    var protectingDraft: Bool { !editors.isEmpty || protectedTodo == selection }
+
+    func protectDraft(_ editor: UUID, page: String, editing: Bool) {
+        guard selection == page, allowsDraft(page) else { return }
+        if editing { editors.insert(editor) }
+        else { editors.remove(editor) }
+    }
+
     func shows(_ id: String, in routes: AppRoutes) -> Bool {
-        routes.contains(id) || (id == protectedTodo && id == selection && AppPage.listID(id) != nil)
+        routes.contains(id) || (id == selection && protectingDraft &&
+            (allowsDraft(id) || AppPage.listID(id) != nil))
     }
 
     func reconcile(_ routes: AppRoutes) {
-        // 途中の Todo リストもまとめて消え得る。権限失効など他の無効な経路は即座に閉じる。
-        let editing = protectedTodo == selection
-        if !path.allSatisfy({ routes.contains($0) || (editing && AppPage.listID($0) != nil) }) {
+        // 編集中は非表示になった親を履歴にだけ残す。管理権限を失った場合は履歴ごと閉じる。
+        if !path.allSatisfy({ routes.contains($0) || (protectingDraft && (allowsDraft($0) || AppPage.listID($0) != nil)) }) {
             open("home")
         }
     }

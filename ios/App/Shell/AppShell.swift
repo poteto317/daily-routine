@@ -99,6 +99,7 @@ struct RoutedPages<Content: View>: View {
         content(routes)
             .onChange(of: routes, initial: true) { navigation.reconcile(routes) }
             .onChange(of: navigation.path) { navigation.reconcile(routes) }
-            .onChange(of: navigation.protectedTodo) { navigation.reconcile(routes) }
+            .onChange(of: navigation.protectingDraft) { navigation.reconcile(routes) }
+            .onChange(of: store.isCurrent) { if !store.isCurrent { navigation.open("home") } }
     }
 }

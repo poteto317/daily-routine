@@ -115,6 +115,7 @@ private struct WorkMeasurement: View {
                 .disabled(conflict != nil || editingElsewhere)
             }
             .disabled(finalizing || operation.busy)
+            .modifier(DraftProtection(editing: editor.form != editor.saved))
             .confirmationDialog("この計測を破棄しますか？", isPresented: $discarding, titleVisibility: .visible) {
                 Button("破棄する", role: .destructive) { act(.discard) }
                 Button("キャンセル", role: .cancel) {}
