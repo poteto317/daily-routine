@@ -27,7 +27,10 @@ enum TimeSetting: String, CaseIterable, Identifiable {
         }
     }
     func parse(_ input: String) -> Int? {
-        guard let value = Int(input), range.contains(value) else { return nil }
+        let trimmed = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        let digits = trimmed.applyingTransform(.fullwidthToHalfwidth, reverse: false) ?? trimmed
+        guard digits.utf8.allSatisfy({ (48...57).contains($0) }),
+              let value = Int(digits), range.contains(value) else { return nil }
         return value
     }
 

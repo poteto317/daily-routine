@@ -495,3 +495,17 @@ extension SettingsTests {
         }
     }
 }
+
+extension SettingsTests {
+    func testFullWidthPomodoroMinutesMatchTheTimerEditor() throws {
+        let original = Payload.empty["settings"]
+        var settings = original
+        try TimeSetting.apply([.focus: " ２５ ", .rest: "０５"], original: original, to: &settings)
+        XCTAssertEqual(settings[TimeSetting.focus.id], 25)
+        XCTAssertEqual(settings[TimeSetting.rest.id], 5)
+        XCTAssertNil(TimeSetting.focus.parse("９１"))
+        XCTAssertNil(TimeSetting.rest.parse("３１"))
+        XCTAssertNil(TimeSetting.focus.parse("+25"))
+        XCTAssertNil(TimeSetting.focus.parse("2 5"))
+    }
+}

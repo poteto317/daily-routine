@@ -30,8 +30,8 @@ struct Pomodoro: Equatable {
 
         init(_ data: J) throws {
             let settings = data["settings"].fields
-            guard let focus = (settings["pomodoroFocusMinutes"] ?? 25).int, (1...90).contains(focus),
-                  let rest = (settings["pomodoroBreakMinutes"] ?? 5).int, (1...30).contains(rest)
+            guard let focus = (settings["pomodoroFocusMinutes"] ?? 25).int, TimeSetting.focus.range.contains(focus),
+                  let rest = (settings["pomodoroBreakMinutes"] ?? 5).int, TimeSetting.rest.range.contains(rest)
             else { throw TimerIssue.settings }
             self.focus = focus
             self.rest = rest
@@ -78,7 +78,7 @@ struct Pomodoro: Equatable {
         guard let row = local.fields[key] else { return nil }
         guard let id = row["id"].string, !id.isEmpty,
               let value = row["phase"].string, let phase = Phase(rawValue: value), phase != .idle,
-              let minutes = row["minutes"].int, (1...(phase == .break ? 30 : 90)).contains(minutes),
+              let minutes = row["minutes"].int, (phase == .break ? TimeSetting.rest : .focus).range.contains(minutes),
               let remaining = row["remaining"].double, remaining > 0, remaining <= Double(minutes * 60),
               let paused = row["paused"].bool else { throw TimerIssue.pomodoro }
         var deadline: Date?
@@ -148,7 +148,7 @@ extension Pomodoro {
         }
 
         func save(focus: Int, rest: Int, in data: inout J) throws {
-            guard (1...90).contains(focus), (1...30).contains(rest) else { throw TimerIssue.settings }
+            guard TimeSetting.focus.range.contains(focus), TimeSetting.rest.range.contains(rest) else { throw TimerIssue.settings }
             guard case .object(let fields) = data["settings"],
                   self.focus == fields["pomodoroFocusMinutes"], self.rest == fields["pomodoroBreakMinutes"]
             else { throw ProfileError.conflict }
