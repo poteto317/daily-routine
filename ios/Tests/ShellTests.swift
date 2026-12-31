@@ -205,3 +205,83 @@ extension ShellTests {
     }
 }
 #endif
+
+extension ShellTests {
+    func testTodoInputSurvivesDeletionOrCorruptionInAnotherWindowUntilDiscarded() async throws {
+        for replacement: J in [[], [["id": "main", "items": "broken"]]] {
+            let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
+            defer { try? FileManager.default.removeItem(at: directory) }
+            let store = try await DailyStore.open(uid: "editor", profiles: ProfileStore(directory: directory))
+            try await store.edit { $0["todoLists"] = [["id": "main", "title": "買い物", "items": []]] }
+            let navigation = AppNavigation()
+            navigation.open("todo-list-main")
+            let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+            let window = UIWindow(windowScene: scene)
+            defer { window.isHidden = true }
+            let root = RoutedPages { routes in
+                NavigationStack {
+                    if navigation.shows("todo-list-main", in: routes) { TodoView(listID: "main") }
+                }
+            }
+            .environment(store).environment(navigation)
+            window.rootViewController = UIHostingController(rootView: root)
+            window.isHidden = false
+            window.layoutIfNeeded()
+            func field(_ view: UIView) -> UITextField? {
+                if let field = view as? UITextField { return field }
+                return view.subviews.compactMap(field).first
+            }
+            try await Task.sleep(for: .milliseconds(350))
+            let input = try XCTUnwrap(field(window))
+            input.becomeFirstResponder()
+            input.insertText("牛乳を買う")
+            input.resignFirstResponder()
+            XCTAssertEqual(input.text, "牛乳を買う")
+            try await store.edit { $0["todoLists"] = replacement }
+            try await Task.sleep(for: .milliseconds(250))
+            let routes = AppRoutes(store: store)
+            XCTAssertEqual(navigation.selection, "todo-list-main")
+            XCTAssertFalse(routes.menu.contains { $0.id == "todo-list-main" })
+            XCTAssertTrue(navigation.shows("todo-list-main", in: routes))
+            XCTAssertNil(field(window))
+            let snapshot = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+                window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+            }
+            let attachment = XCTAttachment(image: snapshot)
+            attachment.name = replacement == [] ? "Todo削除後の入力" : "Todo破損後の入力"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            navigation.protectTodo("main", editing: false)
+            try await Task.sleep(for: .milliseconds(150))
+            XCTAssertEqual(navigation.selection, "home")
+            XCTAssertFalse(navigation.shows("todo-list-main", in: routes))
+            XCTAssertEqual(store.data["todoLists"], replacement)
+        }
+    }
+}
+
+extension ShellTests {
+    func testProtectedInputNeverKeepsRevokedAdminHistoryOrReopensDeletedTodo() async {
+        let navigation = AppNavigation()
+        let routes = AppRoutes(data: Payload.empty, admin: false, local: false)
+        navigation.open("account-admin")
+        navigation.open("todo-list-editor")
+        navigation.protectTodo("editor", editing: true)
+        navigation.reconcile(routes)
+        XCTAssertEqual(navigation.selection, "home")
+        XCTAssertNil(navigation.protectedTodo)
+        XCTAssertFalse(navigation.shows("todo-list-editor", in: routes))
+
+        navigation.open("todo-list-old")
+        navigation.open("todo-list-editor")
+        navigation.protectTodo("editor", editing: true)
+        navigation.reconcile(routes)
+        XCTAssertTrue(navigation.shows("todo-list-editor", in: routes))
+        XCTAssertFalse(navigation.shows("todo-list-old", in: routes))
+        navigation.select("journal")
+        XCTAssertNil(navigation.protectedTodo)
+        navigation.open("todo-list-editor")
+        navigation.reconcile(routes)
+        XCTAssertEqual(navigation.selection, "home")
+    }
+}

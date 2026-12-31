@@ -72,7 +72,7 @@ struct AppShell: View {
 
     private func screen(_ id: String, routes: AppRoutes) -> some View {
         Group {
-            if store.isCurrent && routes.contains(id) {
+            if store.isCurrent && navigation.shows(id, in: routes) {
                 if let page = AppPage(rawValue: id) { page.content }
                 else if let list = AppPage.listID(id) { TodoView(listID: list) }
             }
@@ -104,5 +104,6 @@ struct RoutedPages<Content: View>: View {
         content(routes)
             .onChange(of: routes, initial: true) { navigation.reconcile(routes) }
             .onChange(of: navigation.path) { navigation.reconcile(routes) }
+            .onChange(of: navigation.protectedTodo) { navigation.reconcile(routes) }
     }
 }
