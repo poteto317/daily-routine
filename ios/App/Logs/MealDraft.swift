@@ -20,6 +20,20 @@ struct MealDraft: Equatable {
         calories = LogNumbers.text(original?.value["calories"] ?? .null)
     }
 
+    /// 旧データの項目欠損、Web の空時刻と 0 kcal はそのまま復元する。
+    static func validateStored(_ entry: LogEntry) throws {
+        let fields = entry.value.fields
+        if let type = fields["mealType"], !types.contains(type.string ?? "") { throw LogIssue.invalid }
+        if let time = fields["time"], time != "" {
+            guard let value = time.string, LogCalendar.atTime(value, on: entry.day) != nil else {
+                throw LogIssue.invalid
+            }
+        }
+        if let calories = fields["calories"] {
+            guard let value = calories.double, value.isFinite, value >= 0 else { throw LogIssue.invalid }
+        }
+    }
+
     func save(in data: inout J, now: Date) throws {
         let day = original?.day ?? JST.day(now)
         guard Self.types.contains(type) else { throw LogIssue("食事の種類を選んでください。") }

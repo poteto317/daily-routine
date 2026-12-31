@@ -509,3 +509,29 @@ extension SettingsTests {
         XCTAssertNil(TimeSetting.focus.parse("2 5"))
     }
 }
+
+extension SettingsTests {
+    func testMealRestoreValidatesSuppliedFieldsBeforeReplacingAnyGroup() throws {
+        func file(_ row: J) -> J {
+            ["mealHistory": ["2026-01-01": [row]], "settings": ["theme": "dark"]]
+        }
+        let meal: J = ["id": "a", "mealType": "lunch", "time": "12:30", "calories": 0]
+        var data = Payload.empty
+        data["mealHistory"] = ["2026-01-01": [["id": "old"]]]
+        let before = data
+        for (key, value): (String, J) in [
+            ("mealType", "invalid"), ("mealType", 1), ("time", "25:00"),
+            ("time", false), ("calories", -100), ("calories", "200")
+        ] {
+            var invalid = meal
+            invalid[key] = value
+            XCTAssertThrowsError(try Backup.prepare(file(invalid), groups: all).apply(to: &data))
+            XCTAssertEqual(data, before)
+            XCTAssertNoThrow(try Backup.prepare(file(invalid), groups: [.settings]))
+        }
+        for row: J in [meal, ["id": "old"], ["id": "web", "time": "", "calories": 12.5]] {
+            try Backup.prepare(file(row), groups: all).apply(to: &data)
+            XCTAssertEqual(data["mealHistory"]["2026-01-01"], [row])
+        }
+    }
+}
