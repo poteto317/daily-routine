@@ -16,6 +16,39 @@ final class AuthEmulatorTests: XCTestCase {
     }
 
     @MainActor
+    func testConcurrentInitialAPIKeyIssueInTwoWindowsLeavesOneConfirmedKey() async throws {
+        try await FirebaseEmulator.withSession { emulator in
+            let owner = try await emulator.login(LoginCredentials(
+                email: UUID().uuidString.lowercased() + "@example.com", password: UUID().uuidString, register: true
+            ))
+            let operations = [true, false].map { readOnly in
+                Task { @MainActor () throws -> APIKeyInfo? in
+                    let keys = APIKeyRepository(session: emulator.session, store: owner)
+                    do {
+                        let key = try await keys.issue(confirmed: [], readOnly: readOnly)
+                        defer { key.erase() }
+                        XCTAssertNotNil(key.secret)
+                        return key.info
+                    } catch AccountError.conflict {
+                        return nil
+                    }
+                }
+            }
+            var confirmed = [APIKeyInfo]()
+            for operation in operations {
+                if let saved = try await operation.value { confirmed.append(saved) }
+            }
+            let keys = APIKeyRepository(session: emulator.session, store: owner)
+            let persisted = try await keys.list()
+            XCTAssertEqual(confirmed.count, 1)
+            XCTAssertTrue(confirmed == persisted)
+            try await keys.revoke(confirmed: persisted)
+            let remaining = try await keys.list()
+            XCTAssertTrue(remaining.isEmpty)
+        }
+    }
+
+    @MainActor
     func testAccountRegistrationOwnerRulesAndAnonymousSwitch() async throws {
         try await FirebaseEmulator.withSession { emulator in
             let email = UUID().uuidString.lowercased() + "@example.com"

@@ -10,6 +10,7 @@ import os
 @MainActor
 final class CloudAccess {
     let gate: SessionGate
+    let keyChanges = APIKeyChange()
     let uid: String
     private weak var store: DailyStore?
     private let auth: Auth
