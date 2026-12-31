@@ -11,6 +11,14 @@ struct ProfileSync: Codable, Equatable, Sendable {
     var remoteTime: Int?
     var remoteDevice: String?
     var remoteTag: String?
+
+    /// 取引の応答が失われても、次回の起動時に同じ履歴を照合できるようにする。
+    struct Unconfirmed: Codable, Equatable, Sendable {
+        let id: String
+        let revision: Int
+        let contentTag: String
+    }
+    var unconfirmed: Unconfirmed?
 }
 
 struct Profile: Codable, Equatable, Sendable {
@@ -32,6 +40,10 @@ struct Profile: Codable, Equatable, Sendable {
               sync.editedAt >= 0, sync.editedAt < Int.max, sync.syncedAt >= 0,
               (sync.remoteTime == nil) == (sync.remoteDevice == nil),
               (sync.remoteTime ?? 0) >= 0 else { throw ProfileError.corrupt }
+        if let pending = sync.unconfirmed {
+            guard UUID(uuidString: pending.id) != nil, !pending.contentTag.isEmpty,
+                  (sync.syncedRevision...revision).contains(pending.revision) else { throw ProfileError.corrupt }
+        }
         var result = self
         result.data = try Payload.normalized(data)
         return result
