@@ -204,6 +204,138 @@ extension SettingsTests {
 }
 
 extension SettingsTests {
+    func testFutureProgressRejectsWholeBackupBeforeConfirmationButTodayAndYesterdayRestore() throws {
+        let now = Date()
+        let today = JST.day(now)
+        let yesterday = JST.day(try XCTUnwrap(JST.calendar.date(byAdding: .day, value: -1, to: now)))
+        let tomorrow = JST.day(try XCTUnwrap(JST.calendar.date(byAdding: .day, value: 1, to: now)))
+        var data = Payload.empty
+        for day in [yesterday, today] {
+            let progress: J = ["date": .string(day), "completedRoutineIds": ["done"]]
+            try Backup.prepare(["progress": progress], groups: [.progress]).apply(to: &data)
+            XCTAssertEqual(data["dailyProgress"], progress)
+            XCTAssertEqual(data["dailyHistory"][day]["completedRoutineIds"], ["done"])
+        }
+
+        let before = data
+        let future: J = ["date": .string(tomorrow), "completedRoutineIds": []]
+        let file: J = ["progress": future, "history": [:], "settings": ["theme": "dark"]]
+        XCTAssertThrowsError(try Backup.prepare(["dailyProgress": future], groups: [.progress]))
+        XCTAssertThrowsError(try Backup.prepare(file, groups: all).apply(to: &data))
+        XCTAssertEqual(data, before)
+
+        try Backup.prepare(file, groups: [.settings]).apply(to: &data)
+        XCTAssertEqual(data["settings"]["theme"], "dark")
+        XCTAssertEqual(data["dailyProgress"], before["dailyProgress"])
+        XCTAssertEqual(data["dailyHistory"], before["dailyHistory"])
+    }
+
+    func testProgressAloneRecordsHistoryPreservingOtherDaysAndOldSnapshot() throws {
+        let snapshot: J = ["id": "r", "title": "当時の題名", "future": true]
+        let entry: J = ["date": "2025-02-03", "completedRoutineIds": [], "routineSnapshots": [snapshot]]
+        let earlier: J = ["date": "2025-02-02", "completedRoutineIds": ["a"]]
+        var data = Payload.empty
+        data["dailyHistory"] = ["2025-02-02": earlier, "2025-02-03": entry]
+        data["routines"] = [["id": "r", "title": "今の題名", "startTime": "07:00", "daysOfWeek": [1]],
+                             ["id": "s", "title": "朝食", "startTime": "08:00", "daysOfWeek": [1]]]
+        let file: J = ["progress": ["date": "2025-02-03", "completedRoutineIds": ["r"]], "history": [:]]
+        let plan = try Backup.prepare(file, groups: [.progress])
+        try plan.apply(to: &data)
+        try plan.apply(to: &data)
+        let result = data["dailyHistory"]["2025-02-03"]
+        XCTAssertEqual(data["dailyHistory"]["2025-02-02"], earlier)
+        XCTAssertEqual(result["completedRoutineIds"], ["r"])
+        XCTAssertEqual(result["routineSnapshots"].items.first, snapshot)
+        XCTAssertEqual(result["routineSnapshots"].items.map { $0["id"] }, ["r", "s"])
+        try Backup.prepare(file, groups: [.progress, .history]).apply(to: &data)
+        XCTAssertEqual(data["dailyHistory"], [:])
+    }
+
+    func testInvalidWorkAndPomodoroRecordsAndSnapshotsAbortTheBackupBeforeConfirmation() {
+        let invalid: [J] = [
+            ["workSessionHistory": ["2026-01-12": [["id": "bad"]]]],
+            ["workTemplates": [["id": "w", "name": "仕事", "lastUsedAt": 123]]],
+            ["pomodoroHistory": ["2026-01-12": ["completedPomodoros": -1]]],
+            ["history": ["2026-01-12": ["date": "2026-01-12", "completedRoutineIds": [],
+                                         "routineSnapshots": [["id": "same"], ["id": "same"]]]]]
+        ]
+        for part in invalid {
+            XCTAssertThrowsError(try Backup.prepare(part, groups: all), "\(part)")
+        }
+    }
+
+    @MainActor
+    func testMatrixAccessIsRecheckedAtSaveAndResultsArePrivateToTheUser() async throws {
+        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let profiles = ProfileStore(directory: directory)
+        let user = try await DailyStore.open(uid: "owner", profiles: profiles)
+        let row = try XCTUnwrap(TestMatrix.load().categories.first?.items.first?.details.first)
+        XCTAssertFalse(menuEntries(for: user, includeHidden: true).contains { $0.id == "test-matrix" })
+        user.isAdmin = true
+        XCTAssertTrue(menuEntries(for: user).contains { $0.id == "test-matrix" })
+        try await user.editMatrix { local in try row.cycle(.sp, local: &local) }
+        XCTAssertEqual(user.revision, 0)
+        user.isAdmin = false
+        do {
+            try await user.editMatrix { local in TestMatrix.reset(&local) }
+            XCTFail("権限を失った後に判定を削除した")
+        } catch ProfileError.inactive {}
+        let other = try await DailyStore.open(uid: "second", profiles: profiles)
+        XCTAssertEqual(other.local["testMatrix"], .null)
+        user.invalidate()
+        let reopened = try await DailyStore.open(uid: "owner", profiles: profiles)
+        XCTAssertEqual(row.status(.sp, results: reopened.local["testMatrix"]), .ok)
+        XCTAssertNil(try Backup.export(reopened.data, groups: all).fields["testMatrix"])
+    }
+
+    @MainActor
+    func testOpeningScreensDoesNotWriteSettingsOrResults() async throws {
+        XCTAssertEqual(AppLaunch.current, .testHost)
+        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let profiles = ProfileStore(directory: directory)
+        let session = SessionController(localDirectory: directory)
+        let store = try await DailyStore.open(uid: "local", profiles: profiles, access: .localOnly)
+        let admin = try await DailyStore.open(uid: "admin", profiles: profiles)
+        admin.isAdmin = true
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        defer { window.isHidden = true }
+        func show<V: View>(_ view: V, name: String, for user: DailyStore, narrow: Bool = false) async throws {
+            let screen = view.environment(user).environment(session).environment(AppNavigation())
+                .environment(SyncController(store: user))
+                .environment(\.locale, Locale(identifier: "ja_JP"))
+                .environment(\.dynamicTypeSize, narrow ? .accessibility1 : .large)
+                .preferredColorScheme(narrow ? .dark : .light)
+                .frame(width: narrow ? 320 : nil, height: narrow ? 720 : nil)
+            window.rootViewController = UIHostingController(rootView: screen)
+            window.isHidden = false
+            window.layoutIfNeeded()
+            try await Task.sleep(for: .milliseconds(250))
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            let image = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
+                window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+            }
+            let attachment = XCTAttachment(image: image)
+            attachment.name = "settings-" + name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            XCTAssertEqual(user.revision, 0)
+            XCTAssertEqual(user.data, Payload.empty)
+            XCTAssertEqual(user.local, [:])
+        }
+        try await show(NavigationStack { SettingsView() }, name: "local", for: store)
+        try await show(NavigationStack { BackupView() }, name: "backup", for: store, narrow: true)
+        try await show(MenuOrderEditor(entries: menuEntries(for: store), admin: false), name: "order", for: store)
+        try await show(NavigationStack { MatrixView() }, name: "matrix", for: admin)
+        let item = try XCTUnwrap(TestMatrix.load().categories.first?.items.first)
+        try await show(MatrixDetailView(item: item, query: ""), name: "details", for: admin, narrow: true)
+    }
+}
+
+extension SettingsTests {
     func testVersionFetchUsesAnonymousNoCacheRequestAndHandlesHTTPFailures() async {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [SettingsVersionProtocol.self]
