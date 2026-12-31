@@ -14,11 +14,6 @@ extension Backup {
             else { throw Problem.invalid }
             _ = try Schedule.rows(data, on: today)
         }
-        if incoming["dailyProgress"] != .null {
-            // RoutineProgress.rollDay が当日の編集を拒否する未来日の進捗は、復元前に止める。
-            guard let date = data["dailyProgress"]["date"].string, JST.date(date) != nil, date <= today
-            else { throw Problem.invalid }
-        }
         for day in data["dailyHistory"].fields.values {
             if let snapshots = day.fields["routineSnapshots"] {
                 _ = try InsightHistory.snapshotRows(snapshots)
