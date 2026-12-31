@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+    <key>NSCameraUsageDescription</key>
+    <string>レシートや運動器具を撮影します。写真は確認後にだけ判定のために送信します。</string>
     <key>FirebaseMessagingAutoInitEnabled</key>
     <false/>
     <key>FirebaseAppDelegateProxyEnabled</key>

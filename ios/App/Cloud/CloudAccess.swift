@@ -1,3 +1,4 @@
+import FirebaseAppCheck
 import FirebaseAuth
 import FirebaseFirestore
 import FirebaseFunctions
@@ -10,6 +11,8 @@ final class CloudAccess {
     let gate: SessionGate
     let uid: String
     private weak var store: DailyStore?
+    private let auth: Auth
+    private var photoTransfer: PhotoTransfer?
     private let database: Firestore
     private let functions: Functions?
     private let request: CloudRequest
@@ -20,6 +23,7 @@ final class CloudAccess {
         guard let user = auth.currentUser, user.uid == store.uid else { throw CloudError.inactive }
         self.store = store
         self.uid = store.uid
+        self.auth = auth
         self.database = database
         self.functions = functions
         self.request = request
@@ -29,7 +33,11 @@ final class CloudAccess {
         }
     }
 
-    func invalidate() { gate.invalidate() }
+    func invalidate() {
+        gate.invalidate()
+        photoTransfer?.invalidate()
+        photoTransfer = nil
+    }
 
     func check() throws {
         guard let store, store.canUseCloud,
@@ -129,9 +137,39 @@ final class CloudAccess {
         }
     }
 
+    /// 既存アプリのトークンだけを取得し、URLSession 側では再取得しない。
+    func photoCredentials() async throws -> PhotoCredentials {
+        try check()
+        guard let store, !store.isAnonymous, functions != nil,
+              let user = auth.currentUser, !user.isAnonymous, let app = auth.app,
+              app.options.projectID == PhotoTransfer.project,
+              let appCheck = AppCheck.appCheck(app: app) else { throw CloudError.unavailable }
+        return try await perform {
+            let identity = try await user.getIDTokenResult()
+            try Task.checkCancellation()
+            try self.check()
+            guard !identity.token.isEmpty, identity.expirationDate > Date(),
+                  !identity.signInProvider.isEmpty, identity.signInProvider != "anonymous"
+            else { throw CloudError.unconfirmed }
+            let issued = try await appCheck.token(forcingRefresh: false)
+            let tokens = PhotoCredentials(idToken: identity.token, appCheck: issued.token,
+                                          expires: min(identity.expirationDate, issued.expirationDate))
+            try tokens.validate()
+            return tokens
+        }
+    }
+
+    func callPhoto(_ operation: PhotoOperation, payload: J, credentials: PhotoCredentials) async throws -> J {
+        try check()
+        guard let store, !store.isAnonymous, auth.currentUser?.isAnonymous == false else { throw CloudError.inactive }
+        let transfer = photoTransfer ?? PhotoTransfer()
+        photoTransfer = transfer
+        return try await transfer.call(operation, payload: payload, credentials: credentials, current: check)
+    }
+
     func call(_ name: String, payload: J) async throws -> J {
         try check()
-        guard let functions else { throw CloudError.unavailable }
+        guard let functions, PhotoOperation(rawValue: name) == nil else { throw CloudError.unavailable }
         let values = try CloudValue.fields(payload)
         return try await perform {
             let function = functions.httpsCallable(name)
