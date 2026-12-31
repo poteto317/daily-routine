@@ -550,6 +550,192 @@ extension BudgetTests {
 }
 
 extension BudgetTests {
+    func testExpenseDraftRetainsAmountWhenPickingAnotherMissingDayAndRechecksCategory() throws {
+        var data = ledger()
+        var draft = ExpenseDraft(date: date, data: data)
+        draft.amount = "498"
+        draft.categoryID = "food"
+        draft.date = "2026-12-03"
+        XCTAssertTrue(draft.isDirty)
+        XCTAssertNil(draft.issue(today: date))
+        data["budgetCategories"].items[0]["name"] = "変更済み"
+        XCTAssertThrowsError(try draft.save(in: &data, today: date))
+        XCTAssertEqual(data["budgetData"]["expenses"][month], [])
+        draft.categoryID = ""
+        let row = try draft.save(in: &data, today: date)
+        XCTAssertEqual(row["date"], "2026-12-03")
+        XCTAssertEqual(row["amount"], 498)
+        XCTAssertNil(row.fields["categoryId"])
+        draft.amount = "0"
+        XCTAssertNotNil(draft.issue(today: "2026-12-03"))
+        XCTAssertNil(draft.issue(today: "2026-12-04"))
+    }
+
+    func testEditingCategoryDoesNotRewriteLegacyMoneyOrRecreateDeletedCategory() throws {
+        let old = row("old", amount: 498.75)
+        var data = ledger([old])
+        data["budgetCategories"] = [food]
+        var draft = ExpenseDraft(date: date, data: data, original: old)
+        XCTAssertFalse(draft.isDirty)
+        draft.date = "2026-12-25"
+        let updated = try draft.save(in: &data, today: date)
+        XCTAssertEqual(updated["categoryId"], "old")
+        XCTAssertEqual(updated["amount"], 498.75)
+        XCTAssertEqual(data["budgetCategories"], [food])
+        var next = ExpenseDraft(date: date, data: data, original: updated)
+        next.categoryID = "food"
+        let changed = try next.save(in: &data, today: date)
+        XCTAssertEqual(changed["amount"], 498.75)
+        XCTAssertEqual(changed["categoryId"], "food")
+        XCTAssertNil(changed.fields["usedTime"])
+        XCTAssertEqual(changed["date"], "2026-12-25")
+    }
+
+    @MainActor
+    func testScreenOpeningDoesNotWriteAndStoreFailureLeavesBothPaymentsIntact() async throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let profiles = ProfileStore(directory: directory)
+        let store = try await DailyStore.open(uid: "budget-test", profiles: profiles, access: .localOnly)
+        let session = SessionController(localDirectory: directory)
+        store.refreshClock(try XCTUnwrap(JST.date(date)))
+        XCTAssertEqual(AppLaunch.current, .testHost)
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        defer { window.isHidden = true }
+        func display<V: View>(_ view: V, name: String, compact: Bool = false) async throws {
+            let revision = store.revision
+            let data = store.data
+            let page = view.environment(store).environment(session).environment(AppNavigation())
+                .environment(\.locale, Locale(identifier: "ja_JP"))
+                .environment(\.dynamicTypeSize, compact ? .accessibility1 : .large)
+                .preferredColorScheme(compact ? .dark : .light)
+                .frame(width: compact ? 320 : nil, height: compact ? 720 : nil)
+            window.rootViewController = UIHostingController(rootView: page)
+            window.isHidden = false
+            window.layoutIfNeeded()
+            try await Task.sleep(for: .milliseconds(180))
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            let image = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
+                window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+            }
+            let attachment = XCTAttachment(image: image)
+            attachment.name = "budget-" + name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            XCTAssertEqual(store.revision, revision)
+            XCTAssertEqual(store.data, data)
+        }
+        try await display(NavigationStack { BudgetView() }, name: "empty")
+        XCTAssertEqual(store.revision, 0)
+        var data = ledger([row("milk", amount: 200, origin: "shopping"), row("bread", amount: 300, origin: "shopping")])
+        data["budgetIncomeItems"] = [income]
+        data["budgetExpenseItems"] = [rent, foodPlan]
+        try await store.edit { $0 = data }
+        try await display(NavigationStack { BudgetView() }, name: "main")
+        try await display(NavigationStack { BudgetView() }, name: "narrow", compact: true)
+        try await display(NavigationStack { BudgetSummaryView() }, name: "summary")
+        try await display(NavigationStack { BudgetSettings() }, name: "settings")
+        try await display(NavigationStack { BudgetSettings(showCategories: true) }, name: "categories")
+        try await display(ExpenseEditor(draft: ExpenseDraft(date: date, data: data)) { _ in }, name: "expense")
+        var stale = data
+        stale["budgetCategories"].items[0]["name"] = "旧カテゴリ"
+        stale["budgetData"]["expenses"][month] = [row("previous", amount: 498, origin: "shopping")]
+        var manual = ExpenseDraft(date: "2026-12-03", data: stale)
+        manual.amount = "498"
+        manual.categoryID = "food"
+        try await display(ExpenseEditor(draft: manual) { _ in }, name: "expense-renamed")
+        var pending = Checkout.Selection(.receipt, data: stale, date: date, amount: 498, categoryID: "food")
+        pending.reload(store.data)
+        try await display(Form { ExpenseMatches(selection: .constant(pending)) }, name: "confirm", compact: true)
+        try await display(ReceiptView { _ in }, name: "receipt-local")
+        var selection = Checkout.Selection(.receipt, data: data, date: date, amount: 498, categoryID: "food")
+        selection.select("milk")
+        selection.select("bread")
+        try await display(Form { ExpenseMatches(selection: .constant(selection)) }, name: "review")
+        let checked = try XCTUnwrap(selection.review)
+        let revision = store.revision
+        do {
+            try await store.edit {
+                try Checkout.applyReceipt(checked, amount: 498, to: &$0)
+                throw ProfileError.writeFailed
+            }
+            XCTFail("保存失敗が伝わる")
+        } catch ProfileError.writeFailed {}
+        XCTAssertEqual(store.data, data)
+        XCTAssertEqual(store.revision, revision)
+        try await store.edit { try Checkout.applyReceipt(checked, amount: 498, to: &$0) }
+        let reopened = try await DailyStore.open(uid: "budget-test", profiles: profiles, access: .localOnly)
+        let expenses = reopened.data["budgetData"]["expenses"][month].items
+        XCTAssertEqual(expenses.count, 1)
+        XCTAssertEqual(expenses.first?["amount"], 498)
+        XCTAssertEqual(expenses.first?["categoryId"], "food")
+        XCTAssertEqual(expenses.first?["purchaseLinks"].items.count, 2)
+    }
+}
+
+extension BudgetTests {
+    func testRestoredDifferentPriceCannotReattachOnReeditAndDeleteExistingPayment() throws {
+        for origin: J in ["shopping", "receipt"] {
+            var old = row("tea", amount: 450, origin: "shopping")
+            old["origin"] = origin
+            old["purchaseLinks"].items[0]["purchaseId"] = "p"
+            var data = ledger([old])
+            let mismatched = purchase(400, budget: "posted")
+            let check = try review(data, [])
+            let restored = try XCTUnwrap(Checkout.applyPurchase(
+                before: mismatched, after: purchase(450), review: check, to: &data
+            ))
+            let undo = try review(data, [])
+            XCTAssertNil(undo.day.linkedExpense(restored))
+            try Checkout.applyPurchase(before: restored, after: nil, review: undo, to: &data)
+            XCTAssertEqual(data["budgetData"]["expenses"][month].items.map { $0["amount"] }, [450])
+        }
+    }
+
+    @MainActor
+    func testReceiptEditorSupportsLargeTextAndDoesNotCreateAnExpenseWhileReviewing() async throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = try await DailyStore.open(uid: "review-test", profiles: ProfileStore(directory: directory))
+        let data = ledger([row("milk", amount: 200, origin: "shopping"), row("bread", amount: 300, origin: "shopping")])
+        try await store.edit { $0 = data }
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 60, height: 96)).jpegData(withCompressionQuality: 0.7) { context in
+            UIColor.white.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 60, height: 96))
+            "498".draw(at: CGPoint(x: 8, y: 58), withAttributes: [.foregroundColor: UIColor.black])
+        }
+        let capture = ReceiptCapture(draft: ReceiptDraft(date: date, amount: "498", categoryID: "food"), jpeg: image)
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        defer { window.isHidden = true }
+        for large in [false, true] {
+            let page = ReceiptEditor(capture: capture, data: data) { _ in XCTFail("確認前に保存しない") }
+                .environment(store)
+                .environment(\.locale, Locale(identifier: "ja_JP"))
+                .environment(\.dynamicTypeSize, large ? .accessibility2 : .large)
+                .frame(width: large ? 320 : nil, height: large ? 720 : nil)
+            window.rootViewController = UIHostingController(rootView: page)
+            window.isHidden = false
+            window.layoutIfNeeded()
+            try await Task.sleep(for: .milliseconds(180))
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            let screenshot = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
+                window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+            }
+            let attachment = XCTAttachment(image: screenshot)
+            attachment.name = "budget-" + (large ? "receipt-large" : "receipt")
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            XCTAssertEqual(store.data, data)
+            XCTAssertEqual(store.revision, 1)
+        }
+    }
+}
+
+extension BudgetTests {
     func testRenamedCategoryDoesNotTurnExplicitSeparatePaymentIntoAutomaticMerge() throws {
         var data = ledger([row("same", amount: 498, origin: "shopping")])
         var selection = Checkout.Selection(.receipt, data: data, date: date, amount: 498, categoryID: "food")
