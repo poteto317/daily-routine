@@ -6,6 +6,7 @@ import {
   renderHeader,
   setupHeaderTestDefaults,
 } from "./Header.test-setup";
+import { reloadAfterDownload } from "@/hooks/headerSyncReload";
 
 describe("Header sync", () => {
   beforeEach(() => {
@@ -45,21 +46,20 @@ describe("Header sync", () => {
     });
   });
 
-  it("ダウンロード押下でクラウドから反映する", async () => {
-    const alertSpy = jest.spyOn(window, "alert");
-
+  it("上書き確認後は追加の通知なしでダウンロード結果を一度だけ反映する", async () => {
     renderHeader();
-    // 認証の確認が終わるまでは押せない
-    await waitFor(() => {
-      expect(screen.getByLabelText("クラウドへアップロード")).toBeEnabled();
-    });
-    fireEvent.click(screen.getByLabelText("クラウドからダウンロード"));
+    const download = screen.getByLabelText("クラウドからダウンロード");
+    await waitFor(() => expect(download).toBeEnabled());
 
-    await waitFor(() => {
-      expect(mockDownloadFromFirestore).toHaveBeenCalledWith({ reload: false });
-      expect(alertSpy).toHaveBeenCalledWith(
-        "最後にアップロードされたクラウドデータをダウンロードして反映します。",
-      );
-    });
+    fireEvent.click(download);
+
+    await waitFor(() => expect(reloadAfterDownload).toHaveBeenCalledTimes(1));
+    expect(window.confirm).toHaveBeenCalledTimes(1);
+    expect(window.confirm).toHaveBeenCalledWith(
+      "クラウドデータをダウンロードしてローカルデータを上書きしますか？",
+    );
+    expect(mockDownloadFromFirestore).toHaveBeenCalledTimes(1);
+    expect(mockDownloadFromFirestore).toHaveBeenCalledWith({ reload: false });
+    expect(window.alert).not.toHaveBeenCalled();
   });
 });
