@@ -14,6 +14,7 @@ struct SyncPrompt: Identifiable {
     let action: Action
     let generation: Int
     let remote: RemoteRevision?
+    var window: UUID? = nil
 }
 
 /// ログインごとに 1 個。履歴画面を閉じても同期とリモート変更通知を共有する。
@@ -38,6 +39,13 @@ final class SyncController {
     @ObservationIgnored private var refreshQueued = false
     @ObservationIgnored private var listQueued = false
 
+    @ObservationIgnored private var windows = Set<UUID>()
+    @ObservationIgnored private var initial: Task<Void, Never>?
+
+    var enabled: Bool {
+        return store.canUseCloud
+    }
+
     var hasRemoteChanges: Bool {
         guard checked else { return false }
         return remote?.lastModified != store.sync.remoteTime || remote?.deviceID != store.sync.remoteDevice
@@ -51,15 +59,38 @@ final class SyncController {
 
     deinit { stopObserving?() }
 
+    func attach(_ window: UUID, session: SessionController) async {
+        guard enabled, !Task.isCancelled else { return }
+        windows.insert(window)
+        // 開いた画面の寿命と切り離し、別画面からも初回読み込みの完了を待つ。
+        if initial == nil {
+            initial = Task { [weak self, weak session] in
+                guard let self, let session, !Task.isCancelled else { return }
+                await self.start(session: session)
+            }
+        }
+        await initial?.value
+    }
+
+    func detach(_ window: UUID) {
+        windows.remove(window)
+        if pending?.window == window { cancel() }
+    }
+
+    private func present(_ prompt: SyncPrompt) {
+        if let window = prompt.window, !windows.contains(window) { return }
+        pending = prompt
+    }
+
     func start(session: SessionController? = nil) async {
-        guard store.canUseCloud else { return }
+        guard enabled else { return }
         do {
             if gateway == nil, let session { gateway = try SyncRepository(cloud: session.requireCloud(for: store)) }
             guard let gateway else { throw CloudError.unavailable }
             if stopObserving == nil {
                 let token = lifetime
                 stopObserving = try gateway.observe { [weak self] valid in
-                    guard let self, store.canUseCloud, token == lifetime else { return }
+                    guard let self, enabled, token == lifetime else { return }
                     observation += 1
                     if valid {
                         watchIssue = nil
@@ -79,6 +110,9 @@ final class SyncController {
 
     func stop() {
         lifetime = UUID()
+        initial?.cancel()
+        initial = nil
+        windows.removeAll()
         stopObserving?()
         stopObserving = nil
         refreshQueued = false
@@ -100,7 +134,7 @@ final class SyncController {
         }
     }
 
-    func request(_ mode: SyncMode) async {
+    func request(_ mode: SyncMode, window: UUID? = nil) async {
         await run { gateway in
             awaitingInitial = false
             let generation = store.revision
@@ -125,7 +159,7 @@ final class SyncController {
                 message = value == nil ? "同期する記録がありません。" : "同期済みです。"
                 return
             }
-            pending = SyncPrompt(action: action, generation: generation, remote: value?.revision)
+            present(SyncPrompt(action: action, generation: generation, remote: value?.revision, window: window))
         }
     }
 
@@ -135,14 +169,15 @@ final class SyncController {
         await run { gateway in try await loadHistory(gateway) }
     }
 
-    func ask(_ entry: SyncEntry, deleting: Bool) {
-        guard store.canUseCloud, !busy, pending == nil, let history, history.entries.contains(entry) else { return }
+    func ask(_ entry: SyncEntry, deleting: Bool, window: UUID? = nil) {
+        guard enabled, !busy, pending == nil, let history, history.entries.contains(entry) else { return }
         awaitingInitial = false
         let action: SyncPrompt.Action = deleting ? .delete(entry, history) : .restore(entry)
-        pending = SyncPrompt(action: action, generation: store.revision, remote: history.latest)
+        present(SyncPrompt(action: action, generation: store.revision, remote: history.latest, window: window))
     }
 
-    func cancel() {
+    func cancel(id: UUID? = nil) {
+        guard id == nil || pending?.id == id else { return }
         pending = nil
         scheduleNext()
     }
@@ -232,7 +267,8 @@ final class SyncController {
         let approved: Bool
         if case .large = prompt.action { approved = true } else { approved = false }
         if let size = transfer.warningBytes, !approved {
-            pending = SyncPrompt(action: .large(size), generation: prompt.generation, remote: prompt.remote)
+            present(SyncPrompt(action: .large(size), generation: prompt.generation,
+                               remote: prompt.remote, window: prompt.window))
             return
         }
         let before = observation
@@ -244,7 +280,8 @@ final class SyncController {
         } catch SyncError.confirmationNeeded {
             try requireCurrent(prompt.generation)
             try await store.finishUpload(receipt, confirmed: nil)
-            pending = SyncPrompt(action: .large(786_432), generation: prompt.generation, remote: prompt.remote)
+            present(SyncPrompt(action: .large(786_432), generation: prompt.generation,
+                               remote: prompt.remote, window: prompt.window))
             return
         }
         try requireCurrent()
@@ -268,7 +305,7 @@ final class SyncController {
         if matching != nil { message = "前回のアップロードが完了していたことを確認しました。" }
     }
 
-    private var isActive: Bool { activeOperation == lifetime && store.canUseCloud && !Task.isCancelled }
+    private var isActive: Bool { activeOperation == lifetime && enabled && !Task.isCancelled }
 
     private func requireCurrent(_ expected: Int? = nil) throws {
         guard isActive else { throw CloudError.inactive }
@@ -276,7 +313,7 @@ final class SyncController {
     }
 
     private func run(_ operation: (any SyncGateway) async throws -> Void) async {
-        guard store.canUseCloud, let gateway, !busy, pending == nil else { return }
+        guard enabled, let gateway, !busy, pending == nil else { return }
         activeOperation = lifetime
         busy = true
         issue = nil
@@ -299,7 +336,7 @@ final class SyncController {
     }
 
     private func scheduleNext() {
-        guard store.canUseCloud, !busy, pending == nil, refreshQueued || listQueued else { return }
+        guard enabled, !busy, pending == nil, refreshQueued || listQueued else { return }
         Task { [weak self] in
             guard let self, !busy, pending == nil else { return }
             if refreshQueued { await refresh() }

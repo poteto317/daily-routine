@@ -5,15 +5,11 @@ struct AppShell: View {
     @Environment(AppNavigation.self) private var navigation
     @Environment(\.horizontalSizeClass) private var width
     @Environment(\.weatherService) private var weather
-    @State private var sync: SyncController
+    @Environment(SyncController.self) private var sync
+    @State private var windowID = UUID()
     @State private var showingMenu = false
     @State private var pendingSelection: String?
     let store: DailyStore
-
-    init(store: DailyStore) {
-        self.store = store
-        _sync = State(initialValue: SyncController(store: store))
-    }
 
     var body: some View {
         RoutedPages { routes in
@@ -55,14 +51,13 @@ struct AppShell: View {
         }
         .onChange(of: width) { if width == .regular { showingMenu = false } }
         .syncConfirmation()
-        .environment(sync)
+        .environment(\.syncWindow, windowID)
         .task(id: store.sessionID) {
-            guard store.canUseCloud else { return }
-            await sync.start(session: session)
-            guard !Task.isCancelled, store.isCurrent else { return }
+            await sync.attach(windowID, session: session)
+            guard !Task.isCancelled, store.canUseCloud else { return }
             await WeatherPreload.run(store: store, service: weather)
         }
-        .onDisappear { sync.stop() }
+        .onDisappear { sync.detach(windowID) }
     }
 
     private func choose(_ id: String, in routes: AppRoutes) {
@@ -86,7 +81,7 @@ struct AppShell: View {
                         .accessibilityIdentifier("shell.menu")
                 }
             }
-            if store.canUseCloud {
+            if sync.enabled {
                 ToolbarItem(placement: .topBarTrailing) { SyncButton() }
             }
         }

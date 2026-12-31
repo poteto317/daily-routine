@@ -20,6 +20,7 @@ struct SessionServices {
     let cloud: CloudAccess?
     let ensureProfile: @MainActor () async throws -> Void
     let watchGrant: @MainActor (@escaping (GrantSnapshot) -> Void) throws -> () -> Void
+    var syncGateway: (any SyncGateway)? = nil
 }
 
 #if !LOCAL_ONLY

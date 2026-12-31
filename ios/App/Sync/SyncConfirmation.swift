@@ -1,5 +1,16 @@
 import SwiftUI
 
+private struct SyncWindowKey: EnvironmentKey {
+    static let defaultValue: UUID? = nil
+}
+
+extension EnvironmentValues {
+    var syncWindow: UUID? {
+        get { self[SyncWindowKey.self] }
+        set { self[SyncWindowKey.self] = newValue }
+    }
+}
+
 extension View {
     /// ヘッダー、設定、履歴からの確認を受けるため、認証済み画面の共通の起点に 1 回付ける。
     func syncConfirmation() -> some View {
@@ -10,12 +21,15 @@ extension View {
 private struct SyncConfirmation: ViewModifier {
     @Environment(SyncController.self) private var sync
     @Environment(DailyStore.self) private var store
+    @Environment(\.syncWindow) private var window
     @State private var shown: SyncPrompt?
     @State private var notice: String?
 
     func body(content: Content) -> some View {
         content
-            .onChange(of: sync.pending?.id, initial: true) { _, _ in shown = sync.pending }
+            .onChange(of: sync.pending?.id, initial: true) { _, _ in
+                shown = sync.pending?.window == window ? sync.pending : nil
+            }
             .alert(title, isPresented: Binding(get: { shown != nil }, set: { if !$0 { shown = nil } }),
                    presenting: shown) { prompt in
                 switch prompt.action {
@@ -27,7 +41,7 @@ private struct SyncConfirmation: ViewModifier {
                 case .restore: Button("この端末に復元", role: .destructive) { submit(prompt) }
                 case .delete: Button("削除", role: .destructive) { submit(prompt) }
                 }
-                Button("キャンセル", role: .cancel) { sync.cancel() }
+                Button("キャンセル", role: .cancel) { sync.cancel(id: prompt.id) }
             } message: { prompt in
                 Text(details(prompt))
             }

@@ -291,6 +291,8 @@ private final class SyncTestGateway: SyncGateway {
     let fixture = SyncFixture()
     var readFailure: Error?
     var afterRead: (() async throws -> Void)?
+    var observations = 0
+    var beforeUpload: (() async throws -> Void)?
     var afterUpload: (() async throws -> Void)?
     var beforeDeletion: (() async throws -> Void)?
     var receive: (@MainActor (Bool) -> Void)?
@@ -309,6 +311,7 @@ private final class SyncTestGateway: SyncGateway {
 
     func upload(_ request: SyncUpload, allowLarge: Bool,
                 check: @escaping @Sendable () throws -> Void) async throws -> RemoteRevision {
+        try await beforeUpload?()
         let batch = try fixture.documents.upload(request, ids: fixture.ids, now: 200, allowLarge: allowLarge)
         try check()
         fixture.save(batch)
@@ -323,6 +326,7 @@ private final class SyncTestGateway: SyncGateway {
     }
 
     func observe(_ receive: @escaping @MainActor (Bool) -> Void) throws -> () -> Void {
+        observations += 1
         self.receive = receive
         return { self.receive = nil }
     }
@@ -1016,5 +1020,94 @@ extension SyncTests {
         XCTAssertEqual(last.impact(of: last.entries[0]), .clearCloud)
         try fixture.delete(last.entries[0], from: last)
         XCTAssertTrue(fixture.files.isEmpty)
+    }
+}
+
+@MainActor
+private final class WindowSyncBackend: SessionBackend {
+    let gateway = SyncTestGateway()
+    let user = SessionUser(uid: "owner", email: nil, isAnonymous: false)
+    var currentUser: SessionUser?
+    var emit: ((SessionUser?) -> Void)?
+
+    func observe(_ changed: @escaping (SessionUser?) -> Void) -> () -> Void {
+        emit = changed
+        return { [weak self] in self?.emit = nil }
+    }
+
+    func login(_ credentials: LoginCredentials?) async throws -> SessionUser {
+        currentUser = user
+        emit?(user)
+        return user
+    }
+
+    func logout() throws { currentUser = nil; emit?(nil) }
+    func verifyApp() async throws {}
+    func services(for store: DailyStore) throws -> SessionServices {
+        SessionServices(cloud: nil, ensureProfile: {}, watchGrant: { _ in {} }, syncGateway: gateway)
+    }
+}
+
+extension SyncTests {
+    @MainActor
+    func testSessionWindowsShareOneUploadAndListenerUntilSignOut() async throws {
+        let backend = WindowSyncBackend()
+        let gateway = backend.gateway
+        let session = SessionController(backend: backend, profiles: try newProfile())
+        await session.start()
+        backend.currentUser = backend.user
+        backend.emit?(backend.user)
+        for _ in 0..<100 {
+            if session.store != nil { break }
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        let store = try XCTUnwrap(session.store)
+        let first = try XCTUnwrap(session.syncController)
+        let a = UUID(), b = UUID()
+        await first.attach(a, session: session)
+        let second = try XCTUnwrap(session.syncController)
+        await second.attach(b, session: session)
+        XCTAssertEqual(gateway.observations, 1)
+        try await store.edit { $0["settings"]["theme"] = "dark" }
+        await first.request(.upload, window: a)
+        let prompt = try XCTUnwrap(first.pending)
+        XCTAssertEqual(prompt.window, a)
+        XCTAssertEqual(second.pending?.id, prompt.id)
+        gateway.beforeUpload = {
+            let receipt = try XCTUnwrap(store.sync.unconfirmed)
+            await second.request(.upload, window: b)
+            await second.refresh()
+            XCTAssertNil(second.pending)
+            XCTAssertEqual(store.sync.unconfirmed, receipt)
+            first.detach(a)
+            XCTAssertNotNil(gateway.receive)
+        }
+        defer { gateway.beforeUpload = nil }
+        await first.confirm(id: prompt.id)
+        XCTAssertNil(store.sync.unconfirmed)
+        XCTAssertFalse(store.hasLocalChanges)
+        XCTAssertNil(first.issue)
+        XCTAssertEqual(gateway.fixture.ids.count, 1)
+        XCTAssertEqual(try gateway.fixture.documents.latest()?.data["settings"]["theme"], "dark")
+        let late = try XCTUnwrap(gateway.receive)
+        try gateway.fixture.send(dataFor("2026-02-14"), id: "other", now: 300)
+        late(true)
+        for _ in 0..<100 {
+            if second.hasRemoteChanges && !second.busy { break }
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        XCTAssertTrue(second.hasRemoteChanges)
+        await second.request(.download, window: b)
+        XCTAssertEqual(second.pending?.window, b)
+        first.cancel(id: prompt.id)
+        XCTAssertEqual(second.pending?.window, b)
+        second.detach(b)
+        XCTAssertNil(second.pending)
+        XCTAssertTrue(session.logout())
+        XCTAssertNil(session.syncController)
+        XCTAssertNil(gateway.receive)
+        late(true)
+        XCTAssertFalse(store.isCurrent)
+        XCTAssertEqual(store.data["settings"]["theme"], "dark")
     }
 }
