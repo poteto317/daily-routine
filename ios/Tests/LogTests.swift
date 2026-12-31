@@ -480,6 +480,107 @@ extension LogTests {
 }
 
 extension LogTests {
+    func testJapaneseReadoutAndTrendUseJSTAndPreviousMeasurement() {
+        XCTAssertEqual(LogText.day("2027-01-03"), "2027年1月3日（日）")
+        XCTAssertEqual(LogText.timestamp("2026-12-31T15:03:04.000Z"), "2027年1月1日（金） 00:03")
+        XCTAssertEqual(LogText.change(1.23), "+1.2 kg")
+        XCTAssertEqual(LogText.change(-0.004), "0.0 kg")
+        XCTAssertEqual(LogText.change(-1.27), "-1.3 kg")
+        let data: J = ["weightHistory": [
+            "2026-12-29": ["id": "old", "weight": 61.5],
+            "2026-12-31": ["id": "middle", "weight": 60],
+            "2027-01-03": ["id": "latest", "weight": 63]
+        ]]
+        let trend = WeightTrend(points: WeightPoint.series(in: data), count: 2)
+        XCTAssertEqual(trend.points.map(\.day), ["2026-12-31", "2027-01-03"])
+        XCTAssertEqual(trend.low, 60)
+        XCTAssertEqual(trend.high, 63)
+        XCTAssertEqual(trend.average, 61.5)
+        XCTAssertEqual(trend.change, 3)
+    }
+
+    @MainActor
+    func testLifeLogScreensOpenWithoutWritingOrContactingCloud() async throws {
+        XCTAssertEqual(AppLaunch.current, .testHost)
+        let store = try await newStore(access: .localOnly)
+        let session = SessionController(localDirectory: .temporaryDirectory.appending(path: UUID().uuidString))
+        store.refreshClock(januaryThird)
+        XCTAssertFalse(store.canUseCloud)
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        defer { window.isHidden = true }
+        func display<V: View>(_ view: V, _ name: String, compact: Bool = false) async throws {
+            let before = store.data
+            let revision = store.revision
+            let screen = view.environment(store).environment(session).environment(AppNavigation())
+                .environment(\.calendar, JST.calendar).environment(\.timeZone, JST.calendar.timeZone)
+                .environment(\.locale, Locale(identifier: "ja_JP"))
+                .environment(\.dynamicTypeSize, compact ? .accessibility1 : .large)
+                .preferredColorScheme(compact ? .dark : .light)
+                .frame(width: compact ? 320 : nil, height: compact ? 720 : nil)
+            window.rootViewController = UIHostingController(rootView: screen)
+            window.isHidden = false
+            window.layoutIfNeeded()
+            try await Task.sleep(for: .milliseconds(100))
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            let image = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
+                window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+            }
+            let proof = XCTAttachment(image: image)
+            proof.name = "logs-" + name
+            proof.lifetime = .keepAlways
+            add(proof)
+            XCTAssertEqual(store.data, before)
+            XCTAssertEqual(store.revision, revision)
+        }
+        try await display(NavigationStack { ExercisesView() }, "defaults")
+        try await display(NavigationStack { JournalView() }, "empty")
+        XCTAssertFalse(store.hasLocalChanges)
+        try await store.edit { data in
+            try DailyRecords.saveJournal(in: &data, day: "2027-01-03", title: "新年", content: "初詣に行った。", now: self.januaryThird)
+            try DailyRecords.saveJournal(in: &data, day: "2026-12-23", title: "散歩", content: "公園", now: self.januaryThird)
+            try DailyRecords.saveWeekly(in: &data, monday: "2026-12-28", content: "仕事納めと年度の振り返り", now: self.januaryThird)
+            var meal = MealDraft(original: nil, now: self.januaryThird)
+            meal.description = "焼き魚と味噌汁"
+            meal.notes = "自宅"
+            meal.calories = "521"
+            meal.type = "lunch"
+            try meal.save(in: &data, now: self.januaryThird)
+            for offset in 0..<10 {
+                var weight = WeightDraft(original: nil)
+                weight.weight = String(60 + Double(offset % 4) * 0.3)
+                try weight.save(in: &data, now: self.januaryThird.addingTimeInterval(-86400 * Double(offset)))
+            }
+            var workout = WorkoutDraft(original: nil, today: "2027-01-03")
+            workout.select(WorkoutExercises.merged([]).first)
+            workout.input.weightKg = "45.5"
+            workout.input.reps = "8"
+            try workout.save(in: &data, now: self.januaryThird)
+        }
+        try await display(NavigationStack { JournalView() }, "journal")
+        try await display(NavigationStack { WeeklyLogView() }, "weekly")
+        try await display(NavigationStack { MealView() }, "meal")
+        try await display(NavigationStack { WeightView() }, "weight")
+        try await display(NavigationStack { WorkoutView() }, "workout")
+        try await display(NavigationStack { ExercisesView() }, "exercise-narrow", compact: true)
+        try await display(NavigationStack { WeeklyLogView() }, "weekly-narrow", compact: true)
+        try await display(NavigationStack { WeightView() }, "weight-narrow", compact: true)
+        try await display(JournalEditor(initial: JournalDraft(original: nil)) { _ in }, "add-journal")
+        try await display(MealEditor(initial: MealDraft(original: nil, now: januaryThird)), "add-meal")
+        try await display(WeightEditor(initial: WeightDraft(original: nil)), "add-weight", compact: true)
+        try await display(WorkoutEditor(initial: WorkoutDraft(original: nil, today: "2027-01-03")), "add-workout")
+        try await display(WorkoutEditor(initial: WorkoutDraft(original: nil, today: "2027-01-03")), "add-narrow", compact: true)
+        try await store.edit {
+            $0["weightHistory"]["2027-01-03"] = ["id": "bad", "weight": 0, "unknown": 31]
+            $0["weightHistory"]["2027-02-30"] = ["id": "invalid-day", "weight": 57]
+        }
+        try await display(NavigationStack { WeightView() }, "corrupt-weight")
+        try await display(NavigationStack { WeightView() }, "corrupt-weight-narrow", compact: true)
+    }
+}
+
+extension LogTests {
     func testOnlyCompleteISOInstantsMoveAndPartialImportLeavesMalformedDestinationsIntact() {
         let early: J = ["id": "a", "date": "2026-12-31", "createdAt": "2027-01-01T08:59:59+09:00"]
         let old: J = ["weightHistory": ["2026-12-31": early, "2027-01-01": .null],
@@ -729,5 +830,64 @@ extension LogTests {
         XCTAssertFalse(weight.isInvalid("2027-01-02"))
         XCTAssertEqual(weight.entries.map(\.day), ["2027-01-02"])
         XCTAssertEqual(data, before)
+    }
+}
+
+extension LogTests {
+    @MainActor
+    func testWorkoutEditorCancelsPhotoOnSelectionTypeSaveDismissalAndLogout() async throws {
+        enum Action: CaseIterable { case manual, changeType, save, leave, logout }
+        let options = WorkoutExercises.merged([]).filter { $0["label"] == "strength" }
+        let source = UIGraphicsImageRenderer(size: CGSize(width: 24, height: 24)).pngData { context in
+            context.fill(CGRect(x: 0, y: 0, width: 24, height: 24))
+        }
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        for action in Action.allCases {
+            let owner = try await newStore(access: .firebase)
+            let session = SessionController(localDirectory: .temporaryDirectory.appending(path: UUID().uuidString))
+            let editing = WorkoutEditing(WorkoutDraft(original: nil, today: "2027-01-03"))
+            let flow = editing.photo
+            let window = UIWindow(windowScene: scene)
+            defer { window.isHidden = true }
+            let screen = WorkoutEditor(editing: editing).environment(owner).environment(session)
+            window.rootViewController = UIHostingController(rootView: screen)
+            window.isHidden = false
+            window.layoutIfNeeded()
+            editing.select(options[0])
+            editing.draft.input.weightKg = "40"
+            editing.draft.input.reps = "8"
+            await flow.select(store: owner) { source }.value
+            let stamp = editing.draft.generation
+            var finish: CheckedContinuation<Void, Never>?
+            let request = PhotoRequest(verify: { _ in
+                PhotoCredentials(idToken: "test", appCheck: "test", expires: .distantFuture)
+            }, send: { _, _, _, _ in
+                await withCheckedContinuation { finish = $0 }
+                XCTAssertTrue(Task.isCancelled, "\(action)")
+                return ["exerciseIds": [options[2]["id"]]]
+            })
+            let upload = try XCTUnwrap(flow.confirm(.workout(options), request: request, store: owner) { _, _, _ in
+                XCTFail("中止済みの判定が反映された \(action)")
+            })
+            for _ in 0..<100 where finish == nil { try await Task.sleep(for: .milliseconds(20)) }
+            let pending = try XCTUnwrap(finish)
+            XCTAssertEqual(flow.stage, .sending)
+            switch action {
+            case .manual: editing.select(options[1])
+            case .changeType: editing.changeLabel("running")
+            case .save: try await editing.save(in: owner)
+            case .leave: window.rootViewController = nil
+            case .logout: owner.invalidate()
+            }
+            for _ in 0..<100 where flow.busy { try await Task.sleep(for: .milliseconds(20)) }
+            XCTAssertFalse(flow.busy, "\(action)")
+            XCTAssertNotEqual(editing.draft.generation, stamp, "\(action)")
+            XCTAssertNil(flow.jpeg)
+            pending.resume()
+            await upload.value
+            XCTAssertNil(editing.draft.candidates)
+            XCTAssertEqual(editing.draft.selected, action == .changeType ? nil : options[action == .manual ? 1 : 0])
+            XCTAssertEqual(owner.hasLocalChanges, action == .save)
+        }
     }
 }
