@@ -625,6 +625,79 @@ extension NotificationTests {
 }
 
 extension NotificationTests {
+    func testLifecycleReplacesSchedulesFromOtherScreensAndRollsAcrossDays() async throws {
+        let device = Device()
+        let session = SessionController(localDirectory: directory)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let folder = directory
+        addTeardownBlock { try FileManager.default.removeItem(at: folder) }
+        await session.start()
+        let store = try XCTUnwrap(session.store)
+        var clock = newYear
+        let coordinator = NotificationCoordinator(device: device, now: { clock })
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        defer { window.isHidden = true }
+        let root = Text("別の画面").notificationLifecycle(coordinator).environment(session)
+            .environment(\.scenePhase, .active)
+        window.rootViewController = UIHostingController(rootView: root)
+        window.isHidden = false
+        window.layoutIfNeeded()
+        store.refreshClock(clock)
+        try await store.edit { $0["routines"] = [row("a", [7], "00:00", 1)] }
+        for _ in 0..<60 where coordinator.next != newYear + 60 { try await Task.sleep(for: .milliseconds(30)) }
+        XCTAssertEqual(coordinator.next, newYear + 60)
+        clock += 86_400
+        store.refreshClock(clock)
+        for _ in 0..<60 where coordinator.next == newYear + 60 { try await Task.sleep(for: .milliseconds(30)) }
+        XCTAssertEqual(coordinator.next, newYear + 864_060) // 成人の日
+        try await store.edit { $0["routines"] = [] }
+        for _ in 0..<60 where coordinator.next != nil { try await Task.sleep(for: .milliseconds(30)) }
+        XCTAssertTrue(device.active.isEmpty)
+    }
+
+    func testSettingsRenderAtPhoneAndTabletWidthsWithoutChangingTheProfile() async throws {
+        let store = try await open(access: .localOnly)
+        let device = Device()
+        let coordinator = fixture(device)
+        try await store.edit { $0["routines"] = [row("a")] }
+        await coordinator.bind(store)
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        defer { window.isHidden = true }
+        let local = store.local
+        let samples: [(CGFloat, DynamicTypeSize, ColorScheme, String)] = [
+            (320, .large, .light, "phone"), (320, .accessibility2, .dark, "large"), (768, .large, .light, "wide")
+        ]
+        for (width, type, scheme, name) in samples {
+            let root = NotificationView().environment(store).environment(coordinator)
+                .environment(\.locale, Locale(identifier: "ja_JP"))
+                .environment(\.horizontalSizeClass, width > 600 ? .regular : .compact)
+                .environment(\.dynamicTypeSize, type)
+                .preferredColorScheme(scheme)
+            let controller = UIHostingController(rootView: root)
+            window.rootViewController = controller
+            window.isHidden = false
+            window.frame = CGRect(x: 0, y: 0, width: width, height: 1080)
+            window.layoutIfNeeded()
+            try await Task.sleep(for: .milliseconds(140))
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            let image = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
+                window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+            }
+            let attachment = XCTAttachment(image: image)
+            attachment.name = "notifications-" + name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            XCTAssertEqual(store.local, local)
+            XCTAssertEqual(store.revision, 1)
+        }
+    }
+}
+
+
+extension NotificationTests {
     func testOneUnacknowledgedOSBookingIsRetriedOnceWithoutDisplacingOtherFeatures() async throws {
         let store = try await open()
         let device = Device()
