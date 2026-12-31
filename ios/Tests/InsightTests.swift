@@ -307,3 +307,164 @@ extension InsightTests {
         return data
     }
 }
+
+extension InsightTests {
+    @MainActor
+    func testCalendarAndChartsAdaptToNarrowLargeTextAndWideLayouts() throws {
+        let data = example()
+        let week = try Summary(data, on: monday, today: monday, period: .week)
+        let month = try Summary(data, on: monday, today: monday, period: .month)
+        var selection = InsightSelection()
+        selection.select(month.days[27])
+        let cursor = Binding.constant(selection)
+        func render<V: View>(_ content: V, _ width: CGFloat, _ size: DynamicTypeSize,
+                             _ theme: ColorScheme, name: String) throws -> CGFloat {
+            let view = content
+                .padding(16)
+                .background(DailyTheme.background)
+                .environment(\.locale, Locale(identifier: "ja_JP"))
+                .environment(\.colorScheme, theme)
+                .environment(\.dynamicTypeSize, size)
+            // Picker と ProgressView も含め、UIKit で描画される実際のコントロールを確認する。
+            let controller = UIHostingController(rootView: view)
+            controller.safeAreaRegions = []
+            controller.overrideUserInterfaceStyle = theme == .dark ? .dark : .light
+            let target = try XCTUnwrap(controller.view)
+            let fitted = controller.sizeThatFits(in: CGSize(width: width, height: 10_000))
+            XCTAssertEqual(fitted.width, width, accuracy: 1, name)
+            target.frame = CGRect(origin: .zero, size: fitted)
+            target.layoutIfNeeded()
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            let image = UIGraphicsImageRenderer(bounds: target.bounds, format: format).image { _ in
+                target.drawHierarchy(in: target.bounds, afterScreenUpdates: true)
+            }
+            let attachment = XCTAttachment(image: image)
+            attachment.name = name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            return image.size.height
+        }
+        for layout: (CGFloat, DynamicTypeSize, ColorScheme, String) in [
+            (320, .large, .light, "phone"), (320, .accessibility3, .dark, "a11y"), (810, .large, .light, "wide")
+        ] {
+            let (width, size, theme, name) = layout
+            let calendar = VStack {
+                InsightPeriodBar(cursor: cursor, period: .month, today: monday)
+                AchievementCalendar(summary: month, cursor: cursor, wide: width >= 720)
+            }
+            let height = try render(calendar, width, size, theme, name: "calendar-" + name)
+            XCTAssertGreaterThan(height, 300)
+            for mode in InsightMode.allCases {
+                let screen = VStack {
+                    InsightModePicker(mode: .constant(mode))
+                    InsightPeriodBar(cursor: cursor, period: mode.period, today: monday)
+                    StatisticsReport(summary: mode == .week ? week : month, mode: mode, wide: width >= 720)
+                }
+                let height = try render(screen, width, size, theme, name: mode.rawValue + "-" + name)
+                XCTAssertGreaterThan(height, 250)
+            }
+        }
+    }
+
+    @MainActor
+    func testViewingInsightsAndMidnightDoNotPersistAnyRecords() async throws {
+        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = try await DailyStore.open(uid: "preview", profiles: ProfileStore(directory: directory), access: .uiTest)
+        let nextYear = try XCTUnwrap(JST.date("2027-01-01"))
+        let navigation = AppNavigation()
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        defer { window.isHidden = true }
+        for (page, target) in [("calendar", AnyView(CalendarView())), ("statistics", AnyView(StatisticsView()))] {
+            store.refreshClock(nextYear.addingTimeInterval(-1))
+            let root = NavigationStack { target }
+                .environment(store).environment(navigation)
+                .environment(\.locale, Locale(identifier: "ja_JP"))
+            window.rootViewController = UIHostingController(rootView: root)
+            window.isHidden = false
+            window.layoutIfNeeded()
+            try await Task.sleep(for: .milliseconds(100))
+            store.refreshClock(nextYear)
+            try await Task.sleep(for: .milliseconds(120))
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            let image = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
+                window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+            }
+            let attachment = XCTAttachment(image: image)
+            attachment.name = page + "-midnight"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            XCTAssertEqual(store.data, Payload.empty)
+            XCTAssertEqual(store.revision, 0)
+            XCTAssertEqual(store.local, [:])
+        }
+    }
+}
+
+extension InsightTests {
+    @MainActor
+    func testLargeTextAddsLinesForTimesWithCategoriesAndExtremesWithPercentages() throws {
+        func height<Content: View>(_ content: Content) -> CGFloat {
+            let controller = UIHostingController(rootView: content
+                .environment(\.locale, Locale(identifier: "ja_JP"))
+                .environment(\.dynamicTypeSize, .accessibility3))
+            controller.safeAreaRegions = []
+            return controller.sizeThatFits(in: CGSize(width: 288, height: 10_000)).height
+        }
+        let month = try Summary(example(), on: monday, today: monday, period: .month)
+        let empty = try Summary(Payload.empty, on: monday, today: monday, period: .month)
+        let complete = height(StatisticsTotals(summary: month, period: .month))
+        let noExtremes = height(StatisticsTotals(summary: empty, period: .month))
+        let extraLine = height(Text("補足").font(.subheadline))
+        XCTAssertGreaterThanOrEqual(complete - noExtremes, extraLine * 2 - 2)
+        var data = example()
+        var short = a
+        short.fields.removeValue(forKey: "startTime")
+        data["dailyHistory"][monday] = record(monday, [short], ["a"])
+        let legacy = try Summary(data, on: monday, today: monday, period: .month)
+        data["dailyHistory"][monday] = record(monday, [a], ["a"])
+        let modern = try Summary(data, on: monday, today: monday, period: .month)
+        let cursor = Binding.constant(InsightSelection())
+        let fullDetail = height(AchievementCalendar(summary: modern, cursor: cursor, wide: false))
+        let shortDetail = height(AchievementCalendar(summary: legacy, cursor: cursor, wide: false))
+        XCTAssertGreaterThanOrEqual(fullDetail - shortDetail, extraLine - 1)
+    }
+}
+
+extension InsightTests {
+    @MainActor
+    func testDisabledFutureDateRemainsReadableOnLightAndDarkSurfaces() throws {
+        let month = try Summary(Payload.empty, on: monday, today: monday, period: .month)
+        let day = try XCTUnwrap(month.days.last)
+        XCTAssertTrue(day.isFuture)
+        for scheme in [ColorScheme.light, .dark] {
+            let cell = CalendarCell(day: day, selected: false, choose: {})
+                .frame(width: 44)
+                .background(DailyTheme.surface)
+                .environment(\.colorScheme, scheme)
+            let renderer = ImageRenderer(content: cell)
+            renderer.scale = 2
+            let image = try XCTUnwrap(renderer.cgImage)
+            // 無効化したボタンにシステムが重ねる透明度も含め、数字と背景の実際の明度を比べる。
+            let context = try XCTUnwrap(CGContext(data: nil, width: image.width, height: image.height,
+                bitsPerComponent: 8, bytesPerRow: image.width * 4, space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+            context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+            let rgba = try XCTUnwrap(context.data?.assumingMemoryBound(to: UInt8.self))
+            func linear(_ component: UInt8) -> Double {
+                let value = Double(component) / 255
+                return value < 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
+            }
+            var low = 1.0, high = 0.0
+            for index in stride(from: 0, to: context.bytesPerRow * image.height, by: 4) {
+                let luma = linear(rgba[index]) * 0.2126 + linear(rgba[index + 1]) * 0.7152 + linear(rgba[index + 2]) * 0.0722
+                low = min(low, luma)
+                high = max(high, luma)
+            }
+            XCTAssertGreaterThanOrEqual((high + 0.05) / (low + 0.05), 4.5, "\(scheme)")
+        }
+    }
+}
