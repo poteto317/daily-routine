@@ -182,7 +182,7 @@ final class AccountTests: XCTestCase {
         let next = try IssuedAPIKey(readOnly: true).info
         let other = try IssuedAPIKey(readOnly: true).info
         do {
-            try await APIKeyChange.apply(confirmed: [old], next: next, read: { [other] }) { _, _ in
+            try await APIKeyChange().apply(confirmed: [old], next: next, read: { [other] }) { _, _ in
                 XCTFail("対象の差し替え後に削除しない")
             }
             XCTFail("同件数でも内容が異なる")
@@ -190,7 +190,7 @@ final class AccountTests: XCTestCase {
         for after in [[other], [next, other], [old], []] {
             var remote = [old]
             do {
-                try await APIKeyChange.apply(confirmed: [old], next: next, read: { remote }) { _, _ in remote = after }
+                try await APIKeyChange().apply(confirmed: [old], next: next, read: { remote }) { _, _ in remote = after }
                 XCTFail("再照合できないキーを表示しない")
             } catch AccountError.keyUnknown {}
         }
@@ -202,7 +202,7 @@ final class AccountTests: XCTestCase {
         let next = try IssuedAPIKey(readOnly: true).info
         var remote = [old]
         for replacement in [next, nil] {
-            try await APIKeyChange.apply(confirmed: remote, next: replacement, read: { remote }) { previous, issued in
+            try await APIKeyChange().apply(confirmed: remote, next: replacement, read: { remote }) { previous, issued in
                 XCTAssertEqual(previous, remote)
                 remote.removeAll { previous.contains($0) }
                 if let issued { remote.append(issued) }
@@ -232,7 +232,7 @@ extension AccountTests {
         let request = CloudRequest(timeout: .milliseconds(30))
         do {
             _ = try await request.run {
-                try await APIKeyChange.apply(confirmed: [], next: next, read: {
+                try await APIKeyChange().apply(confirmed: [], next: next, read: {
                     await withCheckedContinuation { resume in
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { resume.resume() }
                     }
@@ -382,7 +382,7 @@ extension AccountTests {
         let key = try IssuedAPIKey(readOnly: false).info
         var attempted = false
         do {
-            _ = try await APIKeyChange.apply(confirmed: [key], next: nil, read: {
+            _ = try await APIKeyChange().apply(confirmed: [key], next: nil, read: {
                 if attempted { throw CloudError.timeout }
                 return [key]
             }) { _, _ in
@@ -546,5 +546,53 @@ extension AccountTests {
             XCTFail("ログアウト後に認証の応答を返さない")
         } catch CloudError.inactive {}
         XCTAssertNil(flow.pending(in: store))
+    }
+}
+
+extension AccountTests {
+    @MainActor
+    func testInitialKeyIssuanceIsExclusiveInOneSessionAndReleasesAfterFailure() async throws {
+        let changes = APIKeyChange()
+        let first = try IssuedAPIKey(readOnly: true).info
+        let second = try IssuedAPIKey(readOnly: false).info
+        var remote: [APIKeyInfo] = []
+        var launched = false
+        try await changes.apply(confirmed: [], next: first, read: {
+            let snapshot = remote
+            if !launched {
+                launched = true
+                do {
+                    try await changes.apply(confirmed: [], next: second, read: { remote }) { _, _ in remote.append(second) }
+                    XCTFail("同じセッションから二重発行した")
+                } catch AccountError.conflict {}
+            }
+            return snapshot
+        }) { _, _ in remote.append(first) }
+        XCTAssertEqual(remote, [first])
+        do {
+            try await changes.apply(confirmed: [], next: second, read: { remote }) { _, _ in XCTFail() }
+        } catch AccountError.conflict {}
+        try await changes.apply(confirmed: [first], next: nil, read: { remote }) { _, _ in remote = [] }
+        XCTAssertTrue(remote.isEmpty)
+    }
+
+    @MainActor
+    func testSimultaneousInitialIssuanceOnAnotherDeviceCleansOnlyUnconfirmedOwnKey() async throws {
+        let own = try IssuedAPIKey(readOnly: true).info
+        let other = try IssuedAPIKey(readOnly: false).info
+        var remote: [APIKeyInfo] = []
+        do {
+            try await APIKeyChange().apply(confirmed: [], next: own, read: { remote }) { previous, next in
+                if let next {
+                    XCTAssertTrue(previous.isEmpty)
+                    remote = [other, next]
+                } else {
+                    XCTAssertEqual(previous, [own])
+                    remote.removeAll { previous.contains($0) }
+                }
+            }
+            XCTFail("競合後にキーを表示した")
+        } catch AccountError.keyUnknown {}
+        XCTAssertEqual(remote, [other])
     }
 }

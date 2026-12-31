@@ -1,11 +1,18 @@
 import FirebaseFirestore
 import Foundation
 
-enum APIKeyChange {
-    /// 応答だけ失われた場合も再度書き込まず、発行直後の全件をサーバーで確認する。
-    @MainActor @discardableResult
-    static func apply(confirmed: [APIKeyInfo], next: APIKeyInfo?, read: () async throws -> [APIKeyInfo],
-                      write: ([APIKeyInfo], APIKeyInfo?) async throws -> Void) async throws -> APIKeyInfo? {
+@MainActor
+final class APIKeyChange {
+    private var changing = false
+
+    /// 応答だけ失われた場合も再発行せず、発行直後の全件をサーバーで確認する。
+    @discardableResult
+    func apply(confirmed: [APIKeyInfo], next: APIKeyInfo?, read: () async throws -> [APIKeyInfo],
+               write: ([APIKeyInfo], APIKeyInfo?) async throws -> Void) async throws -> APIKeyInfo? {
+        // 同じセッションの別ウィンドウからの発行・失効は、再照合が終わるまで受け付けない。
+        guard !changing else { throw AccountError.conflict }
+        changing = true
+        defer { changing = false }
         let before = try await read()
         guard Set(confirmed) == Set(before), before.count == confirmed.count,
               !before.contains(where: { $0.hash == next?.hash }) else { throw AccountError.conflict }
@@ -19,9 +26,16 @@ enum APIKeyChange {
         guard let after = try? await read() else { throw AccountError.keyUnknown }
         try Task.checkCancellation()
         if let next {
-            guard after.count == 1, let saved = after.first, saved.hash == next.hash,
-                  saved.readOnly == next.readOnly, saved.expiresAt == next.expiresAt,
-                  saved.active(at: Date()) else { throw AccountError.keyUnknown }
+            guard let saved = after.first(where: { $0.hash == next.hash }),
+                  saved.readOnly == next.readOnly, saved.expiresAt == next.expiresAt else {
+                throw AccountError.keyUnknown
+            }
+            guard after.count == 1, saved.active(at: Date()) else {
+                // 別の端末も空の一覧を見て発行した場合、表示できない自分の新規分だけを失効させる。
+                // 失効時はサーバーの作成日時・権限・有効期限と所有者を取引内で再確認する。
+                try? await write([saved], nil)
+                throw AccountError.keyUnknown
+            }
             return saved
         } else if !after.isEmpty {
             throw AccountError.keyUnknown
@@ -64,7 +78,7 @@ struct APIKeyRepository {
     private func change(_ cloud: CloudAccess, confirmed: [APIKeyInfo], next: APIKeyInfo?) async throws -> APIKeyInfo? {
         do {
             return try await cloud.gate.run {
-                try await APIKeyChange.apply(confirmed: confirmed, next: next, read: list) { before, next in
+                try await cloud.keyChanges.apply(confirmed: confirmed, next: next, read: list) { before, next in
                     let uid = cloud.uid
                     let previous = try before.map { try cloud.document("apiKeys/" + $0.hash) }
                     let newRef = try next.map { try cloud.document("apiKeys/" + $0.hash) }
