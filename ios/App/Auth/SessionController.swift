@@ -8,6 +8,7 @@ final class SessionController {
 
     private(set) var phase = Phase.restoring
     private(set) var store: DailyStore?
+    private(set) var syncController: SyncController?
     private(set) var busy = false
     private(set) var problem: String?
     private(set) var verification = Verification.idle
@@ -242,6 +243,8 @@ final class SessionController {
 
     private func discard() {
         generation = UUID()
+        syncController?.stop()
+        syncController = nil
         cloud?.invalidate()
         store?.invalidate()
         store = nil
@@ -265,6 +268,8 @@ final class SessionController {
                 return
             }
             let resources = try backend?.services(for: opened)
+            let gateway = resources?.syncGateway
+            syncController = SyncController(store: opened, gateway: gateway)
             store = opened
             services = resources
             phase = .ready

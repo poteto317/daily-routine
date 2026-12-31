@@ -17,12 +17,13 @@ enum SyncDisplay {
 
 struct SyncButton: View {
     @Environment(DailyStore.self) private var store
+    @Environment(\.syncWindow) private var window
     @Environment(SyncController.self) private var sync
 
     var body: some View {
-        if store.canUseCloud {
+        if sync.enabled {
             Button {
-                Task { await sync.request(.smart) }
+                Task { await sync.request(.smart, window: window) }
             } label: {
                 Group {
                     if sync.busy { ProgressView() }
@@ -60,23 +61,22 @@ struct SyncButton: View {
 }
 
 struct SyncView: View {
-    @Environment(DailyStore.self) private var store
     @Environment(SyncController.self) private var sync
 
     var body: some View {
         List {
             SyncControlsSection()
-            if store.canUseCloud { history }
+            if sync.enabled { history }
         }
         .navigationTitle("クラウド同期")
         .task(id: loadList) { if loadList { await sync.list() } }
         .refreshable {
-            if store.canUseCloud { await sync.list() }
+            if sync.enabled { await sync.list() }
         }
     }
 
     private var loadList: Bool {
-        store.canUseCloud && sync.history == nil && sync.issue == nil
+        sync.enabled && sync.history == nil && sync.issue == nil
     }
 
     private var history: some View {
@@ -110,16 +110,18 @@ struct SyncView: View {
 /// 設定画面からも同じ状態表示・操作を利用する。
 struct SyncControlsSection: View {
     @Environment(DailyStore.self) private var store
+    @Environment(\.syncWindow) private var window
     @Environment(SessionController.self) private var session
     @Environment(SyncController.self) private var sync
 
     var body: some View {
         Section {
-            if store.canUseCloud {
+            if sync.enabled {
                 status
                 if let issue = sync.issue ?? sync.watchIssue {
                     Label(issue, systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(.red)
+                        .accessibilityIdentifier("sync.failure")
                     Button("再接続して確認") { Task { await sync.start(session: session) } }
                         .frame(minHeight: 44)
                         .disabled(sync.busy)
@@ -139,7 +141,7 @@ struct SyncControlsSection: View {
         } header: {
             Text("端末とクラウド")
         } footer: {
-            if store.canUseCloud && store.isAnonymous { Text("匿名アカウントの記録は別の端末と共有できません。") }
+            if sync.enabled && store.isAnonymous { Text("匿名アカウントの記録は別の端末と共有できません。") }
         }
     }
 
@@ -174,7 +176,7 @@ struct SyncControlsSection: View {
     }
 
     private func action(_ title: String, symbol: String, mode: SyncMode, id: String) -> some View {
-        Button { Task { await sync.request(mode) } } label: {
+        Button { Task { await sync.request(mode, window: window) } } label: {
             Label(title, systemImage: symbol).frame(minHeight: 44)
         }
         .accessibilityIdentifier(id)
@@ -184,6 +186,7 @@ struct SyncControlsSection: View {
 
 private struct SyncHistoryRow: View {
     @Environment(DailyStore.self) private var store
+    @Environment(\.syncWindow) private var window
     @Environment(SyncController.self) private var sync
     let entry: SyncEntry
     let first: Bool
@@ -217,12 +220,12 @@ private struct SyncHistoryRow: View {
     }
 
     @ViewBuilder private var actions: some View {
-        Button { sync.ask(entry, deleting: false) } label: {
+        Button { sync.ask(entry, deleting: false, window: window) } label: {
             Label("復元", systemImage: "arrow.uturn.backward").frame(minHeight: 32)
         }
         .buttonStyle(.bordered)
         .accessibilityHint(SyncDisplay.time(entry.record.revision.lastModified) + " の記録をこの端末に反映")
-        Button(role: .destructive) { sync.ask(entry, deleting: true) } label: {
+        Button(role: .destructive) { sync.ask(entry, deleting: true, window: window) } label: {
             Label("削除", systemImage: "trash").frame(minHeight: 32)
         }
         .buttonStyle(.bordered)

@@ -57,8 +57,9 @@ struct ApplicationRoot: View {
                 if session.canLogout { LogoutButton() }
             }
         case .ready:
-            if let store = session.store, store.isCurrent {
+            if let store = session.store, store.isCurrent, let sync = session.syncController {
                 AuthenticatedContent()
+                    .environment(sync)
                     .environment(store)
                     .id(store.sessionID)
             }
