@@ -29,9 +29,7 @@ describe("useHeaderSyncController", () => {
     expect(getHeaderSyncFeedbackMessage("uploaded")).toBe(
       "現在のローカルデータをクラウドへアップロードしました。",
     );
-    expect(getHeaderSyncFeedbackMessage("downloaded")).toBe(
-      "最後にアップロードされたクラウドデータをダウンロードして反映します。",
-    );
+    expect(getHeaderSyncFeedbackMessage("downloaded")).toBeNull();
     expect(getHeaderSyncFeedbackMessage("failed")).toBe(
       "同期に失敗しました。通信状況を確認して再試行してください。",
     );

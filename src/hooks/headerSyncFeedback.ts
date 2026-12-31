@@ -15,11 +15,9 @@ export const applyHeaderSyncFeedback = ({
 }: ApplyHeaderSyncFeedbackParams): void => {
   const message = getHeaderSyncFeedbackMessage(result);
 
-  if (message === null) {
-    return;
+  if (message !== null) {
+    showAlert(message);
   }
-
-  showAlert(message);
 
   if (result === "downloaded") {
     reload();

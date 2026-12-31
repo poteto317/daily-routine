@@ -8,11 +8,8 @@ const HEADER_SYNC_MESSAGES = texts.headerSync.feedback;
 export const getHeaderSyncFeedbackMessage = (
   result: HeaderSyncResult,
 ): string | null => {
-  if (result === "skipped" || result === "cancelled") return null;
-
   if (result === "uploaded") return HEADER_SYNC_MESSAGES.uploaded;
+  if (result === "failed") return HEADER_SYNC_MESSAGES.error;
 
-  if (result === "downloaded") return HEADER_SYNC_MESSAGES.downloaded;
-
-  return HEADER_SYNC_MESSAGES.error;
+  return null;
 };
