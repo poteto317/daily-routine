@@ -5,17 +5,17 @@ struct WeatherPlaceControls: View {
     @Environment(\.weatherService) private var service
     let choice: WeatherSelection
     let allowsSearch: Bool
+    @Binding var draft: WeatherPlaceDraft?
 
     var body: some View {
-        PlacePicker(store: store, service: service, choice: choice, allowsSearch: allowsSearch)
+        PlacePicker(store: store, service: service, choice: choice, allowsSearch: allowsSearch, draft: $draft)
             .id(choice.revision)
     }
 }
 
 private struct PlacePicker: View {
-    @Environment(AppNavigation.self) private var navigation
     @State private var chooser: WeatherChooser
-    @State private var pending: WeatherPlace?
+    @Binding private var draft: WeatherPlaceDraft?
     @State private var query = ""
     @State private var locating = false
     @State private var job: Task<Void, Never>?
@@ -23,7 +23,9 @@ private struct PlacePicker: View {
     let choice: WeatherSelection
     let allowsSearch: Bool
 
-    init(store: DailyStore, service: WeatherService, choice: WeatherSelection, allowsSearch: Bool) {
+    init(store: DailyStore, service: WeatherService, choice: WeatherSelection, allowsSearch: Bool,
+         draft: Binding<WeatherPlaceDraft?>) {
+        _draft = draft
         _chooser = State(initialValue: WeatherChooser(store: store, service: service))
         self.choice = choice
         self.allowsSearch = allowsSearch
@@ -32,7 +34,7 @@ private struct PlacePicker: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             if !choice.accepted {
-                Button("東京の予報を取得", systemImage: "building.2") { pending = .tokyo }
+                Button("東京の予報を取得", systemImage: "building.2") { select(.tokyo) }
                     .dailyProminent().controlSize(.large)
                     .disabled(job != nil)
                     .accessibilityIdentifier("weather.tokyo")
@@ -46,7 +48,7 @@ private struct PlacePicker: View {
                 job = Task {
                     await chooser.locate()
                     guard !Task.isCancelled else { return }
-                    pending = chooser.current
+                    if let place = chooser.current { select(place) }
                     job = nil
                 }
             }
@@ -66,7 +68,7 @@ private struct PlacePicker: View {
             ForEach(chooser.results) { place in
                 Divider()
                 Button {
-                    pending = place
+                    select(place)
                 } label: {
                     HStack {
                         VStack(alignment: .leading, spacing: 5) {
@@ -81,11 +83,6 @@ private struct PlacePicker: View {
                 }
                 .accessibilityHint("予報の地点を確認します")
                 .accessibilityIdentifier("location.result.\(place.id)")
-            }
-        }
-        .sheet(item: $pending) { place in
-            PlaceConfirmation(expected: choice, place: place) {
-                if allowsSearch { navigation.open("weather") }
             }
         }
         .onDisappear(perform: stop)
@@ -113,8 +110,12 @@ private struct PlacePicker: View {
             .accessibilityIdentifier("location.search")
     }
 
+    private func select(_ place: WeatherPlace) {
+        draft = WeatherPlaceDraft(expected: choice, place: place)
+    }
+
     private func search() {
-        guard job == nil, pending == nil else { return }
+        guard job == nil, draft == nil else { return }
         focused = false
         locating = false
         job = Task { [query] in
@@ -127,56 +128,5 @@ private struct PlacePicker: View {
         job?.cancel()
         job = nil
         chooser.cancel()
-    }
-}
-
-private struct PlaceConfirmation: View {
-    @Environment(DailyStore.self) private var store
-    let expected: WeatherSelection
-    let place: WeatherPlace
-    let saved: () -> Void
-    @State private var preload: Bool
-
-    init(expected: WeatherSelection, place: WeatherPlace, saved: @escaping () -> Void) {
-        self.expected = expected
-        self.place = place
-        self.saved = saved
-        _preload = State(initialValue: expected.preload)
-    }
-
-    var body: some View {
-        RecordEditor("予報の地点を確認", isDirty: preload != expected.preload, save: {
-            let enabled = !store.isLocalOnly && preload
-            try await store.editBoth { data, local in
-                guard (data["settings"]["visibleFeatures"].fields["weather"] ?? true) == true else { throw ProfileError.conflict }
-                try expected.select(place, preload: enabled, in: &local)
-            }
-            guard store.isCurrent else { throw ProfileError.inactive }
-            saved()
-        }) {
-            Section("この端末に保存する地域") {
-                Text(place.name ?? "現在地").font(.headline)
-                Text(place.point.label).monospacedDigit()
-            }
-            Section("送信先と目的") {
-                Text("予報の取得には小数第2位までに丸めた緯度・経度をOpen-Meteoに送信します。")
-                if place.name == nil {
-                    Text("市区町村名を調べるため、同じ座標をAppleの地図サービスにも送信します。")
-                }
-                if store.isLocalOnly {
-                    Text("保存後、天気画面で取得・更新ボタンを押したときだけ送信します。")
-                } else {
-                    Text("保存後、天気画面を開いたときや表示中に、予報を更新するために送信します。")
-                }
-            }
-            if !store.isLocalOnly {
-                Section {
-                    Toggle("起動時にも更新する", isOn: $preload)
-                        .accessibilityIdentifier("location.preload")
-                } footer: {
-                    Text("オンにすると起動時にも上記の送信先に保存済みの座標を送ります。現在地は取り直しません。地域設定で解除できます。")
-                }
-            }
-        }
     }
 }
