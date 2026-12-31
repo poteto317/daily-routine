@@ -63,6 +63,9 @@ private struct TodoDetail: View {
         .background(DailyTheme.background)
         .modifier(TodoHistoryModifier(actions: actions,
                                       active: !editing && !focused && !selecting && editor == nil && deletion == nil))
+        .onChange(of: editor != nil) { _, presented in
+            navigation.protectTodo(listID, editing: presented || editing)
+        }
         .sheet(item: $editor) { sheet in
             sheet.editor(history: actions.history) { clearSelection() }
         }
@@ -86,7 +89,7 @@ private struct TodoDetail: View {
     private func missing(_ message: String) -> some View {
         DailyPage(message, systemImage: "exclamationmark.triangle") {
             if editing { staleInput }
-            Button("リスト管理へ") { navigation.open("todo-list-management") }.dailyProminent()
+            else { Button("リスト管理へ") { navigation.open("todo-list-management") }.dailyProminent() }
         }
     }
 
@@ -229,6 +232,7 @@ private struct TodoDetail: View {
                 if inputBase == nil { inputBase = todos }
                 if input == .add && value.isEmpty { inputBase = nil }
                 text = value
+                navigation.protectTodo(listID, editing: editing)
             }))
             .textFieldStyle(.roundedBorder)
             .focused($focused)
@@ -282,6 +286,7 @@ private struct TodoDetail: View {
     private func cancelInput() {
         text = ""
         inputBase = nil
+        navigation.protectTodo(listID, editing: false)
         input = .add
         focused = false
     }
@@ -303,6 +308,7 @@ private struct TodoDetail: View {
             if !collapsed.insert(id).inserted { collapsed.remove(id) }
         case .rename, .insert:
             inputBase = todos
+            navigation.protectTodo(listID, editing: true)
             input = action == .rename ? .rename(id) : .insert(id)
             text = action == .rename ? row.todoTitle : ""
         case .edit: editor = TodoSheet(.item(list: listID, row: row), todos)
