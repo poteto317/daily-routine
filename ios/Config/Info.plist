@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>現在地の天気を調べるため、おおよその位置を1回取得します。確認後にだけ、小数第2位までの座標を予報のためにOpen-Meteoへ、地名のためにAppleへ送信します。</string>
+    <key>NSLocationDefaultAccuracyReduced</key>
+    <true/>
     <key>NSCameraUsageDescription</key>
     <string>レシートや運動器具を撮影します。写真は確認後にだけ判定のために送信します。</string>
     <key>DailyRoutinePushEntitlements</key>
