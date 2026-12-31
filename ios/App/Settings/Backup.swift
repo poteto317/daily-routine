@@ -36,11 +36,12 @@ enum BackupGroup: String, CaseIterable, Identifiable {
 
 struct Backup {
     enum Problem: LocalizedError {
-        case missing, invalid, ambiguous
+        case missing, invalid, ambiguous, monthlyBudget
         var errorDescription: String? {
             switch self {
             case .missing: "選択した項目のデータがありません。項目とファイルを確認してください。"
             case .invalid: "データに不正な項目があります。記録は変更していません。"
+            case .monthlyBudget: "月別の家計簿ファイルは保存用です。全月の支出と全カテゴリが消えるのを防ぐため、設定の「バックアップ」で書き出したファイルを選んでください。"
             case .ambiguous: "新旧のキーに異なる値があるため、取り込みを中止しました。"
             }
         }
@@ -92,9 +93,26 @@ struct Backup {
             incoming = LogDateMigration.corrected(try SyncPayload.checked(selected))
             try validate(incoming)
         } catch { throw Problem.invalid }
+        // Web と iOS の月別書き出しには版情報がなく、選択月と参照カテゴリだけが入る。
+        // 同じ形の旧ファイルも、他の月を消さずに全件バックアップと判別する手段がない。
+        if Set(fields.keys) == ["budgetData", "budgetCategories"],
+           incoming["budgetData"].fields.count == 1,
+           incoming["budgetData"]["expenses"].fields.count == 1,
+           incoming["budgetCategories"] != .null {
+            throw Problem.monthlyBudget
+        }
         var summary = labels.joined(separator: "、") + "のうち、ファイルにある\(incoming.fields.count)項目を反映します。"
         if incoming["dailyProgress"] != .null && incoming["dailyHistory"] == .null {
             summary += "進捗と同じ日の達成履歴にも反映します。"
+        }
+        if incoming["budgetData"] != .null {
+            summary += "\n全月の支出を置き換えます。ファイルにない月も含め、収録されていない支出は削除されます。"
+            if incoming["shoppingItems"] == .null {
+                summary += "購入履歴は残りますが、支出との連携が切れることがあります。"
+            }
+        }
+        if incoming["budgetCategories"] != .null {
+            summary += "\n全カテゴリを置き換えます。ファイルにないカテゴリは削除されます。"
         }
         return Backup(incoming: incoming, summary: summary)
     }

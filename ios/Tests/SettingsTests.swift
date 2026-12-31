@@ -373,3 +373,88 @@ private final class SettingsVersionProtocol: URLProtocol {
 
     override func stopLoading() {}
 }
+
+extension SettingsTests {
+    func testMonthlyBudgetFileCannotEraseOtherMonthsCategoriesOrPurchaseLinks() throws {
+        var data = Payload.empty
+        data["budgetCategories"] = [["id": "food", "name": "食費"], ["id": "other", "name": "雑費"]]
+        let purchase: J = ["id": "p", "date": "2026-11-01", "amount": 200, "name": "牛乳",
+                           "store": "市場", "product": "", "kind": "once", "before": .null, "after": .null,
+                           "budget": "posted"]
+        data["shoppingItems"] = [["id": "milk", "name": "牛乳", "note": "", "kind": "once",
+                                  "schedule": .null, "done": true, "offers": [], "purchases": [purchase], "updatedAt": 1]]
+        data["budgetData"]["expenses"] = [
+            "2026-11": [["id": "n", "date": "2026-11-01", "amount": 200, "origin": "shopping",
+                         "createdAt": "2026-11-01T00:00:00Z",
+                         "categoryId": "food", "purchaseLinks": [["purchaseId": "p", "date": "2026-11-01", "amount": 200]]]],
+            "2026-12": [["id": "d", "date": "2026-12-01", "amount": 500, "categoryId": "other",
+                         "createdAt": "2026-12-01T00:00:00Z"]]
+        ]
+        let before = data
+        let file = try BudgetFiles.exportMonth(data, month: "2026-12")
+        XCTAssertEqual(file["budgetCategories"].items.map { $0["id"] }, ["other"])
+        XCTAssertThrowsError(try Backup.prepare(file, groups: all).apply(to: &data)) { error in
+            XCTAssertTrue(error.localizedDescription.contains("月別"))
+        }
+        XCTAssertEqual(data["budgetData"], before["budgetData"])
+        XCTAssertEqual(data["budgetCategories"], before["budgetCategories"])
+        XCTAssertEqual(data["shoppingItems"], before["shoppingItems"])
+        let backup = try Backup.export(before, groups: [.budget, .shoppingList])
+        var restored = Payload.empty
+        try Backup.prepare(backup, groups: all).apply(to: &restored)
+        XCTAssertEqual(restored, before)
+    }
+
+    func testBudgetWarningOnlyNamesSelectedReplacementsIncludingEmptyData() throws {
+        let ledger: J = ["expenses": [:]]
+        let expenses = try Backup.prepare(["budgetData": ledger], groups: all)
+        XCTAssertTrue(expenses.summary.contains("全月の支出"))
+        XCTAssertTrue(expenses.summary.contains("削除"))
+        XCTAssertFalse(expenses.summary.contains("全カテゴリ"))
+        let categories = try Backup.prepare(["budgetCategories": []], groups: all)
+        XCTAssertTrue(categories.summary.contains("全カテゴリ"))
+        XCTAssertTrue(categories.summary.contains("削除"))
+        XCTAssertFalse(categories.summary.contains("全月"))
+        let legacy: J = ["version": "2.0", "budgetData": ["expenses": ["2026-11": []]],
+                         "budgetCategories": [], "settings": ["theme": "dark"]]
+        let plan = try Backup.prepare(legacy, groups: all)
+        XCTAssertTrue(plan.summary.contains("全月の支出"))
+        XCTAssertTrue(plan.summary.contains("全カテゴリ"))
+        var data = Payload.empty
+        try plan.apply(to: &data)
+        XCTAssertEqual(data["budgetData"], legacy["budgetData"])
+        let skipped = try Backup.prepare(legacy, groups: [.settings])
+        XCTAssertFalse(skipped.summary.contains("全月"))
+        XCTAssertFalse(skipped.summary.contains("全カテゴリ"))
+    }
+
+    func testRejectsAmbiguousDailyEntriesBeforeConfirmationButAcceptsLegacyDiaryAndOtherDays() throws {
+        let first: J = ["id": "same", "title": "朝"]
+        let second: J = ["id": "same", "title": "夕"]
+        for key in ["journalHistory", "mealHistory", "workoutRecordHistory"] {
+            let file: J = [key: ["2025-03-01": [first, second]], "settings": ["theme": "dark"]]
+            XCTAssertThrowsError(try Backup.prepare(file, groups: all), key)
+            XCTAssertNoThrow(try Backup.prepare(file, groups: [.settings]))
+            XCTAssertNoThrow(try Backup.prepare([key: ["2025-03-01": [first], "2025-03-02": [second]]], groups: all))
+        }
+        let old: J = ["journalHistory": ["2025-03-01": ["title": "古い日記"]]]
+        var data = Payload.empty
+        try Backup.prepare(old, groups: [.records]).apply(to: &data)
+        let entry = try XCTUnwrap(DailyRecords.entries(.journal, in: data).first)
+        try DailyRecords.delete(entry, in: &data)
+        XCTAssertEqual(data["journalHistory"], [:])
+    }
+
+    func testBackupChecksSnapshotTitleIdentifierAndOptionalTimeJustLikeStatistics() throws {
+        func file(_ row: J) -> J {
+            ["history": ["2025-03-01": ["date": "2025-03-01", "completedRoutineIds": [], "routineSnapshots": [row]]]]
+        }
+        for row: J in [["id": "a"], ["id": " ", "title": "朝"], ["id": "a", "title": "朝", "startTime": "25:99"]] {
+            XCTAssertThrowsError(try Backup.prepare(file(row), groups: [.history]))
+        }
+        var data = Payload.empty
+        try Backup.prepare(file(["id": "a", "title": "朝"]), groups: [.history]).apply(to: &data)
+        let history = try InsightHistory(data, today: "2025-03-02")
+        XCTAssertEqual(try history.plans(on: "2025-03-01").map(\.id), ["a"])
+    }
+}

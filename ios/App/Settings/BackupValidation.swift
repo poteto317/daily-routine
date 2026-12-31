@@ -16,9 +16,8 @@ extension Backup {
             else { throw Problem.invalid }
         }
         for day in data["dailyHistory"].fields.values {
-            var ids = Set<String>()
-            for snapshot in day["routineSnapshots"].items {
-                guard let id = snapshot["id"].string, !id.isEmpty, ids.insert(id).inserted else { throw Problem.invalid }
+            if let snapshots = day.fields["routineSnapshots"] {
+                _ = try InsightHistory.snapshotRows(snapshots)
             }
         }
         if incoming["settings"] != .null {
@@ -36,7 +35,12 @@ extension Backup {
             else { throw Problem.invalid }
         }
         for kind: LogKind in [.journal, .meal, .weekly, .weight, .workout] {
-            guard DailyRecords.history(kind, in: data).invalidDays.isEmpty else { throw Problem.invalid }
+            let history = DailyRecords.history(kind, in: data)
+            // 日付補正後に、編集・削除の対象が同じ日付と ID で一意に決まることを確認する。
+            // ID のない初期版の日記も、同日に 1 件だけなら従来どおり扱える。
+            var seen = Set<String>()
+            guard history.invalidDays.isEmpty, history.entries.allSatisfy({ seen.insert($0.rowKey).inserted })
+            else { throw Problem.invalid }
         }
         let work = WorkBook(data)
         guard work.invalidDays.isEmpty, !work.hasInvalidTemplates else { throw Problem.invalid }
