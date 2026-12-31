@@ -121,12 +121,23 @@ final class NotificationCoordinator {
             } else { waiting.removeFirst().resume() }
         }
         guard token == generation else { return }
+        var recoveryIssue: String?
         do {
-            if try cleanup.restore() { purge = true }
+            switch try cleanup.restore() {
+            case .none: break
+            case .pending: purge = true
+            case .damaged:
+                recoveryIssue = "通知の削除記録が壊れています。再試行すると端末の通知を再確認し、予約を再開します。"
+            }
         } catch {
+            recoveryIssue = "前回の通知の削除状況を読み込めませんでした。再試行してください。"
+        }
+        if recoveryIssue != nil {
+            // 復元できなかった ID は同一 UID でも信頼しない。タップで既に OS から消えた分も失効させる。
             purge = true
-            issue = "前回の通知の削除状況を読み込めませんでした。再試行してください。"
-            return
+            cleanup.revoke(Set(unopened.map(\.id)))
+            unopened.removeAll()
+            signedInAt = now()
         }
         var pending = await device.pendingIDs()
         var history = await device.history()
@@ -152,6 +163,11 @@ final class NotificationCoordinator {
                 pending = await device.pendingIDs()
                 history = await device.history()
                 guard token == generation else { return }
+            }
+            // 読取エラーでも削除は先送りしない。次回の照合まで記録を残し、新規予約を止める。
+            if let recoveryIssue {
+                issue = recoveryIssue
+                return
             }
             do { try cleanup.cleared() }
             catch {
@@ -293,6 +309,7 @@ final class NotificationCoordinator {
     func received(_ notice: DeliveredNotice) async {
         guard notice.remote || notice.id.hasPrefix(DeviceNotice.namespace) else { return }
         if restoring { hold(notice); return }
+        if purge { cleanup.revoke([notice.id]); return }
         guard let owner, current(owner) else { return }
         do { try await recordHistory([notice], store: owner, changed: false, instant: now()) }
         catch {

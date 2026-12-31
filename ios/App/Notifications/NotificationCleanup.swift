@@ -13,21 +13,24 @@ final class NotificationCleanup {
         self.file = file
     }
 
-    func restore() throws -> Bool {
-        guard let file, !loaded else { return false }
+    enum Restoration { case none, pending, damaged }
+
+    func restore() throws -> Restoration {
+        guard let file, !loaded else { return .none }
         do {
             let bytes = try Data(contentsOf: file)
-            let ids = try JSONDecoder().decode(Set<String>.self, from: bytes)
-            guard !ids.isEmpty, ids.allSatisfy({ Data(base64Encoded: $0)?.count == 32 }) else {
-                throw NotificationIssue.storage
-            }
-            revoked.formUnion(ids)
+            // 読取不能なら再試行する。読み取れても壊れている場合、OS の再照合後にだけ除去する。
             needsRemoval = true
             loaded = true
-            return true
+            guard let ids = try? JSONDecoder().decode(Set<String>.self, from: bytes),
+                  !ids.isEmpty, ids.allSatisfy({ Data(base64Encoded: $0)?.count == 32 }) else {
+                return .damaged
+            }
+            revoked.formUnion(ids)
+            return .pending
         } catch CocoaError.fileReadNoSuchFile {
             loaded = true
-            return false
+            return .none
         }
     }
 
