@@ -606,10 +606,10 @@ extension MediaTests {
         never.isInverted = true
         PhotoProtocol.install(start: { _ in never.fulfill() })
         let invalid = [
-            PhotoCredentials(idToken: "", appCheck: "fake", expires: .distantFuture),
-            PhotoCredentials(idToken: "fake", appCheck: "  ", expires: .distantFuture),
-            PhotoCredentials(idToken: "fake", appCheck: "fake", expires: .distantPast),
-            PhotoCredentials(idToken: "fake\nother", appCheck: "fake", expires: .distantFuture),
+            CloudCredentials(idToken: "", appCheck: "fake", expires: .distantFuture),
+            CloudCredentials(idToken: "fake", appCheck: "  ", expires: .distantFuture),
+            CloudCredentials(idToken: "fake", appCheck: "fake", expires: .distantPast),
+            CloudCredentials(idToken: "fake\nother", appCheck: "fake", expires: .distantFuture),
         ]
         for credentials in invalid {
             do {
@@ -739,7 +739,7 @@ extension MediaTests {
     }
 }
 
-private extension PhotoCredentials {
+private extension CloudCredentials {
     static let synthetic = Self(idToken: "test-user-token", appCheck: "test-app-token", expires: .distantFuture)
 }
 
@@ -904,7 +904,7 @@ extension MediaTests {
             XCTFail("確認中に中止された写真を送信した")
             interceptor.reply(200, #"{"result":null}"#)
         })
-        var delayed: CheckedContinuation<PhotoCredentials, Never>?
+        var delayed: CheckedContinuation<CloudCredentials, Never>?
         let api = PhotoRequest(verify: { _ in
             await withCheckedContinuation { continuation in
                 delayed = continuation

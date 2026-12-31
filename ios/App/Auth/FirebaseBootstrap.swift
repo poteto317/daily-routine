@@ -46,7 +46,7 @@ enum FirebaseBootstrap {
     static func valid(_ options: [String: Any], bundleID: String?) -> Bool {
         guard bundleID == "io.github.poteto317.dailyroutine",
               options["BUNDLE_ID"] as? String == bundleID,
-              options["PROJECT_ID"] as? String == "daily-routine-app-8a832",
+              options["PROJECT_ID"] as? String == CloudProject.id,
               let sender = options["GCM_SENDER_ID"] as? String, !sender.isEmpty,
               sender.utf8.allSatisfy({ (48...57).contains($0) }),
               let appID = options["GOOGLE_APP_ID"] as? String,

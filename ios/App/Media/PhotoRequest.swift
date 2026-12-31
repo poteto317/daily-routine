@@ -60,8 +60,8 @@ struct PhotoPurpose: Equatable {
 
 @MainActor
 struct PhotoRequest {
-    private let verify: @MainActor (DailyStore) async throws -> PhotoCredentials
-    private let send: @MainActor (PhotoOperation, J, DailyStore, PhotoCredentials) async throws -> J
+    private let verify: @MainActor (DailyStore) async throws -> CloudCredentials
+    private let send: @MainActor (PhotoOperation, J, DailyStore, CloudCredentials) async throws -> J
 
     init(session: SessionController) {
         self.init(verify: { store in
@@ -71,8 +71,8 @@ struct PhotoRequest {
         })
     }
 
-    init(verify: @escaping @MainActor (DailyStore) async throws -> PhotoCredentials,
-         send: @escaping @MainActor (PhotoOperation, J, DailyStore, PhotoCredentials) async throws -> J) {
+    init(verify: @escaping @MainActor (DailyStore) async throws -> CloudCredentials,
+         send: @escaping @MainActor (PhotoOperation, J, DailyStore, CloudCredentials) async throws -> J) {
         self.verify = verify
         self.send = send
     }

@@ -2,9 +2,9 @@ import Foundation
 
 extension Subscription {
     @MainActor
-    static func request(token: String, rules: [NotificationSchedule.Rule], credentials: PhotoCredentials) throws -> URLRequest {
+    static func request(token: String, rules: [NotificationSchedule.Rule], credentials: CloudCredentials) throws -> URLRequest {
         try credentials.validate()
-        let project = PhotoTransfer.project
+        let project = CloudProject.id
         guard let url = URL(string: "https://asia-northeast1-\(project).cloudfunctions.net/syncRoutines") else {
             throw CloudError.invalidPath
         }
@@ -29,7 +29,7 @@ extension Subscription {
 
 extension Subscription {
     @MainActor
-    static func post(token: String, rules: [NotificationSchedule.Rule], credentials: PhotoCredentials,
+    static func post(token: String, rules: [NotificationSchedule.Rule], credentials: CloudCredentials,
                      configuration: URLSessionConfiguration = .ephemeral, verify: @MainActor () throws -> Void) async throws -> Reply {
         let request = try request(token: token, rules: rules, credentials: credentials)
         let options = URLSessionConfiguration.ephemeral
