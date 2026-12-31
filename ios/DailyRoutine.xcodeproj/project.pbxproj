@@ -13,6 +13,7 @@
 		6759F77676169FF1524652DA /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 7B4F964A3F2298E7B1F8C195 /* FirebaseMessaging */; };
 		6C2E8D31ED58B493AFD32273 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 422F01D901FE635149C3F6B7 /* FirebaseAuth */; };
 		754913D09CEFBD4CFF781FF7 /* FirebaseAppCheck in Frameworks */ = {isa = PBXBuildFile; productRef = F8EA0E88CCDFEFF170ECBB1E /* FirebaseAppCheck */; };
+		CF07D18147720C001A289F3C /* matrix.json in Resources */ = {isa = PBXBuildFile; fileRef = 3C4934C2FC1BA2FD4A907DA4 /* matrix.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -35,6 +36,7 @@
 /* Begin PBXFileReference section */
 		2A89CF11287D4DD1F5B871AE /* DailyRoutine.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = DailyRoutine.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3AE5569A1BCC96AA68758F76 /* App.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = App.xcconfig; sourceTree = "<group>"; };
+		3C4934C2FC1BA2FD4A907DA4 /* matrix.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = matrix.json; sourceTree = "<group>"; };
 		53A4DF1030A313ED338587B7 /* DailyRoutineUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DailyRoutineUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		5E3AD930A68FB21241FFE249 /* Local.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Local.xcconfig; sourceTree = "<group>"; };
 		C26FD0A9536FEE0C90C58C54 /* DailyRoutineTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DailyRoutineTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -109,6 +111,15 @@
 			path = Config;
 			sourceTree = "<group>";
 		};
+		8BEAC88D0A386D814ABEB0D8 /* assets */ = {
+			isa = PBXGroup;
+			children = (
+				3C4934C2FC1BA2FD4A907DA4 /* matrix.json */,
+			);
+			name = assets;
+			path = ../android/app/src/main/assets;
+			sourceTree = "<group>";
+		};
 		9820CCC2640B00820BEB113A /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -123,6 +134,7 @@
 			isa = PBXGroup;
 			children = (
 				A1E2886CDC0B707097829783 /* App */,
+				8BEAC88D0A386D814ABEB0D8 /* assets */,
 				5EF6A519B72F21D43FE38561 /* Config */,
 				D72517211C256ABBF8CF6493 /* Tests */,
 				68209FAFE2DD51008573AD65 /* UITests */,
@@ -263,6 +275,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CF07D18147720C001A289F3C /* matrix.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

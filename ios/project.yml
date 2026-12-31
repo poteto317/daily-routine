@@ -29,6 +29,8 @@ targets:
     sources:
       - path: App
         type: syncedFolder
+      - path: ../android/app/src/main/assets/matrix.json
+        buildPhase: resources
     dependencies:
       - package: Firebase
         product: FirebaseCore
