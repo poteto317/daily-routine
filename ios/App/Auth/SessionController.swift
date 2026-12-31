@@ -263,12 +263,18 @@ final class SessionController {
         do {
             let opened = try await DailyStore.open(uid: user.uid, email: user.email,
                                                    isAnonymous: user.isAnonymous, profiles: profiles, access: access)
+            #if DEBUG && targetEnvironment(simulator) && !LOCAL_ONLY
+            if access == .uiTest, UITestScenarios.midnight { try await UITestScenarios.prepareMidnight(opened) }
+            #endif
             guard self.generation == generation, backend == nil || backend?.currentUser == user else {
                 opened.invalidate()
                 return
             }
             let resources = try backend?.services(for: opened)
-            let gateway = resources?.syncGateway
+            var gateway = resources?.syncGateway
+            #if DEBUG && targetEnvironment(simulator) && !LOCAL_ONLY
+            if access == .uiTest, UITestScenarios.recovery { gateway = SimulatedSyncGateway() }
+            #endif
             syncController = SyncController(store: opened, gateway: gateway)
             store = opened
             services = resources

@@ -43,6 +43,9 @@ final class SyncController {
     @ObservationIgnored private var initial: Task<Void, Never>?
 
     var enabled: Bool {
+        #if DEBUG && targetEnvironment(simulator) && !LOCAL_ONLY
+        if gateway is SimulatedSyncGateway, UITestScenarios.recovery { return store.isCurrent }
+        #endif
         return store.canUseCloud
     }
 
