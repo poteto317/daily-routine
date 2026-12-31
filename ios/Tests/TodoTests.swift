@@ -441,6 +441,217 @@ extension TodoTests {
 }
 
 extension TodoTests {
+    func testMoveOffsetsResolveVisibleIDsAndRejectStaleMultipleOrOutOfRange() throws {
+        let source = list([item("a"), item("a1", 1), item("work", category: "work"),
+                           item("b"), item("b1", 1), item("done", done: true)], hideCompleted: true)
+        var todos = try TodoLists(payload([source]))
+        let arrangement = TodoArrangement.items("main", collapsed: ["a"])
+        let groups = try arrangement.groups(todos)
+        XCTAssertEqual(groups.map { ids($0.rows) }, [["work"], ["a", "b"]])
+        let rows = try XCTUnwrap(groups.last?.rows)
+        XCTAssertNil(TodoMove(rows: rows, offsets: [0, 1], destination: 2))
+        XCTAssertNil(TodoMove(rows: rows, offsets: [0], destination: -1))
+        XCTAssertNil(TodoMove(rows: rows, offsets: [2], destination: 1))
+        XCTAssertNil(TodoMove(rows: rows, offsets: [0], destination: 1))
+        let move = try XCTUnwrap(TodoMove(rows: rows, offsets: [0], destination: 2))
+        XCTAssertEqual(move.from, "a")
+        XCTAssertEqual(move.to, "b")
+        try arrangement.move(move, in: &todos, at: at)
+        XCTAssertEqual(ids(try todos.list("main")["items"].items), ["work", "b", "b1", "a", "a1", "done"])
+        XCTAssertThrowsError(try arrangement.move(move, in: &todos, at: at))
+        let returnRows = try XCTUnwrap(arrangement.groups(todos).last?.rows)
+        let back = try XCTUnwrap(TodoMove(rows: returnRows, offsets: [1], destination: 0))
+        try arrangement.move(back, in: &todos, at: at)
+        XCTAssertEqual(ids(try todos.list("main")["items"].items), ["work", "a", "a1", "b", "b1", "done"])
+    }
+
+    @MainActor
+    func testOpeningBothScreensAndAnEmptyListDoesNotPersistRecords() async throws {
+        var active = list([item("報告書を準備する", category: "work"), item("集計結果を確認する", 1),
+                           item("買い物", category: "home"), item("読書", done: true)])
+        active["title"] = "今週やること"
+        let data = payload([active, list([], id: "予備")])
+        let (store, _) = try await temporaryStore(data)
+        let revision = store.revision
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        defer { window.isHidden = true }
+        let pages: [(String, AnyView)] = [
+            ("lists", AnyView(TodoManagementView())), ("categories", AnyView(TodoManagementView(showCategories: true))),
+            ("items", AnyView(TodoView(listID: "main"))), ("empty", AnyView(TodoView(listID: "予備"))),
+            ("missing", AnyView(TodoView(listID: "削除済み"))),
+        ]
+        for (name, page) in pages {
+            let view = NavigationStack { page }
+                .environment(store).environment(AppNavigation())
+                .environment(\.locale, Locale(identifier: "ja_JP"))
+            window.rootViewController = UIHostingController(rootView: view)
+            window.isHidden = false
+            window.layoutIfNeeded()
+            try await Task.sleep(for: .milliseconds(200))
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            let image = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
+                window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+            }
+            let attachment = XCTAttachment(image: image)
+            attachment.name = "todo-" + name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            XCTAssertEqual(store.revision, revision)
+            XCTAssertEqual(store.data, data)
+            XCTAssertEqual(store.local, [:])
+            if name == "lists" || name == "categories" {
+                func checkSegments(_ view: UIView) {
+                    if let control = view as? UISegmentedControl {
+                        XCTAssertGreaterThanOrEqual(control.bounds.height, 44)
+                    }
+                    view.subviews.forEach(checkSegments)
+                }
+                checkSegments(window)
+            }
+        }
+    }
+}
+
+extension TodoTests {
+    @MainActor
+    func testNarrowLargeTextAndOrderingSheetsKeepOriginalDataUntilSave() async throws {
+        var active = list([item("報告書を準備する", category: "work"), item("説明文と提出先を確認する", 1),
+                           item("ミーティングの日程を共有する", category: "work"), item("買い物", category: "home")])
+        active["title"] = "今週やること"
+        let data = payload([active, list([], id: "予備")])
+        let (store, _) = try await temporaryStore(data)
+        let todos = try TodoLists(data)
+        let history = TodoHistory()
+        let cut = try TodoCut(source: active, selected: ["報告書を準備する", "説明文と提出先を確認する"])
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        defer { window.isHidden = true }
+        let sheets: [(String, TodoSheet.Kind)] = [
+            ("order", .arrange(.items("main", collapsed: []))), ("hierarchy", .arrange(.hierarchy("main"))),
+            ("paste", .paste(cut)), ("settings", .list(active)), ("copy", .duplicate(active)),
+            ("edit", .item(list: "main", row: active["items"].items[1])),
+        ]
+        var pages = sheets.map { ($0.0, AnyView(TodoSheet($0.1, todos).editor(history: history))) }
+        pages.append(("large", AnyView(NavigationStack { TodoView(listID: "main") })))
+        for (name, page) in pages {
+            let view = page.environment(store).environment(AppNavigation())
+                .environment(\.locale, Locale(identifier: "ja_JP"))
+                .environment(\.dynamicTypeSize, name == "large" ? .accessibility1 : .large)
+                .frame(width: 320, height: 720)
+                .preferredColorScheme(.dark)
+            window.rootViewController = UIHostingController(rootView: view)
+            window.isHidden = false
+            window.layoutIfNeeded()
+            try await Task.sleep(for: .milliseconds(180))
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            let image = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
+                window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+            }
+            let attachment = XCTAttachment(image: image)
+            attachment.name = "todo-" + name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            XCTAssertEqual(store.data, data)
+            XCTAssertFalse(history.canUndo)
+            if name == "order" || name == "hierarchy" {
+                func editing(_ view: UIView) -> Bool {
+                    if let list = view as? UICollectionView { return list.isEditing }
+                    if let list = view as? UITableView { return list.isEditing }
+                    return view.subviews.contains(where: editing)
+                }
+                XCTAssertEqual(editing(window), name == "order", name)
+            }
+        }
+    }
+
+    func testCutCannotOfferAnAnchorInAListWithAnExistingID() throws {
+        let source = list([item("a"), item("b")])
+        let cut = try TodoCut(source: source, selected: ["b"])
+        let target = list([item("d"), item("b")], id: "other")
+        XCTAssertFalse(cut.canPaste(below: "d", in: target))
+    }
+}
+
+extension TodoTests {
+    @MainActor
+    func testCategoryAndProgressTextRemainReadableOnEveryBackground() throws {
+        func components(_ color: Color, style: UIUserInterfaceStyle) throws -> [Double] {
+            let traits = UITraitCollection(userInterfaceStyle: style)
+            let rgb = try XCTUnwrap(CGColorSpace(name: CGColorSpace.sRGB))
+            let converted = UIColor(color).resolvedColor(with: traits).cgColor.converted(
+                to: rgb, intent: .defaultIntent, options: nil)
+            return try XCTUnwrap(converted?.components).map(Double.init)
+        }
+        func luminance(_ channels: [Double]) -> Double {
+            zip(channels, [0.2126, 0.7152, 0.0722]).reduce(0) { value, pair in
+                let (channel, weight) = pair
+                let linear = channel <= 0.04045 ? channel / 12.92 : pow((channel + 0.055) / 1.055, 2.4)
+                return value + weight * linear
+            }
+        }
+        func composite(_ overlay: [Double], _ background: [Double]) -> [Double] {
+            zip(overlay, background).map { $0 * overlay[3] + $1 * (1 - overlay[3]) }
+        }
+
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            let surface = try components(DailyTheme.surface, style: style)
+            let ink = try components(TodoTone.ink, style: style)
+            for tone in TodoTone.choices {
+                let background = composite(try components(tone.fill, style: style), surface)
+                let text = luminance(composite(ink, background))
+                let paper = luminance(background)
+                let ratio = (max(text, paper) + 0.05) / (min(text, paper) + 0.05)
+                XCTAssertGreaterThanOrEqual(ratio, 4.5, "\(style.rawValue), \(tone.label)")
+            }
+        }
+    }
+}
+
+extension TodoTests {
+    @MainActor
+    func testDoubleTapCanCommitOnlyOnceAndKeepUndoAvailable() async throws {
+        let data = payload([list([item("a")])])
+        let (store, _) = try await temporaryStore(data)
+        let original = try TodoLists(data)
+        let actions = TodoActions()
+        let revision = store.revision
+        let saved = expectation(description: "最初の保存だけ完了")
+        for _ in 0...1 {
+            actions.perform {
+                try await actions.history.save(store, expected: original) { todos, at in
+                    try todos.toggle(in: "main", id: "a", at: at)
+                }
+                saved.fulfill()
+            }
+        }
+        XCTAssertTrue(actions.busy)
+        await fulfillment(of: [saved], timeout: 3)
+        XCTAssertNil(actions.issue)
+        XCTAssertFalse(actions.busy)
+        XCTAssertTrue(actions.history.canUndo)
+        XCTAssertEqual(store.revision, revision + 1)
+        XCTAssertEqual(store.data["todoLists"].items[0]["items"].items[0]["isCompleted"], true)
+    }
+
+    func testReorderingCategoriesAndListsUsesCorrectSlotsWhileHierarchyCannotMove() throws {
+        var todos = try TodoLists(payload([list([item("a")]), list([], id: "other")]))
+        for mode in [TodoArrangement.lists, .categories] {
+            let values = try XCTUnwrap(mode.groups(todos).first?.rows)
+            let first = try XCTUnwrap(TodoMove(rows: values, offsets: [1], destination: 0))
+            try mode.move(first, in: &todos, at: at)
+            XCTAssertEqual(try mode.groups(todos).first?.rows, Array(values.reversed()))
+        }
+        let all = try TodoArrangement.hierarchy("main").groups(todos)
+        XCTAssertEqual(ids(try XCTUnwrap(all.first?.rows)), ["a"])
+        let stale = try XCTUnwrap(TodoMove(rows: todos.lists, offsets: [0], destination: 2))
+        XCTAssertThrowsError(try TodoArrangement.hierarchy("main").move(stale, in: &todos, at: at))
+    }
+}
+
+extension TodoTests {
     @MainActor
     func testDeletingFirstParentThenMovingOrphanEitherWayRequiresHierarchyRepairBeforeCommit() async throws {
         let data = payload([list([item("a"), item("b", 1), item("b1", 2), item("c"), item("c1", 1)])])
