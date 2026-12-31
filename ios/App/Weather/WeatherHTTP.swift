@@ -34,7 +34,7 @@ enum WeatherHTTP {
             data.append(byte)
         }
         try Task.checkCancellation()
-        guard let value = try? JSONDocument.decode(data, limit: limit), case .object = value else { throw WeatherError.invalid }
+        guard let value = try? JSONStructure.decode(data, limit: limit), case .object = value else { throw WeatherError.invalid }
         return value
     }
 }

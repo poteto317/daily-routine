@@ -19,7 +19,7 @@ extension Subscription {
     }
 
     static func reply(status: Int, data: Data, expected: Int) -> Reply {
-        guard let body = try? JSONDocument.decode(data, limit: 4096) else { return .uncertain }
+        guard let body = try? JSONStructure.decode(data, limit: 4096) else { return .uncertain }
         if status == 403, body["code"] == "subscription-owner-mismatch" { return .mismatch }
         guard status == 200, body["success"].bool == true, body["routinesCount"].int == expected,
               body.fields["error"] == nil else { return .uncertain }
