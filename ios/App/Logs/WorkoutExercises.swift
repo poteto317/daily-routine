@@ -33,9 +33,13 @@ enum WorkoutExercises {
         ids.contains(exercise["id"].string ?? "")
     }
 
+    static func isValidDefinition(_ item: J) -> Bool {
+        labels[item["label"].string ?? ""] != nil
+            && item["name"].string?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
+    }
+
     private static func active(_ item: J) -> Bool {
-        item["deleted"] != true && labels[item["label"].string ?? ""] != nil
-            && item["id"].string?.isEmpty == false && item["name"].string?.isEmpty == false
+        item["deleted"] != true && item["id"].string?.isEmpty == false && isValidDefinition(item)
     }
 
     private static func sameName(_ left: J, _ right: J) -> Bool {

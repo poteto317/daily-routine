@@ -535,3 +535,26 @@ extension SettingsTests {
         }
     }
 }
+
+extension SettingsTests {
+    func testExerciseRestoreRejectsInvalidOverridesAndKeepsDeletedDefaults() throws {
+        var row = try XCTUnwrap(WorkoutExercises.defaults.first)
+        func file(_ item: J) -> J {
+            ["workoutExercises": [item], "settings": ["theme": "dark"]]
+        }
+        var data = Payload.empty
+        let before = data
+        for (key, value): (String, J?) in [
+            ("label", "other"), ("label", nil), ("name", " 　"), ("name", "")
+        ] {
+            var invalid = row
+            invalid.fields[key] = value
+            XCTAssertThrowsError(try Backup.prepare(file(invalid), groups: all).apply(to: &data))
+            XCTAssertEqual(data, before)
+        }
+        row["deleted"] = true
+        try Backup.prepare(file(row), groups: all).apply(to: &data)
+        XCTAssertEqual(data["workoutExercises"], [row])
+        XCTAssertFalse(WorkoutExercises.merged([row]).contains { $0["id"] == row["id"] })
+    }
+}

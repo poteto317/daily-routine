@@ -58,6 +58,9 @@ extension Backup {
             for row in data[key].items {
                 guard let id = row["id"].string, !id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
                       seen.insert(id).inserted, row["name"].string != nil else { throw Problem.invalid }
+                if key == "workoutExercises", !WorkoutExercises.isValidDefinition(row) {
+                    throw Problem.invalid
+                }
                 if key == "budgetExpenseItems", !["fixed", "variable"].contains(row["kind"].string ?? "") {
                     throw Problem.invalid
                 }
