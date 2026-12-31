@@ -5,8 +5,7 @@ struct PomodoroSettingsEditor: View {
     let initial: Pomodoro.MinuteDraft
     @State private var focus: String
     @State private var rest: String
-    @FocusState private var selected: Field?
-    private enum Field { case focus, rest }
+    @FocusState private var selected: TimeSetting?
 
     init(initial: Pomodoro.MinuteDraft) {
         self.initial = initial
@@ -16,11 +15,11 @@ struct PomodoroSettingsEditor: View {
 
     var body: some View {
         let changed = focus != initial.initialFocus || rest != initial.initialRest
-        let valid = Self.value(focus, in: 1...90) != nil && Self.value(rest, in: 1...30) != nil
+        let valid = TimeSetting.focus.parse(focus) != nil && TimeSetting.rest.parse(rest) != nil
         RecordEditor("時間設定", isDirty: changed, canSave: valid && store.isCurrent, save: save) {
             Section {
-                minutes("集中", text: $focus, field: .focus, range: 1...90)
-                minutes("休憩", text: $rest, field: .rest, range: 1...30)
+                minutes("集中", text: $focus, field: .focus)
+                minutes("休憩", text: $rest, field: .rest)
                 if !valid {
                     Text(TimerIssue.settings.localizedDescription)
                         .font(.subheadline).foregroundStyle(DailyTheme.warm)
@@ -37,8 +36,9 @@ struct PomodoroSettingsEditor: View {
         }
     }
 
-    private func minutes(_ title: String, text: Binding<String>, field: Field, range: ClosedRange<Int>) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+    private func minutes(_ title: String, text: Binding<String>, field: TimeSetting) -> some View {
+        let range = field.range
+        return VStack(alignment: .leading, spacing: 8) {
             Text("\(title)（\(range.lowerBound)〜\(range.upperBound)分）").font(.headline)
             RecordActions {
                 TextField("\(title)時間（分）", text: text)
@@ -49,7 +49,7 @@ struct PomodoroSettingsEditor: View {
                     .accessibilityLabel("\(title)時間、分")
                     .accessibilityIdentifier(field == .focus ? "pomodoro.focusMinutes" : "pomodoro.breakMinutes")
                 Stepper("\(title)時間", value: Binding(
-                    get: { Self.value(text.wrappedValue, in: range) ?? range.lowerBound },
+                    get: { field.parse(text.wrappedValue) ?? range.lowerBound },
                     set: { text.wrappedValue = String($0) }
                 ), in: range)
                 .labelsHidden().accessibilityLabel("\(title)時間")
@@ -58,16 +58,8 @@ struct PomodoroSettingsEditor: View {
         }
     }
 
-    private static func value(_ text: String, in range: ClosedRange<Int>) -> Int? {
-        let cleaned = text.trimmingCharacters(in: .whitespacesAndNewlines)
-            .applyingTransform(.fullwidthToHalfwidth, reverse: false) ?? text
-        guard cleaned.utf8.allSatisfy({ (48...57).contains($0) }),
-              let number = Int(cleaned), range.contains(number) else { return nil }
-        return number
-    }
-
     private func save() async throws {
-        guard let focus = Self.value(focus, in: 1...90), let rest = Self.value(rest, in: 1...30)
+        guard let focus = TimeSetting.focus.parse(focus), let rest = TimeSetting.rest.parse(rest)
         else { throw TimerIssue.settings }
         try await store.edit { try initial.save(focus: focus, rest: rest, in: &$0) }
     }
