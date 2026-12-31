@@ -38,6 +38,19 @@ final class WorkDraftState {
     }
     private var entries: [Entry] = []
 
+    // 保存開始後、ディスク更新が画面に届くまで別のウィンドウで追加入力させない。
+    private var finalizing: [String: UUID] = [:]
+
+    func isFinalizing(_ timer: WorkTimer) -> Bool { finalizing[timer.id] != nil }
+
+    func withFinalization(of timer: WorkTimer, editor: WorkDraftInput,
+                          operation: @MainActor () async throws -> Void) async throws {
+        guard !isFinalizing(timer) else { throw ProfileError.conflict }
+        finalizing[timer.id] = editor.id
+        defer { finalizing[timer.id] = nil }
+        try await operation()
+    }
+
     func changed(_ input: WorkDraftInput, for timer: WorkTimer) {
         if input.form == input.saved {
             release(input)
@@ -88,7 +101,10 @@ final class WorkDraftState {
         entries.removeAll { $0.timerID == timer.id }
     }
 
-    func clear() { entries.removeAll() }
+    func clear() {
+        entries.removeAll()
+        finalizing.removeAll()
+    }
 
     func conflict(for timer: WorkTimer, editor: WorkDraftInput, disk: WorkForm) -> WorkDraftConflict? {
         guard !timer.running else { return nil }
@@ -111,6 +127,7 @@ final class WorkDraftState {
     }
 
     func requireAvailable(for timer: WorkTimer, editor: WorkDraftInput) throws {
+        if let owner = finalizing[timer.id], owner != editor.id { throw ProfileError.conflict }
         guard !entries.contains(where: { $0.timerID == timer.id && $0.stage == .recovering && $0.input !== editor })
         else { throw ProfileError.conflict }
     }
@@ -118,7 +135,7 @@ final class WorkDraftState {
     func resolve(_ choice: WorkDraftConflict, choosing form: WorkForm,
                  editor: WorkDraftInput, store: DailyStore) async throws {
         guard store.isCurrent, store.workDraft === self else { throw ProfileError.inactive }
-        guard !choice.locked, choice.forms.contains(form) else { throw ProfileError.conflict }
+        guard !isFinalizing(choice.timer), !choice.locked, choice.forms.contains(form) else { throw ProfileError.conflict }
         let timer = choice.timer
         try await store.editLocal { local in
             guard try WorkTimer.read(local) == timer,
