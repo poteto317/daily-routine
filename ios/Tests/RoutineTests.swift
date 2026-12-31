@@ -474,6 +474,136 @@ extension RoutineTests {
 }
 
 extension RoutineTests {
+    func testAgendaRetainsManualWeekdayInSessionAndReturnsToTodayAfterRestart() throws {
+        let session = UUID()
+        let newYear = try XCTUnwrap(JST.date(holiday))
+        let lastMinute = newYear.addingTimeInterval(-60)
+        let before = try RoutineAgenda(Payload.empty, local: [:], now: lastMinute, selection: "", session: session)
+        XCTAssertEqual(before.selected, 4)
+        let pinned = before.pin(2)
+        let manual = try RoutineAgenda(Payload.empty, local: [:], now: newYear, selection: pinned, session: session)
+        XCTAssertEqual(manual.selected, 2)
+        XCTAssertEqual(manual.today, 7)
+        let reopened = try RoutineAgenda(Payload.empty, local: [:], now: newYear, selection: pinned, session: UUID())
+        XCTAssertEqual(reopened.selected, 7)
+        let tomorrow = try XCTUnwrap(JST.date("2027-01-02"))
+        let follow = try RoutineAgenda(Payload.empty, local: [:], now: tomorrow, selection: manual.pin(7), session: session)
+        XCTAssertEqual(follow.selected, 6)
+    }
+
+    func testAgendaClassifiesPastMinuteButNotExactMinuteOrAnotherDay() throws {
+        var data = Payload.empty
+        data["routines"] = [item("金曜", [5]), item("初詣", [7]), item("早起き", [7], "06:00")]
+        data["dailyProgress"] = ["date": .string(holiday), "completedRoutineIds": ["早起き"]]
+        let start = try XCTUnwrap(JST.date(holiday)).addingTimeInterval(9 * 3600)
+        let local: J = ["filterCategory": "life", "isEditMode": false]
+        let session = UUID()
+        let exact = try RoutineAgenda(data, local: local, now: start.addingTimeInterval(59), selection: "", session: session)
+        XCTAssertEqual(exact.visible.map(\.title), ["初詣", "早起き"])
+        XCTAssertEqual(exact.status(exact.visible[0]), .upcoming)
+        XCTAssertEqual(exact.status(exact.visible[1]), .done)
+        let later = try RoutineAgenda(data, local: local, now: start.addingTimeInterval(60), selection: "", session: session)
+        XCTAssertEqual(later.status(later.visible[0]), .overdue)
+        let pinned = try RoutineAgenda(data, local: local, now: start.addingTimeInterval(60),
+                                       selection: exact.pin(5), session: session)
+        XCTAssertEqual(pinned.status(pinned.visible[0]), .upcoming)
+        let filtered = try RoutineAgenda(data, local: ["filterCategory": "health", "isEditMode": true],
+                                         now: start, selection: "", session: session)
+        XCTAssertTrue(filtered.editing)
+        XCTAssertTrue(filtered.visible.isEmpty)
+        XCTAssertEqual(filtered.progress.totalMinutes, 60)
+        XCTAssertEqual(filtered.progress.completedMinutes, 30)
+    }
+
+    @MainActor
+    func testCompactAndLargeTextKeepHomeControlsWithinScreen() throws {
+        var data = Payload.empty
+        let now = try XCTUnwrap(JST.date(holiday)).addingTimeInterval(9 * 3600)
+        data["routines"] = [item("ストレッチと呼吸のトレーニング", [7], "08:00"), item("散歩", [7], "10:00")]
+        let agenda = try RoutineAgenda(data, local: [:], now: now, selection: "", session: UUID())
+        func render(_ width: CGFloat, _ size: DynamicTypeSize, _ scheme: ColorScheme) throws -> UIImage {
+            let content = VStack(spacing: 12) {
+                RoutineSummary(agenda: agenda, returnToday: {})
+                RoutineDayPicker(days: agenda.days, selected: [agenda.selected], today: agenda.today) { _ in }
+                RoutineCard(row: agenda.visible[0], status: .overdue, editing: false, toggle: {}, edit: {})
+            }
+            .padding(12)
+            .background(DailyTheme.background)
+            .environment(\.locale, Locale(identifier: "ja_JP"))
+            .environment(\.colorScheme, scheme)
+            .environment(\.dynamicTypeSize, size)
+            let renderer = ImageRenderer(content: content)
+            renderer.proposedSize = .init(width: width, height: nil)
+            let image = try XCTUnwrap(renderer.uiImage)
+            XCTAssertEqual(image.size.width, width, accuracy: 1)
+            return image
+        }
+        let phone = try render(320, .large, .light)
+        let large = try render(320, .accessibility3, .dark)
+        let tablet = try render(810, .large, .light)
+        XCTAssertGreaterThan(large.size.height, phone.size.height)
+        XCTAssertGreaterThan(phone.size.height, tablet.size.height)
+        for (name, image) in [("phone", phone), ("accessibility", large), ("pad", tablet)] {
+            let attachment = XCTAttachment(image: image)
+            attachment.name = "agenda-" + name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+    }
+}
+
+extension RoutineTests {
+    @MainActor
+    func testOpeningHomePresetAndEditorsNeverWritesOrChangesExistingData() async throws {
+        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = try await DailyStore.open(uid: "preview", profiles: ProfileStore(directory: directory), access: .uiTest)
+        store.refreshClock(try XCTUnwrap(JST.date(monday)).addingTimeInterval(8 * 3600))
+        let navigation = AppNavigation()
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        defer { window.isHidden = true }
+        func show<V: View>(_ view: V, _ name: String) async throws {
+            let controller = UIHostingController(rootView: view.environment(store).environment(navigation)
+                .environment(\.locale, Locale(identifier: "ja_JP")).environment(\.calendar, JST.calendar)
+                .environment(\.timeZone, JST.calendar.timeZone))
+            window.rootViewController = controller
+            window.isHidden = false
+            window.layoutIfNeeded()
+            try await Task.sleep(for: .milliseconds(120))
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            let image = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
+                window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+            }
+            let attachment = XCTAttachment(image: image)
+            attachment.name = "routine-" + name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+        try await show(NavigationStack { RoutineHomeContent(selection: .constant("")) }, "empty")
+        try await show(RoutineEditor(draft: walk()), "new")
+        XCTAssertEqual(store.revision, 0)
+        XCTAssertEqual(store.data, Payload.empty)
+        XCTAssertEqual(store.local, [:])
+        let data = try morning()
+        try await store.edit { $0 = data }
+        let rows = try Schedule.rows(data, on: monday)
+        let target = RoutineTarget(rows[0], in: rows)
+        try await show(NavigationStack { RoutineHomeContent(selection: .constant("")) }, "list")
+        try await store.editLocal { $0["isEditMode"] = true }
+        try await show(NavigationStack { RoutineHomeContent(selection: .constant("")) }, "edit-mode")
+        try await show(RoutineEditor(draft: .editing(target, whole: false), target: target), "edit")
+        try await show(NavigationStack { PresetView() }, "presets")
+        let preset = try XCTUnwrap(data["presets"].items.first)
+        try await show(PresetEditor(rows: rows, preset: preset), "preset-editor")
+        try await show(PresetApplyView(preset: preset), "preset-apply")
+        XCTAssertEqual(store.data, data)
+        XCTAssertEqual(store.revision, 1)
+    }
+}
+
+extension RoutineTests {
     func testUndoPreservesSnapshotOrderWhenImportedRowsShareSortOrder() throws {
         var data = Payload.empty
         data["routines"] = [item("朝", [1]), item("夜", [1], "19:00")]
@@ -524,6 +654,36 @@ extension RoutineTests {
         data["routines"] = [item("終日", [1], "00:00", 1440)]
         let full = try RoutineAgenda(data, local: local, now: now, selection: "", session: UUID())
         XCTAssertNil(full.availableStart)
+    }
+}
+
+extension RoutineTests {
+    @MainActor
+    func testCategoryTextContrastOnLightAndDarkCards() {
+        for style: UIUserInterfaceStyle in [.light, .dark] {
+            let traits = UITraitCollection(userInterfaceStyle: style)
+            func components(_ color: Color) -> [CGFloat] {
+                let resolved = UIColor(color).resolvedColor(with: traits)
+                var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+                XCTAssertTrue(resolved.getRed(&red, green: &green, blue: &blue, alpha: &alpha))
+                return [red, green, blue, alpha]
+            }
+            func luminance(_ values: [CGFloat]) -> CGFloat {
+                let linear = values.prefix(3).map { value in
+                    value < 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
+                }
+                return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722
+            }
+            let background = components(DailyTheme.surface)
+            let base = luminance(background)
+            for category in RoutineCategory.allCases {
+                let foreground = components(category.tint)
+                let blended = (0..<3).map { foreground[$0] * foreground[3] + background[$0] * (1 - foreground[3]) }
+                let text = luminance(blended)
+                let ratio = (max(base, text) + 0.05) / (min(base, text) + 0.05)
+                XCTAssertGreaterThanOrEqual(ratio, 4.5, "\(category.label) \(style.rawValue)")
+            }
+        }
     }
 }
 
