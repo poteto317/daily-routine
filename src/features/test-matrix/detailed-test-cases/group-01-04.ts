@@ -1080,6 +1080,16 @@ export const DETAILED_TEST_CASES_GROUP_01_04: DetailTestCaseMap = {
       sp: "unchecked",
       note: "",
     },
+    {
+      id: "2-24-5",
+      scenario:
+        "祝日に、開始時刻を過ぎた未完了の祝日用ルーティンと、その曜日だけに設定したルーティン（曜日タブ）を表示",
+      expected:
+        "祝日用は超過カラー（黄系）、曜日だけのルーティンはデフォルトカラーで表示",
+      pc: "unchecked",
+      sp: "unchecked",
+      note: "",
+    },
   ],
   "2-25": [
     {
