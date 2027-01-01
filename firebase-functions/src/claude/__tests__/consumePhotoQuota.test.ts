@@ -14,7 +14,11 @@ jest.mock("firebase-functions/v2/https", () => ({
 import { createHash } from "node:crypto";
 import type { Firestore } from "../../adminSdk";
 import { createFakeFirestore } from "../../agentApi/__tests__/fakeFirestore";
-import { consumePhotoQuota, PHOTO_DAILY_LIMIT } from "../consumePhotoQuota";
+import {
+  consumePhotoQuota,
+  PHOTO_DAILY_LIMIT,
+  PHOTO_TOTAL_DAILY_LIMIT,
+} from "../consumePhotoQuota";
 
 const path = (uid: string) =>
   `workoutPhotoUsage/${createHash("sha256").update(uid).digest("hex")}`;
@@ -71,6 +75,26 @@ describe("consumePhotoQuota", () => {
       expect(fake.get(path("u1"))).toEqual({ date: "2026-12-23", count: 1 });
     },
   );
+
+  it("全利用者の合計が上限なら、未使用の利用者も書かずに拒否する", async () => {
+    const { fake, consume } = setup({
+      "workoutPhotoUsage/_total": {
+        date: "2026-12-23",
+        count: PHOTO_TOTAL_DAILY_LIMIT - 1,
+      },
+    });
+    await consume("u1");
+    const writes = fake.writes.length;
+    await expect(consume("u2")).rejects.toMatchObject({
+      code: "resource-exhausted",
+    });
+    expect(fake.writes).toHaveLength(writes);
+    await consume("u2", Date.parse("2026-12-24T03:00:00Z"));
+    expect(fake.get("workoutPhotoUsage/_total")).toEqual({
+      date: "2026-12-24",
+      count: 1,
+    });
+  });
 
   it("利用者ごとに別の文書で数える", async () => {
     const { fake, consume } = setup({
