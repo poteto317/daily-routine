@@ -35,7 +35,7 @@ firebase deploy --only functions:scanBudgetReceipt --project <project-id>
 `none` を登録して再デプロイすると解析を停止できます。不具合報告・運動記録の `ANTHROPIC_API_KEY` とは独立しています。
 
 - リージョンは `asia-northeast1`。入力は 2 MiB 以下の JPEG の Base64 と支出カテゴリ名（100 件、各 100 文字まで）です。写真とカテゴリ名を Claude に送ります。関数は写真・キー・応答本文をログや DB に記録しません。
-- `budgetReceiptUsage` にはハッシュ化した利用者 ID ごとに JST の日付と回数だけを記録します。1 日 20 回までです。解析前に枠を消費し、実行後の失敗や中止でも戻しません。
+- `budgetReceiptUsage` にはハッシュ化した利用者 ID ごとに JST の日付と回数だけを記録します。1 日 20 回まで、全利用者の合計（`_total` 文書）は 1 日 200 回までです。写真からの種目判定（`workoutPhotoUsage`）も同じ上限です。解析前に枠を消費し、実行後の失敗や中止でも戻しません。
 - 応答は `date`、`amount`、`categoryIndex` を持つ候補、または対象外のときは `null` です。支出の保存は利用者の確認後にクライアントが行います。公開後の確認には個人情報を含まない架空のレシートを使用してください。
 
 ## ディレクトリ構成
