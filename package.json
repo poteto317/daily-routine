@@ -57,7 +57,7 @@
   "devDependencies": {
     "@babel/core": "^7.29.7",
     "@playwright/test": "^1.66.1",
-    "@storybook/nextjs-vite": "^10.6.7",
+    "@storybook/nextjs-vite": "^11.1.2",
     "@tailwindcss/postcss": "^4",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.2",
@@ -76,13 +76,13 @@
     "jest-environment-jsdom": "^30.2.0",
     "prettier": "^3.10.3",
     "sharp": "^0.35.5",
-    "storybook": "^10.6.7",
+    "storybook": "^11.1.2",
     "tailwindcss": "^4",
     "terser-webpack-plugin": "^5.3.16",
     "ts-jest": "^29.4.16",
     "ts-node": "^10.9.2",
     "typescript": "^5",
-    "vite": "^6.4.6",
+    "vite": "^7.3.8",
     "workbox-webpack-plugin": "^7.4.0"
   },
   "overrides": {
