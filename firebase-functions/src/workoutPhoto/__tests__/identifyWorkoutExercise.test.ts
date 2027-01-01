@@ -169,8 +169,11 @@ describe("identifyWorkoutExercise", () => {
       code: "internal",
     });
 
-    expect(fake.writes).toHaveLength(1);
-    expect(fake.get(fake.writes[0].path)).toMatchObject({ count: 1 });
+    // 利用者ごとの回数と、全利用者の合計の 2 件を書く
+    expect(fake.writes).toHaveLength(2);
+    for (const write of fake.writes) {
+      expect(fake.get(write.path)).toMatchObject({ count: 1 });
+    }
     expect(logger.warn).toHaveBeenCalledWith(
       "写真の判定に失敗しました (timeout)",
     );
