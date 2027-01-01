@@ -7,7 +7,7 @@ import {
 } from "../helpers";
 import {
   baseRoutine,
-  mockToJstDay,
+  mockToJstCalendarDate,
   mockToJstTime,
   mockGetSettings,
   setupHelpersDefaults,
@@ -21,16 +21,16 @@ describe("helpers presentation", () => {
   beforeEach(setupHelpersDefaults);
 
   it("isRoutinePastは当日かつ時刻超過でtrue", () => {
-    mockToJstDay.mockReturnValue(1);
+    mockToJstCalendarDate.mockReturnValue(new Date(2026, 7, 10));
     mockToJstTime.mockReturnValue("09:00");
     expect(isRoutinePast(baseRoutine, NOW_MS)).toBe(true);
     // 曜日と時刻は、渡した時刻から求める（関数の中で時計を読まない）
-    expect(mockToJstDay).toHaveBeenCalledWith(new Date(NOW_MS));
+    expect(mockToJstCalendarDate).toHaveBeenCalledWith(new Date(NOW_MS));
     expect(mockToJstTime).toHaveBeenCalledWith(new Date(NOW_MS));
   });
 
   it("開始時刻が1桁時の旧データでも時刻超過を正しく判定する", () => {
-    mockToJstDay.mockReturnValue(1);
+    mockToJstCalendarDate.mockReturnValue(new Date(2026, 7, 10));
     mockToJstTime.mockReturnValue("09:00");
     expect(isRoutinePast({ ...baseRoutine, startTime: "8:30" }, NOW_MS)).toBe(
       true,
@@ -38,13 +38,13 @@ describe("helpers presentation", () => {
   });
 
   it("開始時刻ちょうどは、まだ超過にしない", () => {
-    mockToJstDay.mockReturnValue(1);
+    mockToJstCalendarDate.mockReturnValue(new Date(2026, 7, 10));
     mockToJstTime.mockReturnValue("08:00");
     expect(isRoutinePast(baseRoutine, NOW_MS)).toBe(false);
   });
 
   it("今日の曜日でないルーティンは、時刻を過ぎていても超過にしない", () => {
-    mockToJstDay.mockReturnValue(2);
+    mockToJstCalendarDate.mockReturnValue(new Date(2026, 7, 12));
     mockToJstTime.mockReturnValue("09:00");
     expect(isRoutinePast(baseRoutine, NOW_MS)).toBe(false);
   });

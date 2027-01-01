@@ -1,9 +1,14 @@
 import { type Routine, ROUTINE_CATEGORIES } from "@/types/routine";
-import { timeToMinutes, toJstDay, toJstTime } from "@/lib/storage/core";
+import {
+  timeToMinutes,
+  toJstCalendarDate,
+  toJstTime,
+} from "@/lib/storage/core";
 import { getSettings } from "@/features/settings/storage";
+import { shouldShowRoutineForDate } from "./storageVisibility";
 
 /**
- * 今日（JST）の曜日のルーティンで、開始時刻を過ぎているか。
+ * 今日（JST）に出すルーティン（祝日は祝日用）で、開始時刻を過ぎているか。
  * 現在時刻は引数で受け取る（関数の中で時計を読むと、React Compiler のもとで
  * 呼び出し側のメモ化のキーに時刻が入らず、判定が最初の描画の値に固定される）。
  *
@@ -11,9 +16,8 @@ import { getSettings } from "@/features/settings/storage";
  */
 export const isRoutinePast = (routine: Routine, nowMs: number): boolean => {
   const now = new Date(nowMs);
-  const isTodayRoutine = routine.daysOfWeek.includes(toJstDay(now));
   return (
-    isTodayRoutine &&
+    shouldShowRoutineForDate(routine, toJstCalendarDate(now)) &&
     timeToMinutes(toJstTime(now)) > timeToMinutes(routine.startTime)
   );
 };

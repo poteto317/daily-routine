@@ -14,7 +14,7 @@ jest.mock("@/features/notification", () => ({
 jest.mock("@/lib/storage/core", () => ({
   getCurrentUserId: () => "routine-owner",
   getTodayString: jest.fn(),
-  toJstDay: jest.fn(),
+  toJstCalendarDate: jest.fn(),
   toJstTime: jest.fn(),
   timeToMinutes: jest.fn((time: string) => {
     const [hours, minutes] = time.split(":").map(Number);
@@ -49,9 +49,10 @@ export const mockToJstTime = coreStorage.toJstTime as jest.MockedFunction<
 const mockGetTodayString = coreStorage.getTodayString as jest.MockedFunction<
   typeof coreStorage.getTodayString
 >;
-export const mockToJstDay = coreStorage.toJstDay as jest.MockedFunction<
-  typeof coreStorage.toJstDay
->;
+export const mockToJstCalendarDate =
+  coreStorage.toJstCalendarDate as jest.MockedFunction<
+    typeof coreStorage.toJstCalendarDate
+  >;
 export const mockGetSettings =
   settingsStorage.getSettings as jest.MockedFunction<
     typeof settingsStorage.getSettings

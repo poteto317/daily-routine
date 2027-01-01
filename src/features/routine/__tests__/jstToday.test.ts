@@ -32,6 +32,23 @@ describe("「今日」の曜日判定", () => {
     expect(shouldShowRoutineToday(routineOn(4))).toBe(true);
   });
 
+  it("祝日は祝日用ルーティンを経過判定の対象にし、実際の曜日のルーティンは対象にしない", () => {
+    // 2027-01-01(金・元日) 07:00 JST
+    const nowMs = Date.parse("2026-12-31T22:00:00Z");
+
+    expect(isRoutinePast(routineOn(7, "06:00"), nowMs)).toBe(true);
+    expect(isRoutinePast(routineOn(7, "08:00"), nowMs)).toBe(false);
+    expect(isRoutinePast(routineOn(5, "06:00"), nowMs)).toBe(false);
+  });
+
+  it("平日は祝日用だけのルーティンを経過にしない", () => {
+    // 2026-12-31(木) 07:00 JST
+    const nowMs = Date.parse("2026-12-30T22:00:00Z");
+
+    expect(isRoutinePast(routineOn(4, "06:00"), nowMs)).toBe(true);
+    expect(isRoutinePast(routineOn(7, "06:00"), nowMs)).toBe(false);
+  });
+
   it("経過判定も当日の曜日と JST の時刻で行う", () => {
     // 木曜 07:00 JST。06:00 開始のルーティンは過ぎている
     const nowMs = Date.parse("2026-08-12T22:00:00Z");
