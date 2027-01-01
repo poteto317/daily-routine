@@ -199,10 +199,12 @@
   - `src/layouts/__tests__/Header.mode-and-page.test.tsx:30` 編集モードのトグルが動作する
   - `src/layouts/__tests__/Header.mode-and-page.test.tsx:39` 表示モードのトグルが動作する
   - `src/features/routine/pages/__tests__/DraggableRoutineList.test.tsx:92` 編集モードで SortableRoutineItem が表示される
-- **2-24 ルーティンカード色分け（完了/超過/未完了）** — あり: 緑/黄/白の色と、復帰時・30分タイマーでの再評価を検証。
+- **2-24 ルーティンカード色分け（完了/超過/未完了）** — あり: 緑/黄/白の色と、復帰時・30分タイマーでの再評価、祝日は祝日用ルーティンが超過の対象になることを検証。
   - `src/features/routine/components/__tests__/routineItemPastColor.wiring.test.tsx:145` %s: 開始時刻を過ぎてから復帰のイベントが来ると、超過の色（黄）になる
   - `src/features/routine/components/__tests__/routineItemPastColor.wiring.test.tsx:164` 復帰のイベントが無くても、フォールバックのタイマーの回で超過の色（黄）になる
   - `src/features/routine/__tests__/helpers.presentation.test.ts:52` カテゴリ情報とカードスタイルを返す
+  - `src/features/routine/__tests__/jstToday.test.ts:35` 祝日は祝日用ルーティンを経過判定の対象にし、実際の曜日のルーティンは対象にしない
+  - `src/features/routine/__tests__/jstToday.test.ts:44` 平日は祝日用だけのルーティンを経過にしない
 - **2-25 空状態表示（RoutineEmptyState）** — あり: 0件時の表示と、曜日・カテゴリごとの文言切り替えを検証。
   - `src/features/routine/pages/__tests__/RoutineEmptyState.test.tsx:5` 全体0件時は初回追加メッセージとボタンを表示する
   - `src/features/routine/pages/__tests__/RoutineEmptyState.test.tsx:60` 表示はあるがカテゴリ絞り込みで0件時はカテゴリ文言を表示する
