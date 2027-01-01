@@ -35,6 +35,16 @@ export const toJstDateKey = (date: Date): string =>
  */
 export const toJstDay = (date: Date): number => toJstShifted(date).getUTCDay();
 
+/**
+ * 渡した瞬間の JST の暦日を表す Date（ローカルの 0 時）。
+ * 素の getDay() などを使う曜日・祝日の判定に渡す。
+ */
+export const toJstCalendarDate = (date: Date): Date => {
+  const [year, month, day] = toJstDateKey(date).split("-").map(Number);
+
+  return new Date(year, month - 1, day);
+};
+
 /** JST の時刻（HH:mm） */
 export const toJstTime = (date: Date): string => {
   const shifted = toJstShifted(date);
@@ -56,8 +66,4 @@ export const getTodayString = (): string => toJstDateKey(new Date());
  *
  * JST の日付そのものが欲しいときは getTodayString を使うこと。
  */
-export const getJstToday = (): Date => {
-  const [year, month, day] = getTodayString().split("-").map(Number);
-
-  return new Date(year, month - 1, day);
-};
+export const getJstToday = (): Date => toJstCalendarDate(new Date());
