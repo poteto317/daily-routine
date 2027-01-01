@@ -55,7 +55,7 @@
     "zustand": "^5.1.1"
   },
   "devDependencies": {
-    "@babel/core": "^7.29.7",
+    "@babel/core": "^8.1.9",
     "@playwright/test": "^1.66.1",
     "@storybook/nextjs-vite": "^11.1.2",
     "@tailwindcss/postcss": "^4",
