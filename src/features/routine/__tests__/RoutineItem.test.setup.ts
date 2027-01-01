@@ -17,8 +17,8 @@ jest.mock("@/features/routine/helpers", () => ({
 jest.mock("@/lib/storage/core", () => ({
   toJstTime: jest.fn(() => "12:00"),
   // mockRoutine.daysOfWeekが平日固定のため、テスト実行日に依存させず
-  // 月曜(1)に固定する。実行日が週末だと「今日」判定が変わりフレークするため
-  toJstDay: jest.fn(() => 1),
+  // 2026-08-10（月曜・非祝日）に固定する。実行日が週末や祝日だと「今日」の判定が変わりフレークするため
+  toJstCalendarDate: jest.fn(() => new Date(2026, 7, 10)),
   timeToMinutes: jest.fn((time: string) => {
     const [hours, minutes] = time.split(":").map(Number);
     return hours * 60 + minutes;
