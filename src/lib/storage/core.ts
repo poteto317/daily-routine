@@ -43,6 +43,7 @@ export {
   toJstDay,
   toJstTime,
   getJstToday,
+  toJstCalendarDate,
 } from "./core-modules/jstDateTime";
 
 export { runOncePerUser } from "./core-modules/runOncePerUser";
