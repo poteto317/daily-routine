@@ -2,6 +2,7 @@ import { usePersistedList } from "@/hooks/usePersistedList";
 import type { TodoCategory } from "./types";
 import type { TodoItemBgColorValue } from "./todoItemBgColor";
 import { getTodoCategories, saveTodoCategories } from "./storage";
+import { STORAGE_KEY_TODO_CATEGORIES } from "./storageKeys";
 import {
   createTodoCategoryAndPersist,
   deleteTodoCategoryAndPersist,
@@ -23,10 +24,11 @@ export const useTodoCategoryManagementDataState = ({
   colorInput,
   closeForm,
 }: UseTodoCategoryManagementDataStateParams) => {
-  const { items: categories, persist } = usePersistedList(
-    getTodoCategories,
-    saveTodoCategories,
-  );
+  const {
+    items: categories,
+    persist,
+    reloadItems,
+  } = usePersistedList(getTodoCategories, saveTodoCategories);
 
   const handleCreate = () => {
     const nextCategories = createTodoCategoryAndPersist({
@@ -60,11 +62,13 @@ export const useTodoCategoryManagementDataState = ({
     deleteTodoCategoryAndPersist({
       categories,
       category,
-      message: texts.categoryManagement.deleteConfirm.replace(
+      storageKey: STORAGE_KEY_TODO_CATEGORIES,
+      message: texts.categoryManagement.deletedTemplate.replace(
         "{name}",
         () => category.name,
       ),
       persist,
+      onRestored: reloadItems,
     });
   };
 

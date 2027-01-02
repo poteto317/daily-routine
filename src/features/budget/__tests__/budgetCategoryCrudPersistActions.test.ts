@@ -1,3 +1,4 @@
+import { clearUndoOffer, getUndoOffer } from "@/lib/undo";
 import {
   createBudgetCategoryAndPersist,
   deleteBudgetCategoryAndPersist,
@@ -8,6 +9,8 @@ import {
   removeBudgetCategory,
   renameBudgetCategory,
 } from "../budgetCategoryMutations";
+import { getBudgetCategories, saveBudgetCategories } from "../storage";
+import { STORAGE_KEY_BUDGET_CATEGORIES } from "../storageKeys";
 
 jest.mock("../budgetCategoryMutations", () => ({
   addBudgetCategory: jest.fn(),
@@ -34,6 +37,8 @@ const category = {
 describe("budgetCategoryCrudPersistActions", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    localStorage.clear();
+    clearUndoOffer();
   });
 
   describe("createBudgetCategoryAndPersist", () => {
@@ -143,67 +148,35 @@ describe("budgetCategoryCrudPersistActions", () => {
   });
 
   describe("deleteBudgetCategoryAndPersist", () => {
-    it("確認でOKされた場合は削除してpersistする", () => {
+    it("確認せずに削除して保存し、元に戻すと保存データを戻して読み直す", () => {
       const categories = [category];
       const nextCategories: typeof categories = [];
       mockRemoveBudgetCategory.mockReturnValue(nextCategories);
-      const persist = jest.fn();
-      const confirmDelete = jest.fn().mockReturnValue(true);
+      saveBudgetCategories(categories);
+      const persist = jest.fn(saveBudgetCategories);
+      const onRestored = jest.fn();
 
       const result = deleteBudgetCategoryAndPersist({
         categories,
         category,
-        message: "削除しますか？",
+        storageKey: STORAGE_KEY_BUDGET_CATEGORIES,
+        message: "削除しました",
         persist,
-        confirmDelete,
+        onRestored,
       });
 
-      expect(confirmDelete).toHaveBeenCalledWith("削除しますか？");
       expect(mockRemoveBudgetCategory).toHaveBeenCalledWith(
         categories,
         "cat-1",
       );
       expect(persist).toHaveBeenCalledWith(nextCategories);
       expect(result).toBe(nextCategories);
-    });
+      expect(getBudgetCategories()).toEqual([]);
+      expect(getUndoOffer()?.message).toBe("削除しました");
 
-    it("確認でキャンセルされた場合はpersistせずnullを返す", () => {
-      const categories = [category];
-      const persist = jest.fn();
-      const confirmDelete = jest.fn().mockReturnValue(false);
-
-      const result = deleteBudgetCategoryAndPersist({
-        categories,
-        category,
-        message: "削除しますか？",
-        persist,
-        confirmDelete,
-      });
-
-      expect(mockRemoveBudgetCategory).not.toHaveBeenCalled();
-      expect(persist).not.toHaveBeenCalled();
-      expect(result).toBeNull();
-    });
-
-    it("confirmDelete省略時はwindow.confirmを直接使う", () => {
-      const categories = [category];
-      const nextCategories: typeof categories = [];
-      mockRemoveBudgetCategory.mockReturnValue(nextCategories);
-      const persist = jest.fn();
-      const confirmSpy = jest.spyOn(window, "confirm").mockReturnValue(true);
-
-      const result = deleteBudgetCategoryAndPersist({
-        categories,
-        category,
-        message: "削除しますか？",
-        persist,
-      });
-
-      expect(confirmSpy).toHaveBeenCalledWith("削除しますか？");
-      expect(persist).toHaveBeenCalledWith(nextCategories);
-      expect(result).toBe(nextCategories);
-
-      confirmSpy.mockRestore();
+      expect(getUndoOffer()?.undo()).toBe("restored");
+      expect(getBudgetCategories()).toEqual(categories);
+      expect(onRestored).toHaveBeenCalledTimes(1);
     });
   });
 });

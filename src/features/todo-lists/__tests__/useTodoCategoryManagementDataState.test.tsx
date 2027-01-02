@@ -1,6 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { useTodoCategoryManagementDataState } from "../useTodoCategoryManagementDataState";
 import { getTodoCategories, saveTodoCategories } from "../storage";
+import { STORAGE_KEY_TODO_CATEGORIES } from "../storageKeys";
 import {
   createTodoCategoryAndPersist,
   deleteTodoCategoryAndPersist,
@@ -198,12 +199,14 @@ describe("useTodoCategoryManagementDataState", () => {
     expect(mockDeleteTodoCategoryAndPersist).toHaveBeenCalledWith({
       categories: [category],
       category,
-      message: "「仕事」を削除しますか？この操作は元に戻せません。",
+      storageKey: STORAGE_KEY_TODO_CATEGORIES,
+      message: "「仕事」を削除しました",
       persist: expect.any(Function),
+      onRestored: expect.any(Function),
     });
   });
 
-  it("削除確認メッセージは$を含むカテゴリ名でも壊れずに埋め込む", () => {
+  it("削除のメッセージは$を含むカテゴリ名でも壊れずに埋め込む", () => {
     const { result } = renderHook(() =>
       useTodoCategoryManagementDataState({
         nameInput: "",
@@ -223,7 +226,7 @@ describe("useTodoCategoryManagementDataState", () => {
 
     expect(mockDeleteTodoCategoryAndPersist).toHaveBeenCalledWith(
       expect.objectContaining({
-        message: "「$&特別枠」を削除しますか？この操作は元に戻せません。",
+        message: "「$&特別枠」を削除しました",
       }),
     );
   });

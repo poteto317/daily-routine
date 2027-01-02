@@ -1,6 +1,7 @@
 import { usePersistedList } from "@/hooks/usePersistedList";
 import type { BudgetCategory } from "@/types/routine";
 import { getBudgetCategories, saveBudgetCategories } from "./storage";
+import { STORAGE_KEY_BUDGET_CATEGORIES } from "./storageKeys";
 import {
   createBudgetCategoryAndPersist,
   deleteBudgetCategoryAndPersist,
@@ -18,10 +19,11 @@ export const useBudgetCategoryManagementDataState = ({
   nameInput,
   closeForm,
 }: UseBudgetCategoryManagementDataStateParams) => {
-  const { items: categories, persist } = usePersistedList(
-    getBudgetCategories,
-    saveBudgetCategories,
-  );
+  const {
+    items: categories,
+    persist,
+    reloadItems,
+  } = usePersistedList(getBudgetCategories, saveBudgetCategories);
 
   const handleCreate = () => {
     const nextCategories = createBudgetCategoryAndPersist({
@@ -42,11 +44,13 @@ export const useBudgetCategoryManagementDataState = ({
     deleteBudgetCategoryAndPersist({
       categories,
       category,
-      message: texts.categoryManagement.deleteConfirm.replace(
+      storageKey: STORAGE_KEY_BUDGET_CATEGORIES,
+      message: texts.categoryManagement.deletedTemplate.replace(
         "{name}",
         () => category.name,
       ),
       persist,
+      onRestored: reloadItems,
     });
   };
 
