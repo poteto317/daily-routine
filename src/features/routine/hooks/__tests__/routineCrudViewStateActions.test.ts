@@ -9,7 +9,6 @@ import { createRoutineSubmitPlan } from "../routineCrudPlan";
 import {
   applyRoutineSubmitPlan,
   closeRoutineCrudFormState,
-  deleteRoutineWithConfirmation,
   finishRoutineCrudFormAction,
   openRoutineCrudFormState,
   restoreRoutineCrudScrollPosition,
@@ -129,7 +128,7 @@ describe("routineCrudViewStateActions", () => {
     expect(ops.deleteRoutineGroup).not.toHaveBeenCalled();
   });
 
-  it("完了処理と削除処理を行う", () => {
+  it("完了処理を行う", () => {
     const closeForm = jest.fn();
     const back = jest.fn();
     const restoreScroll = jest.fn();
@@ -143,55 +142,5 @@ describe("routineCrudViewStateActions", () => {
     expect(closeForm).toHaveBeenCalled();
     expect(back).toHaveBeenCalled();
     expect(restoreScroll).toHaveBeenCalled();
-
-    const deleteRoutine = jest.fn();
-    const deleteRoutineGroup = jest.fn();
-    const confirmDelete = jest
-      .fn()
-      .mockReturnValueOnce(false)
-      .mockReturnValueOnce(true)
-      .mockReturnValueOnce(true);
-
-    expect(
-      deleteRoutineWithConfirmation({
-        routine: undefined,
-        routines: [routine],
-        confirmDelete,
-        deleteRoutine,
-        deleteRoutineGroup,
-      }),
-    ).toBe(false);
-
-    expect(
-      deleteRoutineWithConfirmation({
-        routine,
-        routines: [routine],
-        confirmDelete,
-        deleteRoutine,
-        deleteRoutineGroup,
-      }),
-    ).toBe(false);
-
-    expect(
-      deleteRoutineWithConfirmation({
-        routine: { ...routine, groupId: undefined },
-        routines: [routine],
-        confirmDelete,
-        deleteRoutine,
-        deleteRoutineGroup,
-      }),
-    ).toBe(true);
-
-    expect(deleteRoutine).toHaveBeenCalledWith("r1");
-
-    deleteRoutineWithConfirmation({
-      routine,
-      routines: [routine],
-      confirmDelete: jest.fn(() => true),
-      deleteRoutine,
-      deleteRoutineGroup,
-    });
-
-    expect(deleteRoutineGroup).toHaveBeenCalledWith("g1");
   });
 });

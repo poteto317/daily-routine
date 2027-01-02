@@ -1,13 +1,5 @@
 import { type Routine } from "@/types/routine";
 import type { RoutineCrudOps, RoutineData } from "../../pages/types";
-import * as deleteConfirm from "../deleteConfirm";
-
-jest.mock("../deleteConfirm", () => ({ confirmDeleteRoutine: jest.fn() }));
-
-export const mockConfirmDeleteRoutine =
-  deleteConfirm.confirmDeleteRoutine as jest.MockedFunction<
-    typeof deleteConfirm.confirmDeleteRoutine
-  >;
 
 export const routine = {
   id: "r1",

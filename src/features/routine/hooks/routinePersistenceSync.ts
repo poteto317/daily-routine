@@ -15,15 +15,12 @@ export const syncRoutines = async (
 /** localStorage 保存後に他の useRoutines インスタンスへ変更を通知するイベント名 */
 export const ROUTINES_SAVED_EVENT = "routines-saved" as const;
 
-export const saveAndSyncRoutines = (
+/** 保存済みのルーティンを、ほかの画面と通知のサーバーへ伝える */
+export const publishRoutines = (
   routines: Routine[],
-  functionsUrl?: string,
+  functionsUrl = process.env.NEXT_PUBLIC_FUNCTIONS_URL,
   ownerUid = getCurrentUserId(),
 ): void => {
-  if (ownerUid !== getCurrentUserId()) return;
-
-  saveRoutines(stripCompletionState(routines));
-
   // 他ページの useRoutines インスタンス（PresetPage → HomePage など）に変更を通知
   if (typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent(ROUTINES_SAVED_EVENT));
@@ -32,4 +29,15 @@ export const saveAndSyncRoutines = (
   void syncRoutines(routines, functionsUrl, ownerUid).catch(() => {
     // Sync failed silently
   });
+};
+
+export const saveAndSyncRoutines = (
+  routines: Routine[],
+  functionsUrl?: string,
+  ownerUid = getCurrentUserId(),
+): void => {
+  if (ownerUid !== getCurrentUserId()) return;
+
+  saveRoutines(stripCompletionState(routines));
+  publishRoutines(routines, functionsUrl, ownerUid);
 };

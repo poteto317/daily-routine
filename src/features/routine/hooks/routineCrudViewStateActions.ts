@@ -98,35 +98,3 @@ export const finishRoutineCrudFormAction = (params: {
   history.back();
   restoreScroll();
 };
-
-export const deleteRoutineWithConfirmation = (params: {
-  routine?: Routine;
-  routines: Routine[];
-  confirmDelete: (routine: Routine, allRoutines: Routine[]) => boolean;
-  deleteRoutine: (id: string) => void;
-  deleteRoutineGroup: (groupId: string) => void;
-}): boolean => {
-  const {
-    routine,
-    routines,
-    confirmDelete,
-    deleteRoutine,
-    deleteRoutineGroup,
-  } = params;
-
-  if (!routine) {
-    return false;
-  }
-
-  if (!confirmDelete(routine, routines)) {
-    return false;
-  }
-
-  if (routine.groupId) {
-    deleteRoutineGroup(routine.groupId);
-    return true;
-  }
-
-  deleteRoutine(routine.id);
-  return true;
-};
