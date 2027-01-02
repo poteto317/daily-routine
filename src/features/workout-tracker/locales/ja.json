@@ -1,7 +1,7 @@
 {
   "page": {
     "title": "💪 運動記録",
-    "confirmDeleteTemplate": "「{name}」の記録を削除しますか？"
+    "recordDeletedTemplate": "「{name}」の記録を削除しました"
   },
   "form": {
     "title": "記録を追加",
@@ -49,7 +49,7 @@
     "duplicate": "同じ種類に同名の種目があります",
     "notFound": "種目が見つかりません。選び直してください",
     "saveFailed": "保存できませんでした。入力内容を確認して再度お試しください",
-    "confirmDelete": "「{name}」を削除しますか？過去の運動記録は残ります。",
+    "deletedTemplate": "「{name}」を削除しました（過去の運動記録は残ります）",
     "newNameLabel": "新しいマシン（種目名）",
     "renameLabel": "マシン（種目名）を変更：{name}"
   },

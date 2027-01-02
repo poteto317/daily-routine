@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { clearUndoOffer, getUndoOffer } from "@/lib/undo";
 import { WorkoutTrackerPage } from "../WorkoutTrackerPage";
 import {
   addWorkoutExercise,
@@ -7,9 +8,14 @@ import {
   getAllWorkoutRecords,
   saveWorkoutRecordHistory,
 } from "../storage";
+import { createExerciseRecord } from "./workoutFixtures";
 import texts from "../locales/ja.json";
 import { WorkoutExerciseSettingsSection } from "../page/components/WorkoutExerciseSettingsSection";
 
+beforeEach(() => {
+  localStorage.clear();
+  clearUndoOffer();
+});
 afterEach(() => {
   localStorage.clear();
   jest.restoreAllMocks();
@@ -70,7 +76,6 @@ it("設定欄の追加・改名・削除が記録画面へ反映し、記録時�
   page.unmount();
 
   settings = renderSettings();
-  jest.spyOn(window, "confirm").mockReturnValue(true);
   fireEvent.click(row("胸の日").getByRole("button", { name: "種目を削除" }));
   settings.unmount();
 
@@ -131,6 +136,27 @@ it("保存に失敗した記録の入力を残す", () => {
   expect(calories).toHaveValue(300);
   expect(screen.getByRole("alert")).toBeInTheDocument();
   expect(getAllWorkoutRecords()).toEqual([]);
+});
+it("記録を確認なしで削除し、元に戻すと表示と保存データが戻る", () => {
+  const confirm = jest.spyOn(window, "confirm");
+  const record = createExerciseRecord();
+  saveWorkoutRecordHistory({ [record.date]: [record] });
+  render(<WorkoutTrackerPage />);
+
+  fireEvent.click(
+    screen.getByRole("button", { name: texts.historyItem.deleteAriaLabel }),
+  );
+
+  expect(confirm).not.toHaveBeenCalled();
+  expect(screen.getByText(texts.historyList.empty)).toBeInTheDocument();
+  expect(getAllWorkoutRecords()).toEqual([]);
+
+  act(() => {
+    getUndoOffer()?.undo();
+  });
+
+  expect(history(/ベンチプレス/)).toBeInTheDocument();
+  expect(getAllWorkoutRecords()).toEqual([record]);
 });
 it("種目IDのない旧記録も表示する", () => {
   saveWorkoutRecordHistory({

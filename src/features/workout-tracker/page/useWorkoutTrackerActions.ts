@@ -14,7 +14,7 @@ type UseWorkoutTrackerActionsParams = {
 
 /**
  * 運動記録の追加・削除操作をhookとして公開する。
- * バリデーション・確認ダイアログ・永続化・再読込の実処理はpure関数（workoutTrackerMutationActions）に委譲する。
+ * バリデーション・永続化・再読込の実処理はpure関数（workoutTrackerMutationActions）に委譲する。
  */
 export const useWorkoutTrackerActions = ({
   reload,
@@ -32,7 +32,6 @@ export const useWorkoutTrackerActions = ({
     (record: WorkoutRecord) => {
       createDeleteWorkoutRecordHandler({
         reload,
-        confirmDelete: window.confirm,
         setError,
       })(record);
     },

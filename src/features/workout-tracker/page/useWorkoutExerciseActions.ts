@@ -12,7 +12,6 @@ export const useWorkoutExerciseActions = (
   const actions = createWorkoutExerciseMutationActions({
     ...context,
     setError,
-    confirm: (message) => window.confirm(message),
   });
   return { ...actions, error };
 };

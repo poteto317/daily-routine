@@ -1,13 +1,18 @@
+import { clearUndoOffer, getUndoOffer } from "@/lib/undo";
 import { createExerciseRecord, createFormValues } from "./workoutFixtures";
 import {
   createAddWorkoutRecordHandler,
   createDeleteWorkoutRecordHandler,
 } from "../page/workoutTrackerMutationActions";
-import { addWorkoutRecord, deleteWorkoutRecord } from "../storage";
+import {
+  addWorkoutRecord,
+  getWorkoutRecordHistory,
+  saveWorkoutRecordHistory,
+} from "../storage";
 import { validateWorkoutRecordForm } from "../workoutRecordFormValidation";
-import texts from "../locales/ja.json";
 
 jest.mock("../storage", () => ({
+  ...jest.requireActual("../storage"),
   listWorkoutExercises: jest.fn(() => [
     {
       id: "ベンチプレス",
@@ -18,7 +23,6 @@ jest.mock("../storage", () => ({
     },
   ]),
   addWorkoutRecord: jest.fn(),
-  deleteWorkoutRecord: jest.fn(),
 }));
 
 jest.mock("../workoutRecordFormValidation", () => ({
@@ -27,9 +31,6 @@ jest.mock("../workoutRecordFormValidation", () => ({
 
 const mockAddWorkoutRecord = addWorkoutRecord as jest.MockedFunction<
   typeof addWorkoutRecord
->;
-const mockDeleteWorkoutRecord = deleteWorkoutRecord as jest.MockedFunction<
-  typeof deleteWorkoutRecord
 >;
 const mockValidate = validateWorkoutRecordForm as jest.MockedFunction<
   typeof validateWorkoutRecordForm
@@ -91,30 +92,44 @@ describe("createAddWorkoutRecordHandler", () => {
 });
 
 describe("createDeleteWorkoutRecordHandler", () => {
+  const history = { [record.date]: [record] };
+
   beforeEach(() => {
-    jest.clearAllMocks();
+    localStorage.clear();
+    clearUndoOffer();
+    saveWorkoutRecordHistory(history);
   });
 
-  it("確認OKならdeleteWorkoutRecordとreloadを呼ぶ", () => {
+  it("記録を削除してreloadを呼び、元に戻せる", () => {
     const reload = jest.fn();
-    const confirmDelete = jest.fn().mockReturnValue(true);
 
-    createDeleteWorkoutRecordHandler({ reload, confirmDelete })(record);
+    createDeleteWorkoutRecordHandler({ reload })(record);
 
-    expect(confirmDelete).toHaveBeenCalledWith(
-      texts.page.confirmDeleteTemplate.replace("{name}", "ベンチプレス"),
-    );
-    expect(mockDeleteWorkoutRecord).toHaveBeenCalledWith("2026-03-01", "1");
+    expect(getWorkoutRecordHistory()).toEqual({});
     expect(reload).toHaveBeenCalledTimes(1);
+    expect(getUndoOffer()?.message).toBe(
+      "「ベンチプレス」の記録を削除しました",
+    );
+
+    expect(getUndoOffer()?.undo()).toBe("restored");
+    expect(getWorkoutRecordHistory()).toEqual(history);
+    expect(reload).toHaveBeenCalledTimes(2);
   });
 
-  it("確認キャンセルなら何もしない", () => {
+  it("保存に失敗したらエラーを出し、reloadも元に戻す提案もしない", () => {
+    const setItem = jest
+      .spyOn(Storage.prototype, "setItem")
+      .mockImplementation(() => {
+        throw new Error("full");
+      });
     const reload = jest.fn();
-    const confirmDelete = jest.fn().mockReturnValue(false);
+    const setError = jest.fn();
 
-    createDeleteWorkoutRecordHandler({ reload, confirmDelete })(record);
+    createDeleteWorkoutRecordHandler({ reload, setError })(record);
+    setItem.mockRestore();
 
-    expect(mockDeleteWorkoutRecord).not.toHaveBeenCalled();
+    expect(setError).toHaveBeenCalledWith(expect.any(String));
     expect(reload).not.toHaveBeenCalled();
+    expect(getUndoOffer()).toBeNull();
   });
 });
