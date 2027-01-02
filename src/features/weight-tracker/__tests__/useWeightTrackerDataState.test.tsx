@@ -14,10 +14,6 @@ jest.mock("../page/weightRecordQueries", () => ({
   getRecentWeightRecords: jest.fn((history: Record<string, WeightRecord>) =>
     Object.values(history).sort((a, b) => b.date.localeCompare(a.date)),
   ),
-  WEIGHT_TRACKER_MESSAGES: {
-    alertInvalidWeight: "invalid",
-    confirmDeleteTemplate: (date: string) => `${date} を削除しますか？`,
-  },
 }));
 
 import { useJstTodayKey } from "@/hooks/useToday";

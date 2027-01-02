@@ -1,5 +1,6 @@
 "use client";
 
+import { clearUndoOffer } from "@/lib/undo";
 import { CardPanel } from "@/components";
 import { WeightTrackerHistoryList } from "./page/components/WeightTrackerHistoryList";
 import { WeightTrackerTodayCard } from "./page/components/WeightTrackerTodayCard";
@@ -41,7 +42,11 @@ export const WeightTrackerPage = () => {
             showForm={showForm}
             weightInput={weightInput}
             notesInput={notesInput}
-            onEdit={() => setShowForm(true)}
+            onEdit={() => {
+              // 1 日 1 件なので、入力中に元へ戻すと、保存したときに戻した記録を上書きする
+              clearUndoOffer();
+              setShowForm(true);
+            }}
             onWeightChange={setWeightInput}
             onNotesChange={setNotesInput}
             onSave={handleSaveWeight}

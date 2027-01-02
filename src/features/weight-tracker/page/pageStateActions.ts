@@ -1,3 +1,5 @@
+import { deleteWithUndo } from "@/lib/undo";
+import { STORAGE_KEY_WEIGHT } from "../storageKeys";
 import type { WeightHistory, WeightRecord } from "@/types/routine";
 import { getRecentWeightRecords } from "./weightRecordQueries";
 
@@ -24,10 +26,11 @@ type SaveWeightArgs = {
 
 type DeleteWeightArgs = {
   date: string;
-  confirmMessage: string;
+  message: string;
   deleteWeight: (date: string) => void;
   reloadData: () => void;
-  confirmFn?: (message?: string) => boolean;
+  /** 元に戻した後の再読込 */
+  onRestored: () => void;
 };
 
 export const createWeightPageData = (
@@ -82,16 +85,16 @@ export const saveWeightAndReload = ({
 
 export const deleteWeightAndReload = ({
   date,
-  confirmMessage,
+  message,
   deleteWeight,
   reloadData,
-  confirmFn = window.confirm,
-}: DeleteWeightArgs): boolean => {
-  if (!confirmFn(confirmMessage)) {
-    return false;
-  }
-
-  deleteWeight(date);
+  onRestored,
+}: DeleteWeightArgs): void => {
+  deleteWithUndo({
+    key: STORAGE_KEY_WEIGHT,
+    message,
+    remove: () => deleteWeight(date),
+    onRestored,
+  });
   reloadData();
-  return true;
 };
