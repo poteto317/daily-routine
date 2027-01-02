@@ -49,5 +49,4 @@ export const updateBudgetExpenseItemKindAndPersist = (params: {
 
 export const deleteBudgetExpenseItemAndPersist = (
   params: DeleteItemParams<BudgetExpenseItem>,
-): BudgetExpenseItem[] | null =>
-  deleteItemAndPersist(params, removeBudgetExpenseItem);
+): BudgetExpenseItem[] => deleteItemAndPersist(params, removeBudgetExpenseItem);

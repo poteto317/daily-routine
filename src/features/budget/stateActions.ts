@@ -1,3 +1,5 @@
+import { deleteWithUndo } from "@/lib/undo";
+import { STORAGE_KEY_BUDGET } from "./storageKeys";
 import type { Expense } from "@/types/routine";
 import {
   EMPTY_EXPENSE_DRAFT,
@@ -162,11 +164,19 @@ export const deleteExpenseAndRefresh = (
   params: ExpenseRefreshArgs & {
     currentMonth: string;
     expenseId: string;
+    message: string;
     deleteExpense: (monthKey: string, expenseId: string) => void;
+    /** 元に戻したときに呼ぶ。月を移していることがあるので、呼ばれた時点の月を読み直す */
+    onRestored: () => void;
   },
 ): void => {
-  const { currentMonth, expenseId, deleteExpense } = params;
+  const { currentMonth, expenseId, message, deleteExpense } = params;
 
-  deleteExpense(currentMonth, expenseId);
+  deleteWithUndo({
+    key: STORAGE_KEY_BUDGET,
+    message,
+    remove: () => deleteExpense(currentMonth, expenseId),
+    onRestored: params.onRestored,
+  });
   refreshExpenses(params);
 };

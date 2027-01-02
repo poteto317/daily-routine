@@ -29,5 +29,4 @@ export const updateBudgetIncomeItemAndPersist = (
 
 export const deleteBudgetIncomeItemAndPersist = (
   params: DeleteItemParams<BudgetIncomeItem>,
-): BudgetIncomeItem[] | null =>
-  deleteItemAndPersist(params, removeBudgetIncomeItem);
+): BudgetIncomeItem[] => deleteItemAndPersist(params, removeBudgetIncomeItem);

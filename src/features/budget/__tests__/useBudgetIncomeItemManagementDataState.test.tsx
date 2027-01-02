@@ -1,6 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { useBudgetIncomeItemManagementDataState } from "../useBudgetIncomeItemManagementDataState";
 import { getBudgetIncomeItems, saveBudgetIncomeItems } from "../storage";
+import { STORAGE_KEY_BUDGET_INCOME_ITEMS } from "../storageKeys";
 import {
   createBudgetIncomeItemAndPersist,
   deleteBudgetIncomeItemAndPersist,
@@ -146,8 +147,10 @@ describe("useBudgetIncomeItemManagementDataState", () => {
     expect(mockDeleteBudgetIncomeItemAndPersist).toHaveBeenCalledWith({
       items: [item],
       item,
-      message: "「給与」を削除しますか？この操作は元に戻せません。",
+      storageKey: STORAGE_KEY_BUDGET_INCOME_ITEMS,
+      message: "「給与」を削除しました",
       persist: expect.any(Function),
+      onRestored: expect.any(Function),
     });
   });
 

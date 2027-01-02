@@ -1,3 +1,4 @@
+import { clearUndoOffer, getUndoOffer } from "@/lib/undo";
 import {
   createBudgetIncomeItemAndPersist,
   deleteBudgetIncomeItemAndPersist,
@@ -8,6 +9,8 @@ import {
   removeBudgetIncomeItem,
   updateBudgetIncomeItem,
 } from "../budgetIncomeItemMutations";
+import { getBudgetIncomeItems, saveBudgetIncomeItems } from "../storage";
+import { STORAGE_KEY_BUDGET_INCOME_ITEMS } from "../storageKeys";
 
 jest.mock("../budgetIncomeItemMutations", () => ({
   addBudgetIncomeItem: jest.fn(),
@@ -33,6 +36,8 @@ const item = {
 describe("budgetIncomeItemCrudPersistActions", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    localStorage.clear();
+    clearUndoOffer();
   });
 
   describe("createBudgetIncomeItemAndPersist", () => {
@@ -190,67 +195,35 @@ describe("budgetIncomeItemCrudPersistActions", () => {
   });
 
   describe("deleteBudgetIncomeItemAndPersist", () => {
-    it("確認でOKされた場合は削除してpersistする", () => {
+    it("確認せずに削除して保存し、元に戻すと保存データを戻して読み直す", () => {
       const items = [item];
       const nextItems: typeof items = [];
       mockRemoveBudgetIncomeItem.mockReturnValue(nextItems);
-      const persist = jest.fn();
-      const confirmDelete = jest.fn().mockReturnValue(true);
+      saveBudgetIncomeItems(items);
+      const persist = jest.fn(saveBudgetIncomeItems);
+      const onRestored = jest.fn();
 
       const result = deleteBudgetIncomeItemAndPersist({
         items,
         item,
-        message: "削除しますか？",
+        storageKey: STORAGE_KEY_BUDGET_INCOME_ITEMS,
+        message: "削除しました",
         persist,
-        confirmDelete,
+        onRestored,
       });
 
-      expect(confirmDelete).toHaveBeenCalledWith("削除しますか？");
       expect(mockRemoveBudgetIncomeItem).toHaveBeenCalledWith(
         items,
         "income-1",
       );
       expect(persist).toHaveBeenCalledWith(nextItems);
       expect(result).toBe(nextItems);
-    });
+      expect(getBudgetIncomeItems()).toEqual([]);
+      expect(getUndoOffer()?.message).toBe("削除しました");
 
-    it("確認でキャンセルされた場合はpersistせずnullを返す", () => {
-      const items = [item];
-      const persist = jest.fn();
-      const confirmDelete = jest.fn().mockReturnValue(false);
-
-      const result = deleteBudgetIncomeItemAndPersist({
-        items,
-        item,
-        message: "削除しますか？",
-        persist,
-        confirmDelete,
-      });
-
-      expect(mockRemoveBudgetIncomeItem).not.toHaveBeenCalled();
-      expect(persist).not.toHaveBeenCalled();
-      expect(result).toBeNull();
-    });
-
-    it("confirmDelete省略時はwindow.confirmを直接使う", () => {
-      const items = [item];
-      const nextItems: typeof items = [];
-      mockRemoveBudgetIncomeItem.mockReturnValue(nextItems);
-      const persist = jest.fn();
-      const confirmSpy = jest.spyOn(window, "confirm").mockReturnValue(true);
-
-      const result = deleteBudgetIncomeItemAndPersist({
-        items,
-        item,
-        message: "削除しますか？",
-        persist,
-      });
-
-      expect(confirmSpy).toHaveBeenCalledWith("削除しますか？");
-      expect(persist).toHaveBeenCalledWith(nextItems);
-      expect(result).toBe(nextItems);
-
-      confirmSpy.mockRestore();
+      expect(getUndoOffer()?.undo()).toBe("restored");
+      expect(getBudgetIncomeItems()).toEqual(items);
+      expect(onRestored).toHaveBeenCalledTimes(1);
     });
   });
 });

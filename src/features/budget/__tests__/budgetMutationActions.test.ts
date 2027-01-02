@@ -117,18 +117,22 @@ describe("budgetMutationActions", () => {
 
   it("削除 handler を構築する", () => {
     const setExpenses = jest.fn();
+    const onRestored = jest.fn();
     const currentDate = new Date("2026-03-07T00:00:00.000Z");
 
     createExpenseDeleteHandler({
       currentMonth: "2026-03",
       currentDate,
       setExpenses,
+      onRestored,
     })("e-mar");
 
     expect(deleteExpenseAndRefresh).toHaveBeenCalledWith({
       currentMonth: "2026-03",
       expenseId: "e-mar",
+      message: "支出を削除しました",
       deleteExpense,
+      onRestored,
       currentDate,
       getSnapshot: expect.any(Function),
       setExpenses,
