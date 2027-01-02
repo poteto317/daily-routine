@@ -1,6 +1,8 @@
 import type { Dispatch, SetStateAction } from "react";
 import type { RoutinePreset } from "@/types/routine";
-import { deletePresetAndReload } from "./presetDeleteWorkflow";
+import { deleteWithUndo } from "@/lib/undo";
+import { deletePreset, getPresets } from "./storage";
+import { STORAGE_KEY_PRESETS } from "./storageKeys";
 import { PRESET_MANAGER_MESSAGES } from "./presetManagerPresentation";
 
 type DeletePresetHandlerArgs = {
@@ -11,7 +13,13 @@ export const createPresetDeleteHandler = ({
   setPresets,
 }: DeletePresetHandlerArgs) => {
   return (presetId: string) => {
-    if (!window.confirm(PRESET_MANAGER_MESSAGES.confirmDeletePreset)) return;
-    setPresets(deletePresetAndReload(presetId));
+    const reload = () => setPresets(getPresets());
+    deleteWithUndo({
+      key: STORAGE_KEY_PRESETS,
+      message: PRESET_MANAGER_MESSAGES.presetDeleted,
+      remove: () => deletePreset(presetId),
+      onRestored: reload,
+    });
+    reload();
   };
 };

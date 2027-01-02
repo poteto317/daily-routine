@@ -1,5 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import type { Routine, RoutinePreset } from "@/types/routine";
+import { clearUndoOffer, getUndoOffer } from "@/lib/undo";
 import { getPresets, savePresets } from "../storage";
 import { usePresetManagerState } from "../usePresetManagerState";
 
@@ -53,6 +54,7 @@ describe("usePresetManagerState", () => {
 
   beforeEach(() => {
     localStorage.clear();
+    clearUndoOffer();
     savePresets([preset]);
     onApplyPreset.mockClear();
     alertSpy = jest.spyOn(window, "alert").mockImplementation(() => undefined);
@@ -99,15 +101,23 @@ describe("usePresetManagerState", () => {
     expect(result.current.sourceDay).toBeNull();
   });
 
-  it("確認後にプリセットを削除して公開stateと保存値を更新する", () => {
+  it("確認なしでプリセットを削除し、元に戻すと公開stateと保存値が戻る", () => {
     const { result } = renderHook(() =>
       usePresetManagerState({ currentRoutines, onApplyPreset }),
     );
 
     act(() => result.current.handleDeletePreset(preset.id));
 
+    expect(confirmSpy).not.toHaveBeenCalled();
     expect(result.current.presets).toEqual([]);
     expect(getPresets()).toEqual([]);
+
+    act(() => {
+      getUndoOffer()?.undo();
+    });
+
+    expect(result.current.presets).toEqual([preset]);
+    expect(getPresets()).toEqual([preset]);
   });
 
   it("プリセットを複製して公開stateと保存値へ追加する", () => {
