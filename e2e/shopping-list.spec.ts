@@ -255,7 +255,7 @@ test.describe("買い物リスト", () => {
     await expect(page.getByText("0/1 完了")).toBeVisible();
   });
 
-  test("非表示にしても保存した価格を残し、削除後もJSONから復元できる", async ({
+  test("非表示にしても保存した価格を残し、削除は元に戻すかJSONから復元できる", async ({
     page,
   }) => {
     await loginAnonymously(page);
@@ -294,7 +294,11 @@ test.describe("買い物リスト", () => {
     const receipt = page.getByRole("button", { name: /チーズの詳細.*345円/ });
     await receipt.click();
     await button(page, "品目を削除").click();
-    await button(page, "削除する").click();
+    await expect(receipt).toHaveCount(0);
+    await button(page, "元に戻す").click();
+    await expect(receipt).toBeVisible();
+    await receipt.click();
+    await button(page, "品目を削除").click();
     await expect(receipt).toHaveCount(0);
     await navigateViaMenu(page, "設定");
     page.once("dialog", (dialog) => dialog.accept());

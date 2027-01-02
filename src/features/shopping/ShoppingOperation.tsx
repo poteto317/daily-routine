@@ -13,7 +13,7 @@ import { PageHeading } from "./PageHeading";
 import type { Commit, Operation } from "./view";
 import { tabFor } from "./view";
 import type { ShoppingItem } from "./types";
-import { createItem, editItem, saveOffer, removeOffer } from "./items";
+import { createItem, editItem, saveOffer } from "./items";
 import {
   correctPurchase,
   recordPurchase,
@@ -38,10 +38,6 @@ function titleFor(action: Operation) {
       return page.newTitle;
     case "edit":
       return page.editTitle;
-    case "remove":
-      return detail.remove;
-    case "removeOffer":
-      return t.removeOffer;
     case "offer":
       return action.offer ? t.editOffer : t.newOffer;
     case "purchase":
@@ -89,7 +85,6 @@ function OperationForm({ action, today, commit, onCancel, saveError }: Props) {
   const { item } = action;
   const save = (next: ShoppingItem, message = page.saved) =>
     commit({ original: item, next }, message);
-  const confirm = { onCancel, error: saveError, submit: t.delete };
   switch (action.type) {
     case "edit":
       return (
@@ -160,31 +155,6 @@ function OperationForm({ action, today, commit, onCancel, saveError }: Props) {
           offer={action.offer}
           onSave={(draft) => save(saveOffer(item, draft, action.offer?.id))}
         />
-      );
-    case "removeOffer":
-      return (
-        <ShoppingForm
-          {...confirm}
-          onSubmit={() =>
-            save(removeOffer(item, action.offer.id), page.removed)
-          }
-        >
-          <p className="font-bold wrap-anywhere">{action.offer.product}</p>
-          <p>{t.removeProduct}</p>
-        </ShoppingForm>
-      );
-    case "remove":
-      return (
-        <ShoppingForm
-          {...confirm}
-          onSubmit={() =>
-            commit({ original: item, next: null }, page.removed, {
-              detail: null,
-            })
-          }
-        >
-          <p>{t.removeAll}</p>
-        </ShoppingForm>
       );
     case "undo":
       return (

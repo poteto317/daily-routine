@@ -58,10 +58,7 @@ function Candidate({ offer, item, actions }: OfferProps) {
           >
             {texts.common.edit}
           </Button>
-          <Button
-            tone="plain"
-            onClick={() => actions.open({ type: "removeOffer", item, offer })}
-          >
+          <Button tone="plain" onClick={() => actions.removeOffer(item, offer)}>
             {texts.common.remove}
           </Button>
         </div>
@@ -139,7 +136,7 @@ export function ShoppingDetail({ item, today, actions }: DetailProps) {
         <Button
           tone="plain"
           className="text-rose-700! dark:text-rose-300!"
-          onClick={() => actions.open({ type: "remove", item })}
+          onClick={() => actions.remove(item)}
         >
           {t.remove}
         </Button>

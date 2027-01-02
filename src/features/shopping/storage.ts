@@ -95,7 +95,7 @@ function writeItems(items: ShoppingItem[]): void {
   }
 }
 
-function notifyShopping() {
+export function notifyShopping() {
   window.dispatchEvent(new Event(SHOPPING_UPDATED_EVENT));
 }
 

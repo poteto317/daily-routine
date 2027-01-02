@@ -1,5 +1,6 @@
 import { act, render, fireEvent, screen, within } from "@testing-library/react";
 import { getUserScopedKey, setCurrentUserId } from "@/lib/storage/core";
+import { clearUndoOffer, getUndoOffer } from "@/lib/undo";
 import { regular, weekly, offer } from "../__fixtures__/shopping";
 import {
   getMonthlyExpenses,
@@ -34,6 +35,7 @@ const refresh = () =>
 beforeEach(() => {
   jest.useFakeTimers({ now: new Date("2025-01-07T00:15:00+09:00") });
   localStorage.clear();
+  clearUndoOffer();
   setCurrentUserId("test");
 });
 afterEach(() => {
@@ -61,7 +63,7 @@ it("開いている間に日本時間で日付が変わると買い時の品目�
   expect(screen.getByRole("button", { name: "洗剤の詳細" })).toBeVisible();
   expect(screen.queryByRole("button", { name: "炊飯器の詳細" })).toBeNull();
 });
-it("単発の追加、編集、購入、履歴からの再開、削除の確認", () => {
+it("単発の追加、編集、購入、履歴からの再開、削除", () => {
   render(<ShoppingPage />);
   expect(now()).toHaveAttribute("aria-pressed", "true");
   click("追加");
@@ -85,16 +87,76 @@ it("単発の追加、編集、購入、履歴からの再開、削除の確認"
   click("もう一度買う");
   expect(readShoppingItems()[0].done).toBe(false);
   click("品目を削除");
-  expect(screen.getByText(/購入履歴も/)).toHaveTextContent(
-    "家計簿の支出は残ります",
-  );
-  click("キャンセル");
-  expect(readShoppingItems()).toHaveLength(1);
-  click("品目を削除");
-  click("削除する");
   expect(readShoppingItems()).toHaveLength(0);
   expect(getMonthlyExpenses("2025-01")).toHaveLength(1);
 });
+
+const undo = () =>
+  act(() => {
+    getUndoOffer()?.undo();
+  });
+it("品目を確認なしで削除して一覧に戻り、元に戻すと購入履歴ごと一覧に戻る", () => {
+  const confirm = jest.spyOn(window, "confirm");
+  saveShoppingItems([regular, wish]);
+  render(<ShoppingPage />);
+  click("繰り返し");
+  click("洗剤の詳細");
+  click("品目を削除");
+  expect(confirm).not.toHaveBeenCalled();
+  expect(screen.getByRole("button", { name: "繰り返し" })).toBeVisible();
+  expect(screen.queryByRole("button", { name: "洗剤の詳細" })).toBeNull();
+  expect(readShoppingItems()).toEqual([wish]);
+  expect(getUndoOffer()?.message).toBe("「洗剤」を削除しました");
+  undo();
+  expect(screen.getByRole("button", { name: "洗剤の詳細" })).toBeVisible();
+  expect(readShoppingItems()).toEqual([regular, wish]);
+});
+it("製品候補を確認なしで削除し、一覧と行き来した後でも元に戻せる", () => {
+  const confirm = jest.spyOn(window, "confirm");
+  saveShoppingItems([regular]);
+  render(<ShoppingPage />);
+  click("繰り返し");
+  click("洗剤の詳細");
+  click("削除");
+  expect(confirm).not.toHaveBeenCalled();
+  expect(screen.queryByRole("article", { name: offer.product })).toBeNull();
+  expect(readShoppingItems()[0].offers).toEqual([]);
+  expect(getUndoOffer()?.message).toBe("「やさしい洗剤」を削除しました");
+  click("一覧に戻る");
+  click("洗剤の詳細");
+  undo();
+  expect(screen.getByRole("article", { name: offer.product })).toBeVisible();
+  expect(readShoppingItems()).toEqual([regular]);
+});
+it("削除した後に入力の画面を開くと、元に戻す提案を取り下げて保存できる", () => {
+  saveShoppingItems([regular]);
+  render(<ShoppingPage />);
+  click("繰り返し");
+  click("洗剤の詳細");
+  click("削除");
+  click("品目を編集");
+  expect(getUndoOffer()).toBeNull();
+  field("品名", "新しい洗剤");
+  click("変更を保存");
+  expect(readShoppingItems()[0].name).toBe("新しい洗剤");
+});
+it.each(["品目を削除", "削除"])(
+  "「%s」の保存に失敗したら、エラーを出して元に戻す提案は出さない",
+  (name) => {
+    saveShoppingItems([regular]);
+    render(<ShoppingPage />);
+    click("繰り返し");
+    click("洗剤の詳細");
+    jest.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw Error("quota");
+    });
+    click(name);
+    expect(screen.getByRole("alert")).toHaveTextContent("保存");
+    expect(screen.getByRole("article", { name: offer.product })).toBeVisible();
+    expect(readShoppingItems()).toEqual([regular]);
+    expect(getUndoOffer()).toBeNull();
+  },
+);
 
 it("期限の早い順に表示し、見送り後の再提案を新しい期限まで抑える", () => {
   const late = {
@@ -219,7 +281,6 @@ it("いつか買う品に複数の製品候補を保存し、比較した候補�
       { name: "削除" },
     ),
   );
-  click("削除する");
   click("この製品を買った");
   expect(screen.getByLabelText("製品名")).toHaveValue("IH式");
   expect(getMonthlyExpenses("2025-01")).toHaveLength(0);
