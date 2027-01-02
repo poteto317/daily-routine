@@ -14,16 +14,34 @@ type JournalReloadSetters = JournalFormInputSetters & {
   setSortedEntries: SetValue<JournalEntry[]>;
 };
 
-export const createLoadJournalDataAction = (params: JournalReloadSetters) => {
-  const { setTodayEntry, setSortedEntries } = params;
+type JournalEntrySetters = Pick<
+  JournalReloadSetters,
+  "setTodayEntry" | "setSortedEntries"
+>;
 
+const reloadJournalEntries = ({
+  setTodayEntry,
+  setSortedEntries,
+}: JournalEntrySetters) => {
+  const pageData = createReloadedJournalViewState(
+    getTodayJournalEntry(),
+    getJournalHistory(),
+  );
+  setTodayEntry(pageData.todayEntry);
+  setSortedEntries(pageData.sortedEntries);
+  return pageData;
+};
+
+/** 記録を読み直し、フォームの入力も空に戻す */
+export const createLoadJournalDataAction = (params: JournalReloadSetters) => {
   return () => {
-    const pageData = createReloadedJournalViewState(
-      getTodayJournalEntry(),
-      getJournalHistory(),
-    );
-    setTodayEntry(pageData.todayEntry);
-    applyJournalFormInputs(params, pageData);
-    setSortedEntries(pageData.sortedEntries);
+    applyJournalFormInputs(params, reloadJournalEntries(params));
+  };
+};
+
+/** 記録だけを読み直す。書きかけの入力は残す */
+export const createLoadJournalEntriesAction = (params: JournalEntrySetters) => {
+  return () => {
+    reloadJournalEntries(params);
   };
 };

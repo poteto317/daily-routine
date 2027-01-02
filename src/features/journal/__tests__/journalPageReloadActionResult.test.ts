@@ -1,11 +1,9 @@
 import { createJournalPageReloadActionResult } from "../journalPageReloadActionResult";
 
 describe("createJournalPageReloadActionResult", () => {
-  it("loadData を公開 shape に載せる", () => {
-    const loadData = jest.fn();
+  it("loadData と loadEntries を公開 shape に載せる", () => {
+    const loads = { loadData: jest.fn(), loadEntries: jest.fn() };
 
-    expect(createJournalPageReloadActionResult({ loadData })).toEqual({
-      loadData,
-    });
+    expect(createJournalPageReloadActionResult(loads)).toEqual(loads);
   });
 });

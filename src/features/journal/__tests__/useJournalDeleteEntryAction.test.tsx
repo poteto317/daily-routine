@@ -8,12 +8,17 @@ import { createDeleteJournalEntryHandler } from "../journalPageMutationHandlers"
 import { useJournalDeleteEntryAction } from "../useJournalDeleteEntryAction";
 
 describe("useJournalDeleteEntryAction", () => {
-  it("delete handler を組み立てて委譲する", () => {
+  it.each([
+    ["ほかの記録を編集中なら、フォームを残す", "entry-2", 0],
+    ["編集していなければ、フォームに触らない", undefined, 0],
+    ["編集中の記録なら、フォームも閉じる", "entry-1", 1],
+  ])("%s", (_label, editingEntryId, closed) => {
     const deleteAction = jest.fn();
     (createDeleteJournalEntryHandler as jest.Mock).mockReturnValue(
       deleteAction,
     );
-    const loadData = jest.fn();
+    const closeForm = jest.fn();
+    const loadEntries = jest.fn();
     const entry = {
       id: "entry-1",
       date: "2024-01-12",
@@ -25,7 +30,9 @@ describe("useJournalDeleteEntryAction", () => {
 
     const { result } = renderHook(() =>
       useJournalDeleteEntryAction({
-        loadData,
+        editingEntryId,
+        closeForm,
+        loadEntries,
       }),
     );
 
@@ -34,8 +41,9 @@ describe("useJournalDeleteEntryAction", () => {
     });
 
     expect(createDeleteJournalEntryHandler).toHaveBeenCalledWith({
-      reloadData: loadData,
+      reloadData: loadEntries,
     });
     expect(deleteAction).toHaveBeenCalledWith(entry);
+    expect(closeForm).toHaveBeenCalledTimes(closed);
   });
 });

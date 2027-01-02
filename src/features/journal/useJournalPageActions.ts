@@ -16,7 +16,7 @@ export const useJournalPageActions = ({
   setSortedEntries,
   setShowForm,
 }: JournalPageActionBindings) => {
-  const { loadData } = useJournalPageReloadAction({
+  const { loadData, loadEntries } = useJournalPageReloadAction({
     setTodayEntry,
     setTitleInput,
     setContentInput,
@@ -32,6 +32,7 @@ export const useJournalPageActions = ({
       setShowForm,
       closeForm: handleCancelForm,
       loadData,
+      loadEntries,
     });
 
   return createJournalPageActionsResult({

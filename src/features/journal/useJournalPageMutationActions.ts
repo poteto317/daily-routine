@@ -15,6 +15,7 @@ type UseJournalPageMutationActionsParams = {
   setShowForm: SetValue<boolean>;
   closeForm: () => void;
   loadData: () => void;
+  loadEntries: () => void;
 };
 
 export const useJournalPageMutationActions = ({
@@ -25,9 +26,12 @@ export const useJournalPageMutationActions = ({
   setShowForm,
   closeForm,
   loadData,
+  loadEntries,
 }: UseJournalPageMutationActionsParams) => {
   const handleDeleteEntry = useJournalDeleteEntryAction({
-    loadData,
+    editingEntryId: editingEntry?.id,
+    closeForm,
+    loadEntries,
   });
   const handleSaveEntry = useJournalSaveEntryAction({
     titleInput,

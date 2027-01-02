@@ -62,6 +62,7 @@ describe("useJournalPageMutationActions", () => {
     );
 
     const loadData = jest.fn();
+    const loadEntries = jest.fn();
     const setShowForm = jest.fn();
     const closeForm = jest.fn();
     const { result } = renderHook(() =>
@@ -73,11 +74,16 @@ describe("useJournalPageMutationActions", () => {
         setShowForm,
         closeForm,
         loadData,
+        loadEntries,
       }),
     );
 
     expect(result.current).toBe(resultShape);
-    expect(useJournalDeleteEntryAction).toHaveBeenCalledWith({ loadData });
+    expect(useJournalDeleteEntryAction).toHaveBeenCalledWith({
+      editingEntryId: undefined,
+      closeForm,
+      loadEntries,
+    });
     expect(useJournalSaveEntryAction).toHaveBeenCalledWith({
       titleInput: "タイトル",
       contentInput: "本文",
@@ -122,6 +128,7 @@ describe("useJournalPageMutationActions", () => {
     (useJournalUpdateEntryAction as jest.Mock).mockReturnValue(updateAction);
 
     const loadData = jest.fn();
+    const loadEntries = jest.fn();
     const closeForm = jest.fn();
     renderHook(() =>
       useJournalPageMutationActions({
@@ -132,9 +139,15 @@ describe("useJournalPageMutationActions", () => {
         setShowForm: jest.fn(),
         closeForm,
         loadData,
+        loadEntries,
       }),
     );
 
+    expect(useJournalDeleteEntryAction).toHaveBeenCalledWith({
+      editingEntryId: "entry-1",
+      closeForm,
+      loadEntries,
+    });
     expect(useJournalUpdateEntryAction).toHaveBeenCalledWith({
       entryId: "entry-1",
       originalDate: "2024-01-12",

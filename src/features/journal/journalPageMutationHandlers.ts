@@ -1,6 +1,6 @@
 import type { JournalEntry } from "@/types/routine";
 import journalTexts from "./locales/ja.json";
-import { confirmDeleteEntry } from "./helpers";
+import { buildEntryDeletedMessage } from "./helpers";
 import {
   deleteJournalEntry,
   saveJournalEntry,
@@ -26,7 +26,7 @@ export const createDeleteJournalEntryHandler = (params: {
   return (entry: JournalEntry) => {
     return deleteJournalEntryAndReload({
       entryId: entry.id,
-      confirmMessage: confirmDeleteEntry(entry.date),
+      message: buildEntryDeletedMessage(entry.date),
       deleteEntry: deleteJournalEntry,
       reloadData,
     });

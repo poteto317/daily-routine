@@ -2,7 +2,10 @@ import { useCallback } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import type { JournalEntry } from "@/types/routine";
 import { createJournalPageReloadActionResult } from "./journalPageReloadActionResult";
-import { createLoadJournalDataAction } from "./journalPageReloadActions";
+import {
+  createLoadJournalDataAction,
+  createLoadJournalEntriesAction,
+} from "./journalPageReloadActions";
 
 type SetValue<T> = Dispatch<SetStateAction<T>>;
 
@@ -37,5 +40,9 @@ export const useJournalPageReloadAction = ({
     setTodayEntry,
   ]);
 
-  return createJournalPageReloadActionResult({ loadData });
+  const loadEntries = useCallback(() => {
+    createLoadJournalEntriesAction({ setTodayEntry, setSortedEntries })();
+  }, [setSortedEntries, setTodayEntry]);
+
+  return createJournalPageReloadActionResult({ loadData, loadEntries });
 };
