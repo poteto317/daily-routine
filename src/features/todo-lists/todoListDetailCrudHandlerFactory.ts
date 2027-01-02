@@ -24,9 +24,9 @@ import type { PersistTodoLists, TodoList } from "./types";
 export const createTodoListDetailHandlers = (params: {
   lists: TodoList[];
   persist: PersistTodoLists;
-  deleteItemConfirmTemplate: (title: string) => string;
+  buildDeletedMessage: (title: string) => string;
 }) => {
-  const { lists, persist, deleteItemConfirmTemplate } = params;
+  const { lists, persist, buildDeletedMessage } = params;
 
   return {
     onAddItem: createAddTodoItemHandler({ lists, persist }),
@@ -34,7 +34,7 @@ export const createTodoListDetailHandlers = (params: {
     onDeleteItem: createDeleteTodoItemHandler({
       lists,
       persist,
-      deleteItemConfirmTemplate,
+      buildDeletedMessage,
     }),
     onIndentItem: createIndentTodoItemHandler({ lists, persist }),
     onOutdentItem: createOutdentTodoItemHandler({ lists, persist }),

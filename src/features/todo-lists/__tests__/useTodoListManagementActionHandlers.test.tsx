@@ -98,6 +98,7 @@ describe("useTodoListManagementActionHandlers", () => {
       expect.objectContaining({
         lists: params.lists,
         persist,
+        onRestored: params.setLists,
       }),
     );
     expect(createTodoListManagementActionHandlersResult).toHaveBeenCalledWith({
@@ -110,8 +111,8 @@ describe("useTodoListManagementActionHandlers", () => {
 
     const deleteHandlerArgs = (createTodoListDeleteHandler as jest.Mock).mock
       .calls[0][0];
-    expect(deleteHandlerArgs.buildDeleteMessage(baseList)).toBe(
-      texts.management.deleteConfirm.replace("{title}", "Inbox"),
+    expect(deleteHandlerArgs.buildDeletedMessage(baseList)).toBe(
+      texts.management.deletedTemplate.replace("{title}", "Inbox"),
     );
 
     expect(handleCreate).toHaveBeenCalled();
@@ -122,7 +123,7 @@ describe("useTodoListManagementActionHandlers", () => {
     expect(navigate).toHaveBeenCalledWith("todo-lists");
   });
 
-  it("置換の特殊な文字を含むリスト名も、削除の確認文にそのまま入る", () => {
+  it("置換の特殊な文字を含むリスト名も、削除のメッセージにそのまま入る", () => {
     renderHook(() =>
       useTodoListManagementActionHandlers({
         lists: [baseList],
@@ -133,9 +134,9 @@ describe("useTodoListManagementActionHandlers", () => {
       }),
     );
 
-    const { buildDeleteMessage } = (createTodoListDeleteHandler as jest.Mock)
+    const { buildDeletedMessage } = (createTodoListDeleteHandler as jest.Mock)
       .mock.calls[0][0];
-    expect(buildDeleteMessage({ ...baseList, title: "A$&B$'C" })).toContain(
+    expect(buildDeletedMessage({ ...baseList, title: "A$&B$'C" })).toContain(
       "A$&B$'C",
     );
   });

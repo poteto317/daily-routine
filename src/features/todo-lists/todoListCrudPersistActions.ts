@@ -1,4 +1,5 @@
-import type { ConfirmDelete } from "./todoListConfirmDeleteActions";
+import { deleteWithUndo } from "@/lib/undo";
+import { STORAGE_KEY_TODO_LISTS } from "./storageKeys";
 import type { PersistTodoLists, TodoList } from "./types";
 import {
   addTodoList,
@@ -24,7 +25,8 @@ type DeleteTodoListArgs = {
   list: TodoList;
   message: string;
   persist: PersistTodoLists;
-  confirmDelete?: ConfirmDelete;
+  /** 元に戻したリストを画面に出す */
+  onRestored: PersistTodoLists;
 };
 
 export const persistManagedTodoLists = ({
@@ -65,14 +67,15 @@ export const deleteTodoListAndPersist = ({
   list,
   message,
   persist,
-  confirmDelete = (nextMessage) => window.confirm(nextMessage),
-}: DeleteTodoListArgs): TodoList[] | null => {
-  if (!confirmDelete(message)) {
-    return null;
-  }
-
+  onRestored,
+}: DeleteTodoListArgs): TodoList[] => {
   const nextLists = removeTodoList(lists, list.id);
-  persist(nextLists);
+  deleteWithUndo({
+    key: STORAGE_KEY_TODO_LISTS,
+    message,
+    remove: () => persist(nextLists),
+    onRestored,
+  });
   return nextLists;
 };
 

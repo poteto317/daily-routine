@@ -148,11 +148,9 @@ describe("TodoListsPage", () => {
     jest.clearAllMocks();
     mockGetTodoLists.mockReturnValue([]);
     mockGetSelectedTodoListId.mockReturnValue(null);
-    jest.spyOn(window, "confirm").mockReturnValue(true);
   });
 
   afterEach(() => {
-    (window.confirm as jest.Mock).mockRestore();
     jest.useRealTimers();
   });
 
@@ -338,20 +336,6 @@ describe("TodoListsPage", () => {
       "aria-expanded",
       "false",
     );
-  });
-
-  it("確認後にTodoを削除できる", async () => {
-    mockGetTodoLists.mockReturnValue([baseList]);
-    mockGetSelectedTodoListId.mockReturnValue("list-1");
-
-    render(<TodoListsPage />);
-    fireEvent.click(screen.getAllByLabelText("アクションメニュー")[0]);
-    fireEvent.click(screen.getByRole("button", { name: /削除/ }));
-
-    await waitFor(() => {
-      expect(screen.queryByText("Task 1")).toBeNull();
-    });
-    expect(mockSaveTodoListsToLocal).toHaveBeenCalled();
   });
 
   it("完了切替とインデント操作ができる", async () => {

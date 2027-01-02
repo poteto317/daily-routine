@@ -5,12 +5,12 @@ jest.mock("../todoListDetailCrudHandlerFactory", () => ({
   createTodoListDetailHandlers: jest.fn(),
 }));
 
-jest.mock("../todoListDetailConfirmMessages", () => ({
-  createDeleteItemConfirmMessage: jest.fn((t: string) => `item:${t}`),
+jest.mock("../todoListDetailDeletedMessage", () => ({
+  buildItemDeletedMessage: jest.fn((t: string) => `item:${t}`),
 }));
 
 import { createTodoListDetailHandlers } from "../todoListDetailCrudHandlerFactory";
-import { createDeleteItemConfirmMessage } from "../todoListDetailConfirmMessages";
+import { buildItemDeletedMessage } from "../todoListDetailDeletedMessage";
 
 describe("useTodoListDetailHandlers", () => {
   const list = {
@@ -50,7 +50,7 @@ describe("useTodoListDetailHandlers", () => {
     expect(createTodoListDetailHandlers).toHaveBeenCalledWith({
       lists: [list],
       persist,
-      deleteItemConfirmTemplate: expect.any(Function),
+      buildDeletedMessage: expect.any(Function),
     });
     expect(result.current.detailHandlers).toBe(detailHandlers);
   });
@@ -68,7 +68,7 @@ describe("useTodoListDetailHandlers", () => {
     expect(result.current.detailHandlers).toBeNull();
   });
 
-  it("deleteItemConfirmTemplate は createDeleteItemConfirmMessage に委譲する", () => {
+  it("buildDeletedMessage は buildItemDeletedMessage に委譲する", () => {
     const persist = jest.fn();
     (createTodoListDetailHandlers as jest.Mock).mockReturnValue({});
 
@@ -77,8 +77,8 @@ describe("useTodoListDetailHandlers", () => {
     );
 
     const call = (createTodoListDetailHandlers as jest.Mock).mock.calls[0][0];
-    call.deleteItemConfirmTemplate("Task A");
+    call.buildDeletedMessage("Task A");
 
-    expect(createDeleteItemConfirmMessage).toHaveBeenCalledWith("Task A");
+    expect(buildItemDeletedMessage).toHaveBeenCalledWith("Task A");
   });
 });

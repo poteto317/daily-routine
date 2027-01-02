@@ -49,16 +49,16 @@ export const createToggleTodoItemHandler = createItemHandler(
 export const createDeleteTodoItemHandler = ({
   lists,
   persist,
-  deleteItemConfirmTemplate,
+  buildDeletedMessage,
 }: TodoListsHandlerArgs & {
-  deleteItemConfirmTemplate: (title: string) => string;
+  buildDeletedMessage: (title: string) => string;
 }) => {
   return (listId: string, itemId: string, title: string) => {
     deleteTodoItemAndPersist({
       lists,
       listId,
       itemId,
-      message: deleteItemConfirmTemplate(title),
+      message: buildDeletedMessage(title),
       persist,
     });
   };

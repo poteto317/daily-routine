@@ -31,7 +31,6 @@ describe("useTodoListManagementPageState", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     jest.useFakeTimers();
-    jest.spyOn(window, "confirm").mockReturnValue(true);
     mockGetTodoLists.mockReturnValue([
       {
         id: "list-1",
@@ -45,7 +44,6 @@ describe("useTodoListManagementPageState", () => {
 
   afterEach(() => {
     jest.useRealTimers();
-    (window.confirm as jest.Mock).mockRestore();
   });
 
   it("初期リストを読み込み、対象リストを開ける", () => {

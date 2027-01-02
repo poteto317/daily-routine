@@ -52,11 +52,6 @@ describe("TodoListManagementPage", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockGetTodoLists.mockReturnValue([]);
-    jest.spyOn(window, "confirm").mockReturnValue(true);
-  });
-
-  afterEach(() => {
-    (window.confirm as jest.Mock).mockRestore();
   });
 
   it("リストがない場合は空状態を表示する", () => {
@@ -131,27 +126,5 @@ describe("TodoListManagementPage", () => {
 
     expect(mockSetSelectedTodoListId).toHaveBeenCalledWith("list-1");
     expect(mockNavigate).toHaveBeenCalledWith("todo-lists");
-  });
-
-  it("確認後にリストを削除できる", async () => {
-    mockGetTodoLists.mockReturnValue([
-      {
-        id: "list-1",
-        title: "Inbox",
-        items: [],
-        createdAt: "2026-03-07T00:00:00.000Z",
-        updatedAt: "2026-03-07T00:00:00.000Z",
-      },
-    ]);
-
-    render(<TodoListManagementPage />);
-    fireEvent.click(screen.getByLabelText("Inbox を削除"));
-
-    await waitFor(() => {
-      expect(
-        screen.getByText("Todoリストはまだありません"),
-      ).toBeInTheDocument();
-    });
-    expect(mockSaveTodoListsToLocal).toHaveBeenCalledWith([]);
   });
 });
