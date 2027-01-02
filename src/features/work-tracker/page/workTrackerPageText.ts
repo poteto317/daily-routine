@@ -4,5 +4,5 @@
 
 export const WORK_TRACKER_MESSAGES = {
   alertMissingTaskName: "作業名を入力してください",
-  confirmDeleteSession: "このセッションを削除しますか？",
+  sessionDeleted: "セッションを削除しました",
 } as const;

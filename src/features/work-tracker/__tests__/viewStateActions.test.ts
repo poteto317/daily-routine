@@ -1,5 +1,4 @@
 import {
-  createDeleteSessionConfirmation,
   createInitialWorkTrackerPageState,
   createInvalidWorkNameHandler,
 } from "../page/viewStateActions";
@@ -48,16 +47,5 @@ describe("work-tracker viewStateActions", () => {
     const alertFn = jest.fn();
     createInvalidWorkNameHandler("作業名を入力してください", alertFn)();
     expect(alertFn).toHaveBeenCalledWith("作業名を入力してください");
-  });
-
-  it("delete confirmation handler を作る", () => {
-    const confirmFn = jest.fn(() => true);
-    const result = createDeleteSessionConfirmation(
-      "このセッションを削除しますか？",
-      confirmFn,
-    )();
-
-    expect(result).toBe(true);
-    expect(confirmFn).toHaveBeenCalledWith("このセッションを削除しますか？");
   });
 });

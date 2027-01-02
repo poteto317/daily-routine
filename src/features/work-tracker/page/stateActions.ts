@@ -1,3 +1,5 @@
+import { deleteWithUndo } from "@/lib/undo";
+import { STORAGE_KEY_WORK_SESSIONS } from "../storageKeys";
 import type { PersistWorkSessionParams } from "./sessionPersistence";
 import type { WorkSession, WorkTemplate } from "@/types/routine";
 
@@ -64,24 +66,21 @@ export const saveWorkTrackerSession = (
 
 export const deleteTrackedSession = (params: {
   sessionId: string;
-  confirmDelete: () => boolean;
+  message: string;
   removeSession: (sessionId: string) => void;
   refreshSessions: () => WorkSession[];
   setSessions: SetValue<WorkSession[]>;
-}): boolean => {
-  const {
-    sessionId,
-    confirmDelete,
-    removeSession,
-    refreshSessions,
-    setSessions,
-  } = params;
+}): void => {
+  const { sessionId, message, removeSession, refreshSessions, setSessions } =
+    params;
 
-  if (!confirmDelete()) {
-    return false;
-  }
+  const reload = () => setSessions(refreshSessions());
 
-  removeSession(sessionId);
-  setSessions(refreshSessions());
-  return true;
+  deleteWithUndo({
+    key: STORAGE_KEY_WORK_SESSIONS,
+    message,
+    remove: () => removeSession(sessionId),
+    onRestored: reload,
+  });
+  reload();
 };

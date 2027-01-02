@@ -1,6 +1,7 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { getTodayString } from "@/lib/storage/core";
+import { clearUndoOffer, getUndoOffer } from "@/lib/undo";
 import type { WorkSession, WorkSessionHistory } from "@/types/routine";
 import { WorkTrackerPage } from "../WorkTrackerPage";
 import {
@@ -68,7 +69,7 @@ const countHistoryReads = (action: () => void) => {
 describe("作業記録の統計", () => {
   beforeEach(() => {
     localStorage.clear();
-    jest.spyOn(window, "confirm").mockReturnValue(true);
+    clearUndoOffer();
   });
 
   afterEach(() => {
@@ -141,6 +142,26 @@ describe("作業記録の統計", () => {
     expect(screen.getAllByText(/回数: 2/)).toHaveLength(1);
     fireEvent.focus(input);
     expect(suggestion()).toHaveTextContent("2回");
+  });
+
+  it("確認なしで削除し、元に戻すと表示と保存データが戻る", () => {
+    const confirm = jest.spyOn(window, "confirm");
+    const history = { [TODAY]: [makeSession("a", 301)] };
+    setUp(history);
+    render(<WorkTrackerPage />);
+
+    deleteLatest();
+
+    expect(confirm).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "削除" })).toBeNull();
+    expect(getWorkSessionHistory()).toEqual({ [TODAY]: [] });
+
+    act(() => {
+      getUndoOffer()?.undo();
+    });
+
+    expect(screen.getByRole("button", { name: "削除" })).toBeInTheDocument();
+    expect(getWorkSessionHistory()).toEqual(history);
   });
 
   it("保存すると、今日の全行と、次に開いた候補の件数が増える", () => {
