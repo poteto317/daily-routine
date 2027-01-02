@@ -1,4 +1,5 @@
 import type { MealRecord } from "@/types/routine";
+import { clearUndoOffer, getUndoOffer } from "@/lib/undo";
 import {
   addMealAndReload,
   createMealPageData,
@@ -6,6 +7,7 @@ import {
   getRecentMealsFromHistory,
   resetMealFormInputs,
 } from "../pageStateActions";
+import { deleteMealRecord, getMealHistory, saveMealHistory } from "../storage";
 
 describe("meal pageStateActions", () => {
   const breakfast: MealRecord = {
@@ -145,39 +147,26 @@ describe("meal pageStateActions", () => {
     expect(resetForm).toHaveBeenCalled();
   });
 
-  it("削除確認が通ったときだけ削除して再読込する", () => {
-    const deleteMeal = jest.fn();
+  it("削除して再読込し、元に戻せる", () => {
+    localStorage.clear();
+    clearUndoOffer();
+    const history = { [breakfast.date]: [breakfast], [dinner.date]: [dinner] };
+    saveMealHistory(history);
     const reloadMeals = jest.fn();
 
-    expect(
-      deleteMealAndReload({
-        date: "2024-01-12",
-        mealId: "1",
-        confirmMessage: "delete?",
-        deleteMeal,
-        reloadMeals,
-        confirmFn: jest.fn(() => true),
-      }),
-    ).toBe(true);
-    expect(deleteMeal).toHaveBeenCalledWith("2024-01-12", "1");
-    expect(reloadMeals).toHaveBeenCalled();
-  });
+    deleteMealAndReload({
+      date: breakfast.date,
+      mealId: breakfast.id,
+      message: "削除しました",
+      deleteMeal: deleteMealRecord,
+      reloadMeals,
+    });
+    expect(getMealHistory()).toEqual({ [dinner.date]: [dinner] });
+    expect(reloadMeals).toHaveBeenCalledTimes(1);
+    expect(getUndoOffer()?.message).toBe("削除しました");
 
-  it("削除確認が拒否されたら何もしない", () => {
-    const deleteMeal = jest.fn();
-    const reloadMeals = jest.fn();
-
-    expect(
-      deleteMealAndReload({
-        date: "2024-01-12",
-        mealId: "1",
-        confirmMessage: "delete?",
-        deleteMeal,
-        reloadMeals,
-        confirmFn: jest.fn(() => false),
-      }),
-    ).toBe(false);
-    expect(deleteMeal).not.toHaveBeenCalled();
-    expect(reloadMeals).not.toHaveBeenCalled();
+    expect(getUndoOffer()?.undo()).toBe("restored");
+    expect(getMealHistory()).toEqual(history);
+    expect(reloadMeals).toHaveBeenCalledTimes(2);
   });
 });

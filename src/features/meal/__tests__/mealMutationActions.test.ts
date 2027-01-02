@@ -1,7 +1,9 @@
+import { clearUndoOffer, getUndoOffer } from "@/lib/undo";
 import {
   createMealAddHandler,
   createMealDeleteHandler,
 } from "../mealMutationActions";
+import { deleteMealRecord, getMealHistory, saveMealHistory } from "../storage";
 
 describe("mealMutationActions", () => {
   it("追加 handler が保存・再読込・フォームクローズを行う", () => {
@@ -53,7 +55,7 @@ describe("mealMutationActions", () => {
     expect(setNotesInput).toHaveBeenCalledWith("");
   });
 
-  it("削除 handler が確認後に削除・再読込する", () => {
+  it("削除 handler が削除・再読込し、日付を入れた文言で知らせる", () => {
     const meal = {
       id: "meal-1",
       date: "2024-01-12",
@@ -63,23 +65,23 @@ describe("mealMutationActions", () => {
       createdAt: "2024-01-12T19:00:00.000Z",
       updatedAt: "2024-01-12T19:00:00.000Z",
     };
-    const confirmSpy = jest.spyOn(window, "confirm").mockReturnValue(true);
-    const deleteMeal = jest.fn();
+    localStorage.clear();
+    clearUndoOffer();
+    saveMealHistory({ [meal.date]: [meal] });
     const setTodayMeals = jest.fn();
     const setRecentMeals = jest.fn();
 
     createMealDeleteHandler({
-      deleteMeal,
-      getTodayMealRecords: () => [meal],
-      getMealHistory: () => ({ [meal.date]: [meal] }),
+      deleteMeal: deleteMealRecord,
+      getTodayMealRecords: () => [],
+      getMealHistory,
       setTodayMeals,
       setRecentMeals,
     })("2024-01-12", "meal-1");
 
-    expect(deleteMeal).toHaveBeenCalledWith("2024-01-12", "meal-1");
-    expect(setTodayMeals).toHaveBeenCalledWith([meal]);
-    expect(setRecentMeals).toHaveBeenCalledWith([meal]);
-
-    confirmSpy.mockRestore();
+    expect(getMealHistory()).toEqual({});
+    expect(setTodayMeals).toHaveBeenCalledWith([]);
+    expect(setRecentMeals).toHaveBeenCalledWith([]);
+    expect(getUndoOffer()?.message).toBe("2024-01-12の食事記録を削除しました");
   });
 });

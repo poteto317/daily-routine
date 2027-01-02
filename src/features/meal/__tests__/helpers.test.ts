@@ -10,9 +10,9 @@ import {
 import type { MealType } from "@/types/routine";
 
 describe("meal helpers", () => {
-  it("MEAL_PAGE_MESSAGES.confirmDeleteMeal formats message with date", () => {
-    expect(MEAL_PAGE_MESSAGES.confirmDeleteMeal("2026-03-15")).toContain(
-      "2026-03-15",
+  it("MEAL_PAGE_MESSAGES.mealDeleted は日付を入れた文言を作る", () => {
+    expect(MEAL_PAGE_MESSAGES.mealDeleted("2026-03-15")).toBe(
+      "2026-03-15の食事記録を削除しました",
     );
   });
 

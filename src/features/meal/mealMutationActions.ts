@@ -101,7 +101,7 @@ export const createMealDeleteHandler = ({
     deleteMealAndReload({
       date,
       mealId,
-      confirmMessage: MEAL_PAGE_MESSAGES.confirmDeleteMeal(date),
+      message: MEAL_PAGE_MESSAGES.mealDeleted(date),
       deleteMeal,
       reloadMeals,
     });

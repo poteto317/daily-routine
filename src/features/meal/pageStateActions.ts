@@ -1,3 +1,5 @@
+import { deleteWithUndo } from "@/lib/undo";
+import { STORAGE_KEY_MEAL } from "./storageKeys";
 import type { MealRecord, MealType } from "@/types/routine";
 import { sortMealsByDateTimeDesc } from "./utils/mealFormat";
 
@@ -36,10 +38,9 @@ type AddMealArgs = {
 type DeleteMealArgs = {
   date: string;
   mealId: string;
-  confirmMessage: string;
+  message: string;
   deleteMeal: (date: string, mealId: string) => void;
   reloadMeals: () => void;
-  confirmFn?: (message?: string) => boolean;
 };
 
 export const getRecentMealsFromHistory = (
@@ -99,16 +100,15 @@ export const addMealAndReload = ({
 export const deleteMealAndReload = ({
   date,
   mealId,
-  confirmMessage,
+  message,
   deleteMeal,
   reloadMeals,
-  confirmFn = window.confirm,
-}: DeleteMealArgs): boolean => {
-  if (!confirmFn(confirmMessage)) {
-    return false;
-  }
-
-  deleteMeal(date, mealId);
+}: DeleteMealArgs): void => {
+  deleteWithUndo({
+    key: STORAGE_KEY_MEAL,
+    message,
+    remove: () => deleteMeal(date, mealId),
+    onRestored: reloadMeals,
+  });
   reloadMeals();
-  return true;
 };

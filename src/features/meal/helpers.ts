@@ -9,8 +9,8 @@ import { getMealTypeIcon, getMealTypeLabel } from "./utils/mealFormat";
 // Page messages
 export const MEAL_PAGE_MESSAGES = {
   alertMissingContent: mealTexts.page.alertMissingContent,
-  confirmDeleteMeal: (date: string) =>
-    mealTexts.page.confirmDeleteMealTemplate.replace("{date}", date),
+  mealDeleted: (date: string) =>
+    mealTexts.page.mealDeletedTemplate.replace("{date}", date),
 } as const;
 
 // Header text
