@@ -1,5 +1,5 @@
 import {
-  buildWeeklyLogDeleteConfirmMessage,
+  buildWeeklyLogDeletedMessage,
   formatWeeklyLogWeekDate,
   formatWeeklyLogWeekRange,
   formatWeeklyLogWeekTitle,
@@ -28,9 +28,9 @@ describe("weeklyLogTexts", () => {
     );
   });
 
-  it("削除確認の文言を作る", () => {
-    expect(buildWeeklyLogDeleteConfirmMessage("2026-11-02")).toBe(
-      "2026年11月2日（月）開始の週の業務日誌を削除しますか？",
+  it("削除した後の文言を作る", () => {
+    expect(buildWeeklyLogDeletedMessage("2026-11-02")).toBe(
+      "2026年11月2日（月）開始の週の業務日誌を削除しました",
     );
   });
 });

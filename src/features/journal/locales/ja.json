@@ -68,7 +68,7 @@
     "cancelLabel": "キャンセル",
     "updatedPrefix": "最終更新:",
     "alertMissingContent": "本文を入力してください",
-    "confirmDeleteTemplate": "{week}の業務日誌を削除しますか？",
+    "deletedTemplate": "{week}の業務日誌を削除しました",
     "listTitle": "📚 これまでの業務日誌",
     "listEmpty": "記録がありません",
     "openButtonLabel": "開く",

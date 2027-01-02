@@ -1,6 +1,8 @@
+import { deleteWithUndo } from "@/lib/undo";
+import { STORAGE_KEY_WEEKLY_LOG } from "./storageKeys";
 import journalTexts from "../locales/ja.json";
 import { deleteWeeklyLog, saveWeeklyLog } from "./weeklyLogStorage";
-import { buildWeeklyLogDeleteConfirmMessage } from "./weeklyLogTexts";
+import { buildWeeklyLogDeletedMessage } from "./weeklyLogTexts";
 
 type SaveWeeklyLogArgs = {
   weekStart: string;
@@ -35,20 +37,18 @@ type DeleteWeeklyLogArgs = {
   weekStart: string;
   reloadData: () => void;
   deleteLog?: (weekStart: string) => boolean;
-  confirmFn?: (message?: string) => boolean;
 };
 
 export const deleteWeeklyLogAndReload = ({
   weekStart,
   reloadData,
   deleteLog = deleteWeeklyLog,
-  confirmFn = window.confirm,
-}: DeleteWeeklyLogArgs): boolean => {
-  if (!confirmFn(buildWeeklyLogDeleteConfirmMessage(weekStart))) {
-    return false;
-  }
-
-  const deleted = deleteLog(weekStart);
+}: DeleteWeeklyLogArgs): void => {
+  deleteWithUndo({
+    key: STORAGE_KEY_WEEKLY_LOG,
+    message: buildWeeklyLogDeletedMessage(weekStart),
+    remove: () => deleteLog(weekStart),
+    onRestored: reloadData,
+  });
   reloadData();
-  return deleted;
 };
