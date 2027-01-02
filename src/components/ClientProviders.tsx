@@ -5,6 +5,7 @@ import type { RoutineNotificationDeps } from "@/hooks/routineNotificationDeps";
 import { usePWAInstaller } from "@/hooks/usePWAInstaller";
 import { useThemeEffect } from "@/hooks/useThemeEffect";
 import { StorageWriteFailureNotifier } from "./StorageWriteFailureNotifier";
+import { UndoToast } from "./UndoToast";
 
 type ClientProvidersProps = {
   children: ReactNode;
@@ -21,6 +22,7 @@ export const ClientProviders = ({
   return (
     <>
       <StorageWriteFailureNotifier />
+      <UndoToast />
       {children}
     </>
   );

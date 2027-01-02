@@ -5,6 +5,7 @@ import {
 } from "./budgetItemHandlers";
 
 import { getBudgetIncomeItems, saveBudgetIncomeItems } from "./storage";
+import { STORAGE_KEY_BUDGET_INCOME_ITEMS } from "./storageKeys";
 import {
   createBudgetIncomeItemAndPersist,
   deleteBudgetIncomeItemAndPersist,
@@ -15,10 +16,15 @@ export const useBudgetIncomeItemManagementDataState = (
   inputs: BudgetItemInputs,
 ) => {
   const list = usePersistedList(getBudgetIncomeItems, saveBudgetIncomeItems);
-  const handlers = createBudgetItemHandlers(inputs, list, {
-    create: createBudgetIncomeItemAndPersist,
-    update: updateBudgetIncomeItemAndPersist,
-    remove: deleteBudgetIncomeItemAndPersist,
-  });
+  const handlers = createBudgetItemHandlers(
+    inputs,
+    list,
+    STORAGE_KEY_BUDGET_INCOME_ITEMS,
+    {
+      create: createBudgetIncomeItemAndPersist,
+      update: updateBudgetIncomeItemAndPersist,
+      remove: deleteBudgetIncomeItemAndPersist,
+    },
+  );
   return { items: list.items, reloadItems: list.reloadItems, ...handlers };
 };

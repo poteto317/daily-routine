@@ -65,5 +65,4 @@ export const reorderTodoCategoriesAndPersist = (params: {
 
 export const deleteTodoCategoryAndPersist = (
   params: DeleteCategoryParams<TodoCategory>,
-): TodoCategory[] | null =>
-  deleteCategoryAndPersist(params, removeTodoCategory);
+): TodoCategory[] => deleteCategoryAndPersist(params, removeTodoCategory);

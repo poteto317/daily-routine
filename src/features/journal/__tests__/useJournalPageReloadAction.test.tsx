@@ -2,6 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 
 jest.mock("../journalPageReloadActions", () => ({
   createLoadJournalDataAction: jest.fn(),
+  createLoadJournalEntriesAction: jest.fn(),
 }));
 
 jest.mock("../journalPageReloadActionResult", () => ({
@@ -37,6 +38,7 @@ describe("useJournalPageReloadAction", () => {
     expect(result.current).toBe(resultShape);
     expect(createJournalPageReloadActionResult).toHaveBeenCalledWith({
       loadData: expect.any(Function),
+      loadEntries: expect.any(Function),
     });
 
     const builtLoadData = (createJournalPageReloadActionResult as jest.Mock)

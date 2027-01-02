@@ -5,6 +5,7 @@ import {
 } from "./budgetItemHandlers";
 import type { BudgetExpenseItemKind } from "@/types/routine";
 import { getBudgetExpenseItems, saveBudgetExpenseItems } from "./storage";
+import { STORAGE_KEY_BUDGET_EXPENSE_ITEMS } from "./storageKeys";
 import {
   createBudgetExpenseItemAndPersist,
   deleteBudgetExpenseItemAndPersist,
@@ -16,12 +17,20 @@ export const useBudgetExpenseItemManagementDataState = (
   inputs: BudgetItemInputs & { kindInput: BudgetExpenseItemKind },
 ) => {
   const list = usePersistedList(getBudgetExpenseItems, saveBudgetExpenseItems);
-  const handlers = createBudgetItemHandlers(inputs, list, {
-    create: (params) =>
-      createBudgetExpenseItemAndPersist({ ...params, kind: inputs.kindInput }),
-    update: updateBudgetExpenseItemAndPersist,
-    remove: deleteBudgetExpenseItemAndPersist,
-  });
+  const handlers = createBudgetItemHandlers(
+    inputs,
+    list,
+    STORAGE_KEY_BUDGET_EXPENSE_ITEMS,
+    {
+      create: (params) =>
+        createBudgetExpenseItemAndPersist({
+          ...params,
+          kind: inputs.kindInput,
+        }),
+      update: updateBudgetExpenseItemAndPersist,
+      remove: deleteBudgetExpenseItemAndPersist,
+    },
+  );
   const { items, persist } = list;
   const handleUpdateKind = (itemId: string, kind: BudgetExpenseItemKind) => {
     updateBudgetExpenseItemKindAndPersist({ items, itemId, kind, persist });

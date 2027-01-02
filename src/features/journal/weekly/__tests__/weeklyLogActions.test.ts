@@ -1,9 +1,11 @@
+import { clearUndoOffer, getUndoOffer } from "@/lib/undo";
 import journalTexts from "../../locales/ja.json";
 import {
   deleteWeeklyLogAndReload,
   saveWeeklyLogAndReload,
 } from "../weeklyLogActions";
-import { buildWeeklyLogDeleteConfirmMessage } from "../weeklyLogTexts";
+import { getWeeklyLogHistory, saveWeeklyLogHistory } from "../weeklyLogStorage";
+import { entry } from "./weeklyLogFixture";
 
 const WEEK = "2026-11-02";
 
@@ -62,47 +64,36 @@ describe("saveWeeklyLogAndReload", () => {
 });
 
 describe("deleteWeeklyLogAndReload", () => {
-  it("確認をキャンセルしたら削除も再読み込みもしない", () => {
-    const reloadData = jest.fn();
-    const deleteLog = jest.fn(() => true);
-    const confirmFn = jest.fn(() => false);
-    const result = deleteWeeklyLogAndReload({
-      weekStart: WEEK,
-      reloadData,
-      deleteLog,
-      confirmFn,
-    });
-    expect(result).toBe(false);
-    expect(confirmFn).toHaveBeenCalledWith(
-      buildWeeklyLogDeleteConfirmMessage(WEEK),
-    );
-    expect(deleteLog).not.toHaveBeenCalled();
-    expect(reloadData).not.toHaveBeenCalled();
+  const history = { [WEEK]: entry(WEEK) };
+
+  beforeEach(() => {
+    localStorage.clear();
+    clearUndoOffer();
+    saveWeeklyLogHistory(history);
   });
 
-  it("確認したら対象の週を削除して再読み込みし true を返す", () => {
+  it("対象の週を削除して再読み込みし、元に戻せる", () => {
     const reloadData = jest.fn();
-    const deleteLog = jest.fn(() => true);
-    const result = deleteWeeklyLogAndReload({
-      weekStart: WEEK,
-      reloadData,
-      deleteLog,
-      confirmFn: () => true,
-    });
-    expect(result).toBe(true);
-    expect(deleteLog).toHaveBeenCalledWith(WEEK);
+    deleteWeeklyLogAndReload({ weekStart: WEEK, reloadData });
+    expect(getWeeklyLogHistory()).toEqual({});
     expect(reloadData).toHaveBeenCalledTimes(1);
+    expect(getUndoOffer()?.message).toBe(
+      "2026年11月2日（月）開始の週の業務日誌を削除しました",
+    );
+
+    expect(getUndoOffer()?.undo()).toBe("restored");
+    expect(getWeeklyLogHistory()).toEqual(history);
+    expect(reloadData).toHaveBeenCalledTimes(2);
   });
 
-  it("削除に失敗しても再読み込みし false を返す", () => {
+  it("削除に失敗しても再読み込みし、元に戻す提案は出さない", () => {
     const reloadData = jest.fn();
-    const result = deleteWeeklyLogAndReload({
+    deleteWeeklyLogAndReload({
       weekStart: WEEK,
       reloadData,
       deleteLog: () => false,
-      confirmFn: () => true,
     });
-    expect(result).toBe(false);
     expect(reloadData).toHaveBeenCalledTimes(1);
+    expect(getUndoOffer()).toBeNull();
   });
 });

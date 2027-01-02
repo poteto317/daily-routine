@@ -1,9 +1,14 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { clearUndoOffer, getUndoOffer } from "@/lib/undo";
 import { saveSyncDataToLocal } from "@/features/sync/sync/localData";
 import { WorkoutExerciseSettingsSection } from "../page/components/WorkoutExerciseSettingsSection";
-import { listWorkoutExercises } from "../storage";
+import { getWorkoutExercises, listWorkoutExercises } from "../storage";
 import texts from "../locales/ja.json";
 
+beforeEach(() => {
+  localStorage.clear();
+  clearUndoOffer();
+});
 afterEach(() => {
   localStorage.clear();
   jest.restoreAllMocks();
@@ -19,7 +24,6 @@ const row = (name: string) =>
 
 it("種目を追加・改名・削除できる", () => {
   render(<WorkoutExerciseSettingsSection />);
-  jest.spyOn(window, "confirm").mockReturnValue(true);
 
   fireEvent.change(screen.getByLabelText("新しいマシン（種目名）"), {
     target: { value: "腹筋ローラー" },
@@ -79,16 +83,49 @@ it("取り込みのあとは一覧を読み直す", () => {
   ).toBeInTheDocument();
 });
 
-it("削除の確認をキャンセルすると種目が残る", () => {
-  render(<WorkoutExerciseSettingsSection />);
-  const confirm = jest.spyOn(window, "confirm").mockReturnValue(false);
-
+const deleteSquat = () =>
   fireEvent.click(
     row("スクワット").getByRole("button", { name: "種目を削除" }),
   );
 
-  expect(confirm).toHaveBeenCalledWith(
-    texts.exercises.confirmDelete.replace("{name}", "スクワット"),
+it("一度も保存していない初期種目を確認なしで削除し、元に戻すと表示と保存データが戻る", () => {
+  const confirm = jest.spyOn(window, "confirm");
+  render(<WorkoutExerciseSettingsSection />);
+  const before = names();
+
+  deleteSquat();
+
+  expect(confirm).not.toHaveBeenCalled();
+  expect(names()).not.toContain("スクワット");
+  expect(
+    screen.queryByLabelText("マシン（種目名）を変更：スクワット"),
+  ).not.toBeInTheDocument();
+  expect(getUndoOffer()?.message).toBe(
+    texts.exercises.deletedTemplate.replace("{name}", "スクワット"),
+  );
+
+  act(() => {
+    getUndoOffer()?.undo();
+  });
+
+  expect(names()).toEqual(before);
+  expect(getWorkoutExercises()).toEqual([]);
+  expect(
+    screen.getByLabelText("マシン（種目名）を変更：スクワット"),
+  ).toBeInTheDocument();
+});
+
+it("削除の保存に失敗したらエラーを出し、元に戻す提案は出さない", () => {
+  render(<WorkoutExerciseSettingsSection />);
+  jest.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    throw new Error("full");
+  });
+
+  deleteSquat();
+
+  expect(screen.getByRole("alert")).toHaveTextContent(
+    texts.exercises.saveFailed,
   );
   expect(names()).toContain("スクワット");
+  expect(getUndoOffer()).toBeNull();
 });

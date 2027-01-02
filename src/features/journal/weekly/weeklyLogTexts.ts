@@ -37,9 +37,6 @@ export const buildWeeklyLogOpenAriaLabel = (weekStart: string): string =>
     formatWeeklyLogWeekTitle(weekStart),
   );
 
-/** 削除確認ダイアログの文言 */
-export const buildWeeklyLogDeleteConfirmMessage = (weekStart: string): string =>
-  texts.confirmDeleteTemplate.replace(
-    "{week}",
-    formatWeeklyLogWeekTitle(weekStart),
-  );
+/** 削除した後に「元に戻す」と一緒に出す文言 */
+export const buildWeeklyLogDeletedMessage = (weekStart: string): string =>
+  texts.deletedTemplate.replace("{week}", formatWeeklyLogWeekTitle(weekStart));

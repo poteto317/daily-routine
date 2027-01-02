@@ -383,15 +383,15 @@ export const DETAILED_TEST_CASES_GROUP_10_13: DetailTestCaseMap = {
     {
       id: "12-4-1",
       scenario: "プリセットを削除",
-      expected: "確認ダイアログ→確認後に削除",
+      expected: "確認なしですぐに消え、画面の下に「元に戻す」が出る",
       pc: "unchecked",
       sp: "unchecked",
       note: "",
     },
     {
       id: "12-4-2",
-      scenario: "削除キャンセル",
-      expected: "プリセットが残る",
+      scenario: "プリセットを削除した後、「元に戻す」を押す",
+      expected: "プリセットが元どおり表示される",
       pc: "unchecked",
       sp: "unchecked",
       note: "",

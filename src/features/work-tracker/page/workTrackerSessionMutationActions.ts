@@ -7,10 +7,7 @@ import {
 } from "../storage";
 import { persistWorkSession } from "./sessionPersistence";
 import { deleteTrackedSession, saveWorkTrackerSession } from "./stateActions";
-import {
-  createDeleteSessionConfirmation,
-  createInvalidWorkNameHandler,
-} from "./viewStateActions";
+import { createInvalidWorkNameHandler } from "./viewStateActions";
 import { WORK_TRACKER_MESSAGES } from "./workTrackerPageText";
 
 type SetValue<T> = (value: T) => void;
@@ -63,9 +60,7 @@ export const createWorkTrackerDeleteSessionHandler = (params: {
   return (sessionId: string) => {
     deleteTrackedSession({
       sessionId,
-      confirmDelete: createDeleteSessionConfirmation(
-        WORK_TRACKER_MESSAGES.confirmDeleteSession,
-      ),
+      message: WORK_TRACKER_MESSAGES.sessionDeleted,
       removeSession: deleteWorkSession,
       refreshSessions: getTodayWorkSessions,
       setSessions,

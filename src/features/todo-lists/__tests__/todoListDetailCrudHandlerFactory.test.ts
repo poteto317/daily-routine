@@ -106,13 +106,13 @@ describe("todoListDetailCrudHandlerFactory", () => {
     (createCutTodoItemsHandler as jest.Mock).mockReturnValue(onCutItems);
     (createPasteTodoItemsHandler as jest.Mock).mockReturnValue(onPasteItems);
 
-    const deleteItemConfirmTemplate = (title: string) =>
-      `アイテム「${title}」を削除しますか？`;
+    const buildDeletedMessage = (title: string) =>
+      `アイテム「${title}」を削除しました`;
 
     const handlers = createTodoListDetailHandlers({
       lists: [list],
       persist,
-      deleteItemConfirmTemplate,
+      buildDeletedMessage,
     });
 
     expect(handlers).toEqual({
@@ -136,12 +136,12 @@ describe("todoListDetailCrudHandlerFactory", () => {
 
   it("各ハンドラファクトリに lists と persist を渡す", () => {
     const persist = jest.fn();
-    const deleteItemConfirmTemplate = (title: string) => `delete:${title}`;
+    const buildDeletedMessage = (title: string) => `delete:${title}`;
 
     createTodoListDetailHandlers({
       lists: [list],
       persist,
-      deleteItemConfirmTemplate,
+      buildDeletedMessage,
     });
 
     expect(createAddTodoItemHandler).toHaveBeenCalledWith({
@@ -202,34 +202,32 @@ describe("todoListDetailCrudHandlerFactory", () => {
     });
   });
 
-  it("削除ハンドラに confirmTemplate を渡す", () => {
+  it("削除ハンドラに buildDeletedMessage を渡す", () => {
     const persist = jest.fn();
-    const deleteItemConfirmTemplate = jest.fn(
-      (title: string) => `item:${title}`,
-    );
+    const buildDeletedMessage = jest.fn((title: string) => `item:${title}`);
 
     createTodoListDetailHandlers({
       lists: [list],
       persist,
-      deleteItemConfirmTemplate,
+      buildDeletedMessage,
     });
 
     expect(createDeleteTodoItemHandler).toHaveBeenCalledWith({
       lists: [list],
       persist,
-      deleteItemConfirmTemplate,
+      buildDeletedMessage,
     });
   });
 
   it("空リストでも正常に動作する", () => {
     const persist = jest.fn();
-    const deleteItemConfirmTemplate = (title: string) => title;
+    const buildDeletedMessage = (title: string) => title;
 
     expect(() =>
       createTodoListDetailHandlers({
         lists: [],
         persist,
-        deleteItemConfirmTemplate,
+        buildDeletedMessage,
       }),
     ).not.toThrow();
 

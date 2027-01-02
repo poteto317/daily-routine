@@ -1,6 +1,5 @@
 import { normalizeCategoryName } from "./normalizeCategoryName";
-
-export type ConfirmDelete = (message: string) => boolean;
+import { deleteWithUndo } from "./undo";
 
 type CategoryState<T> = {
   categories: T[];
@@ -14,8 +13,11 @@ export type RenameCategoryParams<T> = CategoryState<T> & {
 
 export type DeleteCategoryParams<T> = CategoryState<T> & {
   category: T;
+  /** 一覧の保存データのキー */
+  storageKey: string;
   message: string;
-  confirmDelete?: ConfirmDelete;
+  /** 元に戻した後に、一覧を読み直す */
+  onRestored: () => void;
 };
 
 export const persistIfChanged = <T>(
@@ -49,15 +51,19 @@ export const deleteCategoryAndPersist = <T extends { id: string }>(
   {
     categories,
     category,
+    storageKey,
     message,
     persist,
-    confirmDelete = window.confirm,
+    onRestored,
   }: DeleteCategoryParams<T>,
   remove: (categories: T[], categoryId: string) => T[],
-): T[] | null => {
-  if (!confirmDelete(message)) return null;
-
+): T[] => {
   const next = remove(categories, category.id);
-  persist(next);
+  deleteWithUndo({
+    key: storageKey,
+    message,
+    remove: () => persist(next),
+    onRestored,
+  });
   return next;
 };

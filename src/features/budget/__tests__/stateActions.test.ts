@@ -1,3 +1,4 @@
+import { clearUndoOffer, getUndoOffer } from "@/lib/undo";
 import type { MonthStateSnapshot } from "../budgetPageStateHelpers";
 import {
   addExpenseFromInput,
@@ -7,6 +8,7 @@ import {
   syncBudgetMonthData,
   updateExpenseFromInput,
 } from "../stateActions";
+import { deleteExpense, getMonthlyExpenses, saveBudgetData } from "../storage";
 
 const snapshot: MonthStateSnapshot = {
   expenses: [
@@ -21,6 +23,11 @@ const snapshot: MonthStateSnapshot = {
 };
 
 describe("budget stateActions", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    clearUndoOffer();
+  });
+
   it("月スナップショットを state setter へ反映する", () => {
     const setExpenses = jest.fn();
     const setExpenseDate = jest.fn();
@@ -248,8 +255,10 @@ describe("budget stateActions", () => {
     expect(closeExpenseEdit).not.toHaveBeenCalled();
   });
 
-  it("支出削除後に一覧を更新する", () => {
-    const removeExpense = jest.fn();
+  it("支出を削除して一覧を更新し、元に戻すと保存データを戻して読み直す", () => {
+    saveBudgetData({ expenses: { "2026-03": snapshot.expenses } });
+    const removeExpense = jest.fn(deleteExpense);
+    const onRestored = jest.fn();
     const getSnapshot = jest.fn(() => snapshot);
     const setExpenses = jest.fn();
     const currentDate = new Date("2026-03-07T00:00:00.000Z");
@@ -257,7 +266,9 @@ describe("budget stateActions", () => {
     deleteExpenseAndRefresh({
       currentMonth: "2026-03",
       expenseId: "e1",
+      message: "削除しました",
       deleteExpense: removeExpense,
+      onRestored,
       currentDate,
       getSnapshot,
       setExpenses,
@@ -269,5 +280,14 @@ describe("budget stateActions", () => {
     );
     expect(removeExpense).toHaveBeenCalledWith("2026-03", "e1");
     expect(setExpenses).toHaveBeenCalledWith(snapshot.expenses);
+    expect(getMonthlyExpenses("2026-03")).toEqual([]);
+    expect(onRestored).not.toHaveBeenCalled();
+    expect(getUndoOffer()?.message).toBe("削除しました");
+
+    expect(getUndoOffer()?.undo()).toBe("restored");
+    expect(getMonthlyExpenses("2026-03")).toEqual([
+      expect.objectContaining({ id: "e1" }),
+    ]);
+    expect(onRestored).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,10 +1,9 @@
 import { useCallback } from "react";
 import { type Routine } from "@/types/routine";
 import { type RoutineData, type RoutineCrudOps } from "../pages/types";
-import { confirmDeleteRoutine } from "./deleteConfirm";
+import { deleteRoutineWithUndo } from "./routineDeleteWithUndo";
 import {
   applyRoutineSubmitPlan,
-  deleteRoutineWithConfirmation,
   finishRoutineCrudFormAction,
 } from "./routineCrudViewStateActions";
 
@@ -48,10 +47,9 @@ export const useRoutineCrudActionHandlers = ({
 
   const deleteRoutineAction = useCallback(
     (id: string) => {
-      deleteRoutineWithConfirmation({
+      deleteRoutineWithUndo({
         routine: ops.routines.find((routine) => routine.id === id),
         routines: ops.routines,
-        confirmDelete: confirmDeleteRoutine,
         deleteRoutine: ops.deleteRoutine,
         deleteRoutineGroup: ops.deleteRoutineGroup,
       });

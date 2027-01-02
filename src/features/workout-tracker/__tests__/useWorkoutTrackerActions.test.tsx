@@ -1,11 +1,16 @@
 import { createExerciseRecord, createFormValues } from "./workoutFixtures";
 import { renderHook } from "@testing-library/react";
-import texts from "../locales/ja.json";
+import { clearUndoOffer, getUndoOffer } from "@/lib/undo";
 import { useWorkoutTrackerActions } from "../page/useWorkoutTrackerActions";
-import { addWorkoutRecord, deleteWorkoutRecord } from "../storage";
+import {
+  addWorkoutRecord,
+  getWorkoutRecordHistory,
+  saveWorkoutRecordHistory,
+} from "../storage";
 import { validateWorkoutRecordForm } from "../workoutRecordFormValidation";
 
 jest.mock("../storage", () => ({
+  ...jest.requireActual("../storage"),
   listWorkoutExercises: jest.fn(() => [
     {
       id: "ベンチプレス",
@@ -16,7 +21,6 @@ jest.mock("../storage", () => ({
     },
   ]),
   addWorkoutRecord: jest.fn(),
-  deleteWorkoutRecord: jest.fn(),
 }));
 
 jest.mock("../workoutRecordFormValidation", () => ({
@@ -25,9 +29,6 @@ jest.mock("../workoutRecordFormValidation", () => ({
 
 const mockAddWorkoutRecord = addWorkoutRecord as jest.MockedFunction<
   typeof addWorkoutRecord
->;
-const mockDeleteWorkoutRecord = deleteWorkoutRecord as jest.MockedFunction<
-  typeof deleteWorkoutRecord
 >;
 const mockValidate = validateWorkoutRecordForm as jest.MockedFunction<
   typeof validateWorkoutRecordForm
@@ -100,8 +101,11 @@ describe("useWorkoutTrackerActions", () => {
   });
 
   describe("handleDeleteRecord", () => {
-    it("確認OKならdeleteWorkoutRecordとreloadを呼ぶ", () => {
-      jest.spyOn(window, "confirm").mockReturnValue(true);
+    it("記録を削除してreloadを呼び、元に戻せる", () => {
+      localStorage.clear();
+      clearUndoOffer();
+      const history = { [record.date]: [record] };
+      saveWorkoutRecordHistory(history);
       const reload = jest.fn();
 
       const { result } = renderHook(() =>
@@ -113,28 +117,12 @@ describe("useWorkoutTrackerActions", () => {
       );
       result.current.handleDeleteRecord(record);
 
-      expect(window.confirm).toHaveBeenCalledWith(
-        texts.page.confirmDeleteTemplate.replace("{name}", "ベンチプレス"),
-      );
-      expect(mockDeleteWorkoutRecord).toHaveBeenCalledWith("2026-03-01", "1");
+      expect(getWorkoutRecordHistory()).toEqual({});
       expect(reload).toHaveBeenCalledTimes(1);
-    });
 
-    it("確認キャンセルなら何もしない", () => {
-      jest.spyOn(window, "confirm").mockReturnValue(false);
-      const reload = jest.fn();
-
-      const { result } = renderHook(() =>
-        useWorkoutTrackerActions({
-          reload,
-          resetForm: jest.fn(),
-          setError: jest.fn(),
-        }),
-      );
-      result.current.handleDeleteRecord(record);
-
-      expect(mockDeleteWorkoutRecord).not.toHaveBeenCalled();
-      expect(reload).not.toHaveBeenCalled();
+      expect(getUndoOffer()?.undo()).toBe("restored");
+      expect(getWorkoutRecordHistory()).toEqual(history);
+      expect(reload).toHaveBeenCalledTimes(2);
     });
   });
 });

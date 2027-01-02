@@ -186,24 +186,19 @@ describe("BudgetPage", () => {
     expect(state.actions.closeExpenseForm).toHaveBeenCalled();
   });
 
-  it("削除確認の結果に応じて削除する", () => {
+  it("確認せずに削除する", () => {
     const state = createState();
     mockUseBudgetPageState.mockReturnValue(state as never);
-    jest
-      .spyOn(window, "confirm")
-      .mockReturnValueOnce(false)
-      .mockReturnValueOnce(true);
+    const confirmSpy = jest.spyOn(window, "confirm");
 
     render(<BudgetPage />);
 
     fireEvent.click(screen.getByRole("button", { name: /削除/ }));
-    fireEvent.click(screen.getByRole("button", { name: /削除/ }));
 
-    expect(window.confirm).toHaveBeenCalledTimes(2);
-    expect(state.actions.handleDeleteExpense).toHaveBeenCalledTimes(1);
+    expect(confirmSpy).not.toHaveBeenCalled();
     expect(state.actions.handleDeleteExpense).toHaveBeenCalledWith("e1");
 
-    (window.confirm as jest.Mock).mockRestore();
+    confirmSpy.mockRestore();
   });
 
   it("支出が空なら空状態を表示する", () => {

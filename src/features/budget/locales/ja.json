@@ -2,7 +2,7 @@
   "page": {
     "title": "💰 家計簿",
     "addExpenseLabel": "➕",
-    "confirmDeleteExpense": "この支出を削除しますか？",
+    "expenseDeleted": "支出を削除しました",
     "categoryManagementLabel": "🏷️ カテゴリ管理",
     "summaryPageLabel": "📊 月次サマリー"
   },
@@ -114,7 +114,7 @@
     "cancelButton": "キャンセル",
     "emptyMessage": "カテゴリはまだありません",
     "emptyDescription": "「＋ 新しいカテゴリを追加」からカテゴリを作成してください",
-    "deleteConfirm": "「{name}」を削除しますか？この操作は元に戻せません。"
+    "deletedTemplate": "「{name}」を削除しました"
   },
   "summary": {
     "monthlyLabel": "月に使える金額",
@@ -146,7 +146,7 @@
     "cancelButton": "キャンセル",
     "emptyMessage": "項目はまだありません",
     "emptyDescription": "「＋ 新しい項目を追加」から項目を作成してください",
-    "deleteConfirm": "「{name}」を削除しますか？この操作は元に戻せません。",
+    "deletedTemplate": "「{name}」を削除しました",
     "editNamePlaceholder": "項目名を入力",
     "editAmountPlaceholder": "金額を入力",
     "saveLabel": "保存",

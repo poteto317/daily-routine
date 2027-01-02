@@ -1,5 +1,6 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import type { JournalEntry, JournalHistory } from "@/types/routine";
+import { clearUndoOffer, getUndoOffer } from "@/lib/undo";
 import { JournalPage } from "../JournalPage";
 import journalTexts from "../locales/ja.json";
 
@@ -34,6 +35,7 @@ const recentTitles = () =>
 describe("JournalPage の日付の選択（実際の state と localStorage）", () => {
   beforeEach(() => {
     localStorage.clear();
+    clearUndoOffer();
     jest.useFakeTimers().setSystemTime(new Date("2026-03-15T12:00:00+09:00"));
     jest.spyOn(window, "alert").mockImplementation(() => {});
   });
@@ -99,7 +101,6 @@ describe("JournalPage の日付の選択（実際の state と localStorage）",
   });
 
   it("編集中に別のエントリを削除して再読み込みが走っても、保存で過去のエントリの日付が今日に書き換わらない", () => {
-    jest.spyOn(window, "confirm").mockReturnValue(true);
     seedHistory({
       "2026-03-10": [makeEntry("p", "2026-03-10", "十日の記録")],
       "2026-03-09": [makeEntry("q", "2026-03-09", "九日の記録")],
@@ -109,8 +110,8 @@ describe("JournalPage の日付の選択（実際の state と localStorage）",
     fireEvent.click(screen.getAllByRole("button", { name: "✏️ 編集" })[0]);
     fireEvent.click(screen.getAllByRole("button", { name: "🗑️ 削除" })[1]);
 
-    // 再読み込みでタイトル・本文は空に戻るが、日付欄は編集前の日付として表示する
-    expect(screen.getByLabelText("本文")).toHaveValue("");
+    // 再読み込みでも、編集中の入力と日付は残る
+    expect(screen.getByLabelText("本文")).toHaveValue("十日の記録の本文");
     expect(screen.getByLabelText("日付")).toHaveValue("2026-03-10");
 
     fireEvent.change(screen.getByLabelText("本文"), {
@@ -123,7 +124,7 @@ describe("JournalPage の日付の選択（実際の state と localStorage）",
         expect.objectContaining({
           id: "p",
           date: "2026-03-10",
-          title: journalTexts.page.defaultTitle,
+          title: "十日の記録",
           content: "打ち直した本文",
         }),
       ],
@@ -291,20 +292,34 @@ describe("JournalPage の日付の選択（実際の state と localStorage）",
     expect(screen.getByLabelText("日付")).toHaveValue("0202-03-15");
   });
 
-  it("カレンダーで選んだ過去の記録を削除すると、保存からも表示からも消える", () => {
-    jest.spyOn(window, "confirm").mockReturnValue(true);
-    seedHistory({
+  it("カレンダーで選んだ過去の記録を確認なしで削除し、元に戻すと保存と表示が戻る", () => {
+    const confirm = jest.spyOn(window, "confirm");
+    const history = {
       "2026-03-05": [makeEntry("c", "2026-03-05", "先週の記録")],
-    });
+    };
+    seedHistory(history);
     render(<JournalPage />);
-    fireEvent.click(
-      screen.getByRole("button", { name: "2026年3月5日(木) の記録を表示" }),
-    );
+    const dayButton = screen.getByRole("button", {
+      name: "2026年3月5日(木) の記録を表示",
+    });
+    fireEvent.click(dayButton);
 
     fireEvent.click(screen.getByRole("button", { name: "🗑️ 削除" }));
 
+    expect(confirm).not.toHaveBeenCalled();
     expect(screen.queryByText("先週の記録")).not.toBeInTheDocument();
+    expect(dayButton).toBeDisabled();
     expect(readHistory()).toEqual({});
+    expect(getUndoOffer()?.message).toBe("2026-03-05の記録を削除しました");
+
+    act(() => {
+      getUndoOffer()?.undo();
+    });
+
+    // 削除で日付の選択が解けているので、選び直して確かめる
+    fireEvent.click(dayButton);
+    expect(screen.getByText("先週の記録")).toBeInTheDocument();
+    expect(readHistory()).toEqual(history);
   });
 
   it("過去の記録の編集を始めると、編集カードまでスクロールする", () => {

@@ -42,8 +42,9 @@ export const useTodoListManagementActionHandlers = ({
   const handleDelete = createTodoListDeleteHandler({
     lists,
     persist,
-    buildDeleteMessage: (list) =>
-      texts.management.deleteConfirm.replace("{title}", () => list.title),
+    onRestored: setLists,
+    buildDeletedMessage: (list) =>
+      texts.management.deletedTemplate.replace("{title}", () => list.title),
   });
 
   const handleRename = createTodoListRenameHandler({ lists, persist });

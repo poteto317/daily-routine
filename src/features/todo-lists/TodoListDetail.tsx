@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+import { clearUndoOffer } from "@/lib/undo";
 import type { TodoCategory, TodoListItem } from "./types";
 import { TodoListDetailView } from "./TodoListDetailView";
 import { TodoListNoSelectionView } from "./TodoListNoSelectionView";
@@ -26,6 +28,8 @@ export const TodoListDetail = ({
     useTodoListDetailState(listId);
 
   useTodoListUndoRedoKeyboard({ undo, redo });
+  // 別のリストへ移ると編集の履歴が作り直される。古い履歴へ戻すと、移った後の変更を上書きする
+  useEffect(() => () => clearUndoOffer(), []);
 
   if (!list || !detailHandlers) {
     return <TodoListNoSelectionView />;

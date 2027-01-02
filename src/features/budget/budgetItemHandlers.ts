@@ -16,11 +16,12 @@ export type BudgetItemInputs = {
 
 export const createBudgetItemHandlers = <T extends BudgetItem>(
   { nameInput, amountInput, closeForm }: BudgetItemInputs,
-  { items, persist }: ItemState<T>,
+  { items, persist, reloadItems }: ItemState<T> & { reloadItems: () => void },
+  storageKey: string,
   actions: {
     create: (params: CreateItemParams<T>) => T[] | null;
     update: (params: UpdateItemParams<T>) => T[] | null;
-    remove: (params: DeleteItemParams<T>) => T[] | null;
+    remove: (params: DeleteItemParams<T>) => T[];
   },
 ) => {
   const handleCreate = () => {
@@ -35,11 +36,13 @@ export const createBudgetItemHandlers = <T extends BudgetItem>(
     actions.remove({
       items,
       item,
-      message: texts.allowanceSettings.deleteConfirm.replace(
+      storageKey,
+      message: texts.allowanceSettings.deletedTemplate.replace(
         "{name}",
         () => item.name,
       ),
       persist,
+      onRestored: reloadItems,
     });
   };
   return { handleCreate, handleUpdateItem, handleDelete };

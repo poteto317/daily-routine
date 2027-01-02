@@ -1,4 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
+import { clearUndoOffer, getUndoOffer } from "@/lib/undo";
 import { useWeeklyLogState } from "../useWeeklyLogState";
 import * as weeklyLogStorage from "../weeklyLogStorage";
 import * as coreStorage from "@/lib/storage/core";
@@ -40,7 +41,6 @@ describe("useWeeklyLogState", () => {
     mockDelete.mockReturnValue(true);
     mockToday.mockReturnValue("2026-11-07"); // 土曜
     jest.spyOn(window, "alert").mockImplementation(() => {});
-    jest.spyOn(window, "confirm").mockReturnValue(true);
   });
 
   afterEach(() => {
@@ -223,26 +223,34 @@ describe("useWeeklyLogState", () => {
     expect(result.current.currentWeekStart).toBe("2026-11-09");
   });
 
-  it("削除の確認でキャンセルすると消さない", () => {
-    (window.confirm as jest.Mock).mockReturnValue(false);
-    const { result } = renderHook(() => useWeeklyLogState());
-    act(() => result.current.openWeek("2026-10-26"));
-    act(() => result.current.remove());
-    expect(mockDelete).not.toHaveBeenCalled();
-  });
-
-  it("削除の確認で OK なら消して読み直す", () => {
-    const { result } = renderHook(() => useWeeklyLogState());
-    act(() => result.current.openWeek("2026-10-26"));
-    history = {};
-    act(() => result.current.remove());
-
-    expect(window.confirm).toHaveBeenCalledWith(
-      "2026年10月26日（月）開始の週の業務日誌を削除しますか？",
+  it("確認なしで削除して読み直し、元に戻すと表示と保存データが戻る。書き始めたら戻せない", () => {
+    const actual = jest.requireActual<typeof weeklyLogStorage>(
+      "../weeklyLogStorage",
     );
+    localStorage.clear();
+    clearUndoOffer();
+    actual.saveWeeklyLogHistory(history);
+    mockGetHistory.mockImplementation(actual.getWeeklyLogHistory);
+    mockDelete.mockImplementation(actual.deleteWeeklyLog);
+    const confirm = jest.spyOn(window, "confirm");
+    const { result } = renderHook(() => useWeeklyLogState());
+    act(() => result.current.openWeek("2026-10-26"));
+    act(() => result.current.remove());
+
+    expect(confirm).not.toHaveBeenCalled();
     expect(mockDelete).toHaveBeenCalledWith("2026-10-26");
     expect(result.current.selectedEntry).toBeNull();
     expect(result.current.entries).toEqual([]);
+
+    act(() => {
+      getUndoOffer()?.undo();
+    });
+    expect(result.current.selectedEntry?.content).toBe("先週の内容");
+    expect(actual.getWeeklyLogHistory()).toEqual(history);
+
+    act(() => result.current.remove());
+    act(() => result.current.startEditing());
+    expect(getUndoOffer()).toBeNull();
   });
 
   it("キャンセルでフォームを閉じ、入力を捨てる", () => {

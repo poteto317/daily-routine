@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
 import { Header } from "@/layouts";
+import { clearUndoOffer } from "@/lib/undo";
 import { type PageType } from "./types";
 import { resolvePageContent } from "./pageComponentResolver";
 import { NavigationContextProvider } from "./NavigationContext";
@@ -25,6 +27,9 @@ export const PageLayout = ({
   onToggleEditModeAction,
   children,
 }: PageLayoutProps) => {
+  // 画面を離れた後に元へ戻すと、移った先の画面の表示と保存データが食い違う
+  useEffect(() => () => clearUndoOffer(), [currentPage]);
+
   const pageContent = resolvePageContent(currentPage);
 
   return (

@@ -1,5 +1,7 @@
 import type { WorkoutRecord } from "@/types/routine";
-import { buildWorkoutRecordDeleteConfirmMessage } from "../workoutRecordConfirmMessages";
+import { deleteWithUndo } from "@/lib/undo";
+import { STORAGE_KEY_WORKOUT_RECORDS } from "../storageKeys";
+import { buildWorkoutRecordDeletedMessage } from "../workoutRecordDeletedMessage";
 import {
   addWorkoutRecord,
   deleteWorkoutRecord,
@@ -9,8 +11,6 @@ import {
   validateWorkoutRecordForm,
   type WorkoutRecordFormValues,
 } from "../workoutRecordFormValidation";
-
-type ConfirmDeleteWorkoutRecord = (message: string) => boolean;
 
 type CreateAddWorkoutRecordHandlerParams = {
   resetForm: () => void;
@@ -48,24 +48,24 @@ export const createAddWorkoutRecordHandler = ({
 
 type CreateDeleteWorkoutRecordHandlerParams = {
   reload: () => void;
-  confirmDelete: ConfirmDeleteWorkoutRecord;
   setError?: (error: string | null) => void;
 };
 
 /**
- * 確認が得られた場合のみ記録を削除し、一覧を再読込する。
+ * 記録を削除し、一覧を再読込する。元に戻せるように知らせる。
  */
 export const createDeleteWorkoutRecordHandler = ({
   reload,
-  confirmDelete,
   setError,
 }: CreateDeleteWorkoutRecordHandlerParams) => {
   return (record: WorkoutRecord) => {
-    const message = buildWorkoutRecordDeleteConfirmMessage(record.exerciseName);
-    if (!confirmDelete(message)) return;
-
     try {
-      deleteWorkoutRecord(record.date, record.id);
+      deleteWithUndo({
+        key: STORAGE_KEY_WORKOUT_RECORDS,
+        message: buildWorkoutRecordDeletedMessage(record.exerciseName),
+        remove: () => deleteWorkoutRecord(record.date, record.id),
+        onRestored: reload,
+      });
     } catch (error) {
       setError?.(error instanceof Error ? error.message : "");
       return;

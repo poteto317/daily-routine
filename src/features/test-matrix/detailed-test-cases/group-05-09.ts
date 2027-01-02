@@ -300,16 +300,16 @@ export const DETAILED_TEST_CASES_GROUP_05_09: DetailTestCaseMap = {
   "6-9": [
     {
       id: "6-9-1",
-      scenario: "セッションを削除（確認ダイアログ承認）",
-      expected: "確認後に削除される",
+      scenario: "セッションを削除",
+      expected: "確認なしですぐに消え、画面の下に「元に戻す」が出る",
       pc: "unchecked",
       sp: "unchecked",
       note: "",
     },
     {
       id: "6-9-2",
-      scenario: "セッション削除ダイアログで拒否",
-      expected: "セッションが削除されない",
+      scenario: "セッションを削除した後、「元に戻す」を押す",
+      expected: "セッションが元どおり表示される",
       pc: "unchecked",
       sp: "unchecked",
       note: "",
@@ -426,16 +426,16 @@ export const DETAILED_TEST_CASES_GROUP_05_09: DetailTestCaseMap = {
   "7-7": [
     {
       id: "7-7-1",
-      scenario: "食事記録を削除（確認ダイアログ承認）",
-      expected: "確認後に削除される",
+      scenario: "食事記録を削除",
+      expected: "確認なしですぐに消え、画面の下に「元に戻す」が出る",
       pc: "unchecked",
       sp: "unchecked",
       note: "",
     },
     {
       id: "7-7-2",
-      scenario: "食事記録削除ダイアログで拒否",
-      expected: "食事記録が削除されない",
+      scenario: "食事記録を削除した後、「元に戻す」を押す",
+      expected: "食事記録が元どおり表示される",
       pc: "unchecked",
       sp: "unchecked",
       note: "",
@@ -511,7 +511,7 @@ export const DETAILED_TEST_CASES_GROUP_05_09: DetailTestCaseMap = {
     {
       id: "8-3-1",
       scenario: "支出を削除",
-      expected: "確認ダイアログ→確認後に削除",
+      expected: "確認なしですぐに消え、画面の下に「元に戻す」が出る",
       pc: "unchecked",
       sp: "unchecked",
       note: "",
@@ -526,8 +526,8 @@ export const DETAILED_TEST_CASES_GROUP_05_09: DetailTestCaseMap = {
     },
     {
       id: "8-3-3",
-      scenario: "削除確認ダイアログで拒否",
-      expected: "支出記録が削除されない",
+      scenario: "支出を削除した後、「元に戻す」を押す",
+      expected: "支出と残高が元に戻る",
       pc: "unchecked",
       sp: "unchecked",
       note: "",

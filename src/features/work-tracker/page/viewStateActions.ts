@@ -56,10 +56,3 @@ export const createInvalidWorkNameHandler = (
     alertFn(message);
   };
 };
-
-export const createDeleteSessionConfirmation = (
-  message: string,
-  confirmFn: (message?: string) => boolean = window.confirm,
-) => {
-  return () => confirmFn(message);
-};

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { clearUndoOffer, deleteWithUndo } from "@/lib/undo";
 import { ShoppingOperation } from "./ShoppingOperation";
 import { ShoppingList, ShoppingTabs } from "./ShoppingList";
 import { ShoppingDetail } from "./ShoppingDetail";
@@ -8,10 +9,16 @@ import { PageHeading } from "./PageHeading";
 import { Button, Alert } from "./controls";
 import { ShopIcon } from "./ShopIcon";
 import { useShopping } from "./useShopping";
-import { commitShopping, ShoppingError } from "./storage";
+import {
+  commitShopping,
+  notifyShopping,
+  ShoppingError,
+  type ShoppingChange,
+} from "./storage";
+import { STORAGE_KEY_SHOPPING } from "./storageKeys";
 import { defer, isSuggested } from "./schedule";
 import { scheduleLabel } from "./format";
-import { reopen } from "./items";
+import { removeOffer, reopen } from "./items";
 import {
   tabFor,
   type Operation,
@@ -52,8 +59,22 @@ function ShoppingWorkspace({ items, today, uid }: Props) {
     }
     finish(message, destination);
   };
+  /** 削除は確認せずに行い、元に戻せるように知らせる */
+  const remove = (
+    name: string,
+    change: ShoppingChange,
+    destination?: Destination,
+  ) =>
+    deleteWithUndo({
+      key: STORAGE_KEY_SHOPPING,
+      message: page.deletedTemplate.replace("{name}", () => name),
+      remove: () => commit(change, "", destination),
+      onRestored: notifyShopping,
+    });
   const actions: ShoppingActions = {
     open(action) {
+      // 開いた時点の品目と保存データが違うと保存を断るので、入力中に元へ戻させない
+      clearUndoOffer();
       setNotice("");
       setError("");
       setOperation(action);
@@ -75,6 +96,15 @@ function ShoppingWorkspace({ items, today, uid }: Props) {
     reopen(item) {
       commit({ original: item, next: reopen(item) }, page.reopened, {
         tab: tabFor(item.kind),
+      });
+    },
+    remove(item) {
+      remove(item.name, { original: item, next: null }, { detail: null });
+    },
+    removeOffer(item, offer) {
+      remove(offer.product, {
+        original: item,
+        next: removeOffer(item, offer.id),
       });
     },
   };

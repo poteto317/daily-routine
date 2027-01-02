@@ -6,16 +6,11 @@ jest.mock("../budgetPageStateActions", () => ({
   createExpenseUpdateHandler: jest.fn(),
 }));
 
-jest.mock("../budgetExpenseActionsResult", () => ({
-  createBudgetExpenseActionsResult: jest.fn(),
-}));
-
 import {
   createExpenseAddHandler,
   createExpenseDeleteHandler,
   createExpenseUpdateHandler,
 } from "../budgetPageStateActions";
-import { createBudgetExpenseActionsResult } from "../budgetExpenseActionsResult";
 import { useBudgetExpenseActions } from "../useBudgetExpenseActions";
 
 describe("useBudgetExpenseActions", () => {
@@ -27,19 +22,10 @@ describe("useBudgetExpenseActions", () => {
     const addHandler = jest.fn();
     const updateHandler = jest.fn();
     const deleteHandler = jest.fn();
-    const resultShape = {
-      handleAddExpense: jest.fn(),
-      handleUpdateExpense: jest.fn(),
-      handleDeleteExpense: jest.fn(),
-      composed: true,
-    };
 
     (createExpenseAddHandler as jest.Mock).mockReturnValue(addHandler);
     (createExpenseUpdateHandler as jest.Mock).mockReturnValue(updateHandler);
     (createExpenseDeleteHandler as jest.Mock).mockReturnValue(deleteHandler);
-    (createBudgetExpenseActionsResult as jest.Mock).mockReturnValue(
-      resultShape,
-    );
 
     const params = {
       currentMonth: "2026-03",
@@ -59,24 +45,10 @@ describe("useBudgetExpenseActions", () => {
 
     const { result } = renderHook(() => useBudgetExpenseActions(params));
 
-    expect(result.current).toBe(resultShape);
-    expect(createBudgetExpenseActionsResult).toHaveBeenCalledWith({
-      handleAddExpense: addHandler,
-      handleUpdateExpense: updateHandler,
-      handleDeleteExpense: deleteHandler,
-    });
-
-    const builtHandlers = (createBudgetExpenseActionsResult as jest.Mock).mock
-      .calls[0][0] as {
-      handleAddExpense: () => void;
-      handleUpdateExpense: () => void;
-      handleDeleteExpense: (expenseId: string) => void;
-    };
-
     act(() => {
-      builtHandlers.handleAddExpense();
-      builtHandlers.handleUpdateExpense();
-      builtHandlers.handleDeleteExpense("e-mar");
+      result.current.handleAddExpense();
+      result.current.handleUpdateExpense();
+      result.current.handleDeleteExpense("e-mar");
     });
 
     expect(createExpenseAddHandler).toHaveBeenCalledWith({
@@ -97,6 +69,7 @@ describe("useBudgetExpenseActions", () => {
       currentMonth: "2026-03",
       currentDate: params.currentDate,
       setExpenses: params.setExpenses,
+      onRestored: expect.any(Function),
     });
     expect(addHandler).toHaveBeenCalled();
     expect(updateHandler).toHaveBeenCalled();

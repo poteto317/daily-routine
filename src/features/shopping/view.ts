@@ -7,9 +7,8 @@ export const tabFor = (kind: ItemKind): ShoppingTab =>
 
 export type Operation =
   | { type: "new"; kind: ItemKind }
-  | { type: "edit" | "remove" | "undo"; item: ShoppingItem }
+  | { type: "edit" | "undo"; item: ShoppingItem }
   | { type: "purchase" | "offer"; item: ShoppingItem; offer?: Offer }
-  | { type: "removeOffer"; item: ShoppingItem; offer: Offer }
   | { type: "correct"; item: ShoppingItem; purchase: Purchase };
 
 export type Destination = { tab?: ShoppingTab; detail?: string | null };
@@ -24,4 +23,6 @@ export type ShoppingActions = {
   show: (id: string) => void;
   postpone: (item: ShoppingItem) => void;
   reopen: (item: ShoppingItem) => void;
+  remove: (item: ShoppingItem) => void;
+  removeOffer: (item: ShoppingItem, offer: Offer) => void;
 };

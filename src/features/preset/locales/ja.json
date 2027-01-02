@@ -4,7 +4,7 @@
     "description": "複数のルーティンをセットとして保存し、他の曜日にまとめて適用できます",
     "messages": {
       "alertMissingFields": "プリセット名を入力し、ルーティンがある元曜日・祝日を選択してください",
-      "confirmDeletePreset": "このプリセットを削除しますか？",
+      "presetDeleted": "プリセットを削除しました",
       "alertNoSelectionForApply": "プリセットと適用する曜日を選択してください",
       "alertEmptyPreset": "ルーティンがないプリセットは適用できません",
       "confirmApplyPresetTemplate": "{days} のルーティン {count}件を削除して、「{presetName}」に置き換えます。よろしいですか？",

@@ -1,7 +1,7 @@
 {
   "page": {
     "title": "📔 ジャーナル",
-    "confirmDeleteEntryTemplate": "{date}の記録を削除しますか？",
+    "entryDeletedTemplate": "{date}の記録を削除しました",
     "alertMissingContent": "タイトルまたは本文を入力してください",
     "alertInvalidDate": "日付を正しく入力してください。1900年1月1日以降の日付を選べます",
     "alertFutureDate": "未来の日付は保存できません。今日までの日付を選んでください",
@@ -68,7 +68,7 @@
     "cancelLabel": "キャンセル",
     "updatedPrefix": "最終更新:",
     "alertMissingContent": "本文を入力してください",
-    "confirmDeleteTemplate": "{week}の業務日誌を削除しますか？",
+    "deletedTemplate": "{week}の業務日誌を削除しました",
     "listTitle": "📚 これまでの業務日誌",
     "listEmpty": "記録がありません",
     "openButtonLabel": "開く",

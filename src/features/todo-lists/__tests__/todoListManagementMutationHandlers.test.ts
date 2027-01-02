@@ -73,7 +73,8 @@ describe("todoListManagementMutationHandlers", () => {
 
   it("表示切替と削除 handler を構築する", () => {
     const persist = jest.fn();
-    const buildDeleteMessage = jest.fn(() => "delete?");
+    const onRestored = jest.fn();
+    const buildDeletedMessage = jest.fn(() => "deleted");
 
     createTodoListVisibilityToggleHandler({
       lists: [baseList],
@@ -89,14 +90,16 @@ describe("todoListManagementMutationHandlers", () => {
     createTodoListDeleteHandler({
       lists: [baseList],
       persist,
-      buildDeleteMessage,
+      onRestored,
+      buildDeletedMessage,
     })(baseList);
 
     expect(deleteTodoListAndPersist).toHaveBeenCalledWith({
       lists: [baseList],
       list: baseList,
-      message: "delete?",
+      message: "deleted",
       persist,
+      onRestored,
     });
   });
 

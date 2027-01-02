@@ -35,11 +35,6 @@ describe("TodoCategoryManagementPage", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockGetTodoCategories.mockReturnValue([]);
-    jest.spyOn(window, "confirm").mockReturnValue(true);
-  });
-
-  afterEach(() => {
-    (window.confirm as jest.Mock).mockRestore();
   });
 
   it("カテゴリがない場合は空状態を表示する", () => {
@@ -128,19 +123,5 @@ describe("TodoCategoryManagementPage", () => {
     });
     // 色選択後にピッカーが閉じる
     expect(screen.queryByRole("radiogroup")).not.toBeInTheDocument();
-  });
-
-  it("確認後にカテゴリを削除できる", async () => {
-    mockGetTodoCategories.mockReturnValue([
-      { id: "cat-1", name: "仕事", createdAt: "2026-03-07T00:00:00.000Z" },
-    ]);
-
-    render(<TodoCategoryManagementPage />);
-    fireEvent.click(screen.getByLabelText("仕事 を削除"));
-
-    await waitFor(() => {
-      expect(screen.getByText("カテゴリはまだありません")).toBeInTheDocument();
-    });
-    expect(mockSaveTodoCategories).toHaveBeenCalledWith([]);
   });
 });

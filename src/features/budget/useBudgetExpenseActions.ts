@@ -1,6 +1,8 @@
+import { useEffect, useRef } from "react";
 import type { Expense } from "@/types/routine";
 import type { EditingExpense, ExpenseFormDraft } from "./expenseFormModels";
-import { createBudgetExpenseActionsResult } from "./budgetExpenseActionsResult";
+import { getMonthlyExpenses } from "./storage";
+import { toMonthKey } from "./utils/date";
 import {
   createExpenseAddHandler,
   createExpenseDeleteHandler,
@@ -44,15 +46,24 @@ export const useBudgetExpenseActions = ({
     closeExpenseEdit,
   });
 
-  const handleDeleteExpense = createExpenseDeleteHandler({
-    currentMonth,
-    currentDate,
-    setExpenses,
-  });
+  // 削除した後に月を移してから元に戻しても、今見ている月の一覧を出す
+  const currentDateRef = useRef(currentDate);
+  useEffect(() => {
+    currentDateRef.current = currentDate;
+  }, [currentDate]);
 
-  return createBudgetExpenseActionsResult({
+  const handleDeleteExpense = (expenseId: string) =>
+    createExpenseDeleteHandler({
+      currentMonth,
+      currentDate,
+      setExpenses,
+      onRestored: () =>
+        setExpenses(getMonthlyExpenses(toMonthKey(currentDateRef.current))),
+    })(expenseId);
+
+  return {
     handleAddExpense,
     handleUpdateExpense,
     handleDeleteExpense,
-  });
+  };
 };

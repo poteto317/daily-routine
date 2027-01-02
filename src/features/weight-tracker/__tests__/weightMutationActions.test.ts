@@ -1,8 +1,14 @@
 import type { WeightRecord } from "@/types/routine";
+import { clearUndoOffer, getUndoOffer } from "@/lib/undo";
 import {
   createDeleteWeightHandler,
   createSaveWeightHandler,
 } from "../page/weightMutationActions";
+import {
+  deleteWeightRecord,
+  getWeightHistory,
+  saveWeightHistory,
+} from "../storage";
 
 describe("weightMutationActions", () => {
   const savedRecord: WeightRecord = {
@@ -16,9 +22,8 @@ describe("weightMutationActions", () => {
 
   afterEach(() => jest.restoreAllMocks());
 
-  it("無効な入力と削除の取り消しでは保存・削除・再読込・フォーム終了を行わない", () => {
+  it("無効な入力では保存・再読込・フォーム終了を行わない", () => {
     const alert = jest.spyOn(window, "alert").mockImplementation(() => {});
-    const confirm = jest.spyOn(window, "confirm").mockReturnValue(false);
     const reloadArgs = {
       getTodayWeightRecord: jest.fn(),
       getWeightHistory: jest.fn(),
@@ -28,7 +33,6 @@ describe("weightMutationActions", () => {
       setRecentRecords: jest.fn(),
     };
     const saveWeight = jest.fn();
-    const deleteWeight = jest.fn();
     const setShowForm = jest.fn();
     createSaveWeightHandler({
       ...reloadArgs,
@@ -38,17 +42,8 @@ describe("weightMutationActions", () => {
       saveWeight,
       setShowForm,
     })();
-    createDeleteWeightHandler({ ...reloadArgs, deleteWeight })(
-      savedRecord.date,
-    );
     expect(alert).toHaveBeenCalledTimes(1);
-    expect(confirm).toHaveBeenCalledTimes(1);
-    for (const fn of [
-      saveWeight,
-      deleteWeight,
-      setShowForm,
-      ...Object.values(reloadArgs),
-    ]) {
+    for (const fn of [saveWeight, setShowForm, ...Object.values(reloadArgs)]) {
       expect(fn).not.toHaveBeenCalled();
     }
   });
@@ -83,9 +78,9 @@ describe("weightMutationActions", () => {
     expect(setShowForm).toHaveBeenCalledWith(false);
   });
 
-  it("delete handler が確認後に削除・再読込する", () => {
-    jest.spyOn(window, "confirm").mockReturnValue(true);
-    const deleteWeight = jest.fn();
+  it("delete handler が削除・再読込し、日付を入れた文言で知らせる", () => {
+    localStorage.clear();
+    clearUndoOffer();
     const setTodayRecord = jest.fn();
     const setWeightInput = jest.fn();
     const setNotesInput = jest.fn();
@@ -96,17 +91,22 @@ describe("weightMutationActions", () => {
       date: "2024-01-11",
     };
 
+    saveWeightHistory({
+      [savedRecord.date]: savedRecord,
+      [remainingRecord.date]: remainingRecord,
+    });
+
     createDeleteWeightHandler({
-      deleteWeight,
+      deleteWeight: deleteWeightRecord,
       getTodayWeightRecord: () => null,
-      getWeightHistory: () => ({ [remainingRecord.date]: remainingRecord }),
+      getWeightHistory,
       setTodayRecord,
       setWeightInput,
       setNotesInput,
       setRecentRecords,
     })("2024-01-12");
 
-    expect(deleteWeight).toHaveBeenCalledWith("2024-01-12");
+    expect(getUndoOffer()?.message).toBe("2024-01-12の記録を削除しました");
     expect(setTodayRecord).toHaveBeenCalledWith(null);
     expect(setWeightInput).toHaveBeenCalledWith("");
     expect(setNotesInput).toHaveBeenCalledWith("");

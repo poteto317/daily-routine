@@ -2,7 +2,7 @@
   "page": {
     "title": "⚖️ 体重記録",
     "alertInvalidWeight": "正しい体重を入力してください",
-    "confirmDeleteTemplate": "{date}の記録を削除しますか？"
+    "recordDeletedTemplate": "{date}の記録を削除しました"
   },
   "form": {
     "weightLabel": "体重 (kg) *",

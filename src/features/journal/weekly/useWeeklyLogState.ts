@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { WeeklyLogEntry, WeeklyLogHistory } from "@/types/routine";
+import { clearUndoOffer } from "@/lib/undo";
 import { useJstTodayKey } from "@/hooks/useToday";
 import { listWeeklyLogsByLatest } from "./weeklyLogHistoryData";
 import {
@@ -52,6 +53,8 @@ export const useWeeklyLogState = (): WeeklyLogState => {
   const reload = () => setHistory(getWeeklyLogHistory());
 
   const startEditing = () => {
+    // 1 週 1 件なので、書いている間に元へ戻すと、保存したときに戻した本文を上書きする
+    clearUndoOffer();
     form.open(navigation.selectedWeekStart, selectedEntry?.content ?? "");
   };
 

@@ -1,9 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
-import "./useRoutineCrud.test.setup";
 import { useRoutineCrud } from "../useRoutineCrud";
 import {
   buildOps,
-  mockConfirmDeleteRoutine,
   restoreHistoryMocks,
   routine,
   setupHistoryMocks,
@@ -13,24 +11,22 @@ describe("useRoutineCrud delete", () => {
   beforeEach(setupHistoryMocks);
   afterEach(restoreHistoryMocks);
 
-  it("確認OKかつグループありならdeleteRoutineGroup", () => {
+  it("グループありなら deleteRoutineGroup を呼ぶ", () => {
     const ops = buildOps();
-    mockConfirmDeleteRoutine.mockReturnValue(true);
     const { result } = renderHook(() => useRoutineCrud(ops, true));
     act(() => result.current.deleteRoutineAction("r1"));
-    expect(mockConfirmDeleteRoutine).toHaveBeenCalledWith(
-      routine,
-      ops.routines,
-    );
     expect(ops.deleteRoutineGroup).toHaveBeenCalledWith("g1");
+    expect(ops.deleteRoutine).not.toHaveBeenCalled();
   });
 
-  it("確認NGなら削除しない", () => {
-    const ops = buildOps();
-    mockConfirmDeleteRoutine.mockReturnValue(false);
+  it("グループなしなら deleteRoutine を呼ぶ", () => {
+    const ops = {
+      ...buildOps(),
+      routines: [{ ...routine, groupId: undefined }],
+    };
     const { result } = renderHook(() => useRoutineCrud(ops, true));
     act(() => result.current.deleteRoutineAction("r1"));
+    expect(ops.deleteRoutine).toHaveBeenCalledWith("r1");
     expect(ops.deleteRoutineGroup).not.toHaveBeenCalled();
-    expect(ops.deleteRoutine).not.toHaveBeenCalled();
   });
 });

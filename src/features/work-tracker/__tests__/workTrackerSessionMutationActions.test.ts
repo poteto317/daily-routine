@@ -20,7 +20,6 @@ jest.mock("../page/stateActions", () => ({
 }));
 
 jest.mock("../page/viewStateActions", () => ({
-  createDeleteSessionConfirmation: jest.fn(),
   createInvalidWorkNameHandler: jest.fn(),
 }));
 
@@ -34,10 +33,7 @@ import {
   deleteTrackedSession,
   saveWorkTrackerSession,
 } from "../page/stateActions";
-import {
-  createDeleteSessionConfirmation,
-  createInvalidWorkNameHandler,
-} from "../page/viewStateActions";
+import { createInvalidWorkNameHandler } from "../page/viewStateActions";
 
 describe("workTrackerSessionMutationActions", () => {
   beforeEach(() => {
@@ -91,21 +87,14 @@ describe("workTrackerSessionMutationActions", () => {
     expect(resetForm).toHaveBeenCalled();
   });
 
-  it("delete handler が確認と削除を束ねる", () => {
-    const confirmDelete = jest.fn();
-    (createDeleteSessionConfirmation as jest.Mock).mockReturnValue(
-      confirmDelete,
-    );
+  it("delete handler が削除の依存と文言を束ねる", () => {
     const setSessions = jest.fn();
 
     createWorkTrackerDeleteSessionHandler({ setSessions })("s1");
 
-    expect(createDeleteSessionConfirmation).toHaveBeenCalledWith(
-      "このセッションを削除しますか？",
-    );
     expect(deleteTrackedSession).toHaveBeenCalledWith({
       sessionId: "s1",
-      confirmDelete,
+      message: "セッションを削除しました",
       removeSession: deleteWorkSession,
       refreshSessions: getTodayWorkSessions,
       setSessions,

@@ -1,6 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { useBudgetCategoryManagementDataState } from "../useBudgetCategoryManagementDataState";
 import { getBudgetCategories, saveBudgetCategories } from "../storage";
+import { STORAGE_KEY_BUDGET_CATEGORIES } from "../storageKeys";
 import {
   createBudgetCategoryAndPersist,
   deleteBudgetCategoryAndPersist,
@@ -138,12 +139,14 @@ describe("useBudgetCategoryManagementDataState", () => {
     expect(mockDeleteBudgetCategoryAndPersist).toHaveBeenCalledWith({
       categories: [category],
       category,
-      message: "「食料品」を削除しますか？この操作は元に戻せません。",
+      storageKey: STORAGE_KEY_BUDGET_CATEGORIES,
+      message: "「食料品」を削除しました",
       persist: expect.any(Function),
+      onRestored: expect.any(Function),
     });
   });
 
-  it("削除確認メッセージは$を含むカテゴリ名でも壊れずに埋め込む", () => {
+  it("削除のメッセージは$を含むカテゴリ名でも壊れずに埋め込む", () => {
     const { result } = renderHook(() =>
       useBudgetCategoryManagementDataState({
         nameInput: "",
@@ -162,7 +165,7 @@ describe("useBudgetCategoryManagementDataState", () => {
 
     expect(mockDeleteBudgetCategoryAndPersist).toHaveBeenCalledWith(
       expect.objectContaining({
-        message: "「$&特別費」を削除しますか？この操作は元に戻せません。",
+        message: "「$&特別費」を削除しました",
       }),
     );
   });

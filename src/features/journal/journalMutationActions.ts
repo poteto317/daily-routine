@@ -1,3 +1,5 @@
+import { deleteWithUndo } from "@/lib/undo";
+import { STORAGE_KEY_JOURNAL } from "./storageKeys";
 import {
   getJournalDateError,
   type JournalDateError,
@@ -97,26 +99,24 @@ export const saveJournalEntryAndReload = (
 
 type DeleteJournalEntryArgs = {
   entryId: string;
-  confirmMessage: string;
+  message: string;
   deleteEntry: (entryId: string) => void;
   reloadData: () => void;
-  confirmFn?: (message?: string) => boolean;
 };
 
 export const deleteJournalEntryAndReload = ({
   entryId,
-  confirmMessage,
+  message,
   deleteEntry,
   reloadData,
-  confirmFn = window.confirm,
-}: DeleteJournalEntryArgs): boolean => {
-  if (!confirmFn(confirmMessage)) {
-    return false;
-  }
-
-  deleteEntry(entryId);
+}: DeleteJournalEntryArgs): void => {
+  deleteWithUndo({
+    key: STORAGE_KEY_JOURNAL,
+    message,
+    remove: () => deleteEntry(entryId),
+    onRestored: reloadData,
+  });
   reloadData();
-  return true;
 };
 
 type UpdateJournalEntryArgs = JournalFormArgs & {

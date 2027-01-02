@@ -1,10 +1,16 @@
 import type { WeightRecord } from "@/types/routine";
+import { clearUndoOffer, getUndoOffer } from "@/lib/undo";
 import {
   createWeightPageData,
   deleteWeightAndReload,
   resetWeightFormInputs,
   saveWeightAndReload,
 } from "../page/pageStateActions";
+import {
+  deleteWeightRecord,
+  getWeightHistory,
+  saveWeightHistory,
+} from "../storage";
 
 describe("weight-tracker pageStateActions", () => {
   const olderRecord: WeightRecord = {
@@ -143,58 +149,30 @@ describe("weight-tracker pageStateActions", () => {
     expect(saveWeight).toHaveBeenCalledWith("2024-01-12", 69.8, undefined);
   });
 
-  it("削除確認が通ったときだけ削除して再読込する", () => {
-    const deleteWeight = jest.fn();
+  it("削除して再読込し、元に戻せる", () => {
+    localStorage.clear();
+    clearUndoOffer();
+    const history = {
+      [olderRecord.date]: olderRecord,
+      [todayRecord.date]: todayRecord,
+    };
+    saveWeightHistory(history);
     const reloadData = jest.fn();
+    const onRestored = jest.fn();
 
-    expect(
-      deleteWeightAndReload({
-        date: "2024-01-12",
-        confirmMessage: "delete?",
-        deleteWeight,
-        reloadData,
-        confirmFn: jest.fn(() => true),
-      }),
-    ).toBe(true);
+    deleteWeightAndReload({
+      date: todayRecord.date,
+      message: "削除しました",
+      deleteWeight: deleteWeightRecord,
+      reloadData,
+      onRestored,
+    });
+    expect(getWeightHistory()).toEqual({ [olderRecord.date]: olderRecord });
+    expect(reloadData).toHaveBeenCalledTimes(1);
+    expect(getUndoOffer()?.message).toBe("削除しました");
 
-    expect(deleteWeight).toHaveBeenCalledWith("2024-01-12");
-    expect(reloadData).toHaveBeenCalled();
-  });
-
-  it("削除確認が拒否されたら何もしない", () => {
-    const deleteWeight = jest.fn();
-    const reloadData = jest.fn();
-
-    expect(
-      deleteWeightAndReload({
-        date: "2024-01-12",
-        confirmMessage: "delete?",
-        deleteWeight,
-        reloadData,
-        confirmFn: jest.fn(() => false),
-      }),
-    ).toBe(false);
-
-    expect(deleteWeight).not.toHaveBeenCalled();
-    expect(reloadData).not.toHaveBeenCalled();
-  });
-
-  it("confirmFn未指定時は window.confirm を使う", () => {
-    const confirmSpy = jest.spyOn(window, "confirm").mockReturnValue(true);
-    const deleteWeight = jest.fn();
-    const reloadData = jest.fn();
-
-    expect(
-      deleteWeightAndReload({
-        date: "2024-01-12",
-        confirmMessage: "delete?",
-        deleteWeight,
-        reloadData,
-      }),
-    ).toBe(true);
-
-    expect(confirmSpy).toHaveBeenCalledWith("delete?");
-    expect(deleteWeight).toHaveBeenCalledWith("2024-01-12");
-    confirmSpy.mockRestore();
+    expect(getUndoOffer()?.undo()).toBe("restored");
+    expect(getWeightHistory()).toEqual(history);
+    expect(onRestored).toHaveBeenCalledTimes(1);
   });
 });

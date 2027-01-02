@@ -7,7 +7,7 @@ export const PRESET_MANAGER_TEXT = {
 
 export const PRESET_MANAGER_MESSAGES = {
   alertMissingFields: presetTexts.manager.messages.alertMissingFields,
-  confirmDeletePreset: presetTexts.manager.messages.confirmDeletePreset,
+  presetDeleted: presetTexts.manager.messages.presetDeleted,
   alertNoSelectionForApply:
     presetTexts.manager.messages.alertNoSelectionForApply,
   alertEmptyPreset: presetTexts.manager.messages.alertEmptyPreset,

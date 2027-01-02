@@ -1,9 +1,8 @@
 import { act, renderHook } from "@testing-library/react";
-import "./useRoutineCrud.test.setup";
+import { clearUndoOffer, getUndoOffer } from "@/lib/undo";
 import { useRoutineCrudActionHandlers } from "../useRoutineCrudActionHandlers";
 import {
   buildOps,
-  mockConfirmDeleteRoutine,
   restoreHistoryMocks,
   routine,
   routineData,
@@ -62,7 +61,8 @@ describe("useRoutineCrudActionHandlers", () => {
     expect(restoreScroll).toHaveBeenCalledTimes(1);
   });
 
-  it("存在しないIDの deleteRoutineAction は確認ダイアログを呼ばない", () => {
+  it("存在しないIDの deleteRoutineAction は何もしない", () => {
+    clearUndoOffer();
     const ops = buildOps();
 
     const { result } = renderHook(() =>
@@ -76,7 +76,7 @@ describe("useRoutineCrudActionHandlers", () => {
 
     act(() => result.current.deleteRoutineAction("missing"));
 
-    expect(mockConfirmDeleteRoutine).not.toHaveBeenCalled();
+    expect(getUndoOffer()).toBeNull();
     expect(ops.deleteRoutine).not.toHaveBeenCalled();
     expect(ops.deleteRoutineGroup).not.toHaveBeenCalled();
   });

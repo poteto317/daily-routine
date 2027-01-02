@@ -72,7 +72,7 @@ describe("todoListDetailItemHandlers", () => {
     createDeleteTodoItemHandler({
       lists: [baseList],
       persist,
-      deleteItemConfirmTemplate: (title) => `delete-item:${title}`,
+      buildDeletedMessage: (title) => `deleted:${title}`,
     })("list-1", "item-1", "Task 1");
     createIndentTodoItemHandler({ lists: [baseList], persist })(
       "list-1",
@@ -104,7 +104,7 @@ describe("todoListDetailItemHandlers", () => {
       lists: [baseList],
       listId: "list-1",
       itemId: "item-1",
-      message: "delete-item:Task 1",
+      message: "deleted:Task 1",
       persist,
     });
     expect(indentTodoItemAndPersist).toHaveBeenCalledWith({

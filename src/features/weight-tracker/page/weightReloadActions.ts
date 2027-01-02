@@ -14,7 +14,16 @@ export type WeightReloadArgs = {
   getWeightHistory: () => WeightHistory;
 };
 
-export const createLoadWeightDataAction = (args: WeightReloadArgs) => {
+/** 読み直した値をそのまま渡すので、入力欄は文字列を受け取れればよい */
+type LoadWeightDataArgs = Omit<
+  WeightReloadArgs,
+  "setWeightInput" | "setNotesInput"
+> & {
+  setWeightInput: (value: string) => void;
+  setNotesInput: (value: string) => void;
+};
+
+export const createLoadWeightDataAction = (args: LoadWeightDataArgs) => {
   const {
     getTodayWeightRecord,
     getWeightHistory,

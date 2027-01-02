@@ -1,8 +1,10 @@
 import { act, renderHook } from "@testing-library/react";
+import { clearUndoOffer, getUndoOffer } from "@/lib/undo";
 import { useWorkoutTrackerPageState } from "../page/useWorkoutTrackerPageState";
 import * as storage from "../storage";
 
 jest.mock("../storage", () => ({
+  ...jest.requireActual("../storage"),
   listWorkoutExercises: jest.fn(() => [
     {
       id: "ベンチプレス",
@@ -14,7 +16,6 @@ jest.mock("../storage", () => ({
   ]),
   getAllWorkoutRecords: jest.fn(() => []),
   addWorkoutRecord: jest.fn(),
-  deleteWorkoutRecord: jest.fn(),
 }));
 
 const mockGetAllWorkoutRecords =
@@ -24,10 +25,6 @@ const mockGetAllWorkoutRecords =
 const mockAddWorkoutRecord = storage.addWorkoutRecord as jest.MockedFunction<
   typeof storage.addWorkoutRecord
 >;
-const mockDeleteWorkoutRecord =
-  storage.deleteWorkoutRecord as jest.MockedFunction<
-    typeof storage.deleteWorkoutRecord
-  >;
 
 describe("useWorkoutTrackerPageState", () => {
   beforeEach(() => {
@@ -125,7 +122,7 @@ describe("useWorkoutTrackerPageState", () => {
     expect(result.current.formError).toBeNull();
   });
 
-  it("onDeleteRecordActionは確認後に削除しreloadする", () => {
+  it("onDeleteRecordActionは確認なしで削除し、元に戻すと一覧に戻る", () => {
     const record = {
       id: "1",
       date: "2026-03-01",
@@ -135,16 +132,25 @@ describe("useWorkoutTrackerPageState", () => {
       createdAt: "2026-03-01T00:00:00.000Z",
       updatedAt: "2026-03-01T00:00:00.000Z",
     };
-    mockGetAllWorkoutRecords.mockReturnValue([record]);
-    jest.spyOn(window, "confirm").mockReturnValue(true);
+    localStorage.clear();
+    clearUndoOffer();
+    storage.saveWorkoutRecordHistory({ [record.date]: [record] });
+    mockGetAllWorkoutRecords.mockImplementation(
+      jest.requireActual<typeof storage>("../storage").getAllWorkoutRecords,
+    );
+    const confirm = jest.spyOn(window, "confirm");
 
     const { result } = renderHook(() => useWorkoutTrackerPageState());
     expect(result.current.groups).toHaveLength(1);
 
-    mockGetAllWorkoutRecords.mockReturnValue([]);
     act(() => result.current.onDeleteRecordAction(record));
 
-    expect(mockDeleteWorkoutRecord).toHaveBeenCalledWith("2026-03-01", "1");
+    expect(confirm).not.toHaveBeenCalled();
     expect(result.current.groups).toEqual([]);
+
+    act(() => {
+      getUndoOffer()?.undo();
+    });
+    expect(result.current.groups).toHaveLength(1);
   });
 });

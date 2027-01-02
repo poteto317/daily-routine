@@ -32,5 +32,4 @@ export const renameBudgetCategoryAndPersist = (
 
 export const deleteBudgetCategoryAndPersist = (
   params: DeleteCategoryParams<BudgetCategory>,
-): BudgetCategory[] | null =>
-  deleteCategoryAndPersist(params, removeBudgetCategory);
+): BudgetCategory[] => deleteCategoryAndPersist(params, removeBudgetCategory);

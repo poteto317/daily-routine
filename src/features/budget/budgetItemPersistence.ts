@@ -1,6 +1,6 @@
 import {
-  type ConfirmDelete,
   deleteCategoryAndPersist,
+  type DeleteCategoryParams,
 } from "@/lib/categoryPersistence";
 import { normalizeCategoryName } from "@/lib/normalizeCategoryName";
 import type { BudgetItem } from "./budgetItemMutations";
@@ -15,11 +15,10 @@ export type UpdateItemParams<T> = ItemState<T> & {
   name: string;
   amount: number;
 };
-export type DeleteItemParams<T> = ItemState<T> & {
-  item: T;
-  message: string;
-  confirmDelete?: ConfirmDelete;
-};
+export type DeleteItemParams<T> = ItemState<T> &
+  Pick<DeleteCategoryParams<T>, "storageKey" | "message" | "onRestored"> & {
+    item: T;
+  };
 
 // 同じ更新前配列から別々に保存すると、一方の変更が失われるため一括で反映する。
 export const updateItemAndPersist = <T extends BudgetItem>(

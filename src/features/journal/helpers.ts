@@ -2,8 +2,8 @@ import journalTexts from "./locales/ja.json";
 import { isDateKey } from "@/lib/dateKey";
 import { formatJournalDate } from "./utils/journalDate";
 
-export const confirmDeleteEntry = (date: string): string =>
-  journalTexts.page.confirmDeleteEntryTemplate.replace("{date}", date);
+export const buildEntryDeletedMessage = (date: string): string =>
+  journalTexts.page.entryDeletedTemplate.replace("{date}", date);
 
 export const getJournalFormOpenButtonLabel = (): string => {
   return journalTexts.todayCard.addButtonLabel;

@@ -8,6 +8,7 @@ import {
   deleteExpenseAndRefresh,
   updateExpenseFromInput,
 } from "./stateActions";
+import texts from "./locales/ja.json";
 import { addExpense, deleteExpense, updateExpense } from "./storage";
 
 type SetValue<T> = (value: T) => void;
@@ -82,15 +83,18 @@ export const createExpenseDeleteHandler = (params: {
   currentMonth: string;
   currentDate: Date;
   setExpenses: SetValue<Expense[]>;
+  onRestored: () => void;
 }) => {
-  const { currentMonth, currentDate, setExpenses } = params;
+  const { currentMonth, currentDate, setExpenses, onRestored } = params;
 
   return (expenseId: string) => {
     const todayKey = getTodayString();
     deleteExpenseAndRefresh({
       currentMonth,
       expenseId,
+      message: texts.page.expenseDeleted,
       deleteExpense,
+      onRestored,
       currentDate,
       getSnapshot: (date) => getMonthStateSnapshot(date, todayKey),
       setExpenses,

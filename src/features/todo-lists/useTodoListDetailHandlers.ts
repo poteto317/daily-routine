@@ -1,4 +1,4 @@
-import { createDeleteItemConfirmMessage } from "./todoListDetailConfirmMessages";
+import { buildItemDeletedMessage } from "./todoListDetailDeletedMessage";
 import { createTodoListDetailHandlers } from "./todoListDetailCrudHandlerFactory";
 import type { PersistTodoLists, TodoList } from "./types";
 
@@ -21,7 +21,7 @@ export const useTodoListDetailHandlers = ({
     detailHandlers: createTodoListDetailHandlers({
       lists,
       persist,
-      deleteItemConfirmTemplate: createDeleteItemConfirmMessage,
+      buildDeletedMessage: buildItemDeletedMessage,
     }),
   };
 };

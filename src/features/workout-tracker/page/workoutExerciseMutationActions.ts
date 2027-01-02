@@ -1,3 +1,5 @@
+import { clearUndoOffer, deleteWithUndo } from "@/lib/undo";
+import { STORAGE_KEY_WORKOUT_EXERCISES } from "../storageKeys";
 import type { WorkoutExercise } from "@/types/routine";
 import type {
   WorkoutExerciseActionContext,
@@ -15,10 +17,8 @@ export const createWorkoutExerciseMutationActions = ({
   label,
   reload,
   setError,
-  confirm,
 }: WorkoutExerciseActionContext & {
   setError: (error: string | null) => void;
-  confirm: (message: string) => boolean;
 }): Omit<WorkoutExerciseActions, "error"> => {
   const run = (action: () => void): boolean => {
     try {
@@ -33,22 +33,28 @@ export const createWorkoutExerciseMutationActions = ({
       return false;
     }
   };
+  // 追加・改名した後に元へ戻すと、同じ名前の種目が 2 件できることがある
   const add = (name: string) =>
     run(() => {
       addWorkoutExercise({ name, label });
+      clearUndoOffer();
     });
   const rename = (id: string, name: string) =>
     run(() => {
       renameWorkoutExercise(id, name);
+      clearUndoOffer();
     });
-  const remove = (exercise: WorkoutExercise) => {
-    if (
-      !confirm(
-        texts.exercises.confirmDelete.replace("{name}", () => exercise.name),
-      )
-    )
-      return false;
-    return run(() => deleteWorkoutExercise(exercise.id));
-  };
+  const remove = (exercise: WorkoutExercise) =>
+    run(() =>
+      deleteWithUndo({
+        key: STORAGE_KEY_WORKOUT_EXERCISES,
+        message: texts.exercises.deletedTemplate.replace(
+          "{name}",
+          () => exercise.name,
+        ),
+        remove: () => deleteWorkoutExercise(exercise.id),
+        onRestored: reload,
+      }),
+    );
   return { add, rename, remove };
 };

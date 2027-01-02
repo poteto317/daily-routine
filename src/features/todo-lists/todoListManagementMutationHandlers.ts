@@ -45,16 +45,18 @@ export const createTodoListVisibilityToggleHandler = (params: {
 export const createTodoListDeleteHandler = (params: {
   lists: TodoList[];
   persist: (lists: TodoList[]) => void;
-  buildDeleteMessage: (list: TodoList) => string;
+  onRestored: (lists: TodoList[]) => void;
+  buildDeletedMessage: (list: TodoList) => string;
 }) => {
-  const { lists, persist, buildDeleteMessage } = params;
+  const { lists, persist, onRestored, buildDeletedMessage } = params;
 
   return (list: TodoList) => {
     return deleteTodoListAndPersist({
       lists,
       list,
-      message: buildDeleteMessage(list),
+      message: buildDeletedMessage(list),
       persist,
+      onRestored,
     });
   };
 };

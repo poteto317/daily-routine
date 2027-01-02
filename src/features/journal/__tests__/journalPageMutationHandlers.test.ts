@@ -12,7 +12,7 @@ import {
 import { saveJournalEntry, updateJournalEntry } from "../storage";
 
 jest.mock("../helpers", () => ({
-  confirmDeleteEntry: jest.fn(),
+  buildEntryDeletedMessage: jest.fn(),
 }));
 
 jest.mock("../journalMutationActions", () => ({

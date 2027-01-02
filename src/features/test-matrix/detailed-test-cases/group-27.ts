@@ -70,9 +70,9 @@ export const DETAILED_TEST_CASES_GROUP_27: DetailTestCaseMap = {
     },
     {
       id: "27-3-2",
-      scenario:
-        "業務日誌の「🗑️ 削除」を押し、確認でキャンセル、もう一度押して OK",
-      expected: "キャンセルでは消えない。OK で消え、一覧からも消える",
+      scenario: "業務日誌の「🗑️ 削除」を押した後、「元に戻す」を押す",
+      expected:
+        "確認なしで消え、一覧からも消える。「元に戻す」で本文と一覧が元に戻る",
       pc: "unchecked",
       sp: "unchecked",
       note: "",

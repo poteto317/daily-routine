@@ -1,4 +1,6 @@
+import { clearUndoOffer, getUndoOffer } from "@/lib/undo";
 import { createList } from "./todoFixtures";
+import { getTodoLists, saveTodoLists } from "../storage";
 import {
   createTodoListAndPersist,
   deleteTodoListAndPersist,
@@ -80,34 +82,31 @@ describe("todoListCrudPersistActions", () => {
   });
 
   describe("deleteTodoListAndPersist", () => {
-    it("確認後に削除して永続化する", () => {
-      const persist = jest.fn();
+    beforeEach(() => {
+      localStorage.clear();
+      clearUndoOffer();
+    });
+
+    it("確認せずに削除して保存し、元に戻すと保存データと画面のリストを戻す", () => {
+      saveTodoLists([baseList]);
+      const persist = jest.fn(saveTodoLists);
+      const onRestored = jest.fn();
 
       const nextLists = deleteTodoListAndPersist({
         lists: [baseList],
         list: baseList,
-        message: "delete?",
+        message: "削除しました",
         persist,
-        confirmDelete: jest.fn(() => true),
+        onRestored,
       });
 
       expect(nextLists).toEqual([]);
       expect(persist).toHaveBeenCalledWith([]);
-    });
+      expect(getUndoOffer()?.message).toBe("削除しました");
 
-    it("確認キャンセル時は何もしない", () => {
-      const persist = jest.fn();
-
-      expect(
-        deleteTodoListAndPersist({
-          lists: [baseList],
-          list: baseList,
-          message: "delete?",
-          persist,
-          confirmDelete: jest.fn(() => false),
-        }),
-      ).toBeNull();
-      expect(persist).not.toHaveBeenCalled();
+      expect(getUndoOffer()?.undo()).toBe("restored");
+      expect(getTodoLists()).toEqual([baseList]);
+      expect(onRestored).toHaveBeenCalledWith([baseList]);
     });
   });
 

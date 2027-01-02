@@ -99,11 +99,7 @@ export const BudgetPage = () => {
             onEditDateChange={actions.handleEditExpenseDateChange}
             onEditAmountChange={actions.handleEditExpenseAmountChange}
             onEditCategoryIdChange={actions.handleEditExpenseCategoryIdChange}
-            onDelete={(expenseId) => {
-              if (window.confirm(budgetTexts.page.confirmDeleteExpense)) {
-                actions.handleDeleteExpense(expenseId);
-              }
-            }}
+            onDelete={actions.handleDeleteExpense}
           />
         </CardPanel>
       </main>
