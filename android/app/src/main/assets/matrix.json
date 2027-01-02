@@ -322,7 +322,7 @@
         },
         {
           "id": "3-4",
-          "label": "日記の削除（確認ダイアログ）",
+          "label": "日記の削除（元に戻す）",
           "pc": "unchecked",
           "sp": "unchecked",
           "note": ""
@@ -385,7 +385,7 @@
         },
         {
           "id": "4-6",
-          "label": "記録の削除（確認ダイアログ）",
+          "label": "記録の削除（元に戻す）",
           "pc": "unchecked",
           "sp": "unchecked",
           "note": ""
@@ -616,7 +616,7 @@
         },
         {
           "id": "8-3",
-          "label": "支出削除（確認ダイアログ）",
+          "label": "支出削除（元に戻す）",
           "pc": "unchecked",
           "sp": "unchecked",
           "note": ""
@@ -896,7 +896,7 @@
         },
         {
           "id": "12-4",
-          "label": "プリセット削除（確認ダイアログ）",
+          "label": "プリセット削除（元に戻す）",
           "pc": "unchecked",
           "sp": "unchecked",
           "note": ""
@@ -1680,7 +1680,7 @@
         },
         {
           "id": "27-3",
-          "label": "これまでの業務日誌の一覧・削除（確認ダイアログ）",
+          "label": "これまでの業務日誌の一覧・削除（元に戻す）",
           "pc": "unchecked",
           "sp": "unchecked",
           "note": ""
@@ -2016,23 +2016,23 @@
       {
         "id": "2-3-1",
         "scenario": "ルーティン削除ボタンを押下",
-        "expected": "確認ダイアログが表示される",
+        "expected": "確認なしですぐに消え、画面の下に「元に戻す」が出る",
         "pc": "unchecked",
         "sp": "unchecked",
         "note": ""
       },
       {
         "id": "2-3-2",
-        "scenario": "確認ダイアログで「はい」を選択",
-        "expected": "ルーティンが削除され一覧から消える",
+        "scenario": "完了済みのルーティンを削除し、「元に戻す」を押す",
+        "expected": "元の位置に戻り、今日の完了も戻る",
         "pc": "unchecked",
         "sp": "unchecked",
         "note": ""
       },
       {
         "id": "2-3-3",
-        "scenario": "確認ダイアログで「いいえ」を選択",
-        "expected": "削除されず元の画面に戻る",
+        "scenario": "削除した後、10 秒待つ、または別の画面へ移る",
+        "expected": "「元に戻す」が消え、ルーティンは削除されたまま",
         "pc": "unchecked",
         "sp": "unchecked",
         "note": ""
@@ -2076,7 +2076,7 @@
       {
         "id": "2-5-2",
         "scenario": "グループルーティンを削除",
-        "expected": "確認後、グループ全体が削除される",
+        "expected": "グループ全体が確認なしで削除され、「元に戻す」で全体が戻る",
         "pc": "unchecked",
         "sp": "unchecked",
         "note": ""
@@ -3062,15 +3062,15 @@
       {
         "id": "3-4-1",
         "scenario": "日記を削除",
-        "expected": "確認ダイアログ→確認後に削除",
+        "expected": "確認なしですぐに消え、画面の下に「元に戻す」が出る",
         "pc": "unchecked",
         "sp": "unchecked",
         "note": ""
       },
       {
         "id": "3-4-2",
-        "scenario": "削除キャンセル",
-        "expected": "日記が残る",
+        "scenario": "日記を削除した後、「元に戻す」を押す",
+        "expected": "日記が元どおり表示される",
         "pc": "unchecked",
         "sp": "unchecked",
         "note": ""
@@ -3286,15 +3286,15 @@
       {
         "id": "4-6-1",
         "scenario": "体重記録を削除",
-        "expected": "確認ダイアログ→確認後に削除",
+        "expected": "確認なしですぐに消え、画面の下に「元に戻す」が出る",
         "pc": "unchecked",
         "sp": "unchecked",
         "note": ""
       },
       {
         "id": "4-6-2",
-        "scenario": "削除確認ダイアログで拒否",
-        "expected": "体重記録が削除されない",
+        "scenario": "体重記録を削除した後、「元に戻す」を押す",
+        "expected": "体重記録が元どおり表示される",
         "pc": "unchecked",
         "sp": "unchecked",
         "note": ""
@@ -3617,16 +3617,16 @@
     "6-9": [
       {
         "id": "6-9-1",
-        "scenario": "セッションを削除（確認ダイアログ承認）",
-        "expected": "確認後に削除される",
+        "scenario": "セッションを削除",
+        "expected": "確認なしですぐに消え、画面の下に「元に戻す」が出る",
         "pc": "unchecked",
         "sp": "unchecked",
         "note": ""
       },
       {
         "id": "6-9-2",
-        "scenario": "セッション削除ダイアログで拒否",
-        "expected": "セッションが削除されない",
+        "scenario": "セッションを削除した後、「元に戻す」を押す",
+        "expected": "セッションが元どおり表示される",
         "pc": "unchecked",
         "sp": "unchecked",
         "note": ""
@@ -3743,16 +3743,16 @@
     "7-7": [
       {
         "id": "7-7-1",
-        "scenario": "食事記録を削除（確認ダイアログ承認）",
-        "expected": "確認後に削除される",
+        "scenario": "食事記録を削除",
+        "expected": "確認なしですぐに消え、画面の下に「元に戻す」が出る",
         "pc": "unchecked",
         "sp": "unchecked",
         "note": ""
       },
       {
         "id": "7-7-2",
-        "scenario": "食事記録削除ダイアログで拒否",
-        "expected": "食事記録が削除されない",
+        "scenario": "食事記録を削除した後、「元に戻す」を押す",
+        "expected": "食事記録が元どおり表示される",
         "pc": "unchecked",
         "sp": "unchecked",
         "note": ""
@@ -3824,7 +3824,7 @@
       {
         "id": "8-3-1",
         "scenario": "支出を削除",
-        "expected": "確認ダイアログ→確認後に削除",
+        "expected": "確認なしですぐに消え、画面の下に「元に戻す」が出る",
         "pc": "unchecked",
         "sp": "unchecked",
         "note": ""
@@ -3839,8 +3839,8 @@
       },
       {
         "id": "8-3-3",
-        "scenario": "削除確認ダイアログで拒否",
-        "expected": "支出記録が削除されない",
+        "scenario": "支出を削除した後、「元に戻す」を押す",
+        "expected": "支出と残高が元に戻る",
         "pc": "unchecked",
         "sp": "unchecked",
         "note": ""
@@ -4576,15 +4576,15 @@
       {
         "id": "12-4-1",
         "scenario": "プリセットを削除",
-        "expected": "確認ダイアログ→確認後に削除",
+        "expected": "確認なしですぐに消え、画面の下に「元に戻す」が出る",
         "pc": "unchecked",
         "sp": "unchecked",
         "note": ""
       },
       {
         "id": "12-4-2",
-        "scenario": "削除キャンセル",
-        "expected": "プリセットが残る",
+        "scenario": "プリセットを削除した後、「元に戻す」を押す",
+        "expected": "プリセットが元どおり表示される",
         "pc": "unchecked",
         "sp": "unchecked",
         "note": ""
@@ -5583,16 +5583,16 @@
     "todo-lists-2": [
       {
         "id": "todo-lists-2-1",
-        "scenario": "Todoリストを削除（確認ダイアログ承認）",
-        "expected": "リストとその中のアイテムが全て削除される",
+        "scenario": "Todoリストを削除",
+        "expected": "リストとその中のアイテムが確認なしですぐに消え、画面の下に「元に戻す」が出る",
         "pc": "unchecked",
         "sp": "unchecked",
         "note": ""
       },
       {
         "id": "todo-lists-2-2",
-        "scenario": "Todoリストの削除ダイアログで拒否",
-        "expected": "リストが削除されない",
+        "scenario": "Todoリストを削除した後、「元に戻す」を押す",
+        "expected": "リストとその中のアイテムが元に戻る",
         "pc": "unchecked",
         "sp": "unchecked",
         "note": ""
@@ -5681,16 +5681,16 @@
     "todo-lists-7": [
       {
         "id": "todo-lists-7-1",
-        "scenario": "Todoアイテムを削除（確認ダイアログ承認）",
-        "expected": "アイテムがリストから削除される",
+        "scenario": "Todoアイテムを削除",
+        "expected": "確認なしですぐに消え、画面の下に「元に戻す」が出る",
         "pc": "unchecked",
         "sp": "unchecked",
         "note": ""
       },
       {
         "id": "todo-lists-7-2",
-        "scenario": "Todoアイテムの削除ダイアログで拒否",
-        "expected": "アイテムが削除されない",
+        "scenario": "Todoアイテムを削除し、別のアイテムを追加してから、画面の下の「元に戻す」を押す",
+        "expected": "削除したアイテムが元の位置に戻り、追加したアイテムも残る",
         "pc": "unchecked",
         "sp": "unchecked",
         "note": ""
@@ -6475,8 +6475,8 @@
       },
       {
         "id": "27-3-2",
-        "scenario": "業務日誌の「🗑️ 削除」を押し、確認でキャンセル、もう一度押して OK",
-        "expected": "キャンセルでは消えない。OK で消え、一覧からも消える",
+        "scenario": "業務日誌の「🗑️ 削除」を押した後、「元に戻す」を押す",
+        "expected": "確認なしで消え、一覧からも消える。「元に戻す」で本文と一覧が元に戻る",
         "pc": "unchecked",
         "sp": "unchecked",
         "note": ""

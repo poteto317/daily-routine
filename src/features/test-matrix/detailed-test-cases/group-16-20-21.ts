@@ -14,16 +14,17 @@ export const DETAILED_TEST_CASES_GROUP_16_20_21: DetailTestCaseMap = {
   "todo-lists-2": [
     {
       id: "todo-lists-2-1",
-      scenario: "Todoリストを削除（確認ダイアログ承認）",
-      expected: "リストとその中のアイテムが全て削除される",
+      scenario: "Todoリストを削除",
+      expected:
+        "リストとその中のアイテムが確認なしですぐに消え、画面の下に「元に戻す」が出る",
       pc: "unchecked",
       sp: "unchecked",
       note: "",
     },
     {
       id: "todo-lists-2-2",
-      scenario: "Todoリストの削除ダイアログで拒否",
-      expected: "リストが削除されない",
+      scenario: "Todoリストを削除した後、「元に戻す」を押す",
+      expected: "リストとその中のアイテムが元に戻る",
       pc: "unchecked",
       sp: "unchecked",
       note: "",
@@ -112,16 +113,17 @@ export const DETAILED_TEST_CASES_GROUP_16_20_21: DetailTestCaseMap = {
   "todo-lists-7": [
     {
       id: "todo-lists-7-1",
-      scenario: "Todoアイテムを削除（確認ダイアログ承認）",
-      expected: "アイテムがリストから削除される",
+      scenario: "Todoアイテムを削除",
+      expected: "確認なしですぐに消え、画面の下に「元に戻す」が出る",
       pc: "unchecked",
       sp: "unchecked",
       note: "",
     },
     {
       id: "todo-lists-7-2",
-      scenario: "Todoアイテムの削除ダイアログで拒否",
-      expected: "アイテムが削除されない",
+      scenario:
+        "Todoアイテムを削除し、別のアイテムを追加してから、画面の下の「元に戻す」を押す",
+      expected: "削除したアイテムが元の位置に戻り、追加したアイテムも残る",
       pc: "unchecked",
       sp: "unchecked",
       note: "",

@@ -123,9 +123,9 @@
   - `src/features/routine/__tests__/useRoutines.initial-and-mutations.test.ts:121` add/update/delete/toggleが反映される
   - `src/features/routine/hooks/__tests__/routineCrudActions.test.ts:92` 単体更新で一致IDだけ buildUpdatedRoutine を適用する
   - `src/features/routine/__tests__/RoutineForm.test.tsx:88` 編集モードでは既存データが表示される
-- **2-3 ルーティン削除** — あり: 確認OKで削除・NGで削除しないこと、削除後に一覧から消えることを検証。
-  - `src/features/routine/hooks/__tests__/useRoutineCrud.delete.test.tsx:16` 確認OKかつグループありならdeleteRoutineGroup
-  - `src/features/routine/hooks/__tests__/useRoutineCrud.delete.test.tsx:28` 確認NGなら削除しない
+- **2-3 ルーティン削除** — あり: 確認なしで削除し、元に戻すと今日の完了と履歴も戻ることを検証。
+  - `src/features/routine/hooks/__tests__/routineDeleteWithUndo.test.tsx:111` 別のルーティンの完了を切り替えてから戻しても、進捗・履歴・画面の完了が戻る
+  - `src/features/routine/hooks/__tests__/routineDeleteWithUndo.test.tsx:130` 日付が変わっていたら、ルーティンだけ戻して進捗には足さない
   - `src/features/routine/__tests__/useRoutines.initial-and-mutations.test.ts:121` add/update/delete/toggleが反映される
 - **2-4 グループルーティン（複数曜日一括登録）** — あり: 複数曜日を曜日ごとに分け、同じgroupIdで作ることを検証。
   - `src/features/routine/hooks/__tests__/routineStateModel.mutations.test.ts:111` createRoutinesForSingleInputは曜日ごと作成
@@ -133,7 +133,7 @@
 - **2-5 グループ単位の更新・削除** — 一部・優先度 高: グループ削除と週間目標の伝播は検証。他項目はグループ一括更新の実装も試験も無い。
   - `src/features/routine/hooks/__tests__/routineCrudActions.test.ts:205` 単体削除とグループ削除を行える
   - `src/features/routine/hooks/__tests__/routineCrudActions.test.ts:109` 週間目標だけを同一グループの全メンバーへ伝播する
-  - `src/features/routine/hooks/__tests__/deleteConfirm.test.ts:38` グループ削除時は曜日一覧付きメッセージを表示する
+  - `src/features/routine/hooks/__tests__/routineDeleteWithUndo.test.tsx:83` 曜日違いのグループを確認なしでまとめて消し、元の順番に戻して同期する
 - **2-6 タイトル入力** — 一部・優先度 中: 入力と送信は検証。空タイトルで送れない（required）ことは未検証。
   - `src/features/routine/__tests__/RoutineForm.test.tsx:39` タイトルを入力できる
   - `src/features/routine/__tests__/RoutineForm.test.tsx:50` 追加ボタンで入力したタイトルと選択曜日を送信する
@@ -237,37 +237,37 @@
   - `src/features/journal/__tests__/journalMutationActions.test.ts:45` 入力があれば、渡された日付で保存して再読込しフォームを閉じる
 - **3-2 日記の編集・更新** — 一部・優先度 中: 編集・更新は確認済み。ただし1日1件の制約は無く、同日追記を検証しており備考と食い違う
   - `src/features/journal/__tests__/storage.test.ts:174` updateJournalEntryは指定IDのtitle・contentとupdatedAtを更新する
-  - `src/features/journal/__tests__/JournalPage.dateEdit.test.tsx:76` 今日のエントリの日付を過去へ移すと、今日の欄が空になり、一覧に移した日付で出る
+  - `src/features/journal/__tests__/JournalPage.dateEdit.test.tsx:78` 今日のエントリの日付を過去へ移すと、今日の欄が空になり、一覧に移した日付で出る
   - `src/features/journal/__tests__/storage.test.ts:132` saveJournalEntryは同日の既存記録を上書きせず追記する
 - **3-3 今週の一覧と過去のカレンダー表示** — あり: 今週とそれより前の分け方と、カレンダーで選んだ日の記録の表示を確認
   - `src/features/journal/__tests__/journalCalendar.test.ts:17` 今週の月曜以降とそれより前に分ける（今日が日曜でも同じ週）
   - `src/features/journal/__tests__/JournalPastEntries.test.tsx:140` 今週より前の記録はカレンダーで日を選ぶと表示する
   - `src/features/journal/__tests__/JournalPastEntries.test.tsx:152` 記録の無い日と今週の日は押せない
-- **3-4 日記の削除** — あり: 確認で同意したときだけ削除し、拒否なら何もしないことを確認している
-  - `src/features/journal/__tests__/journalDeletionCases.ts:7` 削除確認で同意したときだけ削除して再読込する
-  - `src/features/journal/__tests__/journalDeletionCases.ts:24` 削除確認で拒否したときは何もしない
-  - `src/features/journal/__tests__/JournalPage.dateEdit.test.tsx:294` カレンダーで選んだ過去の記録を削除すると、保存からも表示からも消える
+- **3-4 日記の削除** — あり: 確認なしで削除し、元に戻せることを確認している
+  - `src/features/journal/__tests__/journalDeletionCases.ts:61` 旧形式の記録を消した日に別の記録を足しても、両方残して元に戻す
+  - `src/features/journal/__tests__/JournalPage.undoDraft.test.tsx:16` 書きかけの入力は、別の記録を消しても、元に戻しても残る
+  - `src/features/journal/__tests__/JournalPage.dateEdit.test.tsx:295` カレンダーで選んだ過去の記録を確認なしで削除し、元に戻すと保存と表示が戻る
 - **3-5 日付の日本語フォーマット表示** — あり: 「2026年3月7日(土)」形式の整形と見出しへの表示を確認している
   - `src/features/journal/__tests__/journalDate.test.ts:83` 年月日と曜日を日本語で整形する
   - `src/features/journal/__tests__/journalDate.test.ts:87` 月末・年末・うるう日を整形する
   - `src/features/journal/__tests__/JournalPage.dateEdit.test.tsx:219` 新規追加で日付欄に過去の日付を選ぶと、見出しがその日付になり、その日付で保存される
 - **3-6 過去エントリの編集・日付の変更（JournalEditCard）** — あり: 履歴の編集ボタン、過去分と今日分の日付変更の保存を確認している
-  - `src/features/journal/__tests__/JournalPage.dateEdit.test.tsx:47` 過去のエントリの日付を変えて保存すると、一覧の位置と日付の表示が変わり、旧バケットが消える
-  - `src/features/journal/__tests__/JournalPage.dateEdit.test.tsx:76` 今日のエントリの日付を過去へ移すと、今日の欄が空になり、一覧に移した日付で出る
+  - `src/features/journal/__tests__/JournalPage.dateEdit.test.tsx:49` 過去のエントリの日付を変えて保存すると、一覧の位置と日付の表示が変わり、旧バケットが消える
+  - `src/features/journal/__tests__/JournalPage.dateEdit.test.tsx:78` 今日のエントリの日付を過去へ移すと、今日の欄が空になり、一覧に移した日付で出る
   - `src/features/journal/__tests__/JournalPastEntries.test.tsx:63` 編集ボタンをクリックすると onEditEntry がエントリを引数にして呼ばれる
 
 ### 4. 体重記録（Weight Tracker）🔶
 
 - **4-1 今日の体重記録** — あり: 今日の体重の保存と不正値の拒否、kg 表示を確認している
   - `src/features/weight-tracker/__tests__/storage.test.ts:87` saveWeightRecordは新規記録を作成して保存する
-  - `src/features/weight-tracker/__tests__/pageStateActions.test.ts:106` 有効な体重なら保存して再読込しフォームを閉じる
+  - `src/features/weight-tracker/__tests__/pageStateActions.test.ts:112` 有効な体重なら保存して再読込しフォームを閉じる
   - `src/features/weight-tracker/page/components/__tests__/WeightTrackerTodayCard.test.tsx:38` 当日の記録がある場合は体重、メモ、更新日時を表示し、編集ボタンを表示する
 - **4-2 体重の更新** — あり: 同じ日の記録を上書き更新し、前日分は上書きしないことを確認している
   - `src/features/weight-tracker/__tests__/storage.test.ts:124` saveWeightRecordは既存記録を更新して保存する
   - `src/features/weight-tracker/__tests__/todayDateKey.test.ts:21` 夜に記録した前日分を翌朝の記録が上書きしない
 - **4-3 メモ入力** — あり: メモ付き保存と空メモ時の保存、メモの表示を確認している
-  - `src/features/weight-tracker/__tests__/pageStateActions.test.ts:128` メモが空なら undefined で保存する
-  - `src/features/weight-tracker/__tests__/pageStateActions.test.ts:106` 有効な体重なら保存して再読込しフォームを閉じる
+  - `src/features/weight-tracker/__tests__/pageStateActions.test.ts:134` メモが空なら undefined で保存する
+  - `src/features/weight-tracker/__tests__/pageStateActions.test.ts:112` 有効な体重なら保存して再読込しフォームを閉じる
   - `src/features/weight-tracker/page/components/__tests__/WeightTrackerTodayCard.test.tsx:38` 当日の記録がある場合は体重、メモ、更新日時を表示し、編集ボタンを表示する
 - **4-4 前回比の増減表示** — あり: 前回比の計算と「+0.5 kg」表示、前回なしで非表示を確認している
   - `src/features/weight-tracker/page/components/__tests__/WeightTrackerHistoryItem.test.tsx:39` 当日の記録の場合、今日バッジを表示し、前回差分を計算して表示する
@@ -276,13 +276,13 @@
 - **4-5 直近30件の履歴表示** — 一部・優先度 低: 降順と件数指定での切り詰めは確認済み。既定の30件は検証していない
   - `src/features/weight-tracker/page/__tests__/weightRecordQueries.test.ts:22` 履歴オブジェクトを日付降順で配列に変換し制限件数で切り詰める
   - `src/features/weight-tracker/page/components/__tests__/WeightTrackerHistoryList.test.tsx:41` 履歴がある場合はリストアイテムを表示する
-- **4-6 記録の削除** — あり: 確認で同意したときだけ削除することを確認している
-  - `src/features/weight-tracker/__tests__/pageStateActions.test.ts:146` 削除確認が通ったときだけ削除して再読込する
-  - `src/features/weight-tracker/__tests__/pageStateActions.test.ts:164` 削除確認が拒否されたら何もしない
+- **4-6 記録の削除** — あり: 確認なしで削除し、元に戻せることを確認している
+  - `src/features/weight-tracker/__tests__/WeightTrackerPage.delete.test.tsx:13` 体重の記録を確認なしで削除し、元に戻すと表示と保存データが戻る
+  - `src/features/weight-tracker/__tests__/WeightTrackerPage.delete.test.tsx:33` 今日の記録を消した後に書き始めた入力は、元に戻しても残る
   - `src/features/weight-tracker/page/components/__tests__/WeightTrackerHistoryItem.test.tsx:63` 削除ボタンをクリックするとonDeleteが日付を引数に呼ばれる
 - **4-7 0 時をまたいだ後の保存の日付** — あり: 0時をまたいで保存すると保存時点の日付になることを確認している
   - `src/features/weight-tracker/__tests__/useWeightTrackerMutationActions.saveDate.test.tsx:35` 23:59 に描画し、再描画せずに 0:01 で保存すると、保存を押した時点の新しい日付で保存する
-  - `src/features/weight-tracker/__tests__/useWeightTrackerDataState.test.tsx:63` 日をまたいだ後の再描画で、表示用の today が共通フックの新しい日付になる
+  - `src/features/weight-tracker/__tests__/useWeightTrackerDataState.test.tsx:59` 日をまたいだ後の再描画で、表示用の today が共通フックの新しい日付になる
 
 ### 5. ポモドーロ（Pomodoro）🔶
 
@@ -314,7 +314,7 @@
   - `src/features/pomodoro/__tests__/pomodoroCompletionNotification.test.ts:24` permission が granted でない場合は通知を生成しない
   - `src/features/pomodoro/__tests__/pomodoroTimerActions.test.ts:63` 完了時に通知・遷移・完了数更新を実行する
 - **5-8 集中/休憩時間のカスタマイズ** — あり: 設定画面での変更保存とリロード後の保持、タイマーへの反映を確認している
-  - `src/features/settings/__tests__/SettingsPage.features.test.tsx:101` ポモドーロ設定は保存ボタンなしで即時保存される
+  - `src/features/settings/__tests__/SettingsPage.features.test.tsx:111` ポモドーロ設定は保存ボタンなしで即時保存される
   - `e2e/settings-persistence.spec.ts:5`（E2E） ポモドーロの集中時間を変更するとリロード後も保持される
   - `src/features/pomodoro/__tests__/usePomodoroTimerInitialState.test.tsx:32` settings と storage から初期 state を一度だけ組み立てる
 
@@ -326,8 +326,8 @@
   - `src/features/work-tracker/__tests__/WorkTrackerPage.test.tsx:146` 実行中は停止ボタンを表示する
 - **6-2 作業セッション記録** — あり: 作業名・所要時間・開始終了時刻を含めて保存することを確認している
   - `src/features/work-tracker/__tests__/sessionPersistence.test.ts:42` テンプレートを更新して作業セッションを保存する
-  - `src/features/work-tracker/__tests__/page.stateActions.test.ts:44` 有効な作業なら保存・再取得・リセットを行う
-  - `src/features/work-tracker/__tests__/page.stateActions.test.ts:19` 無効な作業名なら保存せず false を返す
+  - `src/features/work-tracker/__tests__/page.stateActions.test.ts:51` 有効な作業なら保存・再取得・リセットを行う
+  - `src/features/work-tracker/__tests__/page.stateActions.test.ts:26` 無効な作業名なら保存せず false を返す
 - **6-3 気分トラッキング（5段階）** — 一部・優先度 低: 気分を1つ選んで保存する流れは確認。5段階すべての選択肢の表示は未検証
   - `src/features/work-tracker/__tests__/WorkTrackerPage.test.tsx:79` 主要コンポーネントを描画し入力イベントを委譲する
   - `src/features/work-tracker/__tests__/sessionPersistence.test.ts:42` テンプレートを更新して作業セッションを保存する
@@ -351,9 +351,9 @@
   - `src/features/work-tracker/__tests__/storage.sessions-and-stats.test.ts:164` 今日の履歴があれば、今日の記録だけを返す
   - `src/features/work-tracker/__tests__/WorkTrackerPage.test.tsx:79` 主要コンポーネントを描画し入力イベントを委譲する
   - `src/features/work-tracker/__tests__/WorkTrackerPage.test.tsx:126` フォーム非表示時は開始ボタンと空履歴を表示する
-- **6-9 セッション削除** — あり: 確認後に削除して一覧を取り直すことを確認している
-  - `src/features/work-tracker/__tests__/page.stateActions.test.ts:104` 削除確認に応じて削除と再取得を切り替える
-  - `src/features/work-tracker/__tests__/workTrackerSessionMutationActions.test.ts:94` delete handler が確認と削除を束ねる
+- **6-9 セッション削除** — あり: 確認なしで削除して一覧を取り直し、元に戻せることを確認している
+  - `src/features/work-tracker/__tests__/workSessionStats.integration.test.tsx:147` 確認なしで削除し、元に戻すと表示と保存データが戻る
+  - `src/features/work-tracker/__tests__/workTrackerSessionMutationActions.test.ts:90` delete handler が削除の依存と文言を束ねる
   - `src/features/work-tracker/__tests__/storage.sessions-and-stats.test.ts:20` add/deleteWorkSessionが当日履歴を更新する
 
 ### 7. 食事記録（Meal）🔶
@@ -363,8 +363,8 @@
   - `src/features/meal/components/__tests__/MealInputForm.test.tsx:42` 値の変更時に各コールバックが呼ばれる
   - `src/features/meal/utils/__tests__/mealFormat.test.ts:18` 各食事種別のラベルを返す
 - **7-2 食事記録（時間・説明）** — あり: 時間と説明で保存し、説明が空なら保存しないことを確認している
-  - `src/features/meal/__tests__/pageStateActions.test.ts:114` 説明があれば追加して再読込しフォームを閉じる
-  - `src/features/meal/__tests__/pageStateActions.test.ts:91` 説明が空なら追加せず alert する
+  - `src/features/meal/__tests__/pageStateActions.test.ts:116` 説明があれば追加して再読込しフォームを閉じる
+  - `src/features/meal/__tests__/pageStateActions.test.ts:93` 説明が空なら追加せず alert する
   - `src/features/meal/__tests__/storage.mutations.test.ts:23` addMealRecordは新規追加できる
 - **7-3 写真フィールド** — なし・優先度 低: 入力UIが未実装で、写真を扱うテストは無い
 - **7-4 カロリー入力** — なし・優先度 低: 入力UIが未実装で、カロリーを扱うテストは無い
@@ -373,15 +373,14 @@
   - `src/features/meal/components/__tests__/MealTodaySection.test.tsx:91` 食事が空の場合は空メッセージを表示する
   - `src/features/meal/__tests__/storage.data-and-queries.test.ts:51` 日付・今日で記録取得できる
 - **7-6 直近20件の履歴表示** — あり: 新しい順で20件までに打ち切ることを確認している
-  - `src/features/meal/__tests__/pageStateActions.test.ts:40` recent meals は新しい順に最大20件までしか返さない
-  - `src/features/meal/__tests__/pageStateActions.test.ts:31` 履歴から新しい食事順に recent meals を作る
+  - `src/features/meal/__tests__/pageStateActions.test.ts:42` recent meals は新しい順に最大20件までしか返さない
+  - `src/features/meal/__tests__/pageStateActions.test.ts:33` 履歴から新しい食事順に recent meals を作る
   - `src/features/meal/components/__tests__/MealRecentSection.test.tsx:44` 最近の食事一覧と本日のバッジを正しくレンダリングする
-- **7-7 食事記録の削除** — あり: 確認で同意したときだけ削除することを確認している
-  - `src/features/meal/__tests__/pageStateActions.test.ts:148` 削除確認が通ったときだけ削除して再読込する
-  - `src/features/meal/__tests__/pageStateActions.test.ts:166` 削除確認が拒否されたら何もしない
+- **7-7 食事記録の削除** — あり: 確認なしで削除し、元に戻せることを確認している
+  - `src/features/meal/__tests__/MealPage.delete.test.tsx:12` 食事の記録を確認なしで削除し、元に戻すと表示と保存データが戻る
   - `src/features/meal/components/__tests__/MealRecentSection.test.tsx:54` 削除ボタンをクリックするとonDeleteMealが呼ばれる
 - **7-8 メモ入力** — あり: メモの入力・保存・表示を確認している
-  - `src/features/meal/__tests__/pageStateActions.test.ts:114` 説明があれば追加して再読込しフォームを閉じる
+  - `src/features/meal/__tests__/pageStateActions.test.ts:116` 説明があれば追加して再読込しフォームを閉じる
   - `src/features/meal/components/__tests__/MealInputForm.test.tsx:42` 値の変更時に各コールバックが呼ばれる
   - `src/features/meal/__tests__/helpers.test.ts:31` formatMealRecentMemo adds memo prefix
 - **7-9 0 時をまたいだ後の保存の日付** — あり: 0時をまたいで保存すると保存時点の日付になることを確認している
@@ -397,8 +396,8 @@
   - `src/features/budget/__tests__/useBudgetPageState.test.tsx:126` 有効な支出を追加してフォームをリセットする
   - `src/features/budget/__tests__/storageExpenses.test.ts:41` addExpenseはcategoryIdを保持しdescriptionを持たない支出を追加する
   - `src/features/budget/__tests__/budgetPageStateLogic.test.ts:6` 有効な支出入力からpayloadを作る
-- **8-3 支出削除** — あり: 確認ダイアログでOK時のみ削除し、一覧が更新されることを検証
-  - `src/features/budget/__tests__/BudgetPage.test.tsx:189` 削除確認の結果に応じて削除する
+- **8-3 支出削除** — あり: 確認なしで削除し、月を移した後でも元に戻せることを検証
+  - `src/features/budget/__tests__/budgetDeleteUndo.integration.test.tsx:75` 確認せずに消え、元に戻すと一覧と保存データに戻る
   - `src/features/budget/__tests__/useBudgetPageState.test.tsx:207` 支出削除後に一覧を再取得する
   - `src/features/budget/__tests__/storageExpenses.test.ts:148` deleteExpenseは指定したidの支出だけを取り除く
 - **8-4 月間ナビゲーション（前月/次月/当月）** — あり: 前月・次月・今月への移動と表示データの切り替えを検証
@@ -410,9 +409,9 @@
   - `src/features/budget/__tests__/BudgetMonthlySummaryCards.test.tsx:25` 使った金額と残りを表示する
   - `src/features/budget/__tests__/BudgetMonthlySummaryCards.test.tsx:41` 残りがマイナスのとき予算オーバーの表示をする
 - **8-6 1日あたりの予算表示** — あり: 未入力日数ベース・今日例外・過去の0円除外まで計算を検証
-  - `src/features/budget/__tests__/budgetMetrics.test.ts:196` 今日より前の 0 円の入力は、残り日数に含めず、1日あたり使える金額が増える
-  - `src/features/budget/__tests__/budgetMetrics.test.ts:149` 月末日（例: 3月31日）で今日以外の30日すべてに入力がある場合、今日例外ルールにより unenteredDays は 1 になり、dailyRemainingBudget は残り全額となる
-  - `src/features/budget/__tests__/unenteredMonthDays.test.ts:50` 今日付の支出があっても今日例外ルールにより未入力日数から引かれない（今日が日数に含まれる）
+  - `src/features/budget/__tests__/budgetMetrics.test.ts:216` 今日より前の 0 円の入力は、残り日数に含めず、1日あたり使える金額が増える
+  - `src/features/budget/__tests__/budgetMetrics.test.ts:169` 月末日（例: 3月31日）で今日以外の30日すべてに入力がある場合、今日例外ルールにより unenteredDays は 1 になり、dailyRemainingBudget は残り全額となる
+  - `src/features/budget/__tests__/unenteredMonthDays.test.ts:56` 今日付の支出があっても今日例外ルールにより未入力日数から引かれない（今日が日数に含まれる）
 - **8-7 月間支出一覧表示** — あり: 表示月の支出一覧の取得・並び順・描画を検証
   - `src/features/budget/__tests__/BudgetPage.test.tsx:131` 通常表示でサマリーと支出一覧を表示する
   - `src/features/budget/__tests__/BudgetExpenseList.test.tsx:347` 同じ日付・同じ分に追加された支出でも、時間（記録日時）の降順で描画する
@@ -422,17 +421,17 @@
   - `src/features/budget/__tests__/BudgetAllowanceItemForm.test.tsx:159` 金額欄でのEnterでも名前入力欄からフォーカスが外れる
   - `src/features/budget/__tests__/BudgetCategoryCreateForm.test.tsx:77` 作成ボタンのクリックで入力欄からフォーカスが外れる（ソフトウェアキーボードを閉じるため）
 - **8-9 カテゴリ管理（作成・編集・色変更・削除）** — あり: 作成・名前変更・削除と保存を検証。色変更は現在の実装に存在しない
-  - `src/features/budget/__tests__/budgetCategoryCrudPersistActions.test.ts:40` 追加が成功した場合はpersistして新しい配列を返す
-  - `src/features/budget/__tests__/budgetCategoryCrudPersistActions.test.ts:74` 有効な名前ならリネームしてpersistする
-  - `src/features/budget/__tests__/budgetCategoryCrudPersistActions.test.ts:146` 確認でOKされた場合は削除してpersistする
+  - `src/features/budget/__tests__/budgetCategoryCrudPersistActions.test.ts:45` 追加が成功した場合はpersistして新しい配列を返す
+  - `src/features/budget/__tests__/budgetCategoryCrudPersistActions.test.ts:79` 有効な名前ならリネームしてpersistする
+  - `src/features/budget/__tests__/budgetCategoryCrudPersistActions.test.ts:151` 確認せずに削除して保存し、元に戻すと保存データを戻して読み直す
 - **8-10 収入項目管理（作成・編集・削除）** — あり: 収入項目の作成・編集・削除と保存を検証（E2Eでも作成を確認）
-  - `src/features/budget/__tests__/budgetIncomeItemCrudPersistActions.test.ts:39` 追加が成功した場合はpersistして新しい配列を返す
-  - `src/features/budget/__tests__/budgetIncomeItemCrudPersistActions.test.ts:79` 名前と金額が両方変わる場合は1回のpersistで両方反映する
-  - `src/features/budget/__tests__/budgetIncomeItemCrudPersistActions.test.ts:193` 確認でOKされた場合は削除してpersistする
+  - `src/features/budget/__tests__/budgetIncomeItemCrudPersistActions.test.ts:44` 追加が成功した場合はpersistして新しい配列を返す
+  - `src/features/budget/__tests__/budgetIncomeItemCrudPersistActions.test.ts:84` 名前と金額が両方変わる場合は1回のpersistで両方反映する
+  - `src/features/budget/__tests__/budgetIncomeItemCrudPersistActions.test.ts:198` 確認せずに削除して保存し、元に戻すと保存データを戻して読み直す
 - **8-11 支出項目管理（固定費・変動費のCRUD）** — あり: 固定費・変動費の作成・編集・分類変更・削除と保存を検証
-  - `src/features/budget/__tests__/budgetExpenseItemCrudPersistActions.test.ts:51` 追加が成功した場合はpersistして新しい配列を返す
-  - `src/features/budget/__tests__/budgetExpenseItemCrudPersistActions.test.ts:211` 分類が変わる場合はpersistする
-  - `src/features/budget/__tests__/budgetExpenseItemCrudPersistActions.test.ts:251` 確認でOKされた場合は削除してpersistする
+  - `src/features/budget/__tests__/budgetExpenseItemCrudPersistActions.test.ts:56` 追加が成功した場合はpersistして新しい配列を返す
+  - `src/features/budget/__tests__/budgetExpenseItemCrudPersistActions.test.ts:216` 分類が変わる場合はpersistする
+  - `src/features/budget/__tests__/budgetExpenseItemCrudPersistActions.test.ts:256` 確認せずに削除して保存し、元に戻すと保存データを戻して読み直す
 - **8-12 お小遣い設定（収支シミュレーション）** — あり: 総収入−固定費−変動費の算出と月予算への反映を検証
   - `src/features/budget/__tests__/monthlyAllowance.test.ts:86` 収入・固定費・変動費すべてある場合、正しく合算・按分する
   - `src/features/budget/__tests__/useBudgetAllowanceState.test.tsx:23` 収入項目・支出項目からmonthlyAllowanceを計算する
@@ -440,7 +439,7 @@
 - **8-13 ノー出費デー記録（0円支出）** — あり: 0円は過去日のみ記録でき、日割りの残り日数から除くことを検証
   - `src/features/budget/__tests__/useBudgetPageState.test.tsx:169` 今日より前の日付なら、0 円の支出（支出が無かった日）を追加できる
   - `src/features/budget/__tests__/useBudgetPageState.test.tsx:188` 今日の日付では、0 円の支出を追加せず、フォームを開いたままにする
-  - `src/features/budget/__tests__/budgetMetrics.test.ts:196` 今日より前の 0 円の入力は、残り日数に含めず、1日あたり使える金額が増える
+  - `src/features/budget/__tests__/budgetMetrics.test.ts:216` 今日より前の 0 円の入力は、残り日数に含めず、1日あたり使える金額が増える
 - **8-14 収入・固定費・変動費のエクスポート／インポート** — あり: JSON書き出し・確認付き置き換え読み込み・往復一致を検証
   - `src/features/budget/__tests__/useBudgetAllowanceTransfer.test.tsx:166` 件数つきで確認し、保存して onImported を呼び、成功のメッセージを出す
   - `src/features/budget/__tests__/useBudgetAllowanceTransfer.test.tsx:97` 保存済みの項目を書き出し、成功のメッセージを出す
@@ -448,16 +447,16 @@
 - **8-15 未入力の日の表示（今月の過ぎた日）** — あり: 今日より前の未記録日の算出と、押すとその日付でフォームが開くことを検証
   - `src/features/budget/__tests__/missingExpenseDates.test.ts:24` 記録が 0 件なら、1 日〜昨日を返す（今日は含めない）
   - `src/features/budget/__tests__/missingExpenseDates.test.ts:55` 0 円の記録の日は入力済みとして除く。0 円と金額ありが同じ日でも 1 日分
-  - `src/features/budget/__tests__/BudgetPage.test.tsx:293` state の未入力の日を「➕」より前の欄に出し、日付を押すと startAddExpenseOnDate をその日付で呼ぶ
+  - `src/features/budget/__tests__/BudgetPage.test.tsx:288` state の未入力の日を「➕」より前の欄に出し、日付を押すと startAddExpenseOnDate をその日付で呼ぶ
 - **8-16 0 時をまたいだ後の「今日の支出」「1日あたり使える金額」** — あり: 日をまたいだ再描画で今日の支出と残り日数を再計算することを検証
   - `src/features/budget/__tests__/useBudgetPageMetricsState.test.tsx:104` 同じ入力のまま日をまたいだ後の再描画で、今日の支出と未入力の日数を新しい今日で計算し直す
   - `src/features/budget/__tests__/jstTodayBoundary.test.ts:61` UTC 深夜付近でローカル日≠JST 日のとき、追加・更新の 0 円とメトリクスが getTodayString と一致する
 - **8-17 0 時をまたいだ後の支出フォームの 0 円の通知** — あり: 追加・編集フォームで日またぎ後のカテゴリ再選択時に0円通知を再判定
-  - `src/features/budget/__tests__/BudgetExpenseForm.test.tsx:228` 今日の日付で 0 円の通知が出たまま 0 時をまたぐと、再描画で通知が消える（またいだ後は「昨日」の 0 円は記録できる）
+  - `src/features/budget/__tests__/BudgetExpenseForm.test.tsx:237` 今日の日付で 0 円の通知が出たまま 0 時をまたぐと、再描画で通知が消える（またいだ後は「昨日」の 0 円は記録できる）
   - `src/features/budget/__tests__/BudgetExpenseEditForm.test.tsx:150` 今日の日付の支出を 0 円にして通知が出たまま 0 時をまたぐと、再描画で通知が消える
   - `src/features/budget/__tests__/useBudgetPageState.test.tsx:408` 今日の日付で 0 円を入れたまま、再描画せずに 0 時をまたいで追加すると、またいだ後の今日で判定して追加する
 - **8-18 表示月の支出エクスポート（JSON）** — あり: 表示月の保存済み支出のJSON出力と空月のボタン無効化を検証
-  - `src/features/budget/__tests__/BudgetPage.test.tsx:409` 表示月の保存済み支出と参照カテゴリを実部品から書き出し、未保存の値は含めない
+  - `src/features/budget/__tests__/BudgetPage.test.tsx:404` 表示月の保存済み支出と参照カテゴリを実部品から書き出し、未保存の値は含めない
   - `src/features/budget/__tests__/BudgetMonthlyExport.test.tsx:22` 空月は理由を表示してボタンを実際に無効化する
   - `src/features/budget/__tests__/budgetMonthlyExport.test.ts:22` 対象月の最初・最後の日のみを元の順序と全フィールドのまま含める
 - **8-19 レシートの撮影と画像選択** — 一部・優先度 低: 3つの入力方法と読み取り結果の反映は模擬で確認。実際のカメラと読み取りは実機のみ
@@ -569,7 +568,7 @@
 ### 12. プリセット管理（Preset）✅
 
 - **12-1 既存ルーティンからプリセット作成** — あり: 選んだ曜日の全ルーティンからプリセットを作り保存することを検証。
-  - `src/features/preset/__tests__/usePresetManagerState.test.tsx:78` 選択曜日の全ルーティンからプリセットを作成して状態をリセットする
+  - `src/features/preset/__tests__/usePresetManagerState.test.tsx:80` 選択曜日の全ルーティンからプリセットを作成して状態をリセットする
   - `src/features/preset/__tests__/presetSourceDayStorageIntegration.test.ts:68` 作成時に有効・不正ルーティンが混在すると有効分だけを保存し再読込後も維持する
   - `e2e/preset-edit-sort.spec.ts:27`（E2E） 編集画面のルーティンは作成順ではなく開始時刻の昇順で並ぶ
 - **12-2 プリセット一覧表示** — 一部・優先度 中: 保存済み一覧の読み込みとカード単体は検証。一覧画面(複数件・0件文言)は未検証。
@@ -579,11 +578,10 @@
 - **12-3 プリセットを曜日に適用（一括追加）** — あり: 消えるルーティンがあるときの確認と、選んだ曜日への反映を確認。実装は追加でなく曜日の置き換え
   - `src/features/preset/__tests__/presetApplyStateActions.test.ts:72` 消えるルーティンがあるときは、その曜日と件数を添えて確認してから適用する
   - `src/features/preset/__tests__/presetApplyStateActions.test.ts:88` 確認を取り消したら適用しない
-  - `src/features/preset/__tests__/usePresetManagerState.test.tsx:136` プリセットを適用し、callbackへ生成結果を渡して選択状態をリセットする
-- **12-4 プリセット削除** — あり: 確認ダイアログでOK時のみ削除し、保存値からも消えることを検証。
-  - `src/features/preset/__tests__/presetDeleteActions.test.ts:21` 削除確認後にworkflowの保存結果でstateを更新する
-  - `src/features/preset/__tests__/presetDeleteActions.test.ts:31` 削除確認を拒否した場合はworkflowを呼ばない
-  - `src/features/preset/__tests__/usePresetManagerState.test.tsx:102` 確認後にプリセットを削除して公開stateと保存値を更新する
+  - `src/features/preset/__tests__/usePresetManagerState.test.tsx:146` プリセットを適用し、callbackへ生成結果を渡して選択状態をリセットする
+- **12-4 プリセット削除** — あり: 確認なしで削除し、元に戻すと保存値も戻ることを検証。
+  - `src/features/preset/__tests__/presetDeleteActions.test.ts:22` 削除して保存結果でstateを更新し、元に戻せる
+  - `src/features/preset/__tests__/usePresetManagerState.test.tsx:104` 確認なしでプリセットを削除し、元に戻すと公開stateと保存値が戻る
 - **12-5 プリセット説明入力** — あり: 説明の入力・保存と、空なら未設定（任意）になることを検証。
   - `src/features/preset/__tests__/presetTemplateBuilder.test.ts:44` 説明が空白のみならundefinedにする
   - `src/features/preset/__tests__/PresetNameDescriptionFields.test.tsx:56` 説明を編集すると onChangeDescription に入力値を渡す
@@ -591,7 +589,7 @@
 - **12-6 プリセット複製** — 一部・優先度 中: 複製の変更が元に影響しないことは検証。元を編集して複製が変わらないかは未検証。
   - `src/features/preset/__tests__/storage.data-and-factory.test.ts:292` 複製後にroutineTemplates配列を書き換えても元プリセットに影響しない
   - `src/features/preset/__tests__/storage.data-and-factory.test.ts:262` プリセットを複製し、新しいidと「のコピー」を付けた名前を発行する
-  - `src/features/preset/__tests__/usePresetManagerState.test.tsx:113` プリセットを複製して公開stateと保存値へ追加する
+  - `src/features/preset/__tests__/usePresetManagerState.test.tsx:123` プリセットを複製して公開stateと保存値へ追加する
 - **12-7 プリセット編集時のルーティン表示順** — あり: 時刻がバラバラな3件で編集画面が開始時刻の昇順になることをE2Eで検証。
   - `e2e/preset-edit-sort.spec.ts:27`（E2E） 編集画面のルーティンは作成順ではなく開始時刻の昇順で並ぶ
   - `src/features/preset/__tests__/PresetSourceDaySelection.test.tsx:77` 選んだ曜日のルーティンを時刻順の読み取り専用プレビューで表示する
@@ -611,12 +609,12 @@
   - `src/features/settings/__tests__/settingsPageStateActions.test.ts:92` 5項目の設定値をまとめて組み立てる
 - **13-3 ポモドーロ集中時間（1〜90分）** — あり: 保存とリロード後の保持、1〜90分の範囲外を保存しないことを検証
   - `src/features/settings/__tests__/settingsPageStateActions.test.ts:79` 画面と保存で同じ下限・上限を使い、その外側は保存しない
-  - `src/features/settings/__tests__/SettingsPage.features.test.tsx:101` ポモドーロ設定は保存ボタンなしで即時保存される
+  - `src/features/settings/__tests__/SettingsPage.features.test.tsx:111` ポモドーロ設定は保存ボタンなしで即時保存される
   - `e2e/settings-persistence.spec.ts:5`（E2E） ポモドーロの集中時間を変更するとリロード後も保持される
 - **13-4 ポモドーロ休憩時間（1〜30分）** — あり: 保存と、1〜30分の範囲外を保存しないことを検証
   - `src/features/settings/__tests__/settingsPageStateActions.test.ts:79` 画面と保存で同じ下限・上限を使い、その外側は保存しない
-  - `src/features/settings/__tests__/SettingsPage.features.test.tsx:101` ポモドーロ設定は保存ボタンなしで即時保存される
-  - `src/features/settings/__tests__/SettingsPage.features.test.tsx:123` 保存済み設定が初期値として反映される
+  - `src/features/settings/__tests__/SettingsPage.features.test.tsx:111` ポモドーロ設定は保存ボタンなしで即時保存される
+  - `src/features/settings/__tests__/SettingsPage.features.test.tsx:133` 保存済み設定が初期値として反映される
 - **13-21 表示中の定期リフレッシュ間隔（0〜60分）設定** — あり: 0で無効、既定30分、設定反映、復帰時の即再評価を検証
   - `src/features/routine/hooks/__tests__/useRoutineFallbackTimer.test.ts:39` intervalMs が 0 のとき start を呼んでもタイマーは開始しない
   - `src/features/routine/hooks/__tests__/useRoutines.test.tsx:135` SETTINGS_UPDATED_EVENT 発火後に backgroundRefreshIntervalMs が更新される
@@ -752,38 +750,36 @@
 ### 16. Todoリスト（Todo Lists）🔶
 
 - **todo-lists-1 Todoリストの作成** — あり: 管理画面でのリスト作成と保存、E2EでEnter作成を確認
-  - `src/features/todo-lists/__tests__/TodoListManagementPage.test.tsx:67` 新しいリストを追加できる
+  - `src/features/todo-lists/__tests__/TodoListManagementPage.test.tsx:62` 新しいリストを追加できる
   - `e2e/todo-list.spec.ts:117`（E2E） Enterキーでリストを作成できる
   - `src/features/todo-lists/__tests__/management.test.ts:31` タイトルを trim してリストを追加する
-- **todo-lists-2 Todoリストの削除** — あり: 確認後の削除と、拒否時に削除・保存しないことを検証
-  - `src/features/todo-lists/__tests__/TodoListManagementPage.test.tsx:136` 確認後にリストを削除できる
-  - `src/features/todo-lists/__tests__/todoListCrudPersistActions.test.ts:98` 確認キャンセル時は何もしない
+- **todo-lists-2 Todoリストの削除** — あり: 確認なしで削除し、元に戻せることを検証
+  - `src/features/todo-lists/__tests__/todoDeleteUndo.integration.test.tsx:90` リストは確認せずに消え、元に戻すと一覧と保存データに戻る
 - **todo-lists-3 Todoリストタイトルの編集** — あり: Enter確定・Escapeキャンセルと空文字で保存しないことを検証
   - `src/features/todo-lists/__tests__/TodoListHeader.test.tsx:78` Enter キーで onCommitEditListTitleAction が呼ばれる
   - `src/features/todo-lists/__tests__/TodoListHeader.test.tsx:84` Escape キーで onCancelEditListTitleAction が呼ばれる
   - `src/features/todo-lists/__tests__/todoListDetailListHandlers.test.ts:72` normalizeTitle が null を返すと updateTodoListTitleAndPersist を呼ばない
 - **todo-lists-4 リスト選択・切り替え** — あり: 選択リストの表示・遷移・不正IDのフォールバックを検証
-  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:166` 選択中のリストを表示する
-  - `src/features/todo-lists/__tests__/TodoListManagementPage.test.tsx:116` リストタイトルをクリックするとそのリストに遷移する
-  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:177` 選択IDが不正なら先頭の表示可能リストへフォールバックする
+  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:164` 選択中のリストを表示する
+  - `src/features/todo-lists/__tests__/TodoListManagementPage.test.tsx:111` リストタイトルをクリックするとそのリストに遷移する
+  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:175` 選択IDが不正なら先頭の表示可能リストへフォールバックする
 - **todo-lists-5 Todoアイテムの追加** — あり: ボタン・Enterでの追加と保存、空入力で追加しないことを検証
-  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:188` Todoを追加できる
-  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:212` EnterキーでもTodoを追加でき、空入力では追加しない
+  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:186` Todoを追加できる
+  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:210` EnterキーでもTodoを追加でき、空入力では追加しない
   - `e2e/todo-list.spec.ts:13`（E2E） リストを作成してTodoを追加し、完了にできる
 - **todo-lists-6 Todoアイテムの編集** — あり: Enter確定・Escapeキャンセルと確定時の更新通知を検証
   - `src/features/todo-lists/__tests__/TodoItemTitleArea.test.tsx:127` Enter キーで onCommitEditAction が呼ばれる
   - `src/features/todo-lists/__tests__/TodoItemTitleArea.test.tsx:141` Escape キーで onCancelEditAction が呼ばれる
   - `src/features/todo-lists/__tests__/useTodoListDetailViewState.test.tsx:72` アイテム編集状態を管理し、確定時に更新を通知する
-- **todo-lists-7 Todoアイテムの削除** — あり: 確認後の削除と、拒否時に削除・保存しないことを検証
-  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:343` 確認後にTodoを削除できる
-  - `src/features/todo-lists/__tests__/todoListConfirmDeleteActions.test.ts:6` confirmDelete が false を返すと null を返す
-  - `src/features/todo-lists/__tests__/todoListDeletePersistActions.test.ts:41` 確認キャンセルなら persist を呼ばず null を返す
+- **todo-lists-7 Todoアイテムの削除** — あり: 確認なしで削除し、元に戻せることを検証
+  - `src/features/todo-lists/__tests__/todoDeleteUndo.integration.test.tsx:65` 消した後に別のアイテムを足してから元に戻すと、両方が残る
+  - `src/features/todo-lists/__tests__/todoDeleteUndo.integration.test.tsx:79` 別のリストへ切り替えると、元に戻せなくなる
 - **todo-lists-8 完了/未完了のチェック切り替え** — あり: タイトルクリックで完了/未完了が切り替わり保存されることを検証
-  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:459` タイトルをクリックしてTodoを完了/未完了にできる
+  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:443` タイトルをクリックしてTodoを完了/未完了にできる
   - `src/features/todo-lists/__tests__/todoListItemMutations.test.ts:173` 指定アイテムの完了状態を切り替える
   - `e2e/todo-list.spec.ts:13`（E2E） リストを作成してTodoを追加し、完了にできる
 - **todo-lists-9 完了アイテムの表示/非表示** — あり: 表示切替と、完了0件でボタンを出さないことを検証
-  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:236` 完了済みの表示を切り替えられる
+  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:234` 完了済みの表示を切り替えられる
   - `src/features/todo-lists/__tests__/TodoListCompletedVisibilityControls.test.tsx:17` 何も表示しない
   - `src/features/todo-lists/__tests__/useTodoListDetailHideCompleted.test.tsx:31` toggleHideCompleted は現在値(false)を反転させて onUpdateListHideCompleted を呼ぶ
 - **todo-lists-10 インデント/アウトデント（0〜3階層）** — 一部・優先度 低: 0〜3の範囲はロジックで検証。画面のボタンは現在常時無効でUIからの操作は未検証
@@ -791,12 +787,12 @@
   - `src/features/todo-lists/__tests__/TodoListSortableItems.test.tsx:249` sortModeActive=true のとき、デスクトップのインデント上げ/下げボタンも disabled になる
   - `src/features/todo-lists/__tests__/TodoItemIndentButtons.test.tsx:31` currentIndent >= maxIndent のとき「上げる」ボタンが disabled になる
 - **todo-lists-11 複数リストの一覧管理** — あり: 一覧表示・表示切替・遷移・作成・削除を管理画面で検証
-  - `src/features/todo-lists/__tests__/TodoListManagementPage.test.tsx:84` 表示切替で非表示状態にできる
+  - `src/features/todo-lists/__tests__/TodoListManagementPage.test.tsx:79` 表示切替で非表示状態にできる
   - `src/features/todo-lists/__tests__/TodoListManagementSortableList.test.tsx:96` lists の順に行を表示し、各行に並び替えのボタンがある（非表示のリストも含む）
-  - `src/features/todo-lists/__tests__/TodoListManagementPage.test.tsx:116` リストタイトルをクリックするとそのリストに遷移する
+  - `src/features/todo-lists/__tests__/TodoListManagementPage.test.tsx:111` リストタイトルをクリックするとそのリストに遷移する
 - **todo-lists-12 アイテムのDnD並び替え** — 一部・優先度 中: ハンドルでの並び替えと保存は検証。備考の「完了非表示中は無効」は実装・テストともに無い
-  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:1163` onDragEnd で異なるアイテム間なら onReorderItemsAction が呼ばれ永続化される
-  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:1222` onDragEnd で完了状態が異なるアイテム間（セクションを跨ぐ）へのドロップでは永続化されない（意図しない再親子付けの防止）
+  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:1147` onDragEnd で異なるアイテム間なら onReorderItemsAction が呼ばれ永続化される
+  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:1206` onDragEnd で完了状態が異なるアイテム間（セクションを跨ぐ）へのドロップでは永続化されない（意図しない再親子付けの防止）
   - `src/features/todo-lists/__tests__/todoListItemMutations.test.ts:301` 親アイテムの並び替え時は子要素も一緒に移動する
 - **todo-lists-13 任意位置へのアイテム挿入** — あり: 並べ替わる一覧で選んだ項目のすぐ下に出て保存されること、開閉と切り替えを検証
   - `src/features/todo-lists/__tests__/TodoListDetail.insertBelow.test.tsx:72` カテゴリと完了で並べ替わる一覧でも、選んだ項目のすぐ下に出る
@@ -804,31 +800,31 @@
   - `e2e/todo-list.spec.ts:33`（E2E） 「下に追加」で、選んだTodoのすぐ下に追加できる
   - `src/features/todo-lists/__tests__/todoListItemInsertBelow.test.ts:25` 子孫が見えていなければ、同じ深さで子孫の後ろに入れる（子孫を奪わない）
 - **todo-lists-14 アイテムの背景色設定** — あり: 色選択で背景色が保存されメニューが閉じることを検証
-  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:982` カラーピッカーで色を選択するとbgColorが保存されアクションメニューが閉じる
+  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:966` カラーピッカーで色を選択するとbgColorが保存されアクションメニューが閉じる
   - `src/features/todo-lists/__tests__/todoItemBgColorHelpers.test.ts:31` 指定アイテムの bgColor を更新し updatedAt を変える
   - `src/features/todo-lists/__tests__/TodoItemActionMenu.test.tsx:208` 背景色スウォッチ選択で onUpdateItemBgColorAction と closeItemMenuAction が呼ばれる
 - **todo-lists-15 一括背景色設定** — あり: 一括ピッカーで全アイテムの色が更新・保存されることを検証
-  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:1030` 一括カラーピッカーで色を選択するとすべてのアイテムのbgColorが更新されピッカーが閉じる
+  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:1014` 一括カラーピッカーで色を選択するとすべてのアイテムのbgColorが更新されピッカーが閉じる
   - `src/features/todo-lists/__tests__/todoItemBgColorHelpers.test.ts:109` リスト内の全アイテムの bgColor を一括更新し、defaultItemBgColor も更新する
   - `src/features/todo-lists/__tests__/TodoListBulkColorPicker.test.tsx:95` 色が混在する場合どのスウォッチも aria-checked="true" にならない
 - **todo-lists-16 カット＆ペースト** — あり: 切り取り・貼り付け・クリップボード取消と複数選択の切り取りを検証
-  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:909` 切り取りするとアイテムがリストから消えクリップボードバーが表示される
-  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:931` クリップボードキャンセルボタンでクリップボードバーが消える
+  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:893` 切り取りするとアイテムがリストから消えクリップボードバーが表示される
+  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:915` クリップボードキャンセルボタンでクリップボードバーが消える
   - `src/features/todo-lists/__tests__/useTodoListDetailSelection.test.ts:84` 複数アイテム選択後の handleCut で全選択済み ID が Set ごと onCutItems に渡る
 - **todo-lists-17 子Todoの折りたたみ/展開** — あり: 親の折りたたみで子が消え、展開で戻ることを検証
-  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:706` 折りたたみボタンを押すと子Todoが非表示になる
-  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:746` 展開ボタンを押すと子Todoが再び表示される
+  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:690` 折りたたみボタンを押すと子Todoが非表示になる
+  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:730` 展開ボタンを押すと子Todoが再び表示される
   - `src/features/todo-lists/__tests__/todoListCollapsedItemsFilter.test.ts:55` 3階層ネストを折りたたむと全子孫が非表示になる
 - **todo-lists-18 進捗バー（完了数/全体数・%表示）** — 一部・優先度 低: 件数・%表示は検証。実装は全体0件で非表示、完了0件では表示され備考と食い違う
   - `src/features/todo-lists/__tests__/TodoListProgressBar.test.tsx:11` total = 0 のときは何もレンダリングしない
   - `src/features/todo-lists/__tests__/TodoListProgressBar.test.tsx:23` completed/total のテキストが正しくフォーマットされる
-  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:166` 選択中のリストを表示する
+  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:164` 選択中のリストを表示する
 - **todo-lists-19 アイテムの複数選択** — あり: 選択で選択バー表示・複数選択・件数表示を検証。選択は長押しでチェックボックスは無い
-  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:873` アイテムを選択すると選択バーが表示される
+  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:857` アイテムを選択すると選択バーが表示される
   - `src/features/todo-lists/__tests__/useTodoListDetailSelectedItems.test.ts:37` 複数アイテムを独立して選択できる
   - `src/features/todo-lists/__tests__/TodoListSelectionBar.test.tsx:15` 選択件数を表示する
 - **todo-lists-20 スワイプ操作によるインデント（SP）** — なし・優先度 低: スワイプでのインデントは現在常時無効で、テストは無効であることのみ確認
-  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:536` スワイプではインデントできない（表示順が常に固定ソートされ生配列と乖離しうるため常時無効）
+  - `src/features/todo-lists/__tests__/TodoListsPage.test.tsx:520` スワイプではインデントできない（表示順が常に固定ソートされ生配列と乖離しうるため常時無効）
 - **todo-lists-21 追加・作成後にソフトウェアキーボードが閉じる** — 一部・優先度 低: 3画面でフォーカスが外れる・空欄で外れないことを検証。実機キーボードは対象外
   - `e2e/todo-list.spec.ts:61`（E2E） Todo追加後は入力欄からフォーカスが外れる（ソフトウェアキーボードを閉じるため）
   - `src/features/todo-lists/__tests__/TodoListCreateForm.test.tsx:102` 作成ボタンのクリックで入力欄からフォーカスが外れる（ソフトウェアキーボードを閉じるため）
@@ -942,7 +938,7 @@
   - `src/lib/__tests__/dateKeyMigration.test.ts:30` 2 度目以降は実行しない
   - `src/hooks/__tests__/authSyncStateActions.test.ts:29` ユーザースコープを確定させてから日付キーを移行する
 - **18-8 曜日・時刻がJST基準になる** — あり: CI の UTC 実行で、日本時間の午前中や日付の境界（祝日を含む）に表示対象と完了記録の日付が一致することを確認
-  - `src/features/routine/hooks/__tests__/jstTodayBoundary.test.tsx:14` ルーティンの表示と完了記録は同じ日本時間の日付を使う
+  - `src/features/routine/hooks/__tests__/jstTodayBoundary.test.tsx:8` ルーティンの表示と完了記録は同じ日本時間の日付を使う
   - `src/features/routine/__tests__/jstToday.test.ts:20` 日本時間の朝でも当日の曜日で表示を判定する
   - `src/lib/__tests__/storage.jst-date-time.test.ts:34` 実行環境のタイムゾーンに依存しない
   - `src/features/budget/__tests__/jstTodayBoundary.test.ts:61` UTC 深夜付近でローカル日≠JST 日のとき、追加・更新の 0 円とメトリクスが getTodayString と一致する
@@ -1025,38 +1021,37 @@
 ### 22. 運動記録（Workout Tracker）✅
 
 - **22-1 筋トレ記録の作成（日付・種目・重量・回数・セット数）** — あり: 筋トレ記録の追加とセット数1〜5・初期値1を確認
-  - `src/features/workout-tracker/__tests__/useWorkoutTrackerPageState.test.tsx:58` strengthの入力を揃えてsubmitすると記録が追加され一覧に反映される
+  - `src/features/workout-tracker/__tests__/useWorkoutTrackerPageState.test.tsx:55` strengthの入力を揃えてsubmitすると記録が追加され一覧に反映される
   - `src/features/workout-tracker/__tests__/WorkoutStrengthFields.test.tsx:68` セット数欄は1〜5を選択できるセレクトボックスとして表示され渡されたvalueを反映する
   - `src/features/workout-tracker/__tests__/useWorkoutRecordFormValuesState.test.tsx:6` 初期値はstrengthラベル・今日の日付・setsは1でその他の入力は空
 - **22-2 ランニング記録の作成（日付・種目・消費カロリー）** — あり: ランニング記録の作成内容とカロリーの正数チェックを確認
-  - `src/features/workout-tracker/__tests__/WorkoutExerciseFlow.test.tsx:120` 保存に失敗した記録の入力を残す
+  - `src/features/workout-tracker/__tests__/WorkoutExerciseFlow.test.tsx:125` 保存に失敗した記録の入力を残す
   - `src/features/workout-tracker/__tests__/workoutRecordFormValidation.test.ts:35` ランニングの記録に筋トレ項目を混ぜない
   - `src/features/workout-tracker/__tests__/workoutRecordFormValidation.test.ts:69` 必須の正数項目の不正入力を拒否: %s
 - **22-3 種目マスターの管理（設定画面で追加・名前変更・削除）** — あり: 種目の追加・改名・削除と種別ごとの重複判定を確認
-  - `src/features/workout-tracker/__tests__/WorkoutExerciseSettingsSection.test.tsx:20` 種目を追加・改名・削除できる
+  - `src/features/workout-tracker/__tests__/WorkoutExerciseSettingsSection.test.tsx:25` 種目を追加・改名・削除できる
   - `src/features/workout-tracker/__tests__/storageExercises.test.ts:47` 同種別の重複を拒否し、別種別の同名と自分自身の改名は許可する
-  - `src/features/workout-tracker/__tests__/WorkoutExerciseFlow.test.tsx:33` 設定欄の追加・改名・削除が記録画面へ反映し、記録時の名前が残る
+  - `src/features/workout-tracker/__tests__/WorkoutExerciseFlow.test.tsx:39` 設定欄の追加・改名・削除が記録画面へ反映し、記録時の名前が残る
 - **22-4 種目改名・削除時の過去記録保持** — あり: 改名・削除後も過去記録の種目名が変わらないことを確認
   - `src/features/workout-tracker/__tests__/storageExercises.test.ts:19` 種目の改名と削除で過去記録の名前を変えない
-  - `src/features/workout-tracker/__tests__/WorkoutExerciseFlow.test.tsx:33` 設定欄の追加・改名・削除が記録画面へ反映し、記録時の名前が残る
+  - `src/features/workout-tracker/__tests__/WorkoutExerciseFlow.test.tsx:39` 設定欄の追加・改名・削除が記録画面へ反映し、記録時の名前が残る
   - `firebase-functions/src/agentApi/__tests__/workoutExercises.test.ts:16` 追加・改名・削除は記録を変更しない
 - **22-5 種別切替・選択種目削除時の選択解除** — あり: 種別切替・選択中種目削除で選択解除し、無効な種目を拒否
-  - `src/features/workout-tracker/__tests__/WorkoutExerciseFlow.test.tsx:106` 種別の切替で選択を解除し候補を絞る
-  - `src/features/workout-tracker/__tests__/WorkoutExerciseFlow.test.tsx:92` 選択中の種目が削除されたら未選択になる
+  - `src/features/workout-tracker/__tests__/WorkoutExerciseFlow.test.tsx:111` 種別の切替で選択を解除し候補を絞る
+  - `src/features/workout-tracker/__tests__/WorkoutExerciseFlow.test.tsx:97` 選択中の種目が削除されたら未選択になる
   - `src/features/workout-tracker/__tests__/workoutRecordFormValidation.test.ts:53` 未選択・削除済み・別種別を拒否: %s
 - **22-6 記録履歴の日付別グループ表示・サマリー表示** — あり: 日付降順のグループ化と種別ごとのサマリー書式を確認
   - `src/features/workout-tracker/__tests__/workoutRecordGrouping.test.ts:37` 日付の新しい順にグループを並べる
   - `src/features/workout-tracker/__tests__/workoutRecordSummary.test.ts:20` strengthはセット数ありなら「重量×回数×セット数」の形式
   - `src/features/workout-tracker/__tests__/WorkoutRecordHistoryList.test.tsx:17` 日付ごとに見出しと記録一覧を表示する
-- **22-7 個別記録の削除（確認ダイアログ付き）** — あり: 確認OKで削除、キャンセルで中止することを確認
-  - `src/features/workout-tracker/__tests__/useWorkoutTrackerActions.test.tsx:103` 確認OKならdeleteWorkoutRecordとreloadを呼ぶ
-  - `src/features/workout-tracker/__tests__/useWorkoutTrackerActions.test.tsx:123` 確認キャンセルなら何もしない
+- **22-7 個別記録の削除（元に戻す）** — あり: 確認なしで削除し、元に戻せることを確認
+  - `src/features/workout-tracker/__tests__/useWorkoutTrackerActions.test.tsx:104` 記録を削除してreloadを呼び、元に戻せる
 - **22-8 フォーム入力バリデーション** — あり: 実在日付・種目必須・正数のバリデーションを確認
   - `src/features/workout-tracker/__tests__/workoutRecordFormValidation.test.ts:61` 不正な日付を拒否: %s
   - `src/features/workout-tracker/__tests__/workoutRecordFormValidation.test.ts:53` 未選択・削除済み・別種別を拒否: %s
   - `src/features/workout-tracker/__tests__/workoutRecordFormValidation.test.ts:69` 必須の正数項目の不正入力を拒否: %s
 - **22-9 ストレージ永続化（`workout-records`, `workout-exercises`）** — あり: 保存キーと、保存失敗時のエラー表示・入力保持を確認
-  - `src/features/workout-tracker/__tests__/WorkoutExerciseFlow.test.tsx:120` 保存に失敗した記録の入力を残す
+  - `src/features/workout-tracker/__tests__/WorkoutExerciseFlow.test.tsx:125` 保存に失敗した記録の入力を残す
   - `src/features/workout-tracker/__tests__/storageData.test.ts:46` saveWorkoutRecordHistoryは履歴を保存する
   - `src/features/workout-tracker/__tests__/storageExercises.test.ts:68` 保存失敗を成功扱いせず呼び出し元へ伝える
 - **22-10 クラウド同期・スナップショット対応** — あり: 種目ID維持・欠損時のローカル維持・空配列での全削除を確認
@@ -1076,9 +1071,9 @@
   - `src/features/workout-tracker/__tests__/defaultWorkoutExercises.test.ts:53` 初期種目の改名は差分だけを保存し、定義順の位置に残る
   - `src/features/workout-tracker/__tests__/defaultWorkoutExercises.test.ts:64` 削除した初期種目は出ず、同じ名前で追加し直せる
 - **22-14 設定画面「運動の種目」での追加・改名・削除・種別切替** — あり: 設定画面での追加・改名・削除・種別の切替、運動記録OFFでの非表示、記録画面は案内だけであることを確認
-  - `src/features/workout-tracker/__tests__/WorkoutExerciseSettingsSection.test.tsx:20` 種目を追加・改名・削除できる
-  - `src/features/settings/__tests__/SettingsPage.features.test.tsx:72` 運動の種目の欄は運動記録が %s のとき %d 件出す
-  - `src/features/workout-tracker/__tests__/WorkoutExerciseFlow.test.tsx:83` 記録画面には管理の操作がなく、設定画面を案内する
+  - `src/features/workout-tracker/__tests__/WorkoutExerciseSettingsSection.test.tsx:25` 種目を追加・改名・削除できる
+  - `src/features/settings/__tests__/SettingsPage.features.test.tsx:82` 運動の種目の欄は運動記録が %s のとき %d 件出す
+  - `src/features/workout-tracker/__tests__/WorkoutExerciseFlow.test.tsx:88` 記録画面には管理の操作がなく、設定画面を案内する
 - **22-15 写真からの種目判定と中止** — あり: 種目名への反映、中止後の撮り直し、遅れて届いた結果を使わないことを確認。判定のAPIはモック
   - `src/features/workout-tracker/__tests__/WorkoutPhotoIdentify.test.tsx:351` 応答を待たずに写真を選べるようにし、中止したことを知らせて送信を止める
   - `src/features/workout-tracker/__tests__/WorkoutPhotoIdentify.test.tsx:373` 後から届いた%sを反映しない
@@ -1233,7 +1228,7 @@
   - `src/features/app-update/__tests__/AppUpdateNotifier.test.tsx:37` 新しい版があれば、入力とタイマーが消えることを添えて知らせる
   - `src/features/settings/__tests__/SettingsPage.version.test.tsx:35` 設定に移るたびに確認し、公開版が変わっても表示中の ID を保つ
   - `src/features/app-update/__tests__/useAppUpdate.test.tsx:292` 手動確認では未操作の判定でも自動更新せず、案内だけを出す
-  - `e2e/settings-version.spec.ts:6` スマホ幅の設定で表示中の版を保ったまま、更新の有無を再確認できる
+  - `e2e/settings-version.spec.ts:31` スマホ幅の設定で表示中の版を保ったまま、更新の有無を再確認できる
 - **26-9 更新の失敗** — あり: 更新に失敗したら再読み込みせずに知らせ、再試行できることを確認。入力が残る点は再読み込みしないことで確認
   - `src/features/app-update/__tests__/useAppUpdate.test.tsx:267` 取り直せなければ再読み込みせずに失敗を知らせ、もう一度試せる
   - `src/features/app-update/__tests__/AppUpdateNotifier.test.tsx:44` 失敗を知らせ、もう一度押せる
@@ -1250,19 +1245,19 @@
   - `src/features/journal/weekly/__tests__/useWeeklyLogState.test.tsx:50` 最初は今週（月曜開始）を表示する
   - `src/features/journal/weekly/__tests__/useWeeklyLogState.test.tsx:58` 前の週へ移り、今週までは次の週へ戻れるが未来へは進めない
   - `src/features/journal/weekly/__tests__/useWeeklyLogState.test.tsx:71` フォームを開いている間は週を切り替えない
-- **27-3 これまでの業務日誌の一覧・削除** — あり: 新しい週順の一覧、「開く」、確認つき削除を確認している
+- **27-3 これまでの業務日誌の一覧・削除** — あり: 新しい週順の一覧、「開く」、確認なしの削除と元に戻す操作を確認している
   - `src/features/journal/weekly/__tests__/weeklyLogHistoryData.test.ts:76` 週の開始日の降順に並べる
   - `src/features/journal/weekly/__tests__/WeeklyLogCard.test.tsx:115` 一覧は表示中の週に「表示中」、ほかに「開く」を出す
-  - `src/features/journal/weekly/__tests__/useWeeklyLogState.test.tsx:234` 削除の確認で OK なら消して読み直す
+  - `src/features/journal/weekly/__tests__/useWeeklyLogState.test.tsx:226` 確認なしで削除して読み直し、元に戻すと表示と保存データが戻る
 
 ### 28. 買い物リスト（Shopping List）✅
 
 - **28-1 空のリストと買うものの追加** — あり: 空の状態から品名だけで追加でき、購入しても既存のTodoが変わらないことを確認
   - `e2e/shopping-list.spec.ts:221`（E2E） 既存のTodoがあっても空から始まり、買い物の登録や購入はTodoを変えない
-  - `src/features/shopping/__tests__/ShoppingPage.test.tsx:46` 初回は空で、Todoの操作は表示しない
+  - `src/features/shopping/__tests__/ShoppingPage.test.tsx:48` 初回は空で、Todoの操作は表示しない
 - **28-2 買い時の提案と見送り** — あり: ホームに提案が出ず、見送り後は17日間隔・3日後になり、期日まで再提案しないことを確認
   - `e2e/shopping-list.spec.ts:18`（E2E） 買い時はリストの中でだけ提案し、見送り後の購入と訂正を家計簿に一度だけ反映する
-  - `src/features/shopping/__tests__/ShoppingPage.test.tsx:134` 最後の見送り後は画面を開き直しても新しい期日まで買うものに出ない
+  - `src/features/shopping/__tests__/ShoppingPage.test.tsx:184` 最後の見送り後は画面を開き直しても新しい期日まで買うものに出ない
   - `src/features/shopping/__tests__/schedule.test.ts:25` 見送り後は延長した期限まで提案を抑える
 - **28-3 購入間隔の調整と手動変更** — あり: 2回目の購入で12日ごとに変わり、自動調整を切ると見送りでも間隔が変わらないことを確認
   - `e2e/shopping-list.spec.ts:310`（E2E） 早く買うと間隔が短くなり、手動で固定した後は見送りでも変わらない
@@ -1270,12 +1265,12 @@
   - `src/features/shopping/__tests__/schedule.test.ts:64` 初回と手動固定では間隔を変えず、うるう日を含める
 - **28-4 いつか買う製品の比較** — あり: 候補の比較、製品名と購入先の引き継ぎ、購入金額が空欄から始まることを確認
   - `e2e/shopping-list.spec.ts:154`（E2E） スマホ幅で候補の比較から購入まで進める
-  - `src/features/shopping/__tests__/ShoppingPage.test.tsx:185` いつか買う品に複数の製品候補を保存し、比較した候補から記録する
+  - `src/features/shopping/__tests__/ShoppingPage.test.tsx:235` いつか買う品に複数の製品候補を保存し、比較した候補から記録する
 - **28-5 価格履歴の確認・訂正と取り消し** — あり: 訂正と取り消しの価格履歴・支出への反映と、0円・未入力を含む集計を確認。備考と同じ金額の例は無い
-  - `src/features/shopping/__tests__/ShoppingPage.test.tsx:153` 購入日の時点で次回を調整し、訂正と取消が価格履歴に反映される
+  - `src/features/shopping/__tests__/ShoppingPage.test.tsx:203` 購入日の時点で次回を調整し、訂正と取消が価格履歴に反映される
   - `src/features/shopping/__tests__/purchases.test.ts:93` 未入力を除いて0円を含め最終価格、最安値、平均を計算し、後から訂正できる
   - `src/features/shopping/__tests__/purchaseExpense.test.ts:96` 購入日のみ任意カテゴリで計上し、同日同額の別購入と区別して更新・取り消す
 - **28-6 家計簿への反映とレシートの照合** — あり: レシートの先行と後の照合、複数品の合算、旧履歴の除外を確認
-  - `src/features/shopping/__tests__/ShoppingPage.test.tsx:340` 先に撮ったレシートに同額の購入を含め、取り消し後も支出を残す
+  - `src/features/shopping/__tests__/ShoppingPage.test.tsx:389` 先に撮ったレシートに同額の購入を含め、取り消し後も支出を残す
   - `src/features/budget/receipt/__tests__/shoppingReceipt.test.tsx:83` 2品をまとめ、後から残りの品を同じレシートに含める。使い切った後の購入は独立する
-  - `src/features/shopping/__tests__/ShoppingPage.test.tsx:395` 連携前の購入は金額を訂正しても支出にしない
+  - `src/features/shopping/__tests__/ShoppingPage.test.tsx:444` 連携前の購入は金額を訂正しても支出にしない

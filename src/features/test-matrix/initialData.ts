@@ -323,7 +323,7 @@ export const buildInitialData = (): TestCategory[] => [
       },
       {
         id: "3-4",
-        label: "日記の削除（確認ダイアログ）",
+        label: "日記の削除（元に戻す）",
         pc: "unchecked",
         sp: "unchecked",
         note: "",
@@ -386,7 +386,7 @@ export const buildInitialData = (): TestCategory[] => [
       },
       {
         id: "4-6",
-        label: "記録の削除（確認ダイアログ）",
+        label: "記録の削除（元に戻す）",
         pc: "unchecked",
         sp: "unchecked",
         note: "",
@@ -617,7 +617,7 @@ export const buildInitialData = (): TestCategory[] => [
       },
       {
         id: "8-3",
-        label: "支出削除（確認ダイアログ）",
+        label: "支出削除（元に戻す）",
         pc: "unchecked",
         sp: "unchecked",
         note: "",
@@ -897,7 +897,7 @@ export const buildInitialData = (): TestCategory[] => [
       },
       {
         id: "12-4",
-        label: "プリセット削除（確認ダイアログ）",
+        label: "プリセット削除（元に戻す）",
         pc: "unchecked",
         sp: "unchecked",
         note: "",
@@ -1681,7 +1681,7 @@ export const buildInitialData = (): TestCategory[] => [
       },
       {
         id: "27-3",
-        label: "これまでの業務日誌の一覧・削除（確認ダイアログ）",
+        label: "これまでの業務日誌の一覧・削除（元に戻す）",
         pc: "unchecked",
         sp: "unchecked",
         note: "",
